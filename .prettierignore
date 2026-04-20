@@ -4,3 +4,11 @@ build
 coverage
 bun.lock
 *.min.js
+
+# AI / 外部工具目录
+.agents
+skills-lock.json
+
+# 手写文档保留作者排版节奏
+docs/
+README.md
