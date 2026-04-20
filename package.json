@@ -13,6 +13,8 @@
     "check": "bun run typecheck && bun run lint && bun run format:check"
   },
   "dependencies": {
+    "@elysiajs/jwt": "^1.4.1",
+    "argon2": "^0.44.0",
     "elysia": "latest",
     "pino": "^10.3.1"
   },

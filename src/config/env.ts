@@ -1,0 +1,21 @@
+// This admin will be valid only in first login, and will be used to create the first admin account. After that, this admin account will be deleted, and the first admin account will be used to create other admin accounts.
+const ADMIN_USERNAME = 'admin';
+const ADMIN_ACCOUNT_PASSWORD = 'admin';
+const AUTH_JWT_SECRET = 'replace-this-secret-before-production';
+const AUTH_JWT_EXPIRES_IN = '2h';
+const AUTH_JWT_ISSUER = 'swe-admin-api';
+const AUTH_JWT_AUDIENCE = 'swe-admin-client';
+
+export const FIRST_ADMIN = {
+  username: ADMIN_USERNAME,
+  password: ADMIN_ACCOUNT_PASSWORD,
+};
+
+export const AUTH_JWT_CONFIG = {
+  secret: AUTH_JWT_SECRET,
+  expiresIn: AUTH_JWT_EXPIRES_IN,
+  issuer: AUTH_JWT_ISSUER,
+  audience: AUTH_JWT_AUDIENCE,
+} as const;
+
+export const DATABASE_DSN = 'postgresql://postgres:postgres@localhost:5432/swe';
