@@ -1,7 +1,10 @@
 import { Elysia } from 'elysia';
+
+import adminApp from './modules/admin/admin-index';
 import { logger } from './utils/logger';
 
-const app = new Elysia()
+const app = new Elysia({ prefix: '/api/v1' })
+  .use(adminApp)
   .get('/', () => 'Hello Elysia')
   .get('/health', () => ({ status: 'ok' }))
   .listen(3000);

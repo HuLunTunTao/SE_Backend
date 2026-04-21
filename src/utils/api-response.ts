@@ -36,7 +36,13 @@ export interface PaginatedData<TItem> {
 }
 
 export type PaginatedResponse<TItem> = ApiResponse<PaginatedData<TItem>>;
-export type ErrorResponse = ApiResponse<EmptyData>;
+export type ErrorResponse<
+  TCode extends ApiErrorCode = ApiErrorCode,
+  TMessage extends ApiErrorMessage = ApiErrorMessage,
+> = ApiResponse<EmptyData> & {
+  code: TCode;
+  message: TMessage;
+};
 
 export const apiErrorCodeSchema = t.Union([
   t.Literal(400),
@@ -90,6 +96,18 @@ export function createErrorResponseSchema(
   });
 }
 
+export function buildApiResponse<TData, TMessage extends string, TCode extends number>(
+  data: TData,
+  message: TMessage,
+  code: TCode,
+): ApiResponse<TData> & { code: TCode; message: TMessage };
+export function buildApiResponse<TData, TMessage extends string>(
+  data: TData,
+  message: TMessage,
+): ApiResponse<TData> & { code: 200; message: TMessage };
+export function buildApiResponse<TData>(
+  data: TData,
+): ApiResponse<TData> & { code: 200; message: 'ok' };
 export function buildApiResponse<TData>(
   data: TData,
   message = 'ok',
@@ -103,23 +121,61 @@ export function buildApiResponse<TData>(
   };
 }
 
+export function buildEmptyApiResponse<TMessage extends string, TCode extends number>(
+  message: TMessage,
+  code: TCode,
+): ApiResponse<EmptyData> & { code: TCode; message: TMessage };
+export function buildEmptyApiResponse<TMessage extends string>(
+  message: TMessage,
+): ApiResponse<EmptyData> & { code: 200; message: TMessage };
+export function buildEmptyApiResponse(): ApiResponse<EmptyData> & { code: 200; message: 'ok' };
 export function buildEmptyApiResponse(message = 'ok', code = 200): ApiResponse<EmptyData> {
   return buildApiResponse({}, message, code);
 }
 
+export function buildErrorResponse(code: 400): ErrorResponse<400, 'invalid_params'>;
+export function buildErrorResponse(code: 401): ErrorResponse<401, 'unauthorized'>;
+export function buildErrorResponse(code: 403): ErrorResponse<403, 'forbidden'>;
+export function buildErrorResponse(code: 404): ErrorResponse<404, 'not_found'>;
+export function buildErrorResponse(code: 409): ErrorResponse<409, 'conflict'>;
+export function buildErrorResponse(code: 500): ErrorResponse<500, 'internal_error'>;
+export function buildErrorResponse(message: 'invalid_params'): ErrorResponse<400, 'invalid_params'>;
+export function buildErrorResponse(message: 'unauthorized'): ErrorResponse<401, 'unauthorized'>;
+export function buildErrorResponse(message: 'forbidden'): ErrorResponse<403, 'forbidden'>;
+export function buildErrorResponse(message: 'not_found'): ErrorResponse<404, 'not_found'>;
+export function buildErrorResponse(message: 'conflict'): ErrorResponse<409, 'conflict'>;
+export function buildErrorResponse(message: 'internal_error'): ErrorResponse<500, 'internal_error'>;
+export function buildErrorResponse(
+  definition: { code: 400; message: 'invalid_params' },
+): ErrorResponse<400, 'invalid_params'>;
+export function buildErrorResponse(
+  definition: { code: 401; message: 'unauthorized' },
+): ErrorResponse<401, 'unauthorized'>;
+export function buildErrorResponse(
+  definition: { code: 403; message: 'forbidden' },
+): ErrorResponse<403, 'forbidden'>;
+export function buildErrorResponse(
+  definition: { code: 404; message: 'not_found' },
+): ErrorResponse<404, 'not_found'>;
+export function buildErrorResponse(
+  definition: { code: 409; message: 'conflict' },
+): ErrorResponse<409, 'conflict'>;
+export function buildErrorResponse(
+  definition: { code: 500; message: 'internal_error' },
+): ErrorResponse<500, 'internal_error'>;
 export function buildErrorResponse(
   codeOrMessage: ApiErrorCode | ApiErrorMessage | ApiErrorDefinition,
 ): ErrorResponse {
   if (typeof codeOrMessage === 'object') {
-    return buildEmptyApiResponse(codeOrMessage.message, codeOrMessage.code);
+    return buildEmptyApiResponse(codeOrMessage.message, codeOrMessage.code) as ErrorResponse;
   }
 
   if (typeof codeOrMessage === 'number') {
-    return buildEmptyApiResponse(getErrorMessageByCode(codeOrMessage), codeOrMessage);
+    return buildEmptyApiResponse(getErrorMessageByCode(codeOrMessage), codeOrMessage) as ErrorResponse;
   }
 
   const definition = apiErrorDefinitions[codeOrMessage];
-  return buildEmptyApiResponse(definition.message, definition.code);
+  return buildEmptyApiResponse(definition.message, definition.code) as ErrorResponse;
 }
 
 export function buildPaginatedResponse<TItem>(
