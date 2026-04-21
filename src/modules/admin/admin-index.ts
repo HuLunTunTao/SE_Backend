@@ -18,30 +18,37 @@ import {
 } from '../../utils/api-response';
 import { logger } from '../../utils/logger';
 
+void authorizeAdminAccess;
+void getAdminProfile;
+void buildEmptyApiResponse;
+void (undefined as AdminAuthorizationError | undefined);
+
 const adminApp = new Elysia({ prefix: '/admin' })
+  .use(authJwtPlugin)
   .get('/test', () => {
     logger.info('Admin test endpoint hit');
     return 'Admin test successful';
   })
-  .post('/login', ({ body }) => {
-    const parseResult = adminLoginBodySchema.safeParse(body);
-    if (!parseResult.success) {
-      logger.warn({ body }, 'Admin login failed: Invalid request body');
-      return buildErrorResponse(status.BadRequest, 'Invalid request body');
-    }
+  .post(
+    '/login',
+    async ({ body, authJwt }: { body: AdminLoginBody; authJwt: AuthJwtAdapter }) => {
+      const { username, password } = body;
 
-    const { username, password } = parseResult.data;
-    const adminProfile = authenticateAdminLogin(username, password);
-    if (!adminProfile) {
-      logger.warn({ username }, 'Admin login failed: Invalid credentials');
-      return buildErrorResponse(status.Unauthorized, 'Invalid credentials');
-    }
+      const adminProfile = authenticateAdminLogin(username, password);
+      if (!adminProfile.ok) {
+        logger.warn({ username }, 'Admin login failed: Invalid credentials');
+        return status(401, buildErrorResponse('unauthorized'));
+      }
 
-    const jwtExpiresInSeconds = getAdminJwtExpiresInSeconds();
-    const token = issueAdminJwt(adminProfile, jwtExpiresInSeconds);
+      const jwtExpiresInSeconds = getAdminJwtExpiresInSeconds();
+      const token = await issueAdminJwt(authJwt, adminProfile.value);
 
-    logger.info({ username }, 'Admin login successful');
-    return buildApiResponse({ token, expiresIn: jwtExpiresInSeconds });
-  })
+      logger.info({ username }, 'Admin login successful');
+      return buildApiResponse({ jwt: token, expires_in: jwtExpiresInSeconds });
+    },
+    {
+      body: adminLoginBodySchema,
+    },
+  );
 
 export default adminApp;

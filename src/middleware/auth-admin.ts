@@ -128,6 +128,18 @@ export function getAdminJwtExpiresInSeconds(): number {
   return parseDurationToSeconds(AUTH_JWT_CONFIG.expiresIn);
 }
 
+/**
+ * Checks the frontend input for the admin login.
+ * @param username 
+ * @param password 
+ * let result = checkFrontInput(username, password);
+ * if (!result.ok) {
+ *   // Handle input error (result.error will contain the specific error)
+ * } else {
+ *   // Input is valid, proceed with authentication
+ * }
+ */
+
 function checkFrontEndInput(
   username: string,
   password: string,
