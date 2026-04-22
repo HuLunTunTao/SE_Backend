@@ -4,11 +4,10 @@ import {
   type AdminAuthorizationError,
   type AdminLoginBody,
   authorizeAdminAccess,
-  getAdminJwtExpiresInSeconds,
+  createAdminLoginPayload,
   getAdminProfile,
   adminLoginBodySchema,
-  authenticateAdminLogin,
-  issueAdminJwt,
+  loginAdminAndIssueToken,
 } from '../../middleware/auth-admin';
 import { authJwtPlugin, type AuthJwtAdapter } from '../../middleware/auth-shared';
 import {
@@ -33,22 +32,26 @@ const adminApp = new Elysia({ prefix: '/admin' })
     '/login',
     async ({ body, authJwt }: { body: AdminLoginBody; authJwt: AuthJwtAdapter }) => {
       const { username, password } = body;
-
-      const adminProfile = authenticateAdminLogin(username, password);
-      if (!adminProfile.ok) {
+      const tokenResult = await loginAdminAndIssueToken(username, password, authJwt);
+      if (!tokenResult.ok) {
         logger.warn({ username }, 'Admin login failed: Invalid credentials');
         return status(401, buildErrorResponse('unauthorized'));
       }
-
-      const jwtExpiresInSeconds = getAdminJwtExpiresInSeconds();
-      const token = await issueAdminJwt(authJwt, adminProfile.value);
-
       logger.info({ username }, 'Admin login successful');
-      return buildApiResponse({ jwt: token, expires_in: jwtExpiresInSeconds });
+      return buildApiResponse(createAdminLoginPayload(tokenResult.value));
     },
     {
       body: adminLoginBodySchema,
     },
-  );
+  )
+  .post('/logout', async ({ authJwt }: { authJwt: AuthJwtAdapter }) => {
+    if ((await authJwt.verify()) === false) {
+      logger.warn('Admin logout failed: Invalid or missing JWT');
+      return status(401, buildErrorResponse('unauthorized'));
+    }
+    logger.info('Admin logout successful');
+    return buildApiResponse({ message: 'Logout successful' });
+  });
 
 export default adminApp;
+

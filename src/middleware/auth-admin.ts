@@ -43,7 +43,7 @@ export interface AuthenticatedAdmin {
   token: AuthJwtPayload;
 }
 
-const firstAdminAccount: AdminAccount = {
+const bootstrapAdminAccount: AdminAccount = {
   adminId: 1,
   username: FIRST_ADMIN.username,
   password: FIRST_ADMIN.password,
@@ -51,33 +51,50 @@ const firstAdminAccount: AdminAccount = {
   lastLoginAt: null,
 };
 
-export function authenticateAdminLogin(
+function matchesBootstrapAdminCredentials(username: string, password: string): boolean {
+  return username === bootstrapAdminAccount.username && password === bootstrapAdminAccount.password;
+}
+
+export async function loginAdminAndIssueToken(
   username: string,
   password: string,
-): Result<AdminAccount, AdminLoginError> {
-  const inputCheck = checkFrontEndInput(username, password);
+  adapter: AuthJwtAdapter,
+): Promise<Result<string, AdminLoginError>> {
+  const credentialInputCheck = checkCredentialInput(username, password);
 
-  if (!inputCheck.ok) {
-    return inputCheck;
+  if (!credentialInputCheck.ok) {
+    return credentialInputCheck;
   }
 
-  if (username !== firstAdminAccount.username || password !== firstAdminAccount.password) {
+  if (!matchesBootstrapAdminCredentials(username, password)) {
     return { ok: false, error: 'invalid_credentials' };
   }
 
-  firstAdminAccount.lastLoginAt = getCurrentUnixTimestamp();
+  bootstrapAdminAccount.lastLoginAt = getCurrentUnixTimestamp();
 
-  return { ok: true, value: firstAdminAccount };
+  return issueAdminAccessToken(adapter, bootstrapAdminAccount);
 }
 
-export async function issueAdminJwt(adapter: AuthJwtAdapter, account: AdminAccount): Promise<string> {
+export function createAdminLoginPayload(jwt: string): AdminLoginData {
+  return {
+    jwt,
+    expires_in: getAdminJwtExpiresInSeconds(),
+  };
+}
+
+async function issueAdminAccessToken(
+  adapter: AuthJwtAdapter,
+  account: AdminAccount,
+): Promise<Result<string, AdminLoginError>> {
   const authJwt = new AuthJwt(adapter);
 
-  return await authJwt.issueToken({
+  const token = await authJwt.issueToken({
     userId: account.adminId,
     role: 'admin',
     username: account.username,
   });
+
+  return { ok: true, value: token };
 }
 
 export async function authorizeAdminAccess(
@@ -97,19 +114,19 @@ export async function authorizeAdminAccess(
 
   const subjectResult = AuthJwt.subjectAsNumber(verifyResult.value);
 
-  if (!subjectResult.ok || subjectResult.value !== firstAdminAccount.adminId) {
+  if (!subjectResult.ok || subjectResult.value !== bootstrapAdminAccount.adminId) {
     return { ok: false, error: 'unauthorized' };
   }
 
-  if (verifyResult.value.username !== firstAdminAccount.username) {
+  if (verifyResult.value.username !== bootstrapAdminAccount.username) {
     return { ok: false, error: 'unauthorized' };
   }
 
   return {
     ok: true,
     value: {
-      adminId: firstAdminAccount.adminId,
-      username: firstAdminAccount.username,
+      adminId: bootstrapAdminAccount.adminId,
+      username: bootstrapAdminAccount.username,
       token: verifyResult.value,
     },
   };
@@ -117,10 +134,10 @@ export async function authorizeAdminAccess(
 
 export function getAdminProfile(): AdminProfileData {
   return {
-    admin_id: firstAdminAccount.adminId,
-    username: firstAdminAccount.username,
-    created_at: firstAdminAccount.createdAt,
-    last_login_at: firstAdminAccount.lastLoginAt,
+    admin_id: bootstrapAdminAccount.adminId,
+    username: bootstrapAdminAccount.username,
+    created_at: bootstrapAdminAccount.createdAt,
+    last_login_at: bootstrapAdminAccount.lastLoginAt,
   };
 }
 
@@ -129,10 +146,10 @@ export function getAdminJwtExpiresInSeconds(): number {
 }
 
 /**
- * Checks the frontend input for the admin login.
- * @param username 
- * @param password 
- * let result = checkFrontInput(username, password);
+ * Validates the credential format for the admin login request.
+ * @param username
+ * @param password
+ * let result = checkCredentialInput(username, password);
  * if (!result.ok) {
  *   // Handle input error (result.error will contain the specific error)
  * } else {
@@ -140,10 +157,7 @@ export function getAdminJwtExpiresInSeconds(): number {
  * }
  */
 
-function checkFrontEndInput(
-  username: string,
-  password: string,
-): Result<true, CheckInputError> {
+function checkCredentialInput(username: string, password: string): Result<true, CheckInputError> {
   if (!/^[a-zA-Z0-9_]+$/u.test(username)) {
     return { ok: false, error: 'invalid_username' };
   }
