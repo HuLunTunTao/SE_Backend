@@ -40,6 +40,7 @@ export interface AdminAccount {
 export interface AuthenticatedAdmin {
   adminId: number;
   username: string;
+  jwt: string;
   token: AuthJwtPayload;
 }
 
@@ -50,6 +51,7 @@ const bootstrapAdminAccount: AdminAccount = {
   createdAt: getCurrentUnixTimestamp(),
   lastLoginAt: null,
 };
+const revokedAdminTokens = new Map<string, number | null>();
 
 function matchesBootstrapAdminCredentials(username: string, password: string): boolean {
   return username === bootstrapAdminAccount.username && password === bootstrapAdminAccount.password;
@@ -102,7 +104,13 @@ export async function authorizeAdminAccess(
   adapter: AuthJwtAdapter,
 ): Promise<Result<AuthenticatedAdmin, AdminAuthorizationError>> {
   const authJwt = new AuthJwt(adapter);
-  const verifyResult = await authJwt.verifyAuthorizationHeader(authorization);
+  const tokenResult = AuthJwt.readBearerToken(authorization);
+
+  if (!tokenResult.ok || isAdminTokenRevoked(tokenResult.value)) {
+    return { ok: false, error: 'unauthorized' };
+  }
+
+  const verifyResult = await authJwt.verifyToken(tokenResult.value);
 
   if (!verifyResult.ok) {
     return { ok: false, error: 'unauthorized' };
@@ -127,9 +135,24 @@ export async function authorizeAdminAccess(
     value: {
       adminId: bootstrapAdminAccount.adminId,
       username: bootstrapAdminAccount.username,
+      jwt: tokenResult.value,
       token: verifyResult.value,
     },
   };
+}
+
+export async function logoutAdmin(
+  authorization: string | undefined,
+  adapter: AuthJwtAdapter,
+): Promise<Result<AuthenticatedAdmin, AdminAuthorizationError>> {
+  const authorizedAdmin = await authorizeAdminAccess(authorization, adapter);
+
+  if (!authorizedAdmin.ok) {
+    return authorizedAdmin;
+  }
+
+  revokeAdminToken(authorizedAdmin.value.jwt, authorizedAdmin.value.token.exp);
+  return authorizedAdmin;
 }
 
 export function getAdminProfile(): AdminProfileData {
@@ -167,6 +190,26 @@ function checkCredentialInput(username: string, password: string): Result<true, 
   }
 
   return { ok: true, value: true };
+}
+
+function revokeAdminToken(token: string, expiresAt: number | undefined): void {
+  cleanupRevokedAdminTokens();
+  revokedAdminTokens.set(token, expiresAt ?? null);
+}
+
+function isAdminTokenRevoked(token: string): boolean {
+  cleanupRevokedAdminTokens();
+  return revokedAdminTokens.has(token);
+}
+
+function cleanupRevokedAdminTokens(): void {
+  const now = getCurrentUnixTimestamp();
+
+  for (const [token, expiresAt] of revokedAdminTokens.entries()) {
+    if (expiresAt !== null && expiresAt <= now) {
+      revokedAdminTokens.delete(token);
+    }
+  }
 }
 
 function parseDurationToSeconds(value: string | number): number {
