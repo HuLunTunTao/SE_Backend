@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/database/schema"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Admin {
+  id Int @id @default(autoincrement())
+  username String @unique
+  passwordHash String
+  lastLoginAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  openId String @unique
+  nickname String
+  avatar String?
+  contact String?
+  status String // active / disabled
+  lastLoginAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Item {
+  id Int @id @default(autoincrement())
+  sellerId Int @relation(fields: [sellerId], references: [id])
+  name String
+  category String
+  condition String // 全新/9 成新/...
+  price Decimal
+  description String
+  images String[] // 图片 URL 列表
+  reviewedByAdminId Int? @relation(fields: [reviewedByAdminId], references: [id])
+  status String // pending / selling / sold / closed
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id Int @id @default(autoincrement())
+  buyerId Int @relation(fields: [buyerId], references: [id])
+  itemId Int @relation(fields: [itemId], references: [id])
+  status String // pending / completed / cancelled
+  closedByAdminId Int? @relation(fields: [closedByAdminId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

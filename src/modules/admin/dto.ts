@@ -1,0 +1,152 @@
+// Admin 模块返回给前端的 DTO 形状定义。
+// 字段名故意使用 snake_case —— 这是对外 API 契约，见 docs/接口文档.md。
+// ESLint 的 naming-convention 对 property 不做限制，所以这里可以直接用 snake_case。
+
+export interface AdminProfileDto {
+  admin_id: number;
+  username: string;
+  created_at: number;
+  last_login_at: number | null;
+}
+
+export interface AdminLoginDataDto {
+  jwt: string;
+  expires_in: number;
+}
+
+export interface AdminCreatedDto {
+  admin_id: number;
+  username: string;
+  created_at: number;
+}
+
+// ─── User management ─────────────────────────────────────────────────
+
+export type UserStatus = 'active' | 'banned';
+
+export interface UserListItemDto {
+  user_id: number;
+  username: string;
+  status: UserStatus;
+  created_at: number;
+}
+
+export interface UserDetailDto {
+  user_id: number;
+  username: string;
+  status: UserStatus;
+  banned_reason: string | null;
+  banned_until: number | null;
+  created_at: number;
+  on_sale_amount: number;
+  sold_amount: number;
+  total_sales: number;
+}
+
+export interface UserBanResultDto {
+  user_id: number;
+  status: 'banned';
+  banned_until: number | null;
+}
+
+export interface UserUnbanResultDto {
+  user_id: number;
+  status: 'active';
+}
+
+export interface PunishmentDto {
+  punishment_id: number;
+  reason: string;
+  duration: number;
+  created_at: number;
+}
+
+// ─── Item moderation ─────────────────────────────────────────────────
+
+export type ItemStatus =
+  | 'on_sale'
+  | 'trading'
+  | 'sold'
+  | 'off_shelf'
+  | 'pending_review'
+  | 'rejected';
+
+export interface ItemListItemDto {
+  item_id: number;
+  name: string;
+  status: ItemStatus;
+  price: number;
+  created_at: number;
+}
+
+export interface ItemDetailDto extends ItemListItemDto {
+  seller_id: number;
+  category: string;
+  description: string;
+  // TODO: 按 ER 图补全图片 / 成色 / 审核记录等字段
+}
+
+// ─── Orders ──────────────────────────────────────────────────────────
+
+export type OrderStatus = 'pending' | 'trading' | 'completed' | 'closed';
+export type OrderRole = 'buyer' | 'seller';
+
+export interface UserOrderListItemDto {
+  order_id: number;
+  item_id: number;
+  item_name: string;
+  role: OrderRole;
+  status: OrderStatus;
+  price: number;
+  created_at: number;
+}
+
+export interface OrderListItemDto {
+  order_id: number;
+  item_id: number;
+  item_name: string;
+  buyer_id: number;
+  seller_id: number;
+  status: OrderStatus;
+  price: number;
+  created_at: number;
+}
+
+export interface OrderDetailDto extends OrderListItemDto {
+  closed_reason: string | null;
+  // TODO: 按需补全流水 / 时间线
+}
+
+// ─── Statistics ──────────────────────────────────────────────────────
+
+export interface OverviewStatsDto {
+  new_users: number;
+  new_items: number;
+  completed_orders: number;
+  gmv: number;
+}
+
+export interface TrendPointDto {
+  ts: number; // bucket 起始 Unix 秒
+  value: number;
+}
+
+export interface CategoryStatDto {
+  category: string;
+  item_count: number;
+  gmv: number;
+}
+
+// ─── Operation logs ──────────────────────────────────────────────────
+
+export type OperationTargetType = 'user' | 'item' | 'order';
+
+export interface OperationLogDto {
+  log_id: number;
+  admin_id: number;
+  action: string;
+  target_type: OperationTargetType;
+  target_id: number;
+  created_at: number;
+  // TODO: 如果需要，把 meta (JSON) 一起返回
+}
