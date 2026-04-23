@@ -82,13 +82,13 @@ const protectedAdminApp = new Elysia()
       password: t.String({ minLength: 8 }),
     }),
   })
-  .post('/:admin_id/delete', ({ params }: { params: { admin_id: string } }) => {
+  .post('/:admin_id/delete', ({ params }: { params: { admin_id: number } }) => {
     void params;
     // TODO: Implement admin account deletion.
     logger.info('Admin delete user endpoint hit');
   }, {
     params: t.Object({
-      admin_id: t.String(),
+      admin_id: t.Numeric({ minimum: 1 }),
     }),
   })
   .get('/users', ({ query }: {
@@ -110,35 +110,35 @@ const protectedAdminApp = new Elysia()
       pageSize: t.Optional(t.Number()),
     }),
   })
-  .get('/users/:user_id', ({ params }: { params: { user_id: string } }) => {
+  .get('/users/:user_id', ({ params }: { params: { user_id: number } }) => {
     void params;
     // TODO: Implement admin user detail query.
     logger.info('Admin get user details endpoint hit');
   }, {
     params: t.Object({
-      user_id: t.String(),
+      user_id: t.Numeric({ minimum: 1 }),
     }),
   })
-  .post('/users/:user_id/ban', ({ params }: { params: { user_id: string } }) => {
+  .post('/users/:user_id/ban', ({ params }: { params: { user_id: number } }) => {
     void params;
     // TODO: Implement user ban action.
     logger.info('Admin ban user endpoint hit');
   }, {
     params: t.Object({
-      user_id: t.String(),
+      user_id: t.Numeric({ minimum: 1 }),
     }),
   })
-  .post('/users/:user_id/unban', ({ params }: { params: { user_id: string } }) => {
+  .post('/users/:user_id/unban', ({ params }: { params: { user_id: number } }) => {
     void params;
     // TODO: Implement user unban action.
     logger.info('Admin unban user endpoint hit');
   }, {
     params: t.Object({
-      user_id: t.String(),
+      user_id: t.Numeric({ minimum: 1 }),
     }),
   })
   .get('/users/:user_id/punishments', ({ params, query }: {
-    params: { user_id: string };
+    params: { user_id: number };
     query: {
       page?: number;
       pageSize?: number;
@@ -150,7 +150,7 @@ const protectedAdminApp = new Elysia()
     logger.info('Admin get user punishments endpoint hit');
   }, {
     params: t.Object({
-      user_id: t.String(),
+      user_id: t.Numeric({ minimum: 1 }),
     }),
     query: t.Object({
       page: t.Optional(t.Number()),
@@ -158,7 +158,7 @@ const protectedAdminApp = new Elysia()
     }),
   })
   .get('/users/:user_id/items', ({ params, query }: {
-    params: { user_id: string };
+    params: { user_id: number };
     query: {
       status?: string;
       keyword?: string;
@@ -172,7 +172,7 @@ const protectedAdminApp = new Elysia()
     logger.info('Admin get user items endpoint hit');
   }, {
     params: t.Object({
-      user_id: t.String(),
+      user_id: t.Numeric({ minimum: 1 }),
     }),
     query: t.Object({
       status: t.Optional(t.String()), // TODO: Define item status schema
@@ -182,7 +182,7 @@ const protectedAdminApp = new Elysia()
     }),
   })
   .get('/users/:user_id/orders', ({ params, query }: {
-    params: { user_id: string };
+    params: { user_id: number };
     query: {
       role?: string;
       page?: number;
@@ -195,7 +195,7 @@ const protectedAdminApp = new Elysia()
     logger.info('Admin get user orders endpoint hit');
   }, {
     params: t.Object({
-      user_id: t.String(),
+      user_id: t.Numeric({ minimum: 1 }),
     }),
     query: t.Object({
       role: t.Optional(t.String()), // TODO: Define order role schema
@@ -222,17 +222,17 @@ const protectedAdminApp = new Elysia()
       pageSize: t.Optional(t.Number()),
     }),
   })
-  .get('/items/:item_id', ({ params }: { params: { item_id: string } }) => {
+  .get('/items/:item_id', ({ params }: { params: { item_id: number } }) => {
     void params;
     // TODO: Implement item detail query.
     logger.info('Admin get item details endpoint hit');
   }, {
     params: t.Object({
-      item_id: t.String(),
+      item_id: t.Numeric({ minimum: 1 }),
     }),
   })
   .post('items/:item_id/review', ({ params, body }: {
-    params: { item_id: string };
+    params: { item_id: number };
     body: {
       action: 'approve' | 'reject';
       reason?: string;
@@ -244,7 +244,7 @@ const protectedAdminApp = new Elysia()
     logger.info('Admin review item endpoint hit');
   }, {
     params: t.Object({
-      item_id: t.String(),
+      item_id: t.Numeric({ minimum: 1 }),
     }),
     body: t.Object({
       action: t.Enum({
@@ -255,7 +255,7 @@ const protectedAdminApp = new Elysia()
     }),
   })
   .post('/items/:item_id/off_shelf', ({ params, body }: {
-    params: { item_id: string };
+    params: { item_id: number };
     body: { reason?: string };
   }) => {
     void params;
@@ -264,19 +264,19 @@ const protectedAdminApp = new Elysia()
     logger.info('Admin take item off shelf endpoint hit');
   }, {
     params: t.Object({
-      item_id: t.String(),
+      item_id: t.Numeric({ minimum: 1 }),
     }),
     body: t.Object({
       reason: t.Optional(t.String()),
     }),
   })
-  .post('/items/:item_id/restore', ({ params }: { params: { item_id: string } }) => {
+  .post('/items/:item_id/restore', ({ params }: { params: { item_id: number } }) => {
     void params;
     // TODO: Implement item restore action.
     logger.info('Admin restore item endpoint hit');
   }, {
     params: t.Object({
-      item_id: t.String(),
+      item_id: t.Numeric({ minimum: 1 }),
     }),
   })
   .get('/orders', ({ query }: {
@@ -296,17 +296,17 @@ const protectedAdminApp = new Elysia()
       pageSize: t.Optional(t.Number()),
     }),
   })
-  .get('/orders/:order_id', ({ params }: { params: { order_id: string } }) => {
+  .get('/orders/:order_id', ({ params }: { params: { order_id: number } }) => {
     void params;
     // TODO: Implement order detail query.
     logger.info('Admin get order details endpoint hit');
   }, {
     params: t.Object({
-      order_id: t.String(),
+      order_id: t.Numeric({ minimum: 1 }),
     }),
   })
   .post('/orders/:order_id/close', ({ params, body }: {
-    params: { order_id: string };
+    params: { order_id: number };
     body: { reason?: string };
   }) => {
     void params;
@@ -315,7 +315,7 @@ const protectedAdminApp = new Elysia()
     logger.info('Admin close order endpoint hit');
   }, {
     params: t.Object({
-      order_id: t.String(),
+      order_id: t.Numeric({ minimum: 1 }),
     }),
     body: t.Object({
       reason: t.Optional(t.String()),

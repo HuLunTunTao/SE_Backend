@@ -83,7 +83,10 @@ export interface ItemDetailDto extends ItemListItemDto {
   seller_id: number;
   category: string;
   description: string;
-  // TODO: 按 ER 图补全图片 / 成色 / 审核记录等字段
+  images: string[];
+  condition: string;
+  reviewed_by_admin_id: number | null;
+
 }
 
 // ─── Orders ──────────────────────────────────────────────────────────
@@ -114,7 +117,8 @@ export interface OrderListItemDto {
 
 export interface OrderDetailDto extends OrderListItemDto {
   closed_reason: string | null;
-  // TODO: 按需补全流水 / 时间线
+  closed_by_admin_id: number | null;
+
 }
 
 // ─── Statistics ──────────────────────────────────────────────────────
@@ -144,9 +148,9 @@ export type OperationTargetType = 'user' | 'item' | 'order';
 export interface OperationLogDto {
   log_id: number;
   admin_id: number;
-  action: string;
+  operation: string;
   target_type: OperationTargetType;
   target_id: number;
   created_at: number;
-  // TODO: 如果需要，把 meta (JSON) 一起返回
+  
 }
