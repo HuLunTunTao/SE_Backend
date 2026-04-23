@@ -1,7 +1,9 @@
-import { t } from 'elysia';
+import { Elysia, status, t } from 'elysia';
 
 import { AUTH_JWT_CONFIG, FIRST_ADMIN } from '../config/env';
-import { AuthJwt, type AuthJwtAdapter, type AuthJwtPayload } from './auth-shared';
+import { AuthJwt, authJwtPlugin, type AuthJwtAdapter, type AuthJwtPayload } from './auth-shared';
+import { buildErrorResponse } from '../utils/api-response';
+import { logger } from '../utils/logger';
 import type { CheckInputError } from '../utils/errors';
 import type { Result } from '../utils/result';
 
@@ -141,17 +143,41 @@ export async function authorizeAdminAccess(
   };
 }
 
-export async function logoutAdmin(
-  authorization: string | undefined,
-  adapter: AuthJwtAdapter,
-): Promise<Result<AuthenticatedAdmin, AdminAuthorizationError>> {
-  const authorizedAdmin = await authorizeAdminAccess(authorization, adapter);
+/* eslint-disable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
+export const resolveAuthenticatedAdmin = async (
+  { request, authJwt }: { request: Request; authJwt: AuthJwtAdapter; },
+) => {
+  const authorizationResult = await authorizeAdminAccess(
+    request.headers.get('authorization') ?? undefined,
+    authJwt,
+  );
 
-  if (!authorizedAdmin.ok) {
-    return authorizedAdmin;
+  if (authorizationResult.ok) {
+    return { authenticatedAdmin: authorizationResult.value };
   }
 
-  revokeAdminToken(authorizedAdmin.value.jwt, authorizedAdmin.value.token.exp);
+  logger.warn({ error: authorizationResult.error }, 'Admin authorization failed');
+
+  if (authorizationResult.error === 'forbidden') {
+    return status(403, buildErrorResponse('forbidden'));
+  }
+
+  return status(401, buildErrorResponse('unauthorized'));
+};
+/* eslint-enable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
+
+/* eslint-disable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
+export function createAdminAuthPlugin() {
+  return new Elysia()
+    .use(authJwtPlugin)
+    .resolve(resolveAuthenticatedAdmin);
+}
+/* eslint-enable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
+
+export function logoutAdmin(
+  authorizedAdmin: AuthenticatedAdmin,
+): AuthenticatedAdmin {
+  revokeAdminToken(authorizedAdmin.jwt, authorizedAdmin.token.exp);
   return authorizedAdmin;
 }
 

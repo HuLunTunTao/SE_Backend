@@ -1,9 +1,11 @@
 import { Elysia } from 'elysia';
+import { openapi } from '@elysiajs/openapi';
 
 import adminApp from './modules/admin/admin-index';
 import { logger } from './utils/logger';
 
 const app = new Elysia({ prefix: '/api/v1' })
+  .use(openapi())
   .use(adminApp)
   .get('/', () => 'Hello Elysia')
   .get('/health', () => ({ status: 'ok' }))
