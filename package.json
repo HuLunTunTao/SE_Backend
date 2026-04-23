@@ -14,18 +14,22 @@
   },
   "dependencies": {
     "@elysiajs/jwt": "^1.4.1",
+    "@elysiajs/openapi": "^1.4.14",
+    "@prisma/client": "^7.8.0",
     "argon2": "^0.44.0",
     "elysia": "latest",
-    "pino": "^10.3.1"
+    "pino": "^10.3.1",
+    "prismabox": "^1.1.26"
   },
   "devDependencies": {
-    "bun-types": "latest",
-    "typescript": "^6.0.3",
-    "eslint": "^10.2.1",
     "@eslint/js": "^10.0.1",
-    "typescript-eslint": "^8.58.2",
+    "bun-types": "latest",
+    "eslint": "^10.2.1",
+    "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.8.3",
-    "eslint-config-prettier": "^10.1.8"
+    "prisma": "^7.8.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.58.2"
   },
   "module": "src/index.js"
 }

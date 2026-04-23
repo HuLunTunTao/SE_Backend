@@ -1,6 +1,7 @@
 // This admin will be valid only in first login, and will be used to create the first admin account. After that, this admin account will be deleted, and the first admin account will be used to create other admin accounts.
+// ONLY FOR FIRST LOGIN.
 const ADMIN_USERNAME = 'admin';
-const ADMIN_ACCOUNT_PASSWORD = 'admin';
+const ADMIN_ACCOUNT_PASSWORD = 'password123';
 const AUTH_JWT_SECRET = 'replace-this-secret-before-production';
 const AUTH_JWT_EXPIRES_IN = '2h';
 const AUTH_JWT_ISSUER = 'swe-admin-api';

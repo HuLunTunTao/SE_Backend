@@ -18,14 +18,16 @@ import {
   buildErrorResponse,
 } from '../../utils/api-response';
 import { logger } from '../../utils/logger';
+import { createPasswordPolicyPlugin } from '../../middleware/password-policy';
 
 const protectedAdminApp = new Elysia()
   .use(createAdminAuthPlugin())
+  .use(createPasswordPolicyPlugin())
   .get('/test', () => {
     logger.info('Admin test endpoint hit');
     return 'Admin test successful';
   })
-  .post('/logout', ({ authenticatedAdmin }: Record<string, unknown> & { authenticatedAdmin?: AuthenticatedAdmin }) => {
+  .post('/logout', ({ authenticatedAdmin }: Record<string, unknown> & { authenticatedAdmin?: AuthenticatedAdmin; }) => {
     if (authenticatedAdmin === undefined) {
       return status(401, buildErrorResponse('unauthorized'));
     }
@@ -47,17 +49,38 @@ const protectedAdminApp = new Elysia()
     // TODO: Implement admin password change flow.
     logger.info('Admin change password endpoint hit');
   }, {
+    passwordPolicy: {
+      field: 'newPassword',
+    },
     body: t.Object({
-      oldPassword: t.String(),
-      newPassword: t.String(),
+      oldPassword: t.String({ minLength: 8 }),
+      newPassword: t.String({ minLength: 8 }),
     }),
   })
-  .post('/bootstrap', ({ body }: { body: AdminLoginBody }) => {
+  .post('/bootstrap', ({ body }: { body: AdminLoginBody; }) => {
     void body;
     // TODO: Implement first-admin bootstrap flow.
     logger.info('Admin bootstrap endpoint hit');
   }, {
-    body: adminLoginBodySchema,
+    passwordPolicy: {
+      field: 'password',
+    },
+    body: t.Object({
+      username: t.String({ minLength: 1 }),
+      password: t.String({ minLength: 8 }),
+    }),
+  })
+  .post('/register', ({ body }: { body: AdminLoginBody; }) => {
+    //TODO: Implement admin registration flow.
+    logger.info('Admin register endpoint hit');
+  }, {
+    passwordPolicy: {
+      field: 'password',
+    },
+    body: t.Object({
+      username: t.String({ minLength: 1 }),
+      password: t.String({ minLength: 8 }),
+    }),
   })
   .post('/:admin_id/delete', ({ params }: { params: { admin_id: string } }) => {
     void params;

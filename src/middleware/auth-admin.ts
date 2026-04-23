@@ -9,7 +9,7 @@ import type { Result } from '../utils/result';
 
 export const adminLoginBodySchema = t.Object({
   username: t.String({ minLength: 1 }),
-  password: t.String({ minLength: 1 }),
+  password: t.String({ minLength: 8 }),
 });
 
 export const adminLoginDataSchema = t.Object({

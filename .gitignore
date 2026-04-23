@@ -45,3 +45,5 @@ bun.lock
 # AI
 .agents
 /skills-lock.json
+
+/src/generated/prisma
