@@ -12,84 +12,117 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserStatus {
+  active
+  banned
+}
+
+enum ItemCondition {
+  brand_new
+  cosmetic_damage
+  partial_function_loss
+  not_working
+  other
+}
+
+enum ItemStatus {
+  pending_review
+  on_sale
+  trading
+  sold
+  off_shelf
+  rejected
+}
+
+enum OrderStatus {
+  pending
+  trading
+  completed
+  closed
+}
+
 model Admin {
-  id Int @id @default(autoincrement())
-  username String @unique
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
   passwordHash String
-  lastLoginAt DateTime?
-  createdAt DateTime @default(now())
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   reviewedItems Item[]
-  closedOrders Order[]
-  punishments Punishment[]
+  closedOrders  Order[]
+  punishments   Punishment[]
+  operationLogs AdminOperationLog[]
 }
 
 model AdminOperationLog {
-  id Int @id @default(autoincrement())
-  adminId Int
-  admin Admin @relation(fields: [adminId], references: [id])
-  operation String
+  id         Int      @id @default(autoincrement())
+  adminId    Int
+  admin      Admin    @relation(fields: [adminId], references: [id])
+  operation  String
   targetType String // "Item" / "Order" / "User" / ...
-  targetId Int
-  createdAt DateTime @default(now())
+  targetId   Int
+  createdAt  DateTime @default(now())
 }
 
 model User {
-  id Int @id @default(autoincrement())
-  openId String @unique
-  nickname String
-  avatar String?
-  contact String?
-  status String  @default("active") // active / banned
-  bannedReason String?
-  bannedUntil DateTime?
-  lastLoginAt DateTime?
-  createdAt DateTime @default(now())
-  punishments Punishment[]
-  items Item[]
-  boughtOrders Order[] @relation("OrderBuyer")
-  soldOrders Order[] @relation("OrderSeller")
+  id           Int          @id @default(autoincrement())
+  openId       String       @unique
+  nickname     String
+  avatar       String?
+  contact      String?
+  status       UserStatus   @default(active)
+  bannedReason String? // NOTE: when it is unbanned, this field should be cleared
+  bannedUntil  DateTime?
+  lastLoginAt  DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  punishments  Punishment[]
+  items        Item[]
+  boughtOrders Order[]      @relation("OrderBuyer")
+  soldOrders   Order[]      @relation("OrderSeller")
 }
 
 model Punishment {
-  id Int @id @default(autoincrement())
-  userId Int
-  user User @relation(fields: [userId], references: [id])
-  reason String
-  adminId Int @relation(fields: [adminId], references: [id])
-  duration Int // 以天为单位，-1 表示永久
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  reason    String
+  adminId   Int
+  admin     Admin    @relation(fields: [adminId], references: [id])
+  duration  Int // 以天为单位，-1 表示永久
   createdAt DateTime @default(now())
 }
 
 model Item {
-  id Int @id @default(autoincrement())
-  sellerId Int
-  seller User @relation(fields: [sellerId], references: [id])
-  name String
-  category String
-  condition String // 全新/9 成新/...
-  price Decimal
-  description String
-  images String[] // 图片 URL 列表
+  id                Int           @id @default(autoincrement())
+  sellerId          Int
+  seller            User          @relation(fields: [sellerId], references: [id])
+  name              String
+  category          String
+  condition         ItemCondition
+  price             Decimal       @db.Decimal(10, 2)
+  description       String
+  images            String[] // 图片 URL 列表
   reviewedByAdminId Int?
-  reviewedByAdmin Admin? @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
-  status String  @default("pending_review") // pending_review / on_sale / trading / sold / off_shelf / rejected
-  createdAt DateTime @default(now())
-
-  orders Order[]
+  reviewedByAdmin   Admin?        @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+  status            ItemStatus    @default(pending_review)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  orders            Order[]
 }
 
 model Order {
-  id Int @id @default(autoincrement())
-  buyerId Int
-  buyer User @relation("OrderBuyer", fields: [buyerId], references: [id])
-  sellerId Int
-  seller User @relation("OrderSeller", fields: [sellerId], references: [id])
-  itemId Int
-  item Item @relation(fields: [itemId], references: [id])
-  status String  @default("pending") // pending / trading / completed / closed
+  id              Int         @id @default(autoincrement())
+  buyerId         Int
+  buyer           User        @relation("OrderBuyer", fields: [buyerId], references: [id])
+  sellerId        Int
+  seller          User        @relation("OrderSeller", fields: [sellerId], references: [id])
+  itemId          Int
+  item            Item        @relation(fields: [itemId], references: [id])
+  status          OrderStatus @default(pending)
   closedByAdminId Int?
-  closedByAdmin Admin? @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  closedByAdmin   Admin?      @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 }

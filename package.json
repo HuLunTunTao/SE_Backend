@@ -10,14 +10,18 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "check": "bun run typecheck && bun run lint && bun run format:check"
+    "check": "bun run typecheck && bun run lint && bun run format:check",
+    "debug-database": "bun run ./src/database/db-debug.ts"
   },
   "dependencies": {
     "@elysiajs/jwt": "^1.4.1",
     "@elysiajs/openapi": "^1.4.14",
+    "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
+    "@types/pg": "^8.20.0",
     "argon2": "^0.44.0",
     "elysia": "latest",
+    "pg": "^8.20.0",
     "pino": "^10.3.1",
     "prismabox": "^1.1.26"
   },
