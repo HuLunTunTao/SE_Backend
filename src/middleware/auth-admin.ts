@@ -1,11 +1,14 @@
 import { Elysia, status, t } from 'elysia';
 
 import { AUTH_JWT_CONFIG, FIRST_ADMIN } from '../config/env';
+import { prisma } from '../database/db-client';
+import type { AdminId } from '../utils/ids';
 import { AuthJwt, authJwtPlugin, type AuthJwtAdapter, type AuthJwtPayload } from './auth-shared';
 import { buildErrorResponse } from '../utils/api-response';
 import { logger } from '../utils/logger';
 import type { CheckInputError } from '../utils/errors';
 import type { Result } from '../utils/result';
+import { verifyAdminCredentials } from '../modules/admin/services/admin-account.service';
 
 export const adminLoginBodySchema = t.Object({
   username: t.String({ minLength: 1 }),
@@ -28,35 +31,29 @@ export type AdminLoginBody = typeof adminLoginBodySchema.static;
 export type AdminLoginData = typeof adminLoginDataSchema.static;
 export type AdminProfileData = typeof adminProfileDataSchema.static;
 
-export type AdminLoginError = CheckInputError | 'invalid_credentials';
+export type AdminLoginError = CheckInputError | 'invalid_credentials' | 'internal_error';
 export type AdminAuthorizationError = 'unauthorized' | 'forbidden';
 
 export interface AdminAccount {
-  adminId: number;
+  adminId: AdminId;
   username: string;
-  password: string;
-  createdAt: number;
-  lastLoginAt: number | null;
 }
 
 export interface AuthenticatedAdmin {
-  adminId: number;
+  adminId: AdminId;
   username: string;
   jwt: string;
   token: AuthJwtPayload;
 }
 
 const bootstrapAdminAccount: AdminAccount = {
-  adminId: 1,
+  adminId: 1 as AdminId,
   username: FIRST_ADMIN.username,
-  password: FIRST_ADMIN.password,
-  createdAt: getCurrentUnixTimestamp(),
-  lastLoginAt: null,
 };
 const revokedAdminTokens = new Map<string, number | null>();
 
 function matchesBootstrapAdminCredentials(username: string, password: string): boolean {
-  return username === bootstrapAdminAccount.username && password === bootstrapAdminAccount.password;
+  return username === FIRST_ADMIN.username && password === FIRST_ADMIN.password;
 }
 
 export async function loginAdminAndIssueToken(
@@ -70,11 +67,22 @@ export async function loginAdminAndIssueToken(
     return credentialInputCheck;
   }
 
-  if (!matchesBootstrapAdminCredentials(username, password)) {
+  const databaseCredentialResult = await verifyAdminCredentials(username, password);
+
+  if (databaseCredentialResult.ok) {
+    return issueAdminAccessToken(adapter, {
+      adminId: databaseCredentialResult.value.id,
+      username: databaseCredentialResult.value.username,
+    });
+  }
+
+  if (!await canUseBootstrapAdminCredentials()) {
     return { ok: false, error: 'invalid_credentials' };
   }
 
-  bootstrapAdminAccount.lastLoginAt = getCurrentUnixTimestamp();
+  if (!matchesBootstrapAdminCredentials(username, password)) {
+    return { ok: false, error: 'invalid_credentials' };
+  }
 
   return issueAdminAccessToken(adapter, bootstrapAdminAccount);
 }
@@ -124,19 +132,38 @@ export async function authorizeAdminAccess(
 
   const subjectResult = AuthJwt.subjectAsNumber(verifyResult.value);
 
-  if (!subjectResult.ok || subjectResult.value !== bootstrapAdminAccount.adminId) {
+  if (!subjectResult.ok) {
     return { ok: false, error: 'unauthorized' };
   }
 
-  if (verifyResult.value.username !== bootstrapAdminAccount.username) {
+  const adminId = subjectResult.value as AdminId;
+
+  if (await isBootstrapAdminToken(adminId, verifyResult.value.username)) {
+    return {
+      ok: true,
+      value: {
+        adminId,
+        username: verifyResult.value.username,
+        jwt: tokenResult.value,
+        token: verifyResult.value,
+      },
+    };
+  }
+
+  const admin = await prisma.admin.findUnique({
+    where: { id: adminId },
+    select: { id: true, username: true },
+  });
+
+  if (admin?.username !== verifyResult.value.username) {
     return { ok: false, error: 'unauthorized' };
   }
 
   return {
     ok: true,
     value: {
-      adminId: bootstrapAdminAccount.adminId,
-      username: bootstrapAdminAccount.username,
+      adminId: admin.id as AdminId,
+      username: admin.username,
       jwt: tokenResult.value,
       token: verifyResult.value,
     },
@@ -170,7 +197,7 @@ export const resolveAuthenticatedAdmin = async (
 export function createAdminAuthPlugin() {
   return new Elysia()
     .use(authJwtPlugin)
-    .resolve(resolveAuthenticatedAdmin);
+    .resolve({ as: 'scoped' }, resolveAuthenticatedAdmin);
 }
 /* eslint-enable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
 
@@ -179,15 +206,6 @@ export function logoutAdmin(
 ): AuthenticatedAdmin {
   revokeAdminToken(authorizedAdmin.jwt, authorizedAdmin.token.exp);
   return authorizedAdmin;
-}
-
-export function getAdminProfile(): AdminProfileData {
-  return {
-    admin_id: bootstrapAdminAccount.adminId,
-    username: bootstrapAdminAccount.username,
-    created_at: bootstrapAdminAccount.createdAt,
-    last_login_at: bootstrapAdminAccount.lastLoginAt,
-  };
 }
 
 export function getAdminJwtExpiresInSeconds(): number {
@@ -216,6 +234,16 @@ function checkCredentialInput(username: string, password: string): Result<true, 
   }
 
   return { ok: true, value: true };
+}
+
+async function canUseBootstrapAdminCredentials(): Promise<boolean> {
+  return await prisma.admin.count() === 0;
+}
+
+async function isBootstrapAdminToken(adminId: AdminId, username: string): Promise<boolean> {
+  return adminId === bootstrapAdminAccount.adminId
+    && username === bootstrapAdminAccount.username
+    && await canUseBootstrapAdminCredentials();
 }
 
 function revokeAdminToken(token: string, expiresAt: number | undefined): void {

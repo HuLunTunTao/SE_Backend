@@ -5,7 +5,6 @@ import {
   type AuthenticatedAdmin,
   type AdminLoginBody,
   createAdminLoginPayload,
-  getAdminProfile,
   adminLoginBodySchema,
   loginAdminAndIssueToken,
   logoutAdmin,
@@ -19,6 +18,7 @@ import {
 } from '../../utils/api-response';
 import { logger } from '../../utils/logger';
 import { createPasswordPolicyPlugin } from '../../middleware/password-policy';
+import { bootstrapFirstAdmin, findAdminProfileById } from './services/admin-account.service';
 
 const protectedAdminApp = new Elysia()
   .use(createAdminAuthPlugin())
@@ -36,8 +36,18 @@ const protectedAdminApp = new Elysia()
     logger.info({ username: logoutResult.username }, 'Admin logout successful');
     return buildEmptyApiResponse();
   })
-  .get('/profile', () => {
-    return buildApiResponse(getAdminProfile());
+  .get('/profile', async ({ authenticatedAdmin }: Record<string, unknown> & { authenticatedAdmin?: AuthenticatedAdmin; }) => {
+    if (authenticatedAdmin === undefined) {
+      return status(401, buildErrorResponse('unauthorized'));
+    }
+
+    const profileResult = await findAdminProfileById(authenticatedAdmin.adminId);
+
+    if (profileResult.ok) {
+      return buildApiResponse(profileResult.value);
+    }
+
+    return status(404, buildErrorResponse('not_found'));
   })
   .post('/change_password', ({ body }: {
     body: {
@@ -57,10 +67,19 @@ const protectedAdminApp = new Elysia()
       newPassword: t.String({ minLength: 8 }),
     }),
   })
-  .post('/bootstrap', ({ body }: { body: AdminLoginBody; }) => {
-    void body;
-    // TODO: Implement first-admin bootstrap flow.
-    logger.info('Admin bootstrap endpoint hit');
+  .post('/bootstrap', async ({ body }: { body: AdminLoginBody; }) => {
+    const bootstrapResult = await bootstrapFirstAdmin(body.username, body.password);
+
+    if (bootstrapResult.ok) {
+      logger.info({ username: body.username }, 'First admin account bootstrapped');
+      return buildApiResponse(bootstrapResult.value);
+    }
+
+    if (bootstrapResult.error === 'conflict') {
+      return status(409, buildErrorResponse('conflict'));
+    }
+
+    return status(500, buildErrorResponse('internal_error'));
   }, {
     passwordPolicy: {
       field: 'password',
@@ -71,6 +90,7 @@ const protectedAdminApp = new Elysia()
     }),
   })
   .post('/register', ({ body }: { body: AdminLoginBody; }) => {
+    void body;
     //TODO: Implement admin registration flow.
     logger.info('Admin register endpoint hit');
   }, {
