@@ -41,6 +41,6 @@
     /* Completeness */
     "skipLibCheck": true
   },
-  "include": ["src/**/*", "eslint.config.js"],
+  "include": ["src/**/*", "eslint.config.js", "prisma.config.ts"],
   "exclude": ["node_modules", "dist", "build"]
 }

@@ -14,7 +14,7 @@ function hasStringField(value: unknown, field: string): value is Record<string, 
   return typeof (value as Record<string, unknown>)[field] === 'string';
 }
 
-function satisfiesPasswordPolicy(password: string): boolean {
+export function satisfiesPasswordPolicy(password: string): boolean {
   return /[A-Za-z]/u.test(password) && /\d/u.test(password);
 }
 

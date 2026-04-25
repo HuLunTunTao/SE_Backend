@@ -1,4 +1,4 @@
-import { t, type TSchema } from 'elysia';
+import { status, t, type ElysiaCustomStatusResponse, type TSchema } from 'elysia';
 
 import {
   apiErrorDefinitions,
@@ -43,6 +43,13 @@ export type ErrorResponse<
   code: TCode;
   message: TMessage;
 };
+
+export type CommonServiceError = 'not_found' | 'conflict' | 'internal_error';
+
+export type CommonServiceErrorResponse =
+  | ElysiaCustomStatusResponse<404, ErrorResponse<404, 'not_found'>>
+  | ElysiaCustomStatusResponse<409, ErrorResponse<409, 'conflict'>>
+  | ElysiaCustomStatusResponse<500, ErrorResponse<500, 'internal_error'>>;
 
 export const apiErrorCodeSchema = t.Union([
   t.Literal(400),
@@ -145,24 +152,30 @@ export function buildErrorResponse(message: 'forbidden'): ErrorResponse<403, 'fo
 export function buildErrorResponse(message: 'not_found'): ErrorResponse<404, 'not_found'>;
 export function buildErrorResponse(message: 'conflict'): ErrorResponse<409, 'conflict'>;
 export function buildErrorResponse(message: 'internal_error'): ErrorResponse<500, 'internal_error'>;
-export function buildErrorResponse(
-  definition: { code: 400; message: 'invalid_params' },
-): ErrorResponse<400, 'invalid_params'>;
-export function buildErrorResponse(
-  definition: { code: 401; message: 'unauthorized' },
-): ErrorResponse<401, 'unauthorized'>;
-export function buildErrorResponse(
-  definition: { code: 403; message: 'forbidden' },
-): ErrorResponse<403, 'forbidden'>;
-export function buildErrorResponse(
-  definition: { code: 404; message: 'not_found' },
-): ErrorResponse<404, 'not_found'>;
-export function buildErrorResponse(
-  definition: { code: 409; message: 'conflict' },
-): ErrorResponse<409, 'conflict'>;
-export function buildErrorResponse(
-  definition: { code: 500; message: 'internal_error' },
-): ErrorResponse<500, 'internal_error'>;
+export function buildErrorResponse(definition: {
+  code: 400;
+  message: 'invalid_params';
+}): ErrorResponse<400, 'invalid_params'>;
+export function buildErrorResponse(definition: {
+  code: 401;
+  message: 'unauthorized';
+}): ErrorResponse<401, 'unauthorized'>;
+export function buildErrorResponse(definition: {
+  code: 403;
+  message: 'forbidden';
+}): ErrorResponse<403, 'forbidden'>;
+export function buildErrorResponse(definition: {
+  code: 404;
+  message: 'not_found';
+}): ErrorResponse<404, 'not_found'>;
+export function buildErrorResponse(definition: {
+  code: 409;
+  message: 'conflict';
+}): ErrorResponse<409, 'conflict'>;
+export function buildErrorResponse(definition: {
+  code: 500;
+  message: 'internal_error';
+}): ErrorResponse<500, 'internal_error'>;
 export function buildErrorResponse(
   codeOrMessage: ApiErrorCode | ApiErrorMessage | ApiErrorDefinition,
 ): ErrorResponse {
@@ -171,11 +184,25 @@ export function buildErrorResponse(
   }
 
   if (typeof codeOrMessage === 'number') {
-    return buildEmptyApiResponse(getErrorMessageByCode(codeOrMessage), codeOrMessage) as ErrorResponse;
+    return buildEmptyApiResponse(
+      getErrorMessageByCode(codeOrMessage),
+      codeOrMessage,
+    ) as ErrorResponse;
   }
 
   const definition = apiErrorDefinitions[codeOrMessage];
   return buildEmptyApiResponse(definition.message, definition.code) as ErrorResponse;
+}
+
+export function buildServiceErrorResponse(error: CommonServiceError): CommonServiceErrorResponse {
+  switch (error) {
+    case 'not_found':
+      return status(404, buildErrorResponse('not_found'));
+    case 'conflict':
+      return status(409, buildErrorResponse('conflict'));
+    case 'internal_error':
+      return status(500, buildErrorResponse('internal_error'));
+  }
 }
 
 export function buildPaginatedResponse<TItem>(

@@ -22,15 +22,16 @@ export type OperationAction =
   | 'item_restore'
   | 'order_close'
   | 'admin_register'
-  | 'admin_delete';
+  | 'admin_delete'
+  | 'admin_password_change';
 
 export interface WriteLogParams {
   adminId: AdminId;
   action: OperationAction;
   targetType: OperationTargetType;
   targetId: number;
-  /** 额外上下文。当前 AdminOperationLog 表没有 meta 列，只用于失败日志。 */
-  meta?: Record<string, unknown>;
+  /** 额外审计上下文，会持久化到 AdminOperationLog.meta。 */
+  meta?: Prisma.InputJsonValue;
 }
 
 /**
@@ -47,6 +48,7 @@ export async function writeLog(params: WriteLogParams): Promise<void> {
         operation: params.action,
         targetType: params.targetType,
         targetId: params.targetId,
+        ...(params.meta === undefined ? {} : { meta: params.meta }),
       },
     });
   } catch (err) {
@@ -92,6 +94,7 @@ export async function listOperationLogs(
         operation: true,
         targetType: true,
         targetId: true,
+        meta: true,
         createdAt: true,
       },
     }),
@@ -106,6 +109,7 @@ export async function listOperationLogs(
         operation: log.operation,
         target_type: log.targetType as OperationTargetType,
         target_id: log.targetId,
+        meta: log.meta,
         created_at: Math.floor(log.createdAt.getTime() / 1000),
       })),
       pagination: buildPagination(page, total),

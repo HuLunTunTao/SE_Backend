@@ -62,6 +62,7 @@ model AdminOperationLog {
   operation  String
   targetType String // "Item" / "Order" / "User" / ...
   targetId   Int
+  meta       Json?
   createdAt  DateTime @default(now())
 }
 
@@ -121,6 +122,7 @@ model Order {
   itemId          Int
   item            Item        @relation(fields: [itemId], references: [id])
   status          OrderStatus @default(pending)
+  closedReason    String?
   closedByAdminId Int?
   closedByAdmin   Admin?      @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
   createdAt       DateTime    @default(now())

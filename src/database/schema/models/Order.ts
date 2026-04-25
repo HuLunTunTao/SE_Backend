@@ -48,6 +48,7 @@ export type OrderMinAggregateOutputType = {
   sellerId: number | null
   itemId: number | null
   status: $Enums.OrderStatus | null
+  closedReason: string | null
   closedByAdminId: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -59,6 +60,7 @@ export type OrderMaxAggregateOutputType = {
   sellerId: number | null
   itemId: number | null
   status: $Enums.OrderStatus | null
+  closedReason: string | null
   closedByAdminId: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -70,6 +72,7 @@ export type OrderCountAggregateOutputType = {
   sellerId: number
   itemId: number
   status: number
+  closedReason: number
   closedByAdminId: number
   createdAt: number
   updatedAt: number
@@ -99,6 +102,7 @@ export type OrderMinAggregateInputType = {
   sellerId?: true
   itemId?: true
   status?: true
+  closedReason?: true
   closedByAdminId?: true
   createdAt?: true
   updatedAt?: true
@@ -110,6 +114,7 @@ export type OrderMaxAggregateInputType = {
   sellerId?: true
   itemId?: true
   status?: true
+  closedReason?: true
   closedByAdminId?: true
   createdAt?: true
   updatedAt?: true
@@ -121,6 +126,7 @@ export type OrderCountAggregateInputType = {
   sellerId?: true
   itemId?: true
   status?: true
+  closedReason?: true
   closedByAdminId?: true
   createdAt?: true
   updatedAt?: true
@@ -219,6 +225,7 @@ export type OrderGroupByOutputType = {
   sellerId: number
   itemId: number
   status: $Enums.OrderStatus
+  closedReason: string | null
   closedByAdminId: number | null
   createdAt: Date
   updatedAt: Date
@@ -253,6 +260,7 @@ export type OrderWhereInput = {
   sellerId?: Prisma.IntFilter<"Order"> | number
   itemId?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
+  closedReason?: Prisma.StringNullableFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -268,6 +276,7 @@ export type OrderOrderByWithRelationInput = {
   sellerId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  closedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -286,6 +295,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   sellerId?: Prisma.IntFilter<"Order"> | number
   itemId?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
+  closedReason?: Prisma.StringNullableFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -301,6 +311,7 @@ export type OrderOrderByWithAggregationInput = {
   sellerId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  closedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -320,6 +331,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   sellerId?: Prisma.IntWithAggregatesFilter<"Order"> | number
   itemId?: Prisma.IntWithAggregatesFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusWithAggregatesFilter<"Order"> | $Enums.OrderStatus
+  closedReason?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
@@ -327,6 +339,7 @@ export type OrderScalarWhereWithAggregatesInput = {
 
 export type OrderCreateInput = {
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
@@ -341,6 +354,7 @@ export type OrderUncheckedCreateInput = {
   sellerId: number
   itemId: number
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -348,6 +362,7 @@ export type OrderUncheckedCreateInput = {
 
 export type OrderUpdateInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
@@ -362,6 +377,7 @@ export type OrderUncheckedUpdateInput = {
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -373,6 +389,7 @@ export type OrderCreateManyInput = {
   sellerId: number
   itemId: number
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -380,6 +397,7 @@ export type OrderCreateManyInput = {
 
 export type OrderUpdateManyMutationInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -390,6 +408,7 @@ export type OrderUncheckedUpdateManyInput = {
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -411,6 +430,7 @@ export type OrderCountOrderByAggregateInput = {
   sellerId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  closedReason?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -430,6 +450,7 @@ export type OrderMaxOrderByAggregateInput = {
   sellerId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  closedReason?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -441,6 +462,7 @@ export type OrderMinOrderByAggregateInput = {
   sellerId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  closedReason?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -628,6 +650,7 @@ export type EnumOrderStatusFieldUpdateOperationsInput = {
 
 export type OrderCreateWithoutClosedByAdminInput = {
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
@@ -641,6 +664,7 @@ export type OrderUncheckedCreateWithoutClosedByAdminInput = {
   sellerId: number
   itemId: number
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -680,6 +704,7 @@ export type OrderScalarWhereInput = {
   sellerId?: Prisma.IntFilter<"Order"> | number
   itemId?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
+  closedReason?: Prisma.StringNullableFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -687,6 +712,7 @@ export type OrderScalarWhereInput = {
 
 export type OrderCreateWithoutBuyerInput = {
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutSoldOrdersInput
@@ -699,6 +725,7 @@ export type OrderUncheckedCreateWithoutBuyerInput = {
   sellerId: number
   itemId: number
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -716,6 +743,7 @@ export type OrderCreateManyBuyerInputEnvelope = {
 
 export type OrderCreateWithoutSellerInput = {
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
@@ -728,6 +756,7 @@ export type OrderUncheckedCreateWithoutSellerInput = {
   buyerId: number
   itemId: number
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -777,6 +806,7 @@ export type OrderUpdateManyWithWhereWithoutSellerInput = {
 
 export type OrderCreateWithoutItemInput = {
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
@@ -789,6 +819,7 @@ export type OrderUncheckedCreateWithoutItemInput = {
   buyerId: number
   sellerId: number
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -826,12 +857,14 @@ export type OrderCreateManyClosedByAdminInput = {
   sellerId: number
   itemId: number
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type OrderUpdateWithoutClosedByAdminInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
@@ -845,6 +878,7 @@ export type OrderUncheckedUpdateWithoutClosedByAdminInput = {
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -855,6 +889,7 @@ export type OrderUncheckedUpdateManyWithoutClosedByAdminInput = {
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -864,6 +899,7 @@ export type OrderCreateManyBuyerInput = {
   sellerId: number
   itemId: number
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -874,6 +910,7 @@ export type OrderCreateManySellerInput = {
   buyerId: number
   itemId: number
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -881,6 +918,7 @@ export type OrderCreateManySellerInput = {
 
 export type OrderUpdateWithoutBuyerInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutSoldOrdersNestedInput
@@ -893,6 +931,7 @@ export type OrderUncheckedUpdateWithoutBuyerInput = {
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -903,6 +942,7 @@ export type OrderUncheckedUpdateManyWithoutBuyerInput = {
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -910,6 +950,7 @@ export type OrderUncheckedUpdateManyWithoutBuyerInput = {
 
 export type OrderUpdateWithoutSellerInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
@@ -922,6 +963,7 @@ export type OrderUncheckedUpdateWithoutSellerInput = {
   buyerId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -932,6 +974,7 @@ export type OrderUncheckedUpdateManyWithoutSellerInput = {
   buyerId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -942,6 +985,7 @@ export type OrderCreateManyItemInput = {
   buyerId: number
   sellerId: number
   status?: $Enums.OrderStatus
+  closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -949,6 +993,7 @@ export type OrderCreateManyItemInput = {
 
 export type OrderUpdateWithoutItemInput = {
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
@@ -961,6 +1006,7 @@ export type OrderUncheckedUpdateWithoutItemInput = {
   buyerId?: Prisma.IntFieldUpdateOperationsInput | number
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -971,6 +1017,7 @@ export type OrderUncheckedUpdateManyWithoutItemInput = {
   buyerId?: Prisma.IntFieldUpdateOperationsInput | number
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -984,6 +1031,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sellerId?: boolean
   itemId?: boolean
   status?: boolean
+  closedReason?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -999,6 +1047,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   sellerId?: boolean
   itemId?: boolean
   status?: boolean
+  closedReason?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1014,6 +1063,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   sellerId?: boolean
   itemId?: boolean
   status?: boolean
+  closedReason?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1029,12 +1079,13 @@ export type OrderSelectScalar = {
   sellerId?: boolean
   itemId?: boolean
   status?: boolean
+  closedReason?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "buyerId" | "sellerId" | "itemId" | "status" | "closedByAdminId" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "buyerId" | "sellerId" | "itemId" | "status" | "closedReason" | "closedByAdminId" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   buyer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1068,6 +1119,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     sellerId: number
     itemId: number
     status: $Enums.OrderStatus
+    closedReason: string | null
     closedByAdminId: number | null
     createdAt: Date
     updatedAt: Date
@@ -1503,6 +1555,7 @@ export interface OrderFieldRefs {
   readonly sellerId: Prisma.FieldRef<"Order", 'Int'>
   readonly itemId: Prisma.FieldRef<"Order", 'Int'>
   readonly status: Prisma.FieldRef<"Order", 'OrderStatus'>
+  readonly closedReason: Prisma.FieldRef<"Order", 'String'>
   readonly closedByAdminId: Prisma.FieldRef<"Order", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>

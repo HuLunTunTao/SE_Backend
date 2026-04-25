@@ -145,7 +145,10 @@ export async function reviewItem(
     action: 'item_review',
     targetType: 'item',
     targetId: itemId,
-    meta: { action: input.action, reason: input.reason },
+    meta: {
+      action: input.action,
+      ...(input.reason === undefined ? {} : { reason: input.reason }),
+    },
   });
 
   return { ok: true, value: undefined };
@@ -182,7 +185,7 @@ export async function offShelfItem(
     action: 'item_off_shelf',
     targetType: 'item',
     targetId: itemId,
-    meta: { reason: input.reason },
+    ...(input.reason === undefined ? {} : { meta: { reason: input.reason } }),
   });
 
   return { ok: true, value: undefined };

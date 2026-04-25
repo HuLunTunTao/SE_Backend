@@ -62,6 +62,7 @@ export type AdminOperationLogCountAggregateOutputType = {
   operation: number
   targetType: number
   targetId: number
+  meta: number
   createdAt: number
   _all: number
 }
@@ -103,6 +104,7 @@ export type AdminOperationLogCountAggregateInputType = {
   operation?: true
   targetType?: true
   targetId?: true
+  meta?: true
   createdAt?: true
   _all?: true
 }
@@ -199,6 +201,7 @@ export type AdminOperationLogGroupByOutputType = {
   operation: string
   targetType: string
   targetId: number
+  meta: runtime.JsonValue | null
   createdAt: Date
   _count: AdminOperationLogCountAggregateOutputType | null
   _avg: AdminOperationLogAvgAggregateOutputType | null
@@ -231,6 +234,7 @@ export type AdminOperationLogWhereInput = {
   operation?: Prisma.StringFilter<"AdminOperationLog"> | string
   targetType?: Prisma.StringFilter<"AdminOperationLog"> | string
   targetId?: Prisma.IntFilter<"AdminOperationLog"> | number
+  meta?: Prisma.JsonNullableFilter<"AdminOperationLog">
   createdAt?: Prisma.DateTimeFilter<"AdminOperationLog"> | Date | string
   admin?: Prisma.XOR<Prisma.AdminScalarRelationFilter, Prisma.AdminWhereInput>
 }
@@ -241,6 +245,7 @@ export type AdminOperationLogOrderByWithRelationInput = {
   operation?: Prisma.SortOrder
   targetType?: Prisma.SortOrder
   targetId?: Prisma.SortOrder
+  meta?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   admin?: Prisma.AdminOrderByWithRelationInput
 }
@@ -254,6 +259,7 @@ export type AdminOperationLogWhereUniqueInput = Prisma.AtLeast<{
   operation?: Prisma.StringFilter<"AdminOperationLog"> | string
   targetType?: Prisma.StringFilter<"AdminOperationLog"> | string
   targetId?: Prisma.IntFilter<"AdminOperationLog"> | number
+  meta?: Prisma.JsonNullableFilter<"AdminOperationLog">
   createdAt?: Prisma.DateTimeFilter<"AdminOperationLog"> | Date | string
   admin?: Prisma.XOR<Prisma.AdminScalarRelationFilter, Prisma.AdminWhereInput>
 }, "id">
@@ -264,6 +270,7 @@ export type AdminOperationLogOrderByWithAggregationInput = {
   operation?: Prisma.SortOrder
   targetType?: Prisma.SortOrder
   targetId?: Prisma.SortOrder
+  meta?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AdminOperationLogCountOrderByAggregateInput
   _avg?: Prisma.AdminOperationLogAvgOrderByAggregateInput
@@ -281,6 +288,7 @@ export type AdminOperationLogScalarWhereWithAggregatesInput = {
   operation?: Prisma.StringWithAggregatesFilter<"AdminOperationLog"> | string
   targetType?: Prisma.StringWithAggregatesFilter<"AdminOperationLog"> | string
   targetId?: Prisma.IntWithAggregatesFilter<"AdminOperationLog"> | number
+  meta?: Prisma.JsonNullableWithAggregatesFilter<"AdminOperationLog">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AdminOperationLog"> | Date | string
 }
 
@@ -288,6 +296,7 @@ export type AdminOperationLogCreateInput = {
   operation: string
   targetType: string
   targetId: number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   admin: Prisma.AdminCreateNestedOneWithoutOperationLogsInput
 }
@@ -298,6 +307,7 @@ export type AdminOperationLogUncheckedCreateInput = {
   operation: string
   targetType: string
   targetId: number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -305,6 +315,7 @@ export type AdminOperationLogUpdateInput = {
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.StringFieldUpdateOperationsInput | string
   targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   admin?: Prisma.AdminUpdateOneRequiredWithoutOperationLogsNestedInput
 }
@@ -315,6 +326,7 @@ export type AdminOperationLogUncheckedUpdateInput = {
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.StringFieldUpdateOperationsInput | string
   targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -324,6 +336,7 @@ export type AdminOperationLogCreateManyInput = {
   operation: string
   targetType: string
   targetId: number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -331,6 +344,7 @@ export type AdminOperationLogUpdateManyMutationInput = {
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.StringFieldUpdateOperationsInput | string
   targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -340,6 +354,7 @@ export type AdminOperationLogUncheckedUpdateManyInput = {
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.StringFieldUpdateOperationsInput | string
   targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -359,6 +374,7 @@ export type AdminOperationLogCountOrderByAggregateInput = {
   operation?: Prisma.SortOrder
   targetType?: Prisma.SortOrder
   targetId?: Prisma.SortOrder
+  meta?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -438,6 +454,7 @@ export type AdminOperationLogCreateWithoutAdminInput = {
   operation: string
   targetType: string
   targetId: number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -446,6 +463,7 @@ export type AdminOperationLogUncheckedCreateWithoutAdminInput = {
   operation: string
   targetType: string
   targetId: number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -484,6 +502,7 @@ export type AdminOperationLogScalarWhereInput = {
   operation?: Prisma.StringFilter<"AdminOperationLog"> | string
   targetType?: Prisma.StringFilter<"AdminOperationLog"> | string
   targetId?: Prisma.IntFilter<"AdminOperationLog"> | number
+  meta?: Prisma.JsonNullableFilter<"AdminOperationLog">
   createdAt?: Prisma.DateTimeFilter<"AdminOperationLog"> | Date | string
 }
 
@@ -492,6 +511,7 @@ export type AdminOperationLogCreateManyAdminInput = {
   operation: string
   targetType: string
   targetId: number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -499,6 +519,7 @@ export type AdminOperationLogUpdateWithoutAdminInput = {
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.StringFieldUpdateOperationsInput | string
   targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -507,6 +528,7 @@ export type AdminOperationLogUncheckedUpdateWithoutAdminInput = {
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.StringFieldUpdateOperationsInput | string
   targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -515,6 +537,7 @@ export type AdminOperationLogUncheckedUpdateManyWithoutAdminInput = {
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.StringFieldUpdateOperationsInput | string
   targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  meta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -526,6 +549,7 @@ export type AdminOperationLogSelect<ExtArgs extends runtime.Types.Extensions.Int
   operation?: boolean
   targetType?: boolean
   targetId?: boolean
+  meta?: boolean
   createdAt?: boolean
   admin?: boolean | Prisma.AdminDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminOperationLog"]>
@@ -536,6 +560,7 @@ export type AdminOperationLogSelectCreateManyAndReturn<ExtArgs extends runtime.T
   operation?: boolean
   targetType?: boolean
   targetId?: boolean
+  meta?: boolean
   createdAt?: boolean
   admin?: boolean | Prisma.AdminDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminOperationLog"]>
@@ -546,6 +571,7 @@ export type AdminOperationLogSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   operation?: boolean
   targetType?: boolean
   targetId?: boolean
+  meta?: boolean
   createdAt?: boolean
   admin?: boolean | Prisma.AdminDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminOperationLog"]>
@@ -556,10 +582,11 @@ export type AdminOperationLogSelectScalar = {
   operation?: boolean
   targetType?: boolean
   targetId?: boolean
+  meta?: boolean
   createdAt?: boolean
 }
 
-export type AdminOperationLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "adminId" | "operation" | "targetType" | "targetId" | "createdAt", ExtArgs["result"]["adminOperationLog"]>
+export type AdminOperationLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "adminId" | "operation" | "targetType" | "targetId" | "meta" | "createdAt", ExtArgs["result"]["adminOperationLog"]>
 export type AdminOperationLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   admin?: boolean | Prisma.AdminDefaultArgs<ExtArgs>
 }
@@ -581,6 +608,7 @@ export type $AdminOperationLogPayload<ExtArgs extends runtime.Types.Extensions.I
     operation: string
     targetType: string
     targetId: number
+    meta: runtime.JsonValue | null
     createdAt: Date
   }, ExtArgs["result"]["adminOperationLog"]>
   composites: {}
@@ -1011,6 +1039,7 @@ export interface AdminOperationLogFieldRefs {
   readonly operation: Prisma.FieldRef<"AdminOperationLog", 'String'>
   readonly targetType: Prisma.FieldRef<"AdminOperationLog", 'String'>
   readonly targetId: Prisma.FieldRef<"AdminOperationLog", 'Int'>
+  readonly meta: Prisma.FieldRef<"AdminOperationLog", 'Json'>
   readonly createdAt: Prisma.FieldRef<"AdminOperationLog", 'DateTime'>
 }
     

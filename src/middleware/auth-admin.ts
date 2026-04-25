@@ -31,7 +31,8 @@ export type AdminLoginBody = typeof adminLoginBodySchema.static;
 export type AdminLoginData = typeof adminLoginDataSchema.static;
 export type AdminProfileData = typeof adminProfileDataSchema.static;
 
-export type AdminLoginError = CheckInputError | 'invalid_credentials' | 'internal_error';
+type AdminCredentialInputError = Extract<CheckInputError, 'invalid_username'>;
+export type AdminLoginError = AdminCredentialInputError | 'invalid_credentials' | 'internal_error';
 export type AdminAuthorizationError = 'unauthorized' | 'forbidden';
 
 export interface AdminAccount {
@@ -51,6 +52,7 @@ const bootstrapAdminAccount: AdminAccount = {
   username: FIRST_ADMIN.username,
 };
 const revokedAdminTokens = new Map<string, number | null>();
+let bootstrapAdminAvailableCache: boolean | undefined;
 
 function matchesBootstrapAdminCredentials(username: string, password: string): boolean {
   return username === FIRST_ADMIN.username && password === FIRST_ADMIN.password;
@@ -67,24 +69,29 @@ export async function loginAdminAndIssueToken(
     return credentialInputCheck;
   }
 
-  const databaseCredentialResult = await verifyAdminCredentials(username, password);
+  try {
+    const databaseCredentialResult = await verifyAdminCredentials(username, password);
 
-  if (databaseCredentialResult.ok) {
-    return issueAdminAccessToken(adapter, {
-      adminId: databaseCredentialResult.value.id,
-      username: databaseCredentialResult.value.username,
-    });
+    if (databaseCredentialResult.ok) {
+      return await issueAdminAccessToken(adapter, {
+        adminId: databaseCredentialResult.value.id,
+        username: databaseCredentialResult.value.username,
+      });
+    }
+
+    if (!(await canUseBootstrapAdminCredentials())) {
+      return { ok: false, error: 'invalid_credentials' };
+    }
+
+    if (!matchesBootstrapAdminCredentials(username, password)) {
+      return { ok: false, error: 'invalid_credentials' };
+    }
+
+    return await issueAdminAccessToken(adapter, bootstrapAdminAccount);
+  } catch (err) {
+    logger.error({ err, username }, 'Admin login failed with internal error');
+    return { ok: false, error: 'internal_error' };
   }
-
-  if (!await canUseBootstrapAdminCredentials()) {
-    return { ok: false, error: 'invalid_credentials' };
-  }
-
-  if (!matchesBootstrapAdminCredentials(username, password)) {
-    return { ok: false, error: 'invalid_credentials' };
-  }
-
-  return issueAdminAccessToken(adapter, bootstrapAdminAccount);
 }
 
 export function createAdminLoginPayload(jwt: string): AdminLoginData {
@@ -171,39 +178,31 @@ export async function authorizeAdminAccess(
 }
 
 /* eslint-disable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
-export const resolveAuthenticatedAdmin = async (
-  { request, authJwt }: { request: Request; authJwt: AuthJwtAdapter; },
-) => {
-  const authorizationResult = await authorizeAdminAccess(
-    request.headers.get('authorization') ?? undefined,
-    authJwt,
-  );
-
-  if (authorizationResult.ok) {
-    return { authenticatedAdmin: authorizationResult.value };
-  }
-
-  logger.warn({ error: authorizationResult.error }, 'Admin authorization failed');
-
-  if (authorizationResult.error === 'forbidden') {
-    return status(403, buildErrorResponse('forbidden'));
-  }
-
-  return status(401, buildErrorResponse('unauthorized'));
-};
-/* eslint-enable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
-
-/* eslint-disable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
 export function createAdminAuthPlugin() {
-  return new Elysia()
+  return new Elysia({ name: 'admin-auth' })
     .use(authJwtPlugin)
-    .resolve({ as: 'scoped' }, resolveAuthenticatedAdmin);
+    .resolve({ as: 'scoped' }, async ({ request, authJwt }) => {
+      const authorizationResult = await authorizeAdminAccess(
+        request.headers.get('authorization') ?? undefined,
+        authJwt,
+      );
+
+      if (authorizationResult.ok) {
+        return { authenticatedAdmin: authorizationResult.value };
+      }
+
+      logger.warn({ error: authorizationResult.error }, 'Admin authorization failed');
+
+      if (authorizationResult.error === 'forbidden') {
+        return status(403, buildErrorResponse('forbidden'));
+      }
+
+      return status(401, buildErrorResponse('unauthorized'));
+    });
 }
 /* eslint-enable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
 
-export function logoutAdmin(
-  authorizedAdmin: AuthenticatedAdmin,
-): AuthenticatedAdmin {
+export function logoutAdmin(authorizedAdmin: AuthenticatedAdmin): AuthenticatedAdmin {
   revokeAdminToken(authorizedAdmin.jwt, authorizedAdmin.token.exp);
   return authorizedAdmin;
 }
@@ -224,26 +223,36 @@ export function getAdminJwtExpiresInSeconds(): number {
  * }
  */
 
-function checkCredentialInput(username: string, password: string): Result<true, CheckInputError> {
-  if (!/^[a-zA-Z0-9_]+$/u.test(username)) {
+function checkCredentialInput(
+  username: string,
+  _password: string,
+): Result<true, AdminCredentialInputError> {
+  if (username.trim().length === 0) {
     return { ok: false, error: 'invalid_username' };
-  }
-
-  if (!/^[a-zA-Z0-9@#$]+$/u.test(password)) {
-    return { ok: false, error: 'invalid_password' };
   }
 
   return { ok: true, value: true };
 }
 
 async function canUseBootstrapAdminCredentials(): Promise<boolean> {
-  return await prisma.admin.count() === 0;
+  if (bootstrapAdminAvailableCache === false) {
+    return false;
+  }
+
+  const canUseBootstrapAdmin = (await prisma.admin.count()) === 0;
+  if (!canUseBootstrapAdmin) {
+    bootstrapAdminAvailableCache = false;
+  }
+
+  return canUseBootstrapAdmin;
 }
 
 async function isBootstrapAdminToken(adminId: AdminId, username: string): Promise<boolean> {
-  return adminId === bootstrapAdminAccount.adminId
-    && username === bootstrapAdminAccount.username
-    && await canUseBootstrapAdminCredentials();
+  return (
+    adminId === bootstrapAdminAccount.adminId &&
+    username === bootstrapAdminAccount.username &&
+    (await canUseBootstrapAdminCredentials())
+  );
 }
 
 function revokeAdminToken(token: string, expiresAt: number | undefined): void {

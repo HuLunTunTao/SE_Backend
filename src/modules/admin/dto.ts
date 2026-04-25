@@ -2,6 +2,8 @@
 // 字段名故意使用 snake_case —— 这是对外 API 契约，见 docs/接口文档.md。
 // ESLint 的 naming-convention 对 property 不做限制，所以这里可以直接用 snake_case。
 
+import type { Prisma } from '../../database/schema/client';
+
 export interface AdminProfileDto {
   admin_id: number;
   username: string;
@@ -26,14 +28,13 @@ export type UserStatus = 'active' | 'banned';
 
 export interface UserListItemDto {
   user_id: number;
-  username: string;
+  nickname: string;
   status: UserStatus;
   created_at: number;
 }
 
 export interface UserDetailDto {
   user_id: number;
-  username: string;
   open_id: string;
   nickname: string;
   avatar: string | null;
@@ -155,5 +156,6 @@ export interface OperationLogDto {
   operation: string;
   target_type: OperationTargetType;
   target_id: number;
+  meta: Prisma.JsonValue;
   created_at: number;
 }

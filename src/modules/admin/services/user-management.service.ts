@@ -66,7 +66,7 @@ export async function listUsers(
     value: {
       list: users.map((user) => ({
         user_id: user.id,
-        username: user.nickname,
+        nickname: user.nickname,
         status: user.status,
         created_at: Math.floor(user.createdAt.getTime() / 1000),
       })),
@@ -117,7 +117,6 @@ export async function getUserDetail(
     ok: true,
     value: {
       user_id: id,
-      username: nickname,
       open_id: openId,
       nickname: nickname,
       avatar: avatar,

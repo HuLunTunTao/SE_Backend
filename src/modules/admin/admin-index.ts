@@ -1,21 +1,19 @@
-import { Elysia, status, t, type ElysiaCustomStatusResponse } from 'elysia';
+import { Elysia, status, t } from 'elysia';
 
 import {
   createAdminAuthPlugin,
-  type AuthenticatedAdmin,
-  type AdminLoginBody,
   createAdminLoginPayload,
   adminLoginBodySchema,
   loginAdminAndIssueToken,
   logoutAdmin,
 } from '../../middleware/auth-admin';
-import { authJwtPlugin, type AuthJwtAdapter } from '../../middleware/auth-shared';
+import { authJwtPlugin } from '../../middleware/auth-shared';
 import { userStatusSchema } from '../../middleware/auth-user';
 import {
   buildApiResponse,
   buildEmptyApiResponse,
   buildErrorResponse,
-  type ErrorResponse,
+  buildServiceErrorResponse,
 } from '../../utils/api-response';
 import { logger } from '../../utils/logger';
 import { createPasswordPolicyPlugin } from '../../middleware/password-policy';
@@ -67,24 +65,6 @@ function toPageQuery(query: RoutePageQuery): PageQuery {
   });
 }
 
-type CommonServiceErrorResponse =
-  | ElysiaCustomStatusResponse<404, ErrorResponse<404, 'not_found'>>
-  | ElysiaCustomStatusResponse<409, ErrorResponse<409, 'conflict'>>
-  | ElysiaCustomStatusResponse<500, ErrorResponse<500, 'internal_error'>>;
-
-function buildServiceErrorResponse(
-  error: 'not_found' | 'conflict' | 'internal_error',
-): CommonServiceErrorResponse {
-  switch (error) {
-    case 'not_found':
-      return status(404, buildErrorResponse('not_found'));
-    case 'conflict':
-      return status(409, buildErrorResponse('conflict'));
-    case 'internal_error':
-      return status(500, buildErrorResponse('internal_error'));
-  }
-}
-
 const itemStatusSchema = t.Union([
   t.Literal('on_sale'),
   t.Literal('trading'),
@@ -122,6 +102,7 @@ const operationActionSchema = t.Union([
   t.Literal('order_close'),
   t.Literal('admin_register'),
   t.Literal('admin_delete'),
+  t.Literal('admin_password_change'),
 ]);
 
 const operationTargetTypeSchema = t.Union([
@@ -139,47 +120,28 @@ const protectedAdminApp = new Elysia()
     logger.info('Admin test endpoint hit');
     return 'Admin test successful';
   })
-  .post(
-    '/logout',
-    ({
-      authenticatedAdmin,
-    }: Record<string, unknown> & { authenticatedAdmin?: AuthenticatedAdmin }) => {
-      if (authenticatedAdmin === undefined) {
-        return status(401, buildErrorResponse('unauthorized'));
-      }
-      const logoutResult = logoutAdmin(authenticatedAdmin);
-      logger.info({ username: logoutResult.username }, 'Admin logout successful');
-      return buildEmptyApiResponse();
-    },
-  )
-  .get(
-    '/profile',
-    async ({
-      authenticatedAdmin,
-    }: Record<string, unknown> & { authenticatedAdmin?: AuthenticatedAdmin }) => {
-      if (authenticatedAdmin === undefined) {
-        return status(401, buildErrorResponse('unauthorized'));
-      }
-      const profileResult = await findAdminProfileById(authenticatedAdmin.adminId);
-      logger.info({ adminId: authenticatedAdmin.adminId }, 'Admin profile query endpoint hit');
-      if (profileResult.ok) {
-        return buildApiResponse(profileResult.value);
-      }
-      return status(404, buildErrorResponse('not_found'));
-    },
-  )
+  .post('/logout', ({ authenticatedAdmin }) => {
+    if (authenticatedAdmin === undefined) {
+      return status(401, buildErrorResponse('unauthorized'));
+    }
+    const logoutResult = logoutAdmin(authenticatedAdmin);
+    logger.info({ username: logoutResult.username }, 'Admin logout successful');
+    return buildEmptyApiResponse();
+  })
+  .get('/profile', async ({ authenticatedAdmin }) => {
+    if (authenticatedAdmin === undefined) {
+      return status(401, buildErrorResponse('unauthorized'));
+    }
+    const profileResult = await findAdminProfileById(authenticatedAdmin.adminId);
+    logger.info({ adminId: authenticatedAdmin.adminId }, 'Admin profile query endpoint hit');
+    if (profileResult.ok) {
+      return buildApiResponse(profileResult.value);
+    }
+    return status(404, buildErrorResponse('not_found'));
+  })
   .post(
     '/change_password',
-    async ({
-      authenticatedAdmin,
-      body,
-    }: Record<string, unknown> & {
-      authenticatedAdmin?: AuthenticatedAdmin;
-      body: {
-        old_password: string;
-        new_password: string;
-      };
-    }) => {
+    async ({ authenticatedAdmin, body }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -214,7 +176,7 @@ const protectedAdminApp = new Elysia()
   )
   .post(
     '/bootstrap',
-    async ({ body }: { body: AdminLoginBody }) => {
+    async ({ body }) => {
       const bootstrapResult = await bootstrapFirstAdmin(body.username, body.password);
 
       if (bootstrapResult.ok) {
@@ -240,16 +202,24 @@ const protectedAdminApp = new Elysia()
   )
   .post(
     '/register',
-    async ({ body }: { body: AdminLoginBody }) => {
-      const registraionResult = await registerAdmin(body.username, body.password);
-      if (!registraionResult.ok) {
-        if (registraionResult.error === 'conflict') {
+    async ({ authenticatedAdmin, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+
+      const registrationResult = await registerAdmin(
+        body.username,
+        body.password,
+        authenticatedAdmin,
+      );
+      if (!registrationResult.ok) {
+        if (registrationResult.error === 'conflict') {
           return status(409, buildErrorResponse('conflict'));
         }
         return status(500, buildErrorResponse('internal_error'));
       }
       logger.info({ username: body.username }, 'Admin registered successfully');
-      return buildApiResponse(registraionResult.value);
+      return buildApiResponse(registrationResult.value);
     },
     {
       passwordPolicy: {
@@ -263,13 +233,7 @@ const protectedAdminApp = new Elysia()
   )
   .post(
     '/:admin_id/delete',
-    async ({
-      authenticatedAdmin,
-      params,
-    }: Record<string, unknown> & {
-      authenticatedAdmin?: AuthenticatedAdmin;
-      params: { admin_id: number };
-    }) => {
+    async ({ authenticatedAdmin, params }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -329,7 +293,7 @@ const protectedAdminApp = new Elysia()
   )
   .get(
     '/users/:user_id',
-    async ({ params }: { params: { user_id: number } }) => {
+    async ({ params }) => {
       const userId = params.user_id as UserId;
       const userResult = await getUserDetail(userId);
 
@@ -347,18 +311,7 @@ const protectedAdminApp = new Elysia()
   )
   .post(
     '/users/:user_id/ban',
-    async ({
-      authenticatedAdmin,
-      params,
-      body,
-    }: Record<string, unknown> & {
-      authenticatedAdmin?: AuthenticatedAdmin;
-      params: { user_id: number };
-      body: {
-        reason: string;
-        duration: number;
-      };
-    }) => {
+    async ({ authenticatedAdmin, params, body }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -384,13 +337,7 @@ const protectedAdminApp = new Elysia()
   )
   .post(
     '/users/:user_id/unban',
-    async ({
-      authenticatedAdmin,
-      params,
-    }: Record<string, unknown> & {
-      authenticatedAdmin?: AuthenticatedAdmin;
-      params: { user_id: number };
-    }) => {
+    async ({ authenticatedAdmin, params }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -412,7 +359,7 @@ const protectedAdminApp = new Elysia()
   )
   .get(
     '/users/:user_id/punishments',
-    async ({ params, query }: { params: { user_id: number }; query: RoutePageQuery }) => {
+    async ({ params, query }) => {
       const userId = params.user_id as UserId;
       const punishmentsResult = await listUserPunishments(userId, toPageQuery(query));
 
@@ -543,7 +490,7 @@ const protectedAdminApp = new Elysia()
   )
   .get(
     '/items/:item_id',
-    async ({ params }: { params: { item_id: number } }) => {
+    async ({ params }) => {
       const itemId = params.item_id as ItemId;
       const itemResult = await getItemDetailForAdmin(itemId);
 
@@ -561,18 +508,7 @@ const protectedAdminApp = new Elysia()
   )
   .post(
     '/items/:item_id/review',
-    async ({
-      authenticatedAdmin,
-      params,
-      body,
-    }: Record<string, unknown> & {
-      authenticatedAdmin?: AuthenticatedAdmin;
-      params: { item_id: number };
-      body: {
-        action: 'approve' | 'reject';
-        reason?: string;
-      };
-    }) => {
+    async ({ authenticatedAdmin, params, body }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -601,15 +537,7 @@ const protectedAdminApp = new Elysia()
   )
   .post(
     '/items/:item_id/off_shelf',
-    async ({
-      authenticatedAdmin,
-      params,
-      body,
-    }: Record<string, unknown> & {
-      authenticatedAdmin?: AuthenticatedAdmin;
-      params: { item_id: number };
-      body: { reason?: string };
-    }) => {
+    async ({ authenticatedAdmin, params, body }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -634,13 +562,7 @@ const protectedAdminApp = new Elysia()
   )
   .post(
     '/items/:item_id/restore',
-    async ({
-      authenticatedAdmin,
-      params,
-    }: Record<string, unknown> & {
-      authenticatedAdmin?: AuthenticatedAdmin;
-      params: { item_id: number };
-    }) => {
+    async ({ authenticatedAdmin, params }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -694,7 +616,7 @@ const protectedAdminApp = new Elysia()
   )
   .get(
     '/orders/:order_id',
-    async ({ params }: { params: { order_id: number } }) => {
+    async ({ params }) => {
       const orderId = params.order_id as OrderId;
       const orderResult = await getOrderDetailForAdmin(orderId);
 
@@ -712,15 +634,7 @@ const protectedAdminApp = new Elysia()
   )
   .post(
     '/orders/:order_id/close',
-    async ({
-      authenticatedAdmin,
-      params,
-      body,
-    }: Record<string, unknown> & {
-      authenticatedAdmin?: AuthenticatedAdmin;
-      params: { order_id: number };
-      body: { reason: string };
-    }) => {
+    async ({ authenticatedAdmin, params, body }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -778,19 +692,29 @@ const protectedAdminApp = new Elysia()
 
 const adminApp = new Elysia({ prefix: '/admin' })
   .use(authJwtPlugin)
+  .use(createPasswordPolicyPlugin())
   .post(
     '/login',
-    async ({ body, authJwt }: { body: AdminLoginBody; authJwt: AuthJwtAdapter }) => {
+    async ({ body, authJwt }) => {
       const { username, password } = body;
       const tokenResult = await loginAdminAndIssueToken(username, password, authJwt);
       if (!tokenResult.ok) {
-        logger.warn({ username }, 'Admin login failed: Invalid credentials');
+        logger.warn({ username, error: tokenResult.error }, 'Admin login failed');
+        if (tokenResult.error === 'internal_error') {
+          return status(500, buildErrorResponse('internal_error'));
+        }
+        if (tokenResult.error === 'invalid_username') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
         return status(401, buildErrorResponse('unauthorized'));
       }
       logger.info({ username }, 'Admin login successful');
       return buildApiResponse(createAdminLoginPayload(tokenResult.value));
     },
     {
+      passwordPolicy: {
+        field: 'password',
+      },
       body: adminLoginBodySchema,
     },
   )

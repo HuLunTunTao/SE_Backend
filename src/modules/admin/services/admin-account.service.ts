@@ -103,6 +103,12 @@ export async function changeAdminPassword(
     where: { id: actor.adminId },
     data: { passwordHash: newHash },
   });
+  await writeLog({
+    adminId: actor.adminId,
+    action: 'admin_password_change',
+    targetType: 'admin',
+    targetId: actor.adminId,
+  });
   return { ok: true, value: undefined };
 }
 
@@ -112,28 +118,44 @@ export async function bootstrapFirstAdmin(
   username: string,
   password: string,
 ): Promise<Result<AdminCreatedDto, 'conflict' | 'internal_error'>> {
-  // 1) prisma.admin.count() 必须为 0；否则 conflict
-  //    （竞态：用 transaction + count 或者给 username 加 unique 兜底）
-  // 2) 创建 admin，返回 AdminCreatedDto
-  const existingCount = await prisma.admin.count();
-  if (existingCount > 0) {
-    return { ok: false, error: 'conflict' };
-  }
   const passwordHash = await hashPassword(password);
-  const createResult = await prisma.admin.create({
-    data: {
-      username,
-      passwordHash,
-    },
-  });
-  return {
-    ok: true,
-    value: {
-      admin_id: createResult.id as AdminId,
-      username: createResult.username,
-      created_at: Math.floor(createResult.createdAt.getTime() / 1000),
-    },
-  };
+
+  try {
+    return await prisma.$transaction(
+      async (tx) => {
+        const existingCount = await tx.admin.count();
+        if (existingCount > 0) {
+          return { ok: false, error: 'conflict' } as const;
+        }
+
+        const createResult = await tx.admin.create({
+          data: {
+            username,
+            passwordHash,
+          },
+        });
+
+        return {
+          ok: true,
+          value: {
+            admin_id: createResult.id as AdminId,
+            username: createResult.username,
+            created_at: Math.floor(createResult.createdAt.getTime() / 1000),
+          },
+        } as const;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      (err.code === 'P2002' || err.code === 'P2034')
+    ) {
+      return { ok: false, error: 'conflict' };
+    }
+    logger.error({ err, username }, 'Failed to bootstrap first admin');
+    return { ok: false, error: 'internal_error' };
+  }
 }
 
 // ─── 创建 admin ───────────────────────────────────────────────────────
@@ -141,7 +163,7 @@ export async function bootstrapFirstAdmin(
 export async function registerAdmin(
   username: string,
   password: string,
-  actor?: AuthenticatedAdmin,
+  actor: AuthenticatedAdmin,
 ): Promise<Result<AdminCreatedDto, 'conflict' | 'internal_error'>> {
   // 1) try create；捕获 Prisma 的 P2002（unique 冲突）→ conflict
   // 2) writeLog('admin_register', targetType='admin', targetId=新 id)
@@ -154,7 +176,7 @@ export async function registerAdmin(
       },
     });
     await writeLog({
-      adminId: actor?.adminId ?? (createResult.id as AdminId),
+      adminId: actor.adminId,
       action: 'admin_register',
       targetType: 'admin',
       targetId: createResult.id,
@@ -171,7 +193,8 @@ export async function registerAdmin(
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
       return { ok: false, error: 'conflict' };
     }
-    throw err;
+    logger.error({ err, username }, 'Failed to register admin');
+    return { ok: false, error: 'internal_error' };
   }
 }
 
