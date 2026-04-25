@@ -41,7 +41,7 @@ export async function findAdminProfileById(
 export async function verifyAdminCredentials(
   username: string,
   password: string,
-): Promise<Result<{ id: AdminId; username: string; }, 'unauthorized'>> {
+): Promise<Result<{ id: AdminId; username: string }, 'unauthorized'>> {
   // 1) prisma.admin.findUnique({ where: { username } })
   // 2) 不管找没找到，都走一次 verifyPassword（防用户名枚举 / 时序攻击）
   // 3) 失败统一返回 'unauthorized'，不区分"用户名不存在" vs "密码错"
@@ -55,16 +55,18 @@ export async function verifyAdminCredentials(
     return { ok: false, error: 'unauthorized' };
   }
   const { id, passwordHash } = queryResult;
-  if (!await verifyPassword(passwordHash, password)) {
+  if (!(await verifyPassword(passwordHash, password))) {
     return { ok: false, error: 'unauthorized' };
   }
   // 更新 lastLoginAt（不影响登录流程，失败只记录日志）
-  prisma.admin.update({
-    where: { id },
-    data: { lastLoginAt: new Date() },
-  }).catch((err) => {
-    logger.warn({ adminId: id, err }, 'Failed to update admin lastLoginAt');
-  });
+  prisma.admin
+    .update({
+      where: { id },
+      data: { lastLoginAt: new Date() },
+    })
+    .catch((err) => {
+      logger.warn({ adminId: id, err }, 'Failed to update admin lastLoginAt');
+    });
   const adminId = id as AdminId;
   return { ok: true, value: { id: adminId, username } };
 }
@@ -89,7 +91,7 @@ export async function changeAdminPassword(
     return { ok: false, error: 'internal_error' };
   }
   const { passwordHash } = queryResult;
-  if (!await verifyPassword(passwordHash, oldPassword)) {
+  if (!(await verifyPassword(passwordHash, oldPassword))) {
     return { ok: false, error: 'unauthorized' };
   }
   if (oldPassword === newPassword) {
@@ -136,7 +138,6 @@ export async function bootstrapFirstAdmin(
 // ─── 创建 admin ───────────────────────────────────────────────────────
 
 export async function registerAdmin(
-  actor: AuthenticatedAdmin,
   username: string,
   password: string,
 ): Promise<Result<AdminCreatedDto, 'conflict' | 'internal_error'>> {
@@ -150,7 +151,6 @@ export async function registerAdmin(
         passwordHash,
       },
     });
-    logger.info({ actorId: actor.adminId, newAdminId: createResult.id }, 'Admin registered a new admin');
     return {
       ok: true,
       value: {
@@ -179,11 +179,19 @@ export async function deleteAdmin(
   if (targetId === actor.adminId) {
     return { ok: false, error: 'forbidden' };
   }
-  const deleteResult = await prisma.admin.delete({
+
+  const targetAdmin = await prisma.admin.findUnique({
     where: { id: targetId },
+    select: { id: true },
   });
-  if (deleteResult === null) {
+
+  if (targetAdmin === null) {
     return { ok: false, error: 'not_found' };
   }
+
+  await prisma.admin.delete({
+    where: { id: targetId },
+  });
+
   return { ok: true, value: undefined };
 }
