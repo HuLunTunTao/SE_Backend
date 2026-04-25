@@ -34,6 +34,10 @@ export interface UserListItemDto {
 export interface UserDetailDto {
   user_id: number;
   username: string;
+  open_id: string;
+  nickname: string;
+  avatar: string | null;
+  contact: string | null;
   status: UserStatus;
   banned_reason: string | null;
   banned_until: number | null;
@@ -41,6 +45,8 @@ export interface UserDetailDto {
   on_sale_amount: number;
   sold_amount: number;
   total_sales: number;
+  last_login_at: number | null;
+  updated_at: number | null;
 }
 
 export interface UserBanResultDto {
@@ -86,7 +92,6 @@ export interface ItemDetailDto extends ItemListItemDto {
   images: string[];
   condition: string;
   reviewed_by_admin_id: number | null;
-
 }
 
 // ─── Orders ──────────────────────────────────────────────────────────
@@ -118,7 +123,6 @@ export interface OrderListItemDto {
 export interface OrderDetailDto extends OrderListItemDto {
   closed_reason: string | null;
   closed_by_admin_id: number | null;
-
 }
 
 // ─── Statistics ──────────────────────────────────────────────────────
@@ -143,7 +147,7 @@ export interface CategoryStatDto {
 
 // ─── Operation logs ──────────────────────────────────────────────────
 
-export type OperationTargetType = 'user' | 'item' | 'order';
+export type OperationTargetType = 'admin' | 'user' | 'item' | 'order';
 
 export interface OperationLogDto {
   log_id: number;
@@ -152,5 +156,4 @@ export interface OperationLogDto {
   target_type: OperationTargetType;
   target_id: number;
   created_at: number;
-  
 }

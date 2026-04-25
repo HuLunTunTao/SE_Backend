@@ -3,6 +3,7 @@ import type { Result } from '../../../utils/result';
 import type { OverviewStatsDto, TrendPointDto, CategoryStatDto } from '../dto';
 
 // 加分项。可以先把 handler 接起来、service 返回 mock 数据；后面再补真实现。
+// 这部分都先不做，打算创新一个微服务，这部分用Rust写，这里直接调Rust微服务的HTTP API就行了。
 
 export interface StatsRange {
   /** Unix seconds, inclusive. */

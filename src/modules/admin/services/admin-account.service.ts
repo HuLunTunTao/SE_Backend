@@ -6,6 +6,7 @@ import { Prisma } from '../../../database/schema/client';
 import { prisma } from '../../../database/db-client';
 import { verifyPassword, hashPassword } from '../../../middleware/auth-shared';
 import { logger } from '../../../utils/logger';
+import { writeLog } from './operation-log.service';
 
 // Service 层：只负责业务逻辑 + 数据访问，不碰 HTTP / Elysia context。
 // handler 拿 Result 后再做状态码映射。
@@ -140,6 +141,7 @@ export async function bootstrapFirstAdmin(
 export async function registerAdmin(
   username: string,
   password: string,
+  actor?: AuthenticatedAdmin,
 ): Promise<Result<AdminCreatedDto, 'conflict' | 'internal_error'>> {
   // 1) try create；捕获 Prisma 的 P2002（unique 冲突）→ conflict
   // 2) writeLog('admin_register', targetType='admin', targetId=新 id)
@@ -150,6 +152,12 @@ export async function registerAdmin(
         username,
         passwordHash,
       },
+    });
+    await writeLog({
+      adminId: actor?.adminId ?? (createResult.id as AdminId),
+      action: 'admin_register',
+      targetType: 'admin',
+      targetId: createResult.id,
     });
     return {
       ok: true,
@@ -191,6 +199,12 @@ export async function deleteAdmin(
 
   await prisma.admin.delete({
     where: { id: targetId },
+  });
+  await writeLog({
+    adminId: actor.adminId,
+    action: 'admin_delete',
+    targetType: 'admin',
+    targetId,
   });
 
   return { ok: true, value: undefined };

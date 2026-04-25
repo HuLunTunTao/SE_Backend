@@ -1,10 +1,13 @@
-/* eslint-disable @typescript-eslint/require-await -- skeleton: 实现时会 await prisma */
 import type { AuthenticatedAdmin } from '../../../middleware/auth-admin';
 import type { Result } from '../../../utils/result';
 import type { ItemId } from '../../../utils/ids';
 import type { PageQuery } from '../../../utils/pagination';
 import type { Pagination } from '../../../utils/api-response';
 import type { ItemListItemDto, ItemDetailDto, ItemStatus } from '../dto';
+import { prisma } from '../../../database/db-client';
+import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
+import type { Prisma } from '../../../database/schema/client';
+import { writeLog } from './operation-log.service';
 
 interface Paginated<T> {
   list: T[];
@@ -22,21 +25,89 @@ export interface ListItemsQuery extends PageQuery {
 export async function listItemsForAdmin(
   q: ListItemsQuery,
 ): Promise<Result<Paginated<ItemListItemDto>, 'internal_error'>> {
-  void q;
-  // TODO
-  // 1) 构造 where（status 'all' → 不过滤；category 精确匹配；name contains keyword）
-  // 2) count + findMany
-  throw new Error('unimplemented');
+  const page = normalizePageQuery(q);
+  const where: Prisma.ItemWhereInput = {};
+  if (q.status !== undefined && q.status !== 'all') {
+    where.status = q.status;
+  }
+  if (q.category !== undefined) {
+    where.category = q.category;
+  }
+  if (q.keyword !== undefined) {
+    where.name = { contains: q.keyword };
+  }
+
+  const [total, items] = await Promise.all([
+    prisma.item.count({ where }),
+    prisma.item.findMany({
+      where,
+      ...toPrismaPagination(page),
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        price: true,
+        createdAt: true,
+      },
+    }),
+  ]);
+
+  return {
+    ok: true,
+    value: {
+      list: items.map((item) => ({
+        item_id: item.id,
+        name: item.name,
+        status: item.status,
+        price: Number(item.price),
+        created_at: Math.floor(item.createdAt.getTime() / 1000),
+      })),
+      pagination: buildPagination(page, total),
+    },
+  };
 }
 
 export async function getItemDetailForAdmin(
   itemId: ItemId,
 ): Promise<Result<ItemDetailDto, 'not_found' | 'internal_error'>> {
-  void itemId;
-  // TODO
-  // 1) findUnique；null → not_found
-  // 2) Prisma Decimal price → number（.toNumber() 或显式转换，避免返给前端 { "price": { "s":1,... } }）
-  throw new Error('unimplemented');
+  const item = await prisma.item.findUnique({
+    where: { id: itemId },
+    select: {
+      id: true,
+      sellerId: true,
+      name: true,
+      category: true,
+      description: true,
+      images: true,
+      condition: true,
+      status: true,
+      price: true,
+      reviewedByAdminId: true,
+      createdAt: true,
+    },
+  });
+
+  if (item === null) {
+    return { ok: false, error: 'not_found' };
+  }
+
+  return {
+    ok: true,
+    value: {
+      item_id: item.id,
+      seller_id: item.sellerId,
+      name: item.name,
+      category: item.category,
+      description: item.description,
+      images: item.images,
+      condition: item.condition,
+      status: item.status,
+      price: Number(item.price),
+      reviewed_by_admin_id: item.reviewedByAdminId,
+      created_at: Math.floor(item.createdAt.getTime() / 1000),
+    },
+  };
 }
 
 // ─── 审核 ─────────────────────────────────────────────────────────────
@@ -51,18 +122,33 @@ export async function reviewItem(
   itemId: ItemId,
   input: ReviewItemInput,
 ): Promise<Result<void, 'not_found' | 'conflict' | 'internal_error'>> {
-  void actor;
-  void itemId;
-  void input;
-  // TODO
-  // 状态机约束：只有当前状态 === 'pending_review' 的才能被审核。
-  // 1) 查 item；null → not_found
-  // 2) status !== 'pending_review' → conflict
-  // 3) 事务：
-  //    - approve → status='on_sale'，reviewedByAdminId=actor.id
-  //    - reject  → status='rejected'，reviewedByAdminId=actor.id
-  //    - writeLog('item_review', 'item', itemId, meta={action, reason})
-  throw new Error('unimplemented');
+  const item = await prisma.item.findUnique({
+    where: { id: itemId },
+    select: { id: true, status: true },
+  });
+  if (item === null) {
+    return { ok: false, error: 'not_found' };
+  }
+  if (item.status !== 'pending_review') {
+    return { ok: false, error: 'conflict' };
+  }
+
+  await prisma.item.update({
+    where: { id: itemId },
+    data: {
+      status: input.action === 'approve' ? 'on_sale' : 'rejected',
+      reviewedByAdminId: actor.adminId,
+    },
+  });
+  await writeLog({
+    adminId: actor.adminId,
+    action: 'item_review',
+    targetType: 'item',
+    targetId: itemId,
+    meta: { action: input.action, reason: input.reason },
+  });
+
+  return { ok: true, value: undefined };
 }
 
 // ─── 下架 / 恢复 ──────────────────────────────────────────────────────
@@ -76,27 +162,57 @@ export async function offShelfItem(
   itemId: ItemId,
   input: OffShelfItemInput,
 ): Promise<Result<void, 'not_found' | 'conflict' | 'internal_error'>> {
-  void actor;
-  void itemId;
-  void input;
-  // TODO
-  // 允许下架的源状态：on_sale / trading
-  //   - trading 下架要不要同时关联订单处理？—— 看产品决定，先留 TODO
-  // 1) 查 item；null → not_found
-  // 2) 状态不在白名单 → conflict
-  // 3) update status='off_shelf'；writeLog('item_off_shelf', ...)
-  throw new Error('unimplemented');
+  const item = await prisma.item.findUnique({
+    where: { id: itemId },
+    select: { id: true, status: true },
+  });
+  if (item === null) {
+    return { ok: false, error: 'not_found' };
+  }
+  if (item.status !== 'on_sale' && item.status !== 'trading') {
+    return { ok: false, error: 'conflict' };
+  }
+
+  await prisma.item.update({
+    where: { id: itemId },
+    data: { status: 'off_shelf' },
+  });
+  await writeLog({
+    adminId: actor.adminId,
+    action: 'item_off_shelf',
+    targetType: 'item',
+    targetId: itemId,
+    meta: { reason: input.reason },
+  });
+
+  return { ok: true, value: undefined };
 }
 
 export async function restoreItem(
   actor: AuthenticatedAdmin,
   itemId: ItemId,
 ): Promise<Result<void, 'not_found' | 'conflict' | 'internal_error'>> {
-  void actor;
-  void itemId;
-  // TODO
-  // 1) 查 item；null → not_found
-  // 2) status !== 'off_shelf' → conflict
-  // 3) 恢复到哪？约定恢复为 'on_sale'（已经人工审核过的），writeLog('item_restore', ...)
-  throw new Error('unimplemented');
+  const item = await prisma.item.findUnique({
+    where: { id: itemId },
+    select: { id: true, status: true },
+  });
+  if (item === null) {
+    return { ok: false, error: 'not_found' };
+  }
+  if (item.status !== 'off_shelf') {
+    return { ok: false, error: 'conflict' };
+  }
+
+  await prisma.item.update({
+    where: { id: itemId },
+    data: { status: 'on_sale' },
+  });
+  await writeLog({
+    adminId: actor.adminId,
+    action: 'item_restore',
+    targetType: 'item',
+    targetId: itemId,
+  });
+
+  return { ok: true, value: undefined };
 }

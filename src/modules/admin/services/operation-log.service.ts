@@ -1,9 +1,12 @@
-/* eslint-disable @typescript-eslint/require-await -- skeleton: 实现时会 await prisma */
 import type { Result } from '../../../utils/result';
 import type { AdminId } from '../../../utils/ids';
 import type { PageQuery } from '../../../utils/pagination';
 import type { Pagination } from '../../../utils/api-response';
 import type { OperationLogDto, OperationTargetType } from '../dto';
+import { prisma } from '../../../database/db-client';
+import { logger } from '../../../utils/logger';
+import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
+import type { Prisma } from '../../../database/schema/client';
 
 interface Paginated<T> {
   list: T[];
@@ -26,21 +29,38 @@ export interface WriteLogParams {
   action: OperationAction;
   targetType: OperationTargetType;
   targetId: number;
-  /** 额外上下文，会被存成 JSON。禁止放密码 / token / PII。 */
+  /** 额外上下文。当前 AdminOperationLog 表没有 meta 列，只用于失败日志。 */
   meta?: Record<string, unknown>;
 }
 
 /**
  * 写操作日志。**不抛异常**：写日志失败不应该让主业务回滚。
- * TODO: 实现要点
  * 1) try { prisma.adminOperationLog.create(...) }
  * 2) catch 里只 logger.error({ err, action, targetType, targetId }, 'write operation log failed')
  * 3) 返回 void（不 Result，因为调用方没得处理）
  */
 export async function writeLog(params: WriteLogParams): Promise<void> {
-  void params;
-  // TODO
-  throw new Error('unimplemented');
+  try {
+    await prisma.adminOperationLog.create({
+      data: {
+        adminId: params.adminId,
+        operation: params.action,
+        targetType: params.targetType,
+        targetId: params.targetId,
+      },
+    });
+  } catch (err) {
+    logger.error(
+      {
+        err,
+        action: params.action,
+        targetType: params.targetType,
+        targetId: params.targetId,
+        meta: params.meta,
+      },
+      'write operation log failed',
+    );
+  }
 }
 
 export interface ListOperationLogsQuery extends PageQuery {
@@ -51,9 +71,44 @@ export interface ListOperationLogsQuery extends PageQuery {
 export async function listOperationLogs(
   q: ListOperationLogsQuery,
 ): Promise<Result<Paginated<OperationLogDto>, 'internal_error'>> {
-  void q;
-  // TODO
-  // 1) where: action 精确；targetType 'all' → 不过滤
-  // 2) count + findMany orderBy createdAt desc
-  throw new Error('unimplemented');
+  const page = normalizePageQuery(q);
+  const where: Prisma.AdminOperationLogWhereInput = {};
+  if (q.action !== undefined) {
+    where.operation = q.action;
+  }
+  if (q.targetType !== undefined && q.targetType !== 'all') {
+    where.targetType = q.targetType;
+  }
+
+  const [total, logs] = await Promise.all([
+    prisma.adminOperationLog.count({ where }),
+    prisma.adminOperationLog.findMany({
+      where,
+      ...toPrismaPagination(page),
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        adminId: true,
+        operation: true,
+        targetType: true,
+        targetId: true,
+        createdAt: true,
+      },
+    }),
+  ]);
+
+  return {
+    ok: true,
+    value: {
+      list: logs.map((log) => ({
+        log_id: log.id,
+        admin_id: log.adminId,
+        operation: log.operation,
+        target_type: log.targetType as OperationTargetType,
+        target_id: log.targetId,
+        created_at: Math.floor(log.createdAt.getTime() / 1000),
+      })),
+      pagination: buildPagination(page, total),
+    },
+  };
 }
