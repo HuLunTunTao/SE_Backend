@@ -23,8 +23,18 @@ export const AUTH_JWT_CONFIG = {
 export const DATABASE_URL =
   process.env['DATABASE_URL'] ?? 'postgresql://user:password@localhost:5432/mydatabase';
 
+function parseBooleanEnv(value: string | undefined): boolean {
+  if (value === undefined) {
+    return false;
+  }
+  const normalized = value.trim().toLowerCase();
+  return normalized === 'true' || normalized === '1' || normalized === 'yes' || normalized === 'on';
+}
+
 export const WECHAT_MINI_PROGRAM_CONFIG = {
   appId: process.env['WECHAT_APP_ID'] ?? '',
   secret: process.env['WECHAT_APP_SECRET'] ?? '',
   code2SessionUrl: process.env['WECHAT_CODE2SESSION_URL'] ?? WECHAT_CODE2SESSION_URL,
+  // 开启后跳过真实微信调用，把 code 直接当 openId 使用 —— 仅用于本地调试/e2e 脚本。
+  mockEnabled: parseBooleanEnv(process.env['WECHAT_MOCK_ENABLED']),
 } as const;

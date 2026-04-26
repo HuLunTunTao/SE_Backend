@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "bun run --watch src/index.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
+    "e2e": "bun run scripts/e2e-flow.ts",
+    "e2e:negative": "bun run scripts/e2e-negative.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

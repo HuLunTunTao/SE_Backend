@@ -346,6 +346,18 @@ function getCurrentUnixTimestamp(): number {
 async function exchangeWechatCode(
   code: string,
 ): Promise<Result<WechatSession, 'wechat_exchange_failed'>> {
+  if (WECHAT_MINI_PROGRAM_CONFIG.mockEnabled) {
+    const openId = code.trim();
+    if (openId.length === 0) {
+      return { ok: false, error: 'wechat_exchange_failed' };
+    }
+    logger.warn(
+      { openId },
+      'Wechat mock mode active — code is being treated as openId without remote exchange',
+    );
+    return { ok: true, value: { openId } };
+  }
+
   try {
     if (
       WECHAT_MINI_PROGRAM_CONFIG.appId.length === 0 ||
