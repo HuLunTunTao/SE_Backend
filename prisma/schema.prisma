@@ -122,6 +122,11 @@ model Order {
   itemId          Int
   item            Item        @relation(fields: [itemId], references: [id])
   status          OrderStatus @default(pending)
+  // 模拟支付字段：不接入真实 SDK，仅用于在 pending 状态内部区分"未付/已付"。
+  // paidAt=null 表示未付款；paymentTxnId 形如 "MOCK-PAY-xxxxxx"；refundedAt 在 cancel 已付款订单时由后端写入。
+  paidAt          DateTime?
+  paymentTxnId    String?     @unique
+  refundedAt      DateTime?
   closedReason    String?
   closedByAdminId Int?
   closedByAdmin   Admin?      @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)

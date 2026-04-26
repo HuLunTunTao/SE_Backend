@@ -35,6 +35,7 @@ import {
   cancelOrder,
   completeOrderByBuyer,
 } from './services/order.service';
+import { payOrder } from './services/payment.service';
 import type {
   ItemBrowseSort,
   MyItemStatusFilter,
@@ -403,6 +404,29 @@ const protectedUserApp = new Elysia()
     {
       body: t.Object({
         item_id: t.Numeric({ minimum: 1 }),
+      }),
+    },
+  )
+  .post(
+    '/orders/:order_id/pay',
+    async ({ authenticatedUser, params }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const orderId = params.order_id as OrderId;
+      const result = await payOrder(authenticatedUser, orderId);
+      if (!result.ok) {
+        if (result.error === 'forbidden') {
+          return status(403, buildErrorResponse('forbidden'));
+        }
+        return buildServiceErrorResponse(result.error);
+      }
+      logger.info({ orderId }, 'Buyer pay order endpoint hit');
+      return buildApiResponse(result.value, '支付成功');
+    },
+    {
+      params: t.Object({
+        order_id: t.Numeric({ minimum: 1 }),
       }),
     },
   )

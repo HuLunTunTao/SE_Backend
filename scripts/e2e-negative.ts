@@ -286,6 +286,21 @@ async function main() {
   expectStatus(earlyComplete, 409, 'alice completes pending order → 409');
 
   scenario('Already-sold item cannot be reordered');
+  const confirmBeforePay = await call('POST', `/user/orders/${String(aliceOrderId)}/confirm`, {
+    token: ctx.bobJwt,
+  });
+  expectStatus(confirmBeforePay, 409, 'bob confirms before alice pays → 409');
+
+  const aliceOrderPay = await call('POST', `/user/orders/${String(aliceOrderId)}/pay`, {
+    token: ctx.aliceJwt,
+  });
+  expectStatus(aliceOrderPay, 200, 'alice pays → 200');
+
+  const aliceDoublePay = await call('POST', `/user/orders/${String(aliceOrderId)}/pay`, {
+    token: ctx.aliceJwt,
+  });
+  expectStatus(aliceDoublePay, 409, 'alice double-pays → 409');
+
   const confirm = await call('POST', `/user/orders/${String(aliceOrderId)}/confirm`, {
     token: ctx.bobJwt,
   });
@@ -318,6 +333,11 @@ async function main() {
   });
   expectStatus(aliceOrderForEdit, 200, 'alice creates pending order → 200');
   const editOrderId = aliceOrderForEdit.body.data.order_id;
+
+  const editOrderPay = await call('POST', `/user/orders/${String(editOrderId)}/pay`, {
+    token: ctx.aliceJwt,
+  });
+  expectStatus(editOrderPay, 200, 'alice pays edit-flow order → 200');
 
   const confirmForEdit = await call('POST', `/user/orders/${String(editOrderId)}/confirm`, {
     token: ctx.bobJwt,

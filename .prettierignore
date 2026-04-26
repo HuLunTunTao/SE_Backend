@@ -9,6 +9,9 @@ bun.lock
 .agents
 skills-lock.json
 
+# Prisma 生成产物
+src/database/schema
+
 # 手写文档保留作者排版节奏
 docs/
 README.md

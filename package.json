@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run --watch src/index.ts",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "bun test tests/",
     "e2e": "bun run scripts/e2e-flow.ts",
     "e2e:negative": "bun run scripts/e2e-negative.ts",
     "lint": "eslint .",

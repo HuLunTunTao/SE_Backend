@@ -32,6 +32,7 @@ import type {
   ItemStatus,
 } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
+import { refundPaidOrderInTx } from './payment.service';
 
 interface Paginated<T> {
   list: T[];
@@ -237,6 +238,7 @@ export async function listMyOrders(
  *  1) findUnique + include item, buyer, seller
  *  2) order.buyerId !== actor.userId && order.sellerId !== actor.userId → 'not_found'
  *  3) closed_reason 在 status='closed' 时填实际值，否则 null
+ *  4) 模拟支付字段（paid_at / payment_txn_id / refunded_at）原样回传给本人
  */
 export async function getMyOrderDetail(
   actor: AuthenticatedUser,
@@ -252,6 +254,9 @@ export async function getMyOrderDetail(
         sellerId: true,
         status: true,
         closedReason: true,
+        paidAt: true,
+        paymentTxnId: true,
+        refundedAt: true,
         createdAt: true,
         updatedAt: true,
         item: {
@@ -287,6 +292,9 @@ export async function getMyOrderDetail(
       value: {
         ...toOrderListItemDto(order, actor.userId),
         closed_reason: order.status === 'closed' ? order.closedReason : null,
+        paid_at: order.paidAt === null ? null : toUnixSeconds(order.paidAt),
+        payment_txn_id: order.paymentTxnId,
+        refunded_at: order.refundedAt === null ? null : toUnixSeconds(order.refundedAt),
       },
     };
   } catch (err) {
@@ -304,9 +312,10 @@ export async function getMyOrderDetail(
  *  1) findUnique；不存在 → 'not_found'
  *  2) order.sellerId !== actor.userId → 'forbidden'
  *  3) status !== 'pending' → 'conflict'
- *  4) tx.order.update({ status: 'trading' })
+ *  4) order.paidAt === null → 'conflict'（核心 gate：未付款订单卖家不能接单）
+ *  5) tx.order.update({ status: 'trading' })
  *     tx.item.update({ where: { id: itemId }, data: { status: 'trading' } })
- *  5) 返回 OrderTransitionDto
+ *  6) 返回 OrderTransitionDto
  */
 export async function confirmOrderBySeller(
   actor: AuthenticatedUser,
@@ -329,6 +338,7 @@ export async function confirmOrderBySeller(
           sellerId: true,
           itemId: true,
           status: true,
+          paidAt: true,
           item: { select: { status: true } },
         },
       });
@@ -339,6 +349,9 @@ export async function confirmOrderBySeller(
         return { ok: false, error: 'forbidden' } as const;
       }
       if (order.status !== 'pending') {
+        return { ok: false, error: 'conflict' } as const;
+      }
+      if (order.paidAt === null) {
         return { ok: false, error: 'conflict' } as const;
       }
       if (order.item.status !== 'on_sale') {
@@ -387,7 +400,8 @@ export async function confirmOrderBySeller(
  *  4) tx.order.update({ status: 'closed', closedReason: input.reason ?? '用户取消' })
  *  5) 若原 status === 'trading'：tx.item.update({ status: 'on_sale' })
  *     若原 status === 'pending'：item 本来就是 on_sale，不动
- *  6) 返回 OrderTransitionDto
+ *  6) 若 paidAt !== null && refundedAt === null：在同一事务里调 refundPaidOrderInTx 模拟退款
+ *  7) 返回 OrderTransitionDto
  */
 export interface CancelOrderInput {
   reason?: string;
@@ -408,6 +422,8 @@ export async function cancelOrder(
           sellerId: true,
           itemId: true,
           status: true,
+          paidAt: true,
+          refundedAt: true,
           item: { select: { status: true } },
         },
       });
@@ -430,6 +446,10 @@ export async function cancelOrder(
         },
         select: { id: true, status: true, itemId: true },
       });
+
+      if (order.paidAt !== null && order.refundedAt === null) {
+        await refundPaidOrderInTx(tx, orderId);
+      }
 
       let itemStatus = order.item.status;
       if (order.status === 'trading' && order.item.status === 'trading') {

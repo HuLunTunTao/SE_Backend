@@ -163,6 +163,10 @@ export interface MyOrderListItemDto {
 
 export interface MyOrderDetailDto extends MyOrderListItemDto {
   closed_reason: string | null;
+  // 模拟支付字段：仅订单本人（买家或卖家）可见。
+  paid_at: number | null;
+  payment_txn_id: string | null;
+  refunded_at: number | null;
 }
 
 export interface OrderCreatedDto {
@@ -179,4 +183,14 @@ export interface OrderTransitionDto {
   status: OrderStatus;
   item_id: number;
   item_status: ItemStatus;
+}
+
+// ─── 模拟支付 ────────────────────────────────────────────────────────
+
+export interface OrderPaymentDto {
+  order_id: number;
+  /** 支付完成后订单仍处于 pending（卖家尚未 confirm），此处状态原样回传以便前端联动展示。 */
+  status: OrderStatus;
+  paid_at: number;
+  payment_txn_id: string;
 }

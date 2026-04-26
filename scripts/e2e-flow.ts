@@ -119,6 +119,12 @@ interface OrderTransitionData {
   item_id: number;
   item_status: string;
 }
+interface OrderPaymentData {
+  order_id: number;
+  status: string;
+  paid_at: number;
+  payment_txn_id: string;
+}
 interface BuyerItemListData {
   list: { item_id: number; status: string }[];
 }
@@ -235,6 +241,15 @@ async function main() {
   expectOk(orderCreate.body.data.buyer_id === aliceId, 'buyer is alice');
   expectOk(orderCreate.body.data.seller_id === bobId, 'seller is bob');
   const orderId = orderCreate.body.data.order_id;
+
+  step('Alice pays (mock) before seller can confirm');
+  const pay = await call<OrderPaymentData>('POST', `/user/orders/${String(orderId)}/pay`, {
+    token: aliceJwt,
+  });
+  logCall('POST', `/user/orders/${String(orderId)}/pay`, pay);
+  expectOk(pay.status === 200, 'pay should be 200');
+  expectOk(pay.body.data.paid_at > 0, 'paid_at is set');
+  expectOk(pay.body.data.payment_txn_id.startsWith('MOCK-PAY-'), 'mock txn id has expected prefix');
 
   step('Bob confirms order');
   const confirm = await call<OrderTransitionData>(
