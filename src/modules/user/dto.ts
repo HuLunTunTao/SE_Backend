@@ -115,6 +115,20 @@ export interface MyItemListItemDto {
   updated_at: number;
 }
 
+export interface MyItemDetailDto {
+  item_id: number;
+  name: string;
+  category: string;
+  condition: ItemCondition;
+  price: number;
+  description: string;
+  images: string[];
+  status: ItemStatus;
+  reviewed_by_admin_id: number | null;
+  created_at: number;
+  updated_at: number;
+}
+
 export interface ItemPublishedDto {
   item_id: number;
   status: 'pending_review';

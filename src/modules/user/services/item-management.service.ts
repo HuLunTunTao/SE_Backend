@@ -2,7 +2,7 @@
 // 状态流转参考 docs/接口文档.md 第 2.7.3 节及 docs/产品抽象.md 商品状态表。
 
 import { prisma } from '../../../database/db-client';
-import type { Prisma } from '../../../database/schema/client';
+import { Prisma } from '../../../database/schema/client';
 import type { Result } from '../../../utils/result';
 import { logger } from '../../../utils/logger';
 import type { ItemId } from '../../../utils/ids';
@@ -19,12 +19,14 @@ import type {
   PublishItemInput,
   EditItemInput,
   MyItemListItemDto,
+  MyItemDetailDto,
   ItemPublishedDto,
   ItemStatusChangedDto,
   MyItemStatusFilter,
   ItemCondition,
   ItemStatus,
 } from '../dto';
+import { ensureUserCanWrite } from './user-write-guard.service';
 
 interface Paginated<T> {
   list: T[];
@@ -53,12 +55,12 @@ export async function publishItem(
   }
 
   try {
-    const activeBanResult = await isUserActivelyBanned(actor.userId);
-    if (activeBanResult === 'unknown') {
-      return { ok: false, error: 'internal_error' };
-    }
-    if (activeBanResult) {
-      return { ok: false, error: 'forbidden' };
+    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    if (!writeGuardResult.ok) {
+      return {
+        ok: false,
+        error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
+      };
     }
 
     const item = await prisma.item.create({
@@ -162,6 +164,63 @@ export async function listMyItems(
   }
 }
 
+// ─── 我发布的商品详情 ────────────────────────────────────────────────
+
+/**
+ * 获取我发布的商品详情。
+ * 与买家视角的 getItemDetailForBuyer 不同：
+ *  - 不限制 status（可以看到 pending_review / off_shelf / rejected）
+ *  - 仅本人为 seller 时可见，否则视同 'not_found'（避免泄露存在性）
+ */
+export async function getMyItemDetail(
+  actor: AuthenticatedUser,
+  itemId: ItemId,
+): Promise<Result<MyItemDetailDto, 'not_found' | 'internal_error'>> {
+  try {
+    const item = await prisma.item.findUnique({
+      where: { id: itemId },
+      select: {
+        id: true,
+        sellerId: true,
+        name: true,
+        category: true,
+        condition: true,
+        price: true,
+        description: true,
+        images: true,
+        status: true,
+        reviewedByAdminId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    if (item?.sellerId !== actor.userId) {
+      return { ok: false, error: 'not_found' };
+    }
+
+    return {
+      ok: true,
+      value: {
+        item_id: item.id,
+        name: item.name,
+        category: item.category,
+        condition: item.condition,
+        price: Number(item.price),
+        description: item.description,
+        images: item.images,
+        status: item.status,
+        reviewed_by_admin_id: item.reviewedByAdminId,
+        created_at: toUnixSeconds(item.createdAt),
+        updated_at: toUnixSeconds(item.updatedAt),
+      },
+    };
+  } catch (err) {
+    logger.error({ err, itemId, userId: actor.userId }, 'Failed to get seller item detail');
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
 // ─── 编辑 ────────────────────────────────────────────────────────────
 
 /**
@@ -193,6 +252,14 @@ export async function editItem(
   }
 
   try {
+    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    if (!writeGuardResult.ok) {
+      return {
+        ok: false,
+        error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
+      };
+    }
+
     const item = await prisma.item.findUnique({
       where: { id: itemId },
       select: { id: true, sellerId: true, status: true },
@@ -206,6 +273,10 @@ export async function editItem(
     }
     if (!canEditItemStatus(item.status)) {
       return { ok: false, error: 'conflict' };
+    }
+
+    if (item.status === 'on_sale') {
+      data.status = 'pending_review';
     }
 
     const updatedItem = await prisma.item.update({
@@ -244,7 +315,9 @@ export async function offShelfMyItem(
 ): Promise<
   Result<ItemStatusChangedDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
 > {
-  return await transitionOwnItemStatus(actor, itemId, 'on_sale', 'off_shelf');
+  return await transitionOwnItemStatus(actor, itemId, 'on_sale', 'off_shelf', {
+    rejectPendingOrders: true,
+  });
 }
 
 /**
@@ -367,53 +440,65 @@ async function transitionOwnItemStatus(
   itemId: ItemId,
   fromStatus: ItemStatus,
   toStatus: ItemStatus,
+  options: { rejectPendingOrders?: boolean } = {},
 ): Promise<
   Result<ItemStatusChangedDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
 > {
   try {
-    const item = await prisma.item.findUnique({
-      where: { id: itemId },
-      select: { id: true, sellerId: true, status: true },
-    });
+    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    if (!writeGuardResult.ok) {
+      return {
+        ok: false,
+        error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
+      };
+    }
 
-    if (item === null) {
-      return { ok: false, error: 'not_found' };
-    }
-    if (item.sellerId !== actor.userId) {
-      return { ok: false, error: 'forbidden' };
-    }
-    if (item.status !== fromStatus) {
+    return await prisma.$transaction(
+      async (tx) => {
+        const item = await tx.item.findUnique({
+          where: { id: itemId },
+          select: { id: true, sellerId: true, status: true },
+        });
+
+        if (item === null) {
+          return { ok: false, error: 'not_found' } as const;
+        }
+        if (item.sellerId !== actor.userId) {
+          return { ok: false, error: 'forbidden' } as const;
+        }
+        if (item.status !== fromStatus) {
+          return { ok: false, error: 'conflict' } as const;
+        }
+        if (options.rejectPendingOrders === true) {
+          const pendingOrderCount = await tx.order.count({
+            where: { itemId, status: 'pending' },
+          });
+          if (pendingOrderCount > 0) {
+            return { ok: false, error: 'conflict' } as const;
+          }
+        }
+
+        const updatedItem = await tx.item.update({
+          where: { id: itemId },
+          data: { status: toStatus },
+          select: { id: true, status: true },
+        });
+
+        return {
+          ok: true,
+          value: {
+            item_id: updatedItem.id,
+            status: updatedItem.status,
+          },
+        } as const;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2034') {
       return { ok: false, error: 'conflict' };
     }
-
-    const updatedItem = await prisma.item.update({
-      where: { id: itemId },
-      data: { status: toStatus },
-      select: { id: true, status: true },
-    });
-
-    return {
-      ok: true,
-      value: {
-        item_id: updatedItem.id,
-        status: updatedItem.status,
-      },
-    };
-  } catch (err) {
     logger.error({ err, itemId, userId: actor.userId }, 'Failed to transition seller item status');
     return { ok: false, error: 'internal_error' };
   }
-}
-
-async function isUserActivelyBanned(userId: number): Promise<boolean | 'unknown'> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { status: true, bannedUntil: true },
-  });
-
-  if (user === null) {
-    return 'unknown';
-  }
-
-  return user.status === 'banned' && (user.bannedUntil === null || user.bannedUntil > new Date());
 }

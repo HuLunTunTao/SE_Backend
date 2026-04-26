@@ -31,6 +31,7 @@ import type {
   OrderStatus,
   ItemStatus,
 } from '../dto';
+import { ensureUserCanWrite } from './user-write-guard.service';
 
 interface Paginated<T> {
   list: T[];
@@ -312,10 +313,24 @@ export async function confirmOrderBySeller(
   orderId: OrderId,
 ): Promise<Result<OrderTransitionDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>> {
   try {
+    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    if (!writeGuardResult.ok) {
+      return {
+        ok: false,
+        error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
+      };
+    }
+
     return await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where: { id: orderId },
-        select: { id: true, sellerId: true, itemId: true, status: true },
+        select: {
+          id: true,
+          sellerId: true,
+          itemId: true,
+          status: true,
+          item: { select: { status: true } },
+        },
       });
       if (order === null) {
         return { ok: false, error: 'not_found' } as const;
@@ -324,6 +339,9 @@ export async function confirmOrderBySeller(
         return { ok: false, error: 'forbidden' } as const;
       }
       if (order.status !== 'pending') {
+        return { ok: false, error: 'conflict' } as const;
+      }
+      if (order.item.status !== 'on_sale') {
         return { ok: false, error: 'conflict' } as const;
       }
 
@@ -413,16 +431,15 @@ export async function cancelOrder(
         select: { id: true, status: true, itemId: true },
       });
 
-      const itemStatus =
-        order.status === 'trading'
-          ? (
-              await tx.item.update({
-                where: { id: order.itemId },
-                data: { status: 'on_sale' },
-                select: { status: true },
-              })
-            ).status
-          : order.item.status;
+      let itemStatus = order.item.status;
+      if (order.status === 'trading' && order.item.status === 'trading') {
+        const updatedItem = await tx.item.update({
+          where: { id: order.itemId },
+          data: { status: 'on_sale' },
+          select: { status: true },
+        });
+        itemStatus = updatedItem.status;
+      }
 
       return {
         ok: true,
@@ -456,10 +473,24 @@ export async function completeOrderByBuyer(
   orderId: OrderId,
 ): Promise<Result<OrderTransitionDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>> {
   try {
+    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    if (!writeGuardResult.ok) {
+      return {
+        ok: false,
+        error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
+      };
+    }
+
     return await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where: { id: orderId },
-        select: { id: true, buyerId: true, itemId: true, status: true },
+        select: {
+          id: true,
+          buyerId: true,
+          itemId: true,
+          status: true,
+          item: { select: { status: true } },
+        },
       });
       if (order === null) {
         return { ok: false, error: 'not_found' } as const;
@@ -468,6 +499,9 @@ export async function completeOrderByBuyer(
         return { ok: false, error: 'forbidden' } as const;
       }
       if (order.status !== 'trading') {
+        return { ok: false, error: 'conflict' } as const;
+      }
+      if (order.item.status !== 'trading') {
         return { ok: false, error: 'conflict' } as const;
       }
 

@@ -8,6 +8,7 @@ import type { UserId } from '../../../utils/ids';
 import { toUnixSeconds } from '../../../utils/time';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { UserProfileDto, UserProfileUpdateInput, UserProfileUpdatedDto } from '../dto';
+import { ensureUserCanWrite } from './user-write-guard.service';
 
 // ─── 资料 ────────────────────────────────────────────────────────────
 
@@ -78,7 +79,9 @@ export async function getUserProfile(
 export async function updateUserProfile(
   actor: AuthenticatedUser,
   input: UserProfileUpdateInput,
-): Promise<Result<UserProfileUpdatedDto, 'invalid_params' | 'not_found' | 'internal_error'>> {
+): Promise<
+  Result<UserProfileUpdatedDto, 'invalid_params' | 'not_found' | 'forbidden' | 'internal_error'>
+> {
   const data: Prisma.UserUpdateInput = {};
 
   if (input.nickname !== undefined) {
@@ -98,12 +101,9 @@ export async function updateUserProfile(
   }
 
   try {
-    const existingUser = await prisma.user.findUnique({
-      where: { id: actor.userId },
-      select: { id: true },
-    });
-    if (existingUser === null) {
-      return { ok: false, error: 'not_found' };
+    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    if (!writeGuardResult.ok) {
+      return { ok: false, error: writeGuardResult.error };
     }
 
     const updatedUser = await prisma.user.update({
@@ -127,6 +127,9 @@ export async function updateUserProfile(
       },
     };
   } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+      return { ok: false, error: 'not_found' };
+    }
     logger.error({ err, userId: actor.userId }, 'Failed to update user profile');
     return { ok: false, error: 'internal_error' };
   }

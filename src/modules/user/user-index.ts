@@ -22,6 +22,7 @@ import { browseItems, getItemDetailForBuyer } from './services/item-browse.servi
 import {
   publishItem,
   listMyItems,
+  getMyItemDetail,
   editItem,
   offShelfMyItem,
   restoreMyItem,
@@ -145,6 +146,9 @@ const protectedUserApp = new Elysia()
       if (!result.ok) {
         if (result.error === 'invalid_params') {
           return status(400, buildErrorResponse('invalid_params'));
+        }
+        if (result.error === 'forbidden') {
+          return status(403, buildErrorResponse('forbidden'));
         }
         return buildServiceErrorResponse(result.error);
       }
@@ -279,6 +283,26 @@ const protectedUserApp = new Elysia()
         page: t.Optional(t.Number()),
         pageSize: t.Optional(t.Number()),
         page_size: t.Optional(t.Number()),
+      }),
+    },
+  )
+  .get(
+    '/my/items/:item_id',
+    async ({ authenticatedUser, params }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const itemId = params.item_id as ItemId;
+      const result = await getMyItemDetail(authenticatedUser, itemId);
+      if (!result.ok) {
+        return buildServiceErrorResponse(result.error);
+      }
+      logger.info({ itemId }, 'User get my item detail endpoint hit');
+      return buildApiResponse(result.value);
+    },
+    {
+      params: t.Object({
+        item_id: t.Numeric({ minimum: 1 }),
       }),
     },
   )
