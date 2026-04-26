@@ -1,13 +1,12 @@
 import { Elysia, status, t } from 'elysia';
 
-import { AUTH_JWT_CONFIG } from '../config/env';
+import { AUTH_JWT_CONFIG, WECHAT_MINI_PROGRAM_CONFIG } from '../config/env';
 import { prisma } from '../database/db-client';
 import type { UserId } from '../utils/ids';
 import { AuthJwt, authJwtPlugin, type AuthJwtAdapter, type AuthJwtPayload } from './auth-shared';
 import { buildErrorResponse } from '../utils/api-response';
 import { logger } from '../utils/logger';
 import type { Result } from '../utils/result';
-import { unimplemented } from '../utils/result';
 
 // ─── 公共 schema ─────────────────────────────────────────────────────
 
@@ -60,6 +59,10 @@ export interface UserLoginIssued {
   isNewUser: boolean;
 }
 
+interface WechatSession {
+  openId: string;
+}
+
 // ─── revoke 列表（in-memory，与 admin 端一致；上线前换成持久化方案）───
 
 const revokedUserTokens = new Map<string, number | null>();
@@ -69,7 +72,7 @@ const revokedUserTokens = new Map<string, number | null>();
 /**
  * 用微信 code 换 openId，找/建 User，签发 JWT。
  *
- * TODO（业务实现要点）：
+ * 实现：
  *  1) 调微信 `code2Session` (https://api.weixin.qq.com/sns/jscode2session)
  *     拿到 openId / session_key；网络/参数错误 → 'wechat_exchange_failed'。
  *     微信 appid/secret 走 env 配置，别硬编码。
@@ -79,12 +82,98 @@ const revokedUserTokens = new Map<string, number | null>();
  *  3) 检查 status：banned 且 bannedUntil 未到期 → 'user_banned'
  *  4) 用 AuthJwt 签发 token，role = 'user'，sub = userId
  */
-// eslint-disable-next-line @typescript-eslint/require-await
 export async function loginUserAndIssueToken(
-  _code: string,
-  _adapter: AuthJwtAdapter,
+  code: string,
+  adapter: AuthJwtAdapter,
 ): Promise<Result<UserLoginIssued, UserLoginError>> {
-  return unimplemented();
+  if (code.trim().length === 0) {
+    return { ok: false, error: 'invalid_code' };
+  }
+
+  const sessionResult = await exchangeWechatCode(code);
+  if (!sessionResult.ok) {
+    return sessionResult;
+  }
+
+  try {
+    const now = new Date();
+    const loginResult = await prisma.$transaction(async (tx) => {
+      const existingUser = await tx.user.findUnique({
+        where: { openId: sessionResult.value.openId },
+        select: {
+          id: true,
+          nickname: true,
+          status: true,
+          bannedUntil: true,
+        },
+      });
+
+      if (existingUser !== null) {
+        if (isUserBanActive(existingUser.status, existingUser.bannedUntil, now)) {
+          return { ok: false, error: 'user_banned' } as const;
+        }
+
+        const updatedUser = await tx.user.update({
+          where: { id: existingUser.id },
+          data: {
+            lastLoginAt: now,
+            ...(existingUser.status === 'banned'
+              ? { status: 'active' as const, bannedReason: null, bannedUntil: null }
+              : {}),
+          },
+          select: { id: true, nickname: true },
+        });
+
+        return {
+          ok: true,
+          value: {
+            userId: updatedUser.id as UserId,
+            nickname: updatedUser.nickname,
+            isNewUser: false,
+          },
+        } as const;
+      }
+
+      const createdUser = await tx.user.create({
+        data: {
+          openId: sessionResult.value.openId,
+          nickname: '微信用户',
+          lastLoginAt: now,
+        },
+        select: { id: true, nickname: true },
+      });
+
+      return {
+        ok: true,
+        value: {
+          userId: createdUser.id as UserId,
+          nickname: createdUser.nickname,
+          isNewUser: true,
+        },
+      } as const;
+    });
+
+    if (!loginResult.ok) {
+      return loginResult;
+    }
+
+    const jwt = await issueUserAccessToken(adapter, {
+      userId: loginResult.value.userId,
+      nickname: loginResult.value.nickname,
+    });
+
+    return {
+      ok: true,
+      value: {
+        jwt,
+        userId: loginResult.value.userId,
+        isNewUser: loginResult.value.isNewUser,
+      },
+    };
+  } catch (err) {
+    logger.error({ err }, 'User login failed with internal error');
+    return { ok: false, error: 'internal_error' };
+  }
 }
 
 export function createUserLoginPayload(issued: UserLoginIssued): UserLoginData {
@@ -252,4 +341,65 @@ function parseDurationToSeconds(value: string | number): number {
 
 function getCurrentUnixTimestamp(): number {
   return Math.floor(Date.now() / 1000);
+}
+
+async function exchangeWechatCode(
+  code: string,
+): Promise<Result<WechatSession, 'wechat_exchange_failed'>> {
+  try {
+    if (
+      WECHAT_MINI_PROGRAM_CONFIG.appId.length === 0 ||
+      WECHAT_MINI_PROGRAM_CONFIG.secret.length === 0
+    ) {
+      logger.warn('Wechat mini program credentials are not configured');
+      return { ok: false, error: 'wechat_exchange_failed' };
+    }
+
+    const url = new URL(WECHAT_MINI_PROGRAM_CONFIG.code2SessionUrl);
+    url.searchParams.set('appid', WECHAT_MINI_PROGRAM_CONFIG.appId);
+    url.searchParams.set('secret', WECHAT_MINI_PROGRAM_CONFIG.secret);
+    url.searchParams.set('js_code', code);
+    url.searchParams.set('grant_type', 'authorization_code');
+
+    const response = await fetch(url);
+    if (!response.ok) {
+      logger.warn({ status: response.status }, 'Wechat code2Session request failed');
+      return { ok: false, error: 'wechat_exchange_failed' };
+    }
+
+    const payload: unknown = await response.json();
+    return parseWechatSessionPayload(payload);
+  } catch (err) {
+    logger.warn({ err }, 'Wechat code2Session exchange failed');
+    return { ok: false, error: 'wechat_exchange_failed' };
+  }
+}
+
+function parseWechatSessionPayload(
+  payload: unknown,
+): Result<WechatSession, 'wechat_exchange_failed'> {
+  if (typeof payload !== 'object' || payload === null) {
+    return { ok: false, error: 'wechat_exchange_failed' };
+  }
+
+  const record = payload as Record<string, unknown>;
+  const errcode = record['errcode'];
+  if (typeof errcode === 'number' && errcode !== 0) {
+    return { ok: false, error: 'wechat_exchange_failed' };
+  }
+
+  const openId = record['openid'];
+  if (typeof openId !== 'string' || openId.trim().length === 0) {
+    return { ok: false, error: 'wechat_exchange_failed' };
+  }
+
+  return { ok: true, value: { openId: openId.trim() } };
+}
+
+function isUserBanActive(
+  userStatus: typeof userStatusSchema.static,
+  bannedUntil: Date | null,
+  now: Date,
+): boolean {
+  return userStatus === 'banned' && (bannedUntil === null || bannedUntil > now);
 }

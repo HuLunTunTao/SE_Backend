@@ -203,9 +203,12 @@ const protectedUserApp = new Elysia()
   )
   .get(
     '/items/:item_id',
-    async ({ params }) => {
+    async ({ authenticatedUser, params }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
       const itemId = params.item_id as ItemId;
-      const result = await getItemDetailForBuyer(itemId);
+      const result = await getItemDetailForBuyer(itemId, authenticatedUser);
       if (!result.ok) {
         return buildServiceErrorResponse(result.error);
       }

@@ -1,14 +1,19 @@
 // 商品发布与管理 service（卖家视角）。
 // 状态流转参考 docs/接口文档.md 第 2.7.3 节及 docs/产品抽象.md 商品状态表。
-//
-// 等所有 TODO 填实后，请把下面这行 eslint-disable 移除。
-/* eslint-disable @typescript-eslint/require-await */
 
+import { prisma } from '../../../database/db-client';
+import type { Prisma } from '../../../database/schema/client';
 import type { Result } from '../../../utils/result';
-import { unimplemented } from '../../../utils/result';
+import { logger } from '../../../utils/logger';
 import type { ItemId } from '../../../utils/ids';
-import type { PageQuery } from '../../../utils/pagination';
+import {
+  buildPagination,
+  normalizePageQuery,
+  toPrismaPagination,
+  type PageQuery,
+} from '../../../utils/pagination';
 import type { Pagination } from '../../../utils/api-response';
+import { toUnixSeconds } from '../../../utils/time';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type {
   PublishItemInput,
@@ -17,6 +22,8 @@ import type {
   ItemPublishedDto,
   ItemStatusChangedDto,
   MyItemStatusFilter,
+  ItemCondition,
+  ItemStatus,
 } from '../dto';
 
 interface Paginated<T> {
@@ -29,7 +36,7 @@ interface Paginated<T> {
 /**
  * 卖家发布新商品。落库后 status='pending_review'，等管理员审核。
  *
- * TODO：
+ * 实现：
  *  1) 校验：name 非空、price > 0、images.length 介于 [1, 9]、condition 是合法枚举
  *     不合法 → 'invalid_params'
  *  2) actor 处于 banned → 'forbidden'
@@ -37,10 +44,48 @@ interface Paginated<T> {
  *  4) 返回 { item_id, status, created_at }
  */
 export async function publishItem(
-  _actor: AuthenticatedUser,
-  _input: PublishItemInput,
+  actor: AuthenticatedUser,
+  input: PublishItemInput,
 ): Promise<Result<ItemPublishedDto, 'invalid_params' | 'forbidden' | 'internal_error'>> {
-  return unimplemented();
+  const normalizedInput = normalizePublishItemInput(input);
+  if (normalizedInput === null) {
+    return { ok: false, error: 'invalid_params' };
+  }
+
+  try {
+    const activeBanResult = await isUserActivelyBanned(actor.userId);
+    if (activeBanResult === 'unknown') {
+      return { ok: false, error: 'internal_error' };
+    }
+    if (activeBanResult) {
+      return { ok: false, error: 'forbidden' };
+    }
+
+    const item = await prisma.item.create({
+      data: {
+        ...normalizedInput,
+        sellerId: actor.userId,
+        status: 'pending_review',
+      },
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+      },
+    });
+
+    return {
+      ok: true,
+      value: {
+        item_id: item.id,
+        status: 'pending_review',
+        created_at: toUnixSeconds(item.createdAt),
+      },
+    };
+  } catch (err) {
+    logger.error({ err, userId: actor.userId }, 'Failed to publish item');
+    return { ok: false, error: 'internal_error' };
+  }
 }
 
 // ─── 我发布的商品列表 ────────────────────────────────────────────────
@@ -53,7 +98,7 @@ export interface ListMyItemsQuery extends PageQuery {
 /**
  * 列出当前用户发布的商品。
  *
- * TODO：
+ * 实现：
  *  1) where: { sellerId: actor.userId }
  *  2) status !== 'all' && status !== undefined → 追加 status filter
  *  3) keyword → name contains
@@ -61,10 +106,60 @@ export interface ListMyItemsQuery extends PageQuery {
  *  5) cover_image = images[0] ?? null
  */
 export async function listMyItems(
-  _actor: AuthenticatedUser,
-  _q: ListMyItemsQuery,
+  actor: AuthenticatedUser,
+  q: ListMyItemsQuery,
 ): Promise<Result<Paginated<MyItemListItemDto>, 'internal_error'>> {
-  return unimplemented();
+  try {
+    const page = normalizePageQuery(q);
+    const where: Prisma.ItemWhereInput = { sellerId: actor.userId };
+    if (q.status !== undefined && q.status !== 'all') {
+      where.status = q.status;
+    }
+    if (q.keyword !== undefined && q.keyword.trim().length > 0) {
+      where.name = { contains: q.keyword.trim() };
+    }
+
+    const [total, items] = await Promise.all([
+      prisma.item.count({ where }),
+      prisma.item.findMany({
+        where,
+        ...toPrismaPagination(page),
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          name: true,
+          category: true,
+          condition: true,
+          price: true,
+          images: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+    ]);
+
+    return {
+      ok: true,
+      value: {
+        list: items.map((item) => ({
+          item_id: item.id,
+          name: item.name,
+          category: item.category,
+          condition: item.condition,
+          price: Number(item.price),
+          cover_image: item.images[0] ?? null,
+          status: item.status,
+          created_at: toUnixSeconds(item.createdAt),
+          updated_at: toUnixSeconds(item.updatedAt),
+        })),
+        pagination: buildPagination(page, total),
+      },
+    };
+  } catch (err) {
+    logger.error({ err, userId: actor.userId }, 'Failed to list seller items');
+    return { ok: false, error: 'internal_error' };
+  }
 }
 
 // ─── 编辑 ────────────────────────────────────────────────────────────
@@ -72,7 +167,7 @@ export async function listMyItems(
 /**
  * 编辑自己发布的商品。
  *
- * TODO：
+ * 实现：
  *  1) prisma.item.findUnique；不存在 → 'not_found'
  *  2) sellerId !== actor.userId → 'forbidden'
  *  3) status 不在 {pending_review, on_sale, off_shelf} → 'conflict'
@@ -83,16 +178,53 @@ export async function listMyItems(
  *     本骨架不强制；按团队规范决定，并在 PR 描述里写清楚。
  */
 export async function editItem(
-  _actor: AuthenticatedUser,
-  _itemId: ItemId,
-  _input: EditItemInput,
+  actor: AuthenticatedUser,
+  itemId: ItemId,
+  input: EditItemInput,
 ): Promise<
   Result<
     ItemStatusChangedDto,
     'invalid_params' | 'not_found' | 'forbidden' | 'conflict' | 'internal_error'
   >
 > {
-  return unimplemented();
+  const data = normalizeEditItemInput(input);
+  if (data === null) {
+    return { ok: false, error: 'invalid_params' };
+  }
+
+  try {
+    const item = await prisma.item.findUnique({
+      where: { id: itemId },
+      select: { id: true, sellerId: true, status: true },
+    });
+
+    if (item === null) {
+      return { ok: false, error: 'not_found' };
+    }
+    if (item.sellerId !== actor.userId) {
+      return { ok: false, error: 'forbidden' };
+    }
+    if (!canEditItemStatus(item.status)) {
+      return { ok: false, error: 'conflict' };
+    }
+
+    const updatedItem = await prisma.item.update({
+      where: { id: itemId },
+      data,
+      select: { id: true, status: true },
+    });
+
+    return {
+      ok: true,
+      value: {
+        item_id: updatedItem.id,
+        status: updatedItem.status,
+      },
+    };
+  } catch (err) {
+    logger.error({ err, itemId, userId: actor.userId }, 'Failed to edit seller item');
+    return { ok: false, error: 'internal_error' };
+  }
 }
 
 // ─── 下架 / 重新上架 ─────────────────────────────────────────────────
@@ -100,35 +232,188 @@ export async function editItem(
 /**
  * 卖家下架自己的商品（on_sale → off_shelf）。
  *
- * TODO：
+ * 实现：
  *  1) findUnique；不存在 → 'not_found'
  *  2) sellerId 校验 → 'forbidden'
  *  3) status !== 'on_sale' → 'conflict'
  *  4) update status = 'off_shelf'
  */
 export async function offShelfMyItem(
-  _actor: AuthenticatedUser,
-  _itemId: ItemId,
+  actor: AuthenticatedUser,
+  itemId: ItemId,
 ): Promise<
   Result<ItemStatusChangedDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
 > {
-  return unimplemented();
+  return await transitionOwnItemStatus(actor, itemId, 'on_sale', 'off_shelf');
 }
 
 /**
  * 卖家重新上架自己的商品（off_shelf → pending_review）。
  *
- * TODO：
+ * 实现：
  *  1) findUnique；不存在 → 'not_found'
  *  2) sellerId 校验 → 'forbidden'
  *  3) status !== 'off_shelf' → 'conflict'
  *  4) update status = 'pending_review'，等待管理员重新审核
  */
 export async function restoreMyItem(
-  _actor: AuthenticatedUser,
-  _itemId: ItemId,
+  actor: AuthenticatedUser,
+  itemId: ItemId,
 ): Promise<
   Result<ItemStatusChangedDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
 > {
-  return unimplemented();
+  return await transitionOwnItemStatus(actor, itemId, 'off_shelf', 'pending_review');
+}
+
+type NormalizedPublishItemInput = Omit<PublishItemInput, 'condition'> & {
+  condition: ItemCondition;
+};
+
+function normalizePublishItemInput(input: PublishItemInput): NormalizedPublishItemInput | null {
+  const normalizedInput = {
+    name: input.name.trim(),
+    category: input.category.trim(),
+    condition: input.condition,
+    price: input.price,
+    description: input.description.trim(),
+    images: input.images.map((image) => image.trim()),
+  };
+
+  if (
+    normalizedInput.name.length === 0 ||
+    normalizedInput.category.length === 0 ||
+    normalizedInput.description.length === 0 ||
+    !isValidItemCondition(normalizedInput.condition) ||
+    !Number.isFinite(normalizedInput.price) ||
+    normalizedInput.price <= 0 ||
+    normalizedInput.images.length < 1 ||
+    normalizedInput.images.length > 9 ||
+    normalizedInput.images.some((image) => image.length === 0)
+  ) {
+    return null;
+  }
+
+  return normalizedInput;
+}
+
+function normalizeEditItemInput(input: EditItemInput): Prisma.ItemUpdateInput | null {
+  const data: Prisma.ItemUpdateInput = {};
+
+  if (input.name !== undefined) {
+    const name = input.name.trim();
+    if (name.length === 0) {
+      return null;
+    }
+    data.name = name;
+  }
+
+  if (input.category !== undefined) {
+    const category = input.category.trim();
+    if (category.length === 0) {
+      return null;
+    }
+    data.category = category;
+  }
+
+  if (input.condition !== undefined) {
+    if (!isValidItemCondition(input.condition)) {
+      return null;
+    }
+    data.condition = input.condition;
+  }
+
+  if (input.price !== undefined) {
+    if (!Number.isFinite(input.price) || input.price <= 0) {
+      return null;
+    }
+    data.price = input.price;
+  }
+
+  if (input.description !== undefined) {
+    const description = input.description.trim();
+    if (description.length === 0) {
+      return null;
+    }
+    data.description = description;
+  }
+
+  if (input.images !== undefined) {
+    const images = input.images.map((image) => image.trim());
+    if (images.length < 1 || images.length > 9 || images.some((image) => image.length === 0)) {
+      return null;
+    }
+    data.images = images;
+  }
+
+  return data;
+}
+
+function isValidItemCondition(condition: string): condition is ItemCondition {
+  return (
+    condition === 'brand_new' ||
+    condition === 'cosmetic_damage' ||
+    condition === 'partial_function_loss' ||
+    condition === 'not_working' ||
+    condition === 'other'
+  );
+}
+
+function canEditItemStatus(status: MyItemStatusFilter): boolean {
+  return status === 'pending_review' || status === 'on_sale' || status === 'off_shelf';
+}
+
+async function transitionOwnItemStatus(
+  actor: AuthenticatedUser,
+  itemId: ItemId,
+  fromStatus: ItemStatus,
+  toStatus: ItemStatus,
+): Promise<
+  Result<ItemStatusChangedDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
+> {
+  try {
+    const item = await prisma.item.findUnique({
+      where: { id: itemId },
+      select: { id: true, sellerId: true, status: true },
+    });
+
+    if (item === null) {
+      return { ok: false, error: 'not_found' };
+    }
+    if (item.sellerId !== actor.userId) {
+      return { ok: false, error: 'forbidden' };
+    }
+    if (item.status !== fromStatus) {
+      return { ok: false, error: 'conflict' };
+    }
+
+    const updatedItem = await prisma.item.update({
+      where: { id: itemId },
+      data: { status: toStatus },
+      select: { id: true, status: true },
+    });
+
+    return {
+      ok: true,
+      value: {
+        item_id: updatedItem.id,
+        status: updatedItem.status,
+      },
+    };
+  } catch (err) {
+    logger.error({ err, itemId, userId: actor.userId }, 'Failed to transition seller item status');
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+async function isUserActivelyBanned(userId: number): Promise<boolean | 'unknown'> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { status: true, bannedUntil: true },
+  });
+
+  if (user === null) {
+    return 'unknown';
+  }
+
+  return user.status === 'banned' && (user.bannedUntil === null || user.bannedUntil > new Date());
 }

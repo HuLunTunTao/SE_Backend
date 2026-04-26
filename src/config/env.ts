@@ -6,6 +6,7 @@ const AUTH_JWT_SECRET = 'replace-this-secret-before-production';
 const AUTH_JWT_EXPIRES_IN = '2h';
 const AUTH_JWT_ISSUER = 'swe-admin-api';
 const AUTH_JWT_AUDIENCE = 'swe-admin-client';
+const WECHAT_CODE2SESSION_URL = 'https://api.weixin.qq.com/sns/jscode2session';
 
 export const FIRST_ADMIN = {
   username: ADMIN_USERNAME,
@@ -21,3 +22,9 @@ export const AUTH_JWT_CONFIG = {
 
 export const DATABASE_URL =
   process.env['DATABASE_URL'] ?? 'postgresql://user:password@localhost:5432/mydatabase';
+
+export const WECHAT_MINI_PROGRAM_CONFIG = {
+  appId: process.env['WECHAT_APP_ID'] ?? '',
+  secret: process.env['WECHAT_APP_SECRET'] ?? '',
+  code2SessionUrl: process.env['WECHAT_CODE2SESSION_URL'] ?? WECHAT_CODE2SESSION_URL,
+} as const;

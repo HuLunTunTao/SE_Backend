@@ -1,14 +1,20 @@
 // 商品浏览 service（买家视角）—— 列表 / 详情。
 // 注意：列表只能看到 status='on_sale'；详情允许 'on_sale' | 'trading' | 'sold'。
-//
-// 等所有 TODO 填实后，请把下面这行 eslint-disable 移除。
-/* eslint-disable @typescript-eslint/require-await */
 
+import { prisma } from '../../../database/db-client';
+import type { Prisma } from '../../../database/schema/client';
+import type { AuthenticatedUser } from '../../../middleware/auth-user';
+import { logger } from '../../../utils/logger';
 import type { Result } from '../../../utils/result';
-import { unimplemented } from '../../../utils/result';
 import type { ItemId } from '../../../utils/ids';
-import type { PageQuery } from '../../../utils/pagination';
+import {
+  buildPagination,
+  normalizePageQuery,
+  toPrismaPagination,
+  type PageQuery,
+} from '../../../utils/pagination';
 import type { Pagination } from '../../../utils/api-response';
+import { toUnixSeconds } from '../../../utils/time';
 import type { BuyerItemListItemDto, BuyerItemDetailDto, ItemBrowseSort } from '../dto';
 
 interface Paginated<T> {
@@ -28,7 +34,7 @@ export interface BrowseItemsQuery extends PageQuery {
 /**
  * 浏览在售商品列表。
  *
- * TODO：
+ * 实现：
  *  1) where 强制 status='on_sale'
  *  2) category / keyword（name OR description contains）/ price 范围按需追加
  *  3) sort:
@@ -40,15 +46,78 @@ export interface BrowseItemsQuery extends PageQuery {
  *  5) seller 关联只 select 必要的 nickname
  */
 export async function browseItems(
-  _q: BrowseItemsQuery,
+  q: BrowseItemsQuery,
 ): Promise<Result<Paginated<BuyerItemListItemDto>, 'internal_error'>> {
-  return unimplemented();
+  try {
+    const page = normalizePageQuery(q);
+    const where: Prisma.ItemWhereInput = { status: 'on_sale' };
+
+    if (q.category !== undefined && q.category.trim().length > 0) {
+      where.category = q.category.trim();
+    }
+    if (q.keyword !== undefined && q.keyword.trim().length > 0) {
+      const keyword = q.keyword.trim();
+      where.OR = [{ name: { contains: keyword } }, { description: { contains: keyword } }];
+    }
+    if (q.minPrice !== undefined || q.maxPrice !== undefined) {
+      where.price = {
+        ...(q.minPrice === undefined ? {} : { gte: q.minPrice }),
+        ...(q.maxPrice === undefined ? {} : { lte: q.maxPrice }),
+      };
+    }
+
+    const [total, items] = await Promise.all([
+      prisma.item.count({ where }),
+      prisma.item.findMany({
+        where,
+        ...toPrismaPagination(page),
+        orderBy: toItemBrowseOrder(q.sort),
+        select: {
+          id: true,
+          name: true,
+          category: true,
+          condition: true,
+          price: true,
+          images: true,
+          sellerId: true,
+          createdAt: true,
+          seller: {
+            select: {
+              nickname: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      ok: true,
+      value: {
+        list: items.map((item) => ({
+          item_id: item.id,
+          name: item.name,
+          category: item.category,
+          condition: item.condition,
+          price: Number(item.price),
+          cover_image: item.images[0] ?? null,
+          status: 'on_sale',
+          seller_id: item.sellerId,
+          seller_nickname: item.seller.nickname,
+          created_at: toUnixSeconds(item.createdAt),
+        })),
+        pagination: buildPagination(page, total),
+      },
+    };
+  } catch (err) {
+    logger.error({ err }, 'Failed to browse user items');
+    return { ok: false, error: 'internal_error' };
+  }
 }
 
 /**
  * 商品详情（买家视角）。
  *
- * TODO：
+ * 实现：
  *  1) prisma.item.findUnique + include seller
  *  2) status 不在 {on_sale, trading, sold} → 'not_found'
  *     （pending_review / rejected / off_shelf 对买家透明）
@@ -59,7 +128,87 @@ export async function browseItems(
  *     具体策略以团队规范为准；本注释只给推荐做法
  */
 export async function getItemDetailForBuyer(
-  _itemId: ItemId,
+  itemId: ItemId,
+  actor: AuthenticatedUser,
 ): Promise<Result<BuyerItemDetailDto, 'not_found' | 'internal_error'>> {
-  return unimplemented();
+  try {
+    const item = await prisma.item.findUnique({
+      where: { id: itemId },
+      select: {
+        id: true,
+        name: true,
+        category: true,
+        condition: true,
+        price: true,
+        description: true,
+        images: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        seller: {
+          select: {
+            id: true,
+            nickname: true,
+            avatar: true,
+            contact: true,
+          },
+        },
+        orders: {
+          where: {
+            buyerId: actor.userId,
+            status: { in: ['trading', 'completed'] },
+          },
+          select: { id: true },
+          take: 1,
+        },
+      },
+    });
+
+    if (item === null || !isBuyerVisibleItemStatus(item.status)) {
+      return { ok: false, error: 'not_found' };
+    }
+
+    const canSeeSellerContact = item.status !== 'on_sale' && item.orders.length > 0;
+
+    return {
+      ok: true,
+      value: {
+        item_id: item.id,
+        name: item.name,
+        category: item.category,
+        condition: item.condition,
+        price: Number(item.price),
+        description: item.description,
+        images: item.images,
+        status: item.status,
+        seller: {
+          user_id: item.seller.id,
+          nickname: item.seller.nickname,
+          avatar: item.seller.avatar,
+          contact: canSeeSellerContact ? item.seller.contact : null,
+        },
+        created_at: toUnixSeconds(item.createdAt),
+        updated_at: toUnixSeconds(item.updatedAt),
+      },
+    };
+  } catch (err) {
+    logger.error({ err, itemId }, 'Failed to get buyer item detail');
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+function toItemBrowseOrder(sort: ItemBrowseSort | undefined): Prisma.ItemOrderByWithRelationInput {
+  switch (sort) {
+    case 'price_asc':
+      return { price: 'asc' };
+    case 'price_desc':
+      return { price: 'desc' };
+    case 'newest':
+    case undefined:
+      return { createdAt: 'desc' };
+  }
+}
+
+function isBuyerVisibleItemStatus(status: string): status is BuyerItemDetailDto['status'] {
+  return status === 'on_sale' || status === 'trading' || status === 'sold';
 }
