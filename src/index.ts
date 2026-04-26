@@ -3,9 +3,11 @@ import { openapi } from '@elysiajs/openapi';
 
 import adminApp from './modules/admin/admin-index';
 import userApp from './modules/user/user-index';
+import { requestIdPlugin } from './middleware/request-id';
 import { logger } from './utils/logger';
 
 const app = new Elysia({ prefix: '/api/v1' })
+  .use(requestIdPlugin)
   .use(openapi())
   .use(adminApp)
   .use(userApp)

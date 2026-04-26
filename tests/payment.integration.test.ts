@@ -1,94 +1,26 @@
 // 模拟支付集成测试。
-// 复用 scripts/e2e-flow.ts 的 in-process Elysia 调用模式，但用 bun:test 框架表达：
-//   - beforeAll：prisma migrate reset → bootstrap admin → alice/bob 登录
-//   - 每个 test 走一遍 publish→approve 拿到一件全新 on_sale 商品，避免 item 状态彼此干扰
+// 使用 tests/support/* 共享 client + fixtures，避免与 e2e 脚本重复样板代码。
 
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
+import { buildTestApp, makeCall, resetDatabaseSync, type CallFn } from './support/api-client';
+import {
+  bootstrapPersistedAdmin,
+  loginMockUser,
+  publishAndApproveItem,
+  type OrderCreatedData,
+  type OrderDetailData,
+  type OrderPaymentData,
+  type OrderTransitionData,
+} from './support/fixtures';
+
 process.env['WECHAT_MOCK_ENABLED'] = 'true';
 
-const reset = Bun.spawnSync({
-  cmd: ['bun', '--bun', 'run', 'prisma', 'migrate', 'reset', '--force'],
-  stdio: ['inherit', 'inherit', 'inherit'],
-});
+resetDatabaseSync();
 
-if (reset.exitCode !== 0) {
-  throw new Error(`Database reset failed (exit ${String(reset.exitCode)})`);
-}
-
-const { Elysia } = await import('elysia');
-const adminApp = (await import('../src/modules/admin/admin-index')).default;
-const userApp = (await import('../src/modules/user/user-index')).default;
+const app = await buildTestApp();
+const call: CallFn = makeCall(app);
 const { prisma } = await import('../src/database/db-client');
-
-const app = new Elysia({ prefix: '/api/v1' }).use(adminApp).use(userApp);
-
-interface ApiBody<TData> {
-  code: number;
-  message: string;
-  data: TData;
-  request_id: string;
-}
-
-interface CallResult<TData> {
-  status: number;
-  body: ApiBody<TData>;
-}
-
-const baseUrl = 'http://localhost/api/v1';
-
-async function call<TData = unknown>(
-  method: 'GET' | 'POST',
-  path: string,
-  options: { token?: string; body?: unknown } = {},
-): Promise<CallResult<TData>> {
-  const headers = new Headers({ 'Content-Type': 'application/json' });
-  if (options.token !== undefined) {
-    headers.set('Authorization', `Bearer ${options.token}`);
-  }
-  const init: RequestInit = { method, headers };
-  if (options.body !== undefined) {
-    init.body = JSON.stringify(options.body);
-  }
-  const response = await app.handle(new Request(baseUrl + path, init));
-  const text = await response.text();
-  const body = JSON.parse(text) as ApiBody<TData>;
-  return { status: response.status, body };
-}
-
-interface AdminLoginData {
-  jwt: string;
-}
-interface UserLoginData {
-  jwt: string;
-  user_id: number;
-}
-interface ItemPublishedData {
-  item_id: number;
-}
-interface OrderCreatedData {
-  order_id: number;
-  status: string;
-}
-interface OrderPaymentData {
-  order_id: number;
-  status: string;
-  paid_at: number;
-  payment_txn_id: string;
-}
-interface OrderTransitionData {
-  order_id: number;
-  status: string;
-  item_id: number;
-  item_status: string;
-}
-interface OrderDetailData {
-  order_id: number;
-  status: string;
-  paid_at: number | null;
-  payment_txn_id: string | null;
-  refunded_at: number | null;
-}
 
 let adminJwt = '';
 let aliceJwt = '';
@@ -97,27 +29,14 @@ let bobJwt = '';
 let bobId = 0;
 let itemCounter = 0;
 
-async function publishAndApproveItem(): Promise<number> {
+async function freshItem(): Promise<number> {
   itemCounter += 1;
-  const publish = await call<ItemPublishedData>('POST', '/user/items/publish', {
-    token: bobJwt,
-    body: {
-      name: `测试商品 ${String(itemCounter)}`,
-      category: 'misc',
-      condition: 'cosmetic_damage',
-      price: 10 + itemCounter,
-      description: '集成测试用商品',
-      images: [`https://cdn.example.com/items/test/${String(itemCounter)}.jpg`],
-    },
+  return publishAndApproveItem(call, {
+    sellerJwt: bobJwt,
+    adminJwt,
+    nameSuffix: String(itemCounter),
+    item: { price: 10 + itemCounter },
   });
-  expect(publish.status).toBe(200);
-  const itemId = publish.body.data.item_id;
-  const review = await call('POST', `/admin/items/${String(itemId)}/review`, {
-    token: adminJwt,
-    body: { action: 'approve' },
-  });
-  expect(review.status).toBe(200);
-  return itemId;
 }
 
 async function createOrderAs(buyerJwt: string, itemId: number): Promise<number> {
@@ -131,36 +50,10 @@ async function createOrderAs(buyerJwt: string, itemId: number): Promise<number> 
 }
 
 beforeAll(async () => {
-  const bootstrap = await call<AdminLoginData>('POST', '/admin/login', {
-    body: { username: 'admin', password: 'password123' },
-  });
-  expect(bootstrap.status).toBe(200);
+  ({ jwt: adminJwt } = await bootstrapPersistedAdmin(call));
 
-  const persist = await call('POST', '/admin/bootstrap', {
-    token: bootstrap.body.data.jwt,
-    body: { username: 'rootadmin', password: 'rootpassword123' },
-  });
-  expect(persist.status).toBe(200);
-
-  const adminLogin = await call<AdminLoginData>('POST', '/admin/login', {
-    body: { username: 'rootadmin', password: 'rootpassword123' },
-  });
-  expect(adminLogin.status).toBe(200);
-  adminJwt = adminLogin.body.data.jwt;
-
-  const alice = await call<UserLoginData>('POST', '/user/login', {
-    body: { code: 'mock_alice' },
-  });
-  expect(alice.status).toBe(200);
-  aliceJwt = alice.body.data.jwt;
-  aliceId = alice.body.data.user_id;
-
-  const bob = await call<UserLoginData>('POST', '/user/login', {
-    body: { code: 'mock_bob' },
-  });
-  expect(bob.status).toBe(200);
-  bobJwt = bob.body.data.jwt;
-  bobId = bob.body.data.user_id;
+  ({ jwt: aliceJwt, userId: aliceId } = await loginMockUser(call, 'mock_alice'));
+  ({ jwt: bobJwt, userId: bobId } = await loginMockUser(call, 'mock_bob'));
 
   await call('POST', '/user/profile/update', {
     token: aliceJwt,
@@ -178,7 +71,7 @@ afterAll(async () => {
 
 describe('mock payment integration', () => {
   test('happy path: create → pay → confirm → complete', async () => {
-    const itemId = await publishAndApproveItem();
+    const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
 
     const pay = await call<OrderPaymentData>('POST', `/user/orders/${String(orderId)}/pay`, {
@@ -217,7 +110,7 @@ describe('mock payment integration', () => {
   });
 
   test('confirm before pay returns 409', async () => {
-    const itemId = await publishAndApproveItem();
+    const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
 
     const confirm = await call('POST', `/user/orders/${String(orderId)}/confirm`, {
@@ -227,7 +120,7 @@ describe('mock payment integration', () => {
   });
 
   test('double pay returns 409', async () => {
-    const itemId = await publishAndApproveItem();
+    const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
 
     const first = await call('POST', `/user/orders/${String(orderId)}/pay`, { token: aliceJwt });
@@ -238,7 +131,7 @@ describe('mock payment integration', () => {
   });
 
   test('non-buyer pay returns 403', async () => {
-    const itemId = await publishAndApproveItem();
+    const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
 
     const sellerPays = await call('POST', `/user/orders/${String(orderId)}/pay`, {
@@ -248,7 +141,7 @@ describe('mock payment integration', () => {
   });
 
   test('pay non-pending order returns 409', async () => {
-    const itemId = await publishAndApproveItem();
+    const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
 
     const pay = await call('POST', `/user/orders/${String(orderId)}/pay`, { token: aliceJwt });
@@ -259,7 +152,6 @@ describe('mock payment integration', () => {
     });
     expect(confirm.status).toBe(200);
 
-    // 已 trading 不能再付
     const payAgain = await call('POST', `/user/orders/${String(orderId)}/pay`, {
       token: aliceJwt,
     });
@@ -267,7 +159,7 @@ describe('mock payment integration', () => {
   });
 
   test('cancel before pay leaves refunded_at null', async () => {
-    const itemId = await publishAndApproveItem();
+    const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
 
     const cancel = await call('POST', `/user/orders/${String(orderId)}/cancel`, {
@@ -286,7 +178,7 @@ describe('mock payment integration', () => {
   });
 
   test('cancel after pay (still pending) writes refunded_at', async () => {
-    const itemId = await publishAndApproveItem();
+    const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
 
     const pay = await call('POST', `/user/orders/${String(orderId)}/pay`, { token: aliceJwt });
@@ -308,7 +200,7 @@ describe('mock payment integration', () => {
   });
 
   test('cancel after pay & confirm refunds and returns item to on_sale', async () => {
-    const itemId = await publishAndApproveItem();
+    const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
 
     const pay = await call('POST', `/user/orders/${String(orderId)}/pay`, { token: aliceJwt });
@@ -343,7 +235,7 @@ describe('mock payment integration', () => {
   });
 
   test('order detail surfaces payment fields to seller too', async () => {
-    const itemId = await publishAndApproveItem();
+    const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
 
     await call('POST', `/user/orders/${String(orderId)}/pay`, { token: aliceJwt });
@@ -354,6 +246,31 @@ describe('mock payment integration', () => {
     expect(sellerDetail.status).toBe(200);
     expect(sellerDetail.body.data.paid_at).toBeGreaterThan(0);
     expect(sellerDetail.body.data.payment_txn_id).toMatch(/^MOCK-PAY-/);
+  });
+
+  test('request_id is generated and surfaced in body + X-Request-Id header', async () => {
+    const itemId = await freshItem();
+    const orderId = await createOrderAs(aliceJwt, itemId);
+
+    const pay = await call<OrderPaymentData>('POST', `/user/orders/${String(orderId)}/pay`, {
+      token: aliceJwt,
+    });
+    expect(pay.body.request_id).toMatch(/^req_/);
+    expect(pay.body.request_id).not.toBe('req_unknown');
+    expect(pay.headers.get('x-request-id')).toBe(pay.body.request_id);
+  });
+
+  test('upstream X-Request-Id header is honored', async () => {
+    const itemId = await freshItem();
+    const orderId = await createOrderAs(aliceJwt, itemId);
+
+    const upstream = 'req_upstream_trace_123';
+    const pay = await call<OrderPaymentData>('POST', `/user/orders/${String(orderId)}/pay`, {
+      token: aliceJwt,
+      requestId: upstream,
+    });
+    expect(pay.body.request_id).toBe(upstream);
+    expect(pay.headers.get('x-request-id')).toBe(upstream);
   });
 
   test('actors are wired correctly (sanity)', () => {

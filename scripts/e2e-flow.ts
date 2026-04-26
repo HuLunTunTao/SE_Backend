@@ -2,74 +2,35 @@
 
 export {};
 
-// 端到端冒烟脚本：买家/卖家完整链路 + 管理员审核。
+// 端到端冒烟脚本：买家/卖家完整链路 + 管理员审核 + 模拟支付。
 //   1) prisma migrate reset 拉一张干净的库
 //   2) 在进程内构造 Elysia app（不 listen，直接 .handle()）
 //   3) 顺序：admin login → user mock login(×2) → publish → review →
-//      browse → order create → confirm → complete
+//      browse → order create → mock pay → confirm → complete
 // 任意 step 不为 200 即抛错退出。
+
+import {
+  buildTestApp,
+  makeCall,
+  resetDatabaseSync,
+  type CallResult,
+} from '../tests/support/api-client';
+import {
+  bootstrapPersistedAdmin,
+  loginMockUser,
+  type ItemPublishedData,
+  type OrderCreatedData,
+  type OrderPaymentData,
+  type OrderTransitionData,
+} from '../tests/support/fixtures';
 
 process.env['WECHAT_MOCK_ENABLED'] = 'true';
 
-const reset = Bun.spawnSync({
-  cmd: ['bun', '--bun', 'run', 'prisma', 'migrate', 'reset', '--force'],
-  stdio: ['inherit', 'inherit', 'inherit'],
-});
+resetDatabaseSync();
 
-if (reset.exitCode !== 0) {
-  console.error(`Database reset failed (exit ${String(reset.exitCode)})`);
-  process.exit(1);
-}
-
-// 动态 import：保证 prisma client / env 在 reset 之后才初始化。
-const { Elysia } = await import('elysia');
-const adminApp = (await import('../src/modules/admin/admin-index')).default;
-const userApp = (await import('../src/modules/user/user-index')).default;
+const app = await buildTestApp();
+const call = makeCall(app);
 const { prisma } = await import('../src/database/db-client');
-
-const app = new Elysia({ prefix: '/api/v1' }).use(adminApp).use(userApp);
-
-// ─── helpers ─────────────────────────────────────────────────────────
-
-interface ApiBody<TData> {
-  code: number;
-  message: string;
-  data: TData;
-  request_id: string;
-}
-
-interface CallResult<TData> {
-  status: number;
-  body: ApiBody<TData>;
-}
-
-const baseUrl = 'http://localhost/api/v1';
-
-async function call<TData = unknown>(
-  method: 'GET' | 'POST',
-  path: string,
-  options: { token?: string; body?: unknown } = {},
-): Promise<CallResult<TData>> {
-  const headers = new Headers({ 'Content-Type': 'application/json' });
-  if (options.token !== undefined) {
-    headers.set('Authorization', `Bearer ${options.token}`);
-  }
-  const init: RequestInit = { method, headers };
-  if (options.body !== undefined) {
-    init.body = JSON.stringify(options.body);
-  }
-  const response = await app.handle(new Request(baseUrl + path, init));
-  const text = await response.text();
-  let body: ApiBody<TData>;
-  try {
-    body = JSON.parse(text) as ApiBody<TData>;
-  } catch {
-    throw new Error(
-      `Non-JSON response from ${method} ${path} (status ${String(response.status)}): ${text}`,
-    );
-  }
-  return { status: response.status, body };
-}
 
 let stepIndex = 0;
 function step(name: string) {
@@ -88,90 +49,23 @@ function expectOk(condition: boolean, label: string) {
   }
 }
 
-// ─── flow ────────────────────────────────────────────────────────────
-
-interface AdminLoginData {
-  jwt: string;
-  expires_in: number;
-}
-interface UserLoginData {
-  jwt: string;
-  expires_in: number;
-  user_id: number;
-  is_new_user: boolean;
-}
-interface ItemPublishedData {
-  item_id: number;
-  status: string;
-  created_at: number;
-}
-interface OrderCreatedData {
-  order_id: number;
-  item_id: number;
-  buyer_id: number;
-  seller_id: number;
-  status: string;
-  created_at: number;
-}
-interface OrderTransitionData {
-  order_id: number;
-  status: string;
-  item_id: number;
-  item_status: string;
-}
-interface OrderPaymentData {
-  order_id: number;
-  status: string;
-  paid_at: number;
-  payment_txn_id: string;
-}
 interface BuyerItemListData {
   list: { item_id: number; status: string }[];
 }
 
 async function main() {
-  step('Bootstrap admin login (in-memory account)');
-  const bootstrapLogin = await call<AdminLoginData>('POST', '/admin/login', {
-    body: { username: 'admin', password: 'password123' },
-  });
-  logCall('POST', '/admin/login', bootstrapLogin);
-  expectOk(bootstrapLogin.status === 200, 'bootstrap login should be 200');
-  const bootstrapJwt = bootstrapLogin.body.data.jwt;
-
-  step('Persist first admin into DB via /admin/bootstrap');
-  const bootstrapPersist = await call('POST', '/admin/bootstrap', {
-    token: bootstrapJwt,
-    body: { username: 'rootadmin', password: 'rootpassword123' },
-  });
-  logCall('POST', '/admin/bootstrap', bootstrapPersist);
-  expectOk(bootstrapPersist.status === 200, 'bootstrap persist should be 200');
-
-  step('Login with persisted admin');
-  const adminLogin = await call<AdminLoginData>('POST', '/admin/login', {
-    body: { username: 'rootadmin', password: 'rootpassword123' },
-  });
-  logCall('POST', '/admin/login', adminLogin);
-  expectOk(adminLogin.status === 200, 'persisted admin login should be 200');
-  const adminJwt = adminLogin.body.data.jwt;
+  step('Bootstrap admin → persist real admin → login as real admin');
+  const { jwt: adminJwt } = await bootstrapPersistedAdmin(call);
 
   step('Alice (buyer) login via mock code');
-  const aliceLogin = await call<UserLoginData>('POST', '/user/login', {
-    body: { code: 'mock_alice' },
-  });
-  logCall('POST', '/user/login', aliceLogin);
-  expectOk(aliceLogin.status === 200, 'alice login should be 200');
-  expectOk(aliceLogin.body.data.is_new_user, 'alice should be a new user');
-  const aliceJwt = aliceLogin.body.data.jwt;
-  const aliceId = aliceLogin.body.data.user_id;
+  const alice = await loginMockUser(call, 'mock_alice');
+  const aliceJwt = alice.jwt;
+  const aliceId = alice.userId;
 
   step('Bob (seller) login via mock code');
-  const bobLogin = await call<UserLoginData>('POST', '/user/login', {
-    body: { code: 'mock_bob' },
-  });
-  logCall('POST', '/user/login', bobLogin);
-  expectOk(bobLogin.status === 200, 'bob login should be 200');
-  const bobJwt = bobLogin.body.data.jwt;
-  const bobId = bobLogin.body.data.user_id;
+  const bob = await loginMockUser(call, 'mock_bob');
+  const bobJwt = bob.jwt;
+  const bobId = bob.userId;
 
   step('Alice updates profile');
   const aliceProfile = await call('POST', '/user/profile/update', {

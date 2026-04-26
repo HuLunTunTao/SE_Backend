@@ -9,66 +9,26 @@ export {};
 //   4) 每个 scenario 校验该返回 400/403/404/409 的接口确实如此
 // 任意 step 状态码不符即抛错退出。
 
+import {
+  buildTestApp,
+  makeCall,
+  resetDatabaseSync,
+  type CallResult,
+} from '../tests/support/api-client';
+import {
+  bootstrapPersistedAdmin,
+  loginMockUser,
+  publishAndApproveItem,
+  type OrderCreatedData,
+} from '../tests/support/fixtures';
+
 process.env['WECHAT_MOCK_ENABLED'] = 'true';
 
-const reset = Bun.spawnSync({
-  cmd: ['bun', '--bun', 'run', 'prisma', 'migrate', 'reset', '--force'],
-  stdio: ['inherit', 'inherit', 'inherit'],
-});
+resetDatabaseSync();
 
-if (reset.exitCode !== 0) {
-  console.error(`Database reset failed (exit ${String(reset.exitCode)})`);
-  process.exit(1);
-}
-
-const { Elysia } = await import('elysia');
-const adminApp = (await import('../src/modules/admin/admin-index')).default;
-const userApp = (await import('../src/modules/user/user-index')).default;
+const app = await buildTestApp();
+const call = makeCall(app);
 const { prisma } = await import('../src/database/db-client');
-
-const app = new Elysia({ prefix: '/api/v1' }).use(adminApp).use(userApp);
-
-// ─── helpers ─────────────────────────────────────────────────────────
-
-interface ApiBody<TData> {
-  code: number;
-  message: string;
-  data: TData;
-  request_id: string;
-}
-
-interface CallResult<TData> {
-  status: number;
-  body: ApiBody<TData>;
-}
-
-const baseUrl = 'http://localhost/api/v1';
-
-async function call<TData = unknown>(
-  method: 'GET' | 'POST',
-  path: string,
-  options: { token?: string; body?: unknown } = {},
-): Promise<CallResult<TData>> {
-  const headers = new Headers({ 'Content-Type': 'application/json' });
-  if (options.token !== undefined) {
-    headers.set('Authorization', `Bearer ${options.token}`);
-  }
-  const init: RequestInit = { method, headers };
-  if (options.body !== undefined) {
-    init.body = JSON.stringify(options.body);
-  }
-  const response = await app.handle(new Request(baseUrl + path, init));
-  const text = await response.text();
-  let body: ApiBody<TData>;
-  try {
-    body = JSON.parse(text) as ApiBody<TData>;
-  } catch {
-    throw new Error(
-      `Non-JSON response from ${method} ${path} (status ${String(response.status)}): ${text}`,
-    );
-  }
-  return { status: response.status, body };
-}
 
 let scenarioIndex = 0;
 function scenario(name: string) {
@@ -89,115 +49,36 @@ function expectStatus(result: CallResult<unknown>, expected: number, label: stri
   }
 }
 
-// ─── DTO shapes ──────────────────────────────────────────────────────
-
-interface AdminLoginData {
-  jwt: string;
-  expires_in: number;
-}
-interface UserLoginData {
-  jwt: string;
-  expires_in: number;
-  user_id: number;
-  is_new_user: boolean;
-}
-interface ItemPublishedData {
-  item_id: number;
-  status: string;
-  created_at: number;
-}
-interface OrderCreatedData {
-  order_id: number;
-  item_id: number;
-  buyer_id: number;
-  seller_id: number;
-  status: string;
-  created_at: number;
-}
-
-// ─── setup ───────────────────────────────────────────────────────────
-
 async function setup() {
   console.log('\n━━━ SETUP ━━━');
 
-  // bootstrap → persist → real admin
-  const bootstrapLogin = await call<AdminLoginData>('POST', '/admin/login', {
-    body: { username: 'admin', password: 'password123' },
-  });
-  expectStatus(bootstrapLogin, 200, 'bootstrap admin login');
-  const bootstrapJwt = bootstrapLogin.body.data.jwt;
+  const { jwt: adminJwt } = await bootstrapPersistedAdmin(call);
 
-  const bootstrapPersist = await call('POST', '/admin/bootstrap', {
-    token: bootstrapJwt,
-    body: { username: 'rootadmin', password: 'rootpassword123' },
-  });
-  expectStatus(bootstrapPersist, 200, 'persist first admin');
+  const alice = await loginMockUser(call, 'mock_alice');
+  const bob = await loginMockUser(call, 'mock_bob');
+  const charlie = await loginMockUser(call, 'mock_charlie');
+  const evil = await loginMockUser(call, 'mock_evil');
 
-  const adminLogin = await call<AdminLoginData>('POST', '/admin/login', {
-    body: { username: 'rootadmin', password: 'rootpassword123' },
-  });
-  expectStatus(adminLogin, 200, 'login as persisted admin');
-  const adminJwt = adminLogin.body.data.jwt;
-
-  // 4 users
-  const aliceLogin = await call<UserLoginData>('POST', '/user/login', {
-    body: { code: 'mock_alice' },
-  });
-  expectStatus(aliceLogin, 200, 'alice login');
-  const aliceJwt = aliceLogin.body.data.jwt;
-  const aliceId = aliceLogin.body.data.user_id;
-
-  const bobLogin = await call<UserLoginData>('POST', '/user/login', {
-    body: { code: 'mock_bob' },
-  });
-  expectStatus(bobLogin, 200, 'bob login');
-  const bobJwt = bobLogin.body.data.jwt;
-  const bobId = bobLogin.body.data.user_id;
-
-  const charlieLogin = await call<UserLoginData>('POST', '/user/login', {
-    body: { code: 'mock_charlie' },
-  });
-  expectStatus(charlieLogin, 200, 'charlie login');
-  const charlieJwt = charlieLogin.body.data.jwt;
-
-  const evilLogin = await call<UserLoginData>('POST', '/user/login', {
-    body: { code: 'mock_evil' },
-  });
-  expectStatus(evilLogin, 200, 'evil login');
-  const evilJwt = evilLogin.body.data.jwt;
-  const evilId = evilLogin.body.data.user_id;
-
-  // bob publishes 4 items, admin approves all → on_sale
   const itemIds: number[] = [];
   for (let index = 1; index <= 4; index += 1) {
-    const publish = await call<ItemPublishedData>('POST', '/user/items/publish', {
-      token: bobJwt,
-      body: {
+    const id = await publishAndApproveItem(call, {
+      sellerJwt: bob.jwt,
+      adminJwt,
+      nameSuffix: String(index),
+      item: {
         name: `测试商品 ${String(index)}`,
-        category: 'misc',
-        condition: 'cosmetic_damage',
         price: 10 + index,
         description: `第 ${String(index)} 件测试商品。`,
-        images: [`https://cdn.example.com/items/test/${String(index)}.jpg`],
       },
     });
-    expectStatus(publish, 200, `bob publish item ${String(index)}`);
-    const itemId = publish.body.data.item_id;
-    itemIds.push(itemId);
-
-    const review = await call('POST', `/admin/items/${String(itemId)}/review`, {
-      token: adminJwt,
-      body: { action: 'approve' },
-    });
-    expectStatus(review, 200, `admin approve item ${String(itemId)}`);
+    itemIds.push(id);
   }
 
   if (itemIds.length !== 4) {
     throw new Error('Setup expected 4 item ids');
   }
 
-  // ban evil (30 days)
-  const ban = await call('POST', `/admin/users/${String(evilId)}/ban`, {
+  const ban = await call('POST', `/admin/users/${String(evil.userId)}/ban`, {
     token: adminJwt,
     body: { reason: '违规', duration: 30 },
   });
@@ -205,17 +86,15 @@ async function setup() {
 
   return {
     adminJwt,
-    aliceJwt,
-    aliceId,
-    bobJwt,
-    bobId,
-    charlieJwt,
-    evilJwt,
+    aliceJwt: alice.jwt,
+    aliceId: alice.userId,
+    bobJwt: bob.jwt,
+    bobId: bob.userId,
+    charlieJwt: charlie.jwt,
+    evilJwt: evil.jwt,
     itemIds: itemIds as [number, number, number, number],
   };
 }
-
-// ─── scenarios ───────────────────────────────────────────────────────
 
 async function main() {
   const ctx = await setup();

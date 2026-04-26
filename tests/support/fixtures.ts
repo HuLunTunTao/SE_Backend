@@ -1,0 +1,166 @@
+// 测试公共 fixtures：bootstrap 真管理员 / mock 登录用户 / 发布并审核商品。
+// 调用方负责先 resetDatabaseSync 并构造好 app + call。
+
+import type { CallFn } from './api-client';
+
+export interface AdminLoginData {
+  jwt: string;
+  expires_in: number;
+}
+
+export interface UserLoginData {
+  jwt: string;
+  expires_in: number;
+  user_id: number;
+  is_new_user: boolean;
+}
+
+export interface ItemPublishedData {
+  item_id: number;
+  status: string;
+  created_at: number;
+}
+
+export interface OrderCreatedData {
+  order_id: number;
+  item_id: number;
+  buyer_id: number;
+  seller_id: number;
+  status: string;
+  created_at: number;
+}
+
+export interface OrderTransitionData {
+  order_id: number;
+  status: string;
+  item_id: number;
+  item_status: string;
+}
+
+export interface OrderPaymentData {
+  order_id: number;
+  status: string;
+  paid_at: number;
+  payment_txn_id: string;
+}
+
+export interface OrderDetailData {
+  order_id: number;
+  status: string;
+  paid_at: number | null;
+  payment_txn_id: string | null;
+  refunded_at: number | null;
+  closed_reason: string | null;
+}
+
+export interface PublishItemInput {
+  name?: string;
+  category?: string;
+  condition?: string;
+  price?: number;
+  description?: string;
+  images?: string[];
+}
+
+interface BootstrapAdminOptions {
+  bootstrapUsername?: string;
+  bootstrapPassword?: string;
+  realUsername?: string;
+  realPassword?: string;
+}
+
+/**
+ * 完整跑一遍 admin 引导流程：
+ *   bootstrap 登录 → POST /admin/bootstrap 持久化真管理员 → 用真账号重新登录
+ * 返回真管理员的 JWT。
+ *
+ * 默认账号：bootstrap=admin/password123, real=rootadmin/rootpassword123
+ */
+export async function bootstrapPersistedAdmin(
+  call: CallFn,
+  options: BootstrapAdminOptions = {},
+): Promise<{ jwt: string; username: string }> {
+  const bootstrapUsername = options.bootstrapUsername ?? 'admin';
+  const bootstrapPassword = options.bootstrapPassword ?? 'password123';
+  const realUsername = options.realUsername ?? 'rootadmin';
+  const realPassword = options.realPassword ?? 'rootpassword123';
+
+  const bootstrapLogin = await call<AdminLoginData>('POST', '/admin/login', {
+    body: { username: bootstrapUsername, password: bootstrapPassword },
+  });
+  if (bootstrapLogin.status !== 200) {
+    throw new Error(`bootstrap admin login failed: status ${String(bootstrapLogin.status)}`);
+  }
+
+  const persist = await call('POST', '/admin/bootstrap', {
+    token: bootstrapLogin.body.data.jwt,
+    body: { username: realUsername, password: realPassword },
+  });
+  if (persist.status !== 200) {
+    throw new Error(`/admin/bootstrap failed: status ${String(persist.status)}`);
+  }
+
+  const realLogin = await call<AdminLoginData>('POST', '/admin/login', {
+    body: { username: realUsername, password: realPassword },
+  });
+  if (realLogin.status !== 200) {
+    throw new Error(`persisted admin login failed: status ${String(realLogin.status)}`);
+  }
+
+  return { jwt: realLogin.body.data.jwt, username: realUsername };
+}
+
+/**
+ * Mock-mode 用户登录。要求 WECHAT_MOCK_ENABLED=true。
+ */
+export async function loginMockUser(
+  call: CallFn,
+  code: string,
+): Promise<{ jwt: string; userId: number }> {
+  const result = await call<UserLoginData>('POST', '/user/login', { body: { code } });
+  if (result.status !== 200) {
+    throw new Error(`mock user login (${code}) failed: status ${String(result.status)}`);
+  }
+  return { jwt: result.body.data.jwt, userId: result.body.data.user_id };
+}
+
+/**
+ * 卖家发布一件商品 + 管理员审核通过；返回 item_id。
+ */
+export async function publishAndApproveItem(
+  call: CallFn,
+  options: {
+    sellerJwt: string;
+    adminJwt: string;
+    item?: PublishItemInput;
+    nameSuffix?: string;
+  },
+): Promise<number> {
+  const item = options.item ?? {};
+  const suffix = options.nameSuffix ?? '';
+  const publish = await call<ItemPublishedData>('POST', '/user/items/publish', {
+    token: options.sellerJwt,
+    body: {
+      name: item.name ?? `测试商品${suffix}`,
+      category: item.category ?? 'misc',
+      condition: item.condition ?? 'cosmetic_damage',
+      price: item.price ?? 20,
+      description: item.description ?? '集成测试商品',
+      images: item.images ?? [`https://cdn.example.com/items/test/${suffix || 'x'}.jpg`],
+    },
+  });
+  if (publish.status !== 200) {
+    throw new Error(`publish item failed: status ${String(publish.status)}`);
+  }
+  const itemId = publish.body.data.item_id;
+
+  const review = await call('POST', `/admin/items/${String(itemId)}/review`, {
+    token: options.adminJwt,
+    body: { action: 'approve' },
+  });
+  if (review.status !== 200) {
+    throw new Error(`approve item failed: status ${String(review.status)}`);
+  }
+
+  return itemId;
+}
