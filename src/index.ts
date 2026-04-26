@@ -2,16 +2,21 @@ import { Elysia } from 'elysia';
 import { openapi } from '@elysiajs/openapi';
 
 import adminApp from './modules/admin/admin-index';
+import userApp from './modules/user/user-index';
 import { logger } from './utils/logger';
 
 const app = new Elysia({ prefix: '/api/v1' })
   .use(openapi())
   .use(adminApp)
+  .use(userApp)
   .get('/', () => 'Hello Elysia')
   .get('/health', () => ({ status: 'ok' }))
   .listen(3000);
 
-logger.info({ host: app.server?.hostname, port: app.server?.port }, '🦊 Elysia is running. Visit at http://localhost:3000');
+logger.info(
+  { host: app.server?.hostname, port: app.server?.port },
+  '🦊 Elysia is running. Visit at http://localhost:3000',
+);
 
 const healthCheck = await app.handle(new Request('http://localhost:3000/api/v1/health'));
 logger.info({ status: healthCheck.status }, 'Health check response received');

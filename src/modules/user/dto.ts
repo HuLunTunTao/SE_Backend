@@ -1,0 +1,168 @@
+// User 模块返回给小程序前端的 DTO 形状定义。
+// 字段名沿用 snake_case —— 对外 API 契约，见 docs/接口文档.md 第 2.7 节。
+
+import type { ItemStatus, OrderStatus, UserStatus } from '../admin/dto';
+
+// 复用 admin 模块对枚举的字面量声明，保证 user/admin 两侧不漂移。
+export type { ItemStatus, OrderStatus, UserStatus };
+
+export type ItemCondition =
+  | 'brand_new'
+  | 'cosmetic_damage'
+  | 'partial_function_loss'
+  | 'not_working'
+  | 'other';
+
+export type ItemBrowseSort = 'newest' | 'price_asc' | 'price_desc';
+
+export type MyItemStatusFilter = ItemStatus | 'all';
+export type MyOrderRoleFilter = 'buyer' | 'seller' | 'all';
+export type MyOrderStatusFilter = OrderStatus | 'all';
+
+// ─── 认证 / 资料 ─────────────────────────────────────────────────────
+
+export interface UserProfileDto {
+  user_id: number;
+  nickname: string;
+  avatar: string | null;
+  contact: string | null;
+  status: UserStatus;
+  banned_reason: string | null;
+  banned_until: number | null;
+  created_at: number;
+  last_login_at: number | null;
+}
+
+export interface UserProfileUpdateInput {
+  nickname?: string;
+  avatar?: string | null;
+  contact?: string | null;
+}
+
+export interface UserProfileUpdatedDto {
+  user_id: number;
+  nickname: string;
+  avatar: string | null;
+  contact: string | null;
+}
+
+// ─── 商品浏览（买家视角）─────────────────────────────────────────────
+
+export interface BuyerItemListItemDto {
+  item_id: number;
+  name: string;
+  category: string;
+  condition: ItemCondition;
+  price: number;
+  cover_image: string | null;
+  status: 'on_sale';
+  seller_id: number;
+  seller_nickname: string;
+  created_at: number;
+}
+
+export interface BuyerItemSellerDto {
+  user_id: number;
+  nickname: string;
+  avatar: string | null;
+  /** 仅 trading / sold 状态对买家可见；其它状态返回 null。 */
+  contact: string | null;
+}
+
+export interface BuyerItemDetailDto {
+  item_id: number;
+  name: string;
+  category: string;
+  condition: ItemCondition;
+  price: number;
+  description: string;
+  images: string[];
+  status: Extract<ItemStatus, 'on_sale' | 'trading' | 'sold'>;
+  seller: BuyerItemSellerDto;
+  created_at: number;
+  updated_at: number;
+}
+
+// ─── 商品发布与管理（卖家视角）───────────────────────────────────────
+
+export interface PublishItemInput {
+  name: string;
+  category: string;
+  condition: ItemCondition;
+  price: number;
+  description: string;
+  images: string[];
+}
+
+export interface EditItemInput {
+  name?: string;
+  category?: string;
+  condition?: ItemCondition;
+  price?: number;
+  description?: string;
+  images?: string[];
+}
+
+export interface MyItemListItemDto {
+  item_id: number;
+  name: string;
+  category: string;
+  condition: ItemCondition;
+  price: number;
+  cover_image: string | null;
+  status: ItemStatus;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface ItemPublishedDto {
+  item_id: number;
+  status: 'pending_review';
+  created_at: number;
+}
+
+export interface ItemStatusChangedDto {
+  item_id: number;
+  status: ItemStatus;
+}
+
+// ─── 订单（买家 / 卖家共用）──────────────────────────────────────────
+
+export interface OrderCounterpartyDto {
+  user_id: number;
+  nickname: string;
+  contact: string | null;
+}
+
+export interface MyOrderListItemDto {
+  order_id: number;
+  item_id: number;
+  item_name: string;
+  item_cover: string | null;
+  price: number;
+  role: 'buyer' | 'seller';
+  counterparty: OrderCounterpartyDto;
+  status: OrderStatus;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface MyOrderDetailDto extends MyOrderListItemDto {
+  closed_reason: string | null;
+}
+
+export interface OrderCreatedDto {
+  order_id: number;
+  item_id: number;
+  buyer_id: number;
+  seller_id: number;
+  status: 'pending';
+  created_at: number;
+}
+
+export interface OrderTransitionDto {
+  order_id: number;
+  status: OrderStatus;
+  item_id: number;
+  item_status: ItemStatus;
+}

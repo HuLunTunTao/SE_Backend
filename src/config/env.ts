@@ -19,4 +19,5 @@ export const AUTH_JWT_CONFIG = {
   audience: AUTH_JWT_AUDIENCE,
 } as const;
 
-export const DATABASE_URL = process.env["DATABASE_URL"] ?? 'postgresql://user:password@localhost:5432/mydatabase';
+export const DATABASE_URL =
+  process.env['DATABASE_URL'] ?? 'postgresql://user:password@localhost:5432/mydatabase';

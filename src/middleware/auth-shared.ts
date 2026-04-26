@@ -43,8 +43,6 @@ export interface AuthJwtIssueOptions {
   notBefore?: string | number;
 }
 
-
-
 export interface AuthJwtAdapter {
   sign(payload: {
     sub: string;
@@ -65,10 +63,7 @@ export class AuthJwt {
 
   constructor(private readonly adapter: AuthJwtAdapter) {}
 
-  async issueToken(
-    identity: AuthJwtIdentity,
-    options: AuthJwtIssueOptions = {},
-  ): Promise<string> {
+  async issueToken(identity: AuthJwtIdentity, options: AuthJwtIssueOptions = {}): Promise<string> {
     const signPayload: Parameters<AuthJwtAdapter['sign']>[0] = {
       ...AuthJwt.toPayload(identity),
       iss: options.issuer ?? AUTH_JWT_CONFIG.issuer,
