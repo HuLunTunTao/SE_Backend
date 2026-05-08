@@ -19,7 +19,7 @@ export const authJwtPluginName = 'authJwt' as const;
 
 export const authJwtPayloadSchema = t.Object({
   sub: t.String({ minLength: 1 }),
-  role: t.Union([t.Literal('admin'), t.Literal('user')]),
+  role: t.Union([t.Literal('admin'), t.Literal('user'), t.Literal('guest')]),
   username: t.String({ minLength: 1 }),
   iss: t.Optional(t.String({ minLength: 1 })),
   aud: t.Optional(t.Union([t.String({ minLength: 1 }), t.Array(t.String({ minLength: 1 }))])),

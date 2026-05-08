@@ -64,6 +64,11 @@ export async function createOrder(
     'invalid_params' | 'not_found' | 'forbidden' | 'conflict' | 'internal_error'
   >
 > {
+  // 游客（认证未完成）禁止下单。早于事务返回，避免无谓的 DB 往返。
+  if (actor.token.role === 'guest') {
+    return { ok: false, error: 'forbidden' };
+  }
+
   try {
     const result = await prisma.$transaction(
       async (tx) => {
@@ -322,7 +327,7 @@ export async function confirmOrderBySeller(
   orderId: OrderId,
 ): Promise<Result<OrderTransitionDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>> {
   try {
-    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    const writeGuardResult = await ensureUserCanWrite(actor);
     if (!writeGuardResult.ok) {
       return {
         ok: false,
@@ -493,7 +498,7 @@ export async function completeOrderByBuyer(
   orderId: OrderId,
 ): Promise<Result<OrderTransitionDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>> {
   try {
-    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    const writeGuardResult = await ensureUserCanWrite(actor);
     if (!writeGuardResult.ok) {
       return {
         ok: false,

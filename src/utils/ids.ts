@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'user';
+export type UserRole = 'admin' | 'user' | 'guest';
 
 // ─── Branded ID types ────────────────────────────────────────────────
 // Per CLAUDE.md: 对不同种类的 ID 使用 branded types，避免把 UserId 当 ItemId 传。

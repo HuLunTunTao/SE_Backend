@@ -101,7 +101,7 @@ export async function updateUserProfile(
   }
 
   try {
-    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    const writeGuardResult = await ensureUserCanWrite(actor);
     if (!writeGuardResult.ok) {
       return { ok: false, error: writeGuardResult.error };
     }

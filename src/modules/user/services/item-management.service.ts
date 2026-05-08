@@ -55,7 +55,7 @@ export async function publishItem(
   }
 
   try {
-    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    const writeGuardResult = await ensureUserCanWrite(actor);
     if (!writeGuardResult.ok) {
       return {
         ok: false,
@@ -252,7 +252,7 @@ export async function editItem(
   }
 
   try {
-    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    const writeGuardResult = await ensureUserCanWrite(actor);
     if (!writeGuardResult.ok) {
       return {
         ok: false,
@@ -445,7 +445,7 @@ async function transitionOwnItemStatus(
   Result<ItemStatusChangedDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
 > {
   try {
-    const writeGuardResult = await ensureUserCanWrite(actor.userId);
+    const writeGuardResult = await ensureUserCanWrite(actor);
     if (!writeGuardResult.ok) {
       return {
         ok: false,

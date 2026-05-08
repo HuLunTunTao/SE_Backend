@@ -24,7 +24,7 @@ export async function payOrder(
   actor: AuthenticatedUser,
   orderId: OrderId,
 ): Promise<Result<OrderPaymentDto, PayOrderError>> {
-  const writeGuardResult = await ensureUserCanWrite(actor.userId);
+  const writeGuardResult = await ensureUserCanWrite(actor);
   if (!writeGuardResult.ok) {
     return {
       ok: false,

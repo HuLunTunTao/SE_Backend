@@ -24,6 +24,7 @@ export const userLoginDataSchema = t.Object({
   expires_in: t.Integer({ minimum: 1 }),
   user_id: t.Integer({ minimum: 1 }),
   is_new_user: t.Boolean(),
+  role: t.Union([t.Literal('guest'), t.Literal('user')]),
 });
 
 export type UserLoginBody = typeof userLoginBodySchema.static;
@@ -38,6 +39,10 @@ export type UserLoginError =
   | 'internal_error';
 
 export type UserAuthorizationError = 'unauthorized' | 'forbidden';
+
+// 用户端 token 可承载的层级。注意：不是 UserRole 全集——admin 走管理端 token，
+// 用户端只关心『游客（guest，登录默认）』和『正式用户（user，认证后）』之分。
+export type UserTier = 'guest' | 'user';
 
 // ─── identity / context ──────────────────────────────────────────────
 
@@ -57,6 +62,7 @@ export interface UserLoginIssued {
   jwt: string;
   userId: UserId;
   isNewUser: boolean;
+  role: UserTier;
 }
 
 interface WechatSession {
@@ -157,9 +163,11 @@ export async function loginUserAndIssueToken(
       return loginResult;
     }
 
+    const issuedRole: UserTier = 'guest';
     const jwt = await issueUserAccessToken(adapter, {
       userId: loginResult.value.userId,
       nickname: loginResult.value.nickname,
+      role: issuedRole,
     });
 
     return {
@@ -168,6 +176,7 @@ export async function loginUserAndIssueToken(
         jwt,
         userId: loginResult.value.userId,
         isNewUser: loginResult.value.isNewUser,
+        role: issuedRole,
       },
     };
   } catch (err) {
@@ -182,17 +191,18 @@ export function createUserLoginPayload(issued: UserLoginIssued): UserLoginData {
     expires_in: getUserJwtExpiresInSeconds(),
     user_id: issued.userId,
     is_new_user: issued.isNewUser,
+    role: issued.role,
   };
 }
 
 async function issueUserAccessToken(
   adapter: AuthJwtAdapter,
-  account: UserAccount,
+  account: UserAccount & { role: UserTier },
 ): Promise<string> {
   const authJwt = new AuthJwt(adapter);
   return await authJwt.issueToken({
     userId: account.userId,
-    role: 'user',
+    role: account.role,
     username: account.nickname,
   });
 }
@@ -217,7 +227,7 @@ export async function authorizeUserAccess(
   if (!verifyResult.ok) {
     return { ok: false, error: 'unauthorized' };
   }
-  if (verifyResult.value.role !== 'user') {
+  if (verifyResult.value.role !== 'user' && verifyResult.value.role !== 'guest') {
     return { ok: false, error: 'forbidden' };
   }
 

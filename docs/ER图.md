@@ -28,6 +28,8 @@
 | status | enum | active / banned |
 | createdAt | datetime | 注册时间 |
 
+> **用户层级（guest / user）** 当前仅在 JWT 中携带,不入库;微信登录默认签 `role=guest`,通过认证流程升级后重签 `role=user`。待认证机制设计落地后,再评估是否需要持久化字段。
+
 ### Admin 管理员
 
 | 字段 | 类型 | 说明 |
