@@ -27,6 +27,7 @@ import type {
   ItemStatus,
 } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
+import { findProhibitedWords } from '../../../utils/prohibited-words';
 
 interface Paginated<T> {
   list: T[];
@@ -51,6 +52,18 @@ export async function publishItem(
 ): Promise<Result<ItemPublishedDto, 'invalid_params' | 'forbidden' | 'internal_error'>> {
   const normalizedInput = normalizePublishItemInput(input);
   if (normalizedInput === null) {
+    return { ok: false, error: 'invalid_params' };
+  }
+
+  const prohibitedHit = detectProhibitedInItemFields({
+    name: normalizedInput.name,
+    description: normalizedInput.description,
+  });
+  if (prohibitedHit !== null) {
+    logger.warn(
+      { userId: actor.userId, field: prohibitedHit.field, hitWords: prohibitedHit.words },
+      'Prohibited words detected on publish',
+    );
     return { ok: false, error: 'invalid_params' };
   }
 
@@ -251,6 +264,27 @@ export async function editItem(
     return { ok: false, error: 'invalid_params' };
   }
 
+  const fieldsToCheck: { name?: string; description?: string } = {};
+  if (typeof data.name === 'string') {
+    fieldsToCheck.name = data.name;
+  }
+  if (typeof data.description === 'string') {
+    fieldsToCheck.description = data.description;
+  }
+  const prohibitedHit = detectProhibitedInItemFields(fieldsToCheck);
+  if (prohibitedHit !== null) {
+    logger.warn(
+      {
+        userId: actor.userId,
+        itemId,
+        field: prohibitedHit.field,
+        hitWords: prohibitedHit.words,
+      },
+      'Prohibited words detected on edit',
+    );
+    return { ok: false, error: 'invalid_params' };
+  }
+
   try {
     const writeGuardResult = await ensureUserCanWrite(actor);
     if (!writeGuardResult.ok) {
@@ -419,6 +453,25 @@ function normalizeEditItemInput(input: EditItemInput): Prisma.ItemUpdateInput | 
   }
 
   return data;
+}
+
+function detectProhibitedInItemFields(fields: {
+  name?: string;
+  description?: string;
+}): { field: 'name' | 'description'; words: readonly string[] } | null {
+  if (fields.name !== undefined) {
+    const hits = findProhibitedWords(fields.name);
+    if (hits.length > 0) {
+      return { field: 'name', words: hits };
+    }
+  }
+  if (fields.description !== undefined) {
+    const hits = findProhibitedWords(fields.description);
+    if (hits.length > 0) {
+      return { field: 'description', words: hits };
+    }
+  }
+  return null;
 }
 
 function isValidItemCondition(condition: string): condition is ItemCondition {
