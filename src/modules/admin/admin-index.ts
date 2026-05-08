@@ -46,8 +46,16 @@ import {
   listOrdersForAdmin,
 } from './services/order-management.service';
 import { listOperationLogs, type OperationAction } from './services/operation-log.service';
-import type { AdminId, ItemId, OrderId, UserId } from '../../utils/ids';
-import type { ItemStatus, OperationTargetType, OrderRole, OrderStatus, UserStatus } from './dto';
+import { getReportDetail, handleReport, listReports } from './services/report-management.service';
+import type { AdminId, ItemId, OrderId, ReportId, UserId } from '../../utils/ids';
+import type {
+  ItemStatus,
+  OperationTargetType,
+  OrderRole,
+  OrderStatus,
+  ReportStatus,
+  UserStatus,
+} from './dto';
 import { normalizePageQuery, type PageQuery } from '../../utils/pagination';
 
 interface RoutePageQuery {
@@ -103,6 +111,7 @@ const operationActionSchema = t.Union([
   t.Literal('admin_register'),
   t.Literal('admin_delete'),
   t.Literal('admin_password_change'),
+  t.Literal('report_handle'),
 ]);
 
 const operationTargetTypeSchema = t.Union([
@@ -110,6 +119,14 @@ const operationTargetTypeSchema = t.Union([
   t.Literal('user'),
   t.Literal('item'),
   t.Literal('order'),
+  t.Literal('report'),
+  t.Literal('all'),
+]);
+
+const reportStatusSchema = t.Union([
+  t.Literal('pending'),
+  t.Literal('accepted'),
+  t.Literal('rejected'),
   t.Literal('all'),
 ]);
 
@@ -654,6 +671,82 @@ const protectedAdminApp = new Elysia()
       }),
       body: t.Object({
         reason: t.String({ minLength: 1 }),
+      }),
+    },
+  )
+  .get(
+    '/reports',
+    async ({
+      query,
+    }: {
+      query: RoutePageQuery & {
+        status?: ReportStatus | 'all';
+      };
+    }) => {
+      const reportsResult = await listReports({
+        ...toPageQuery(query),
+        ...(query.status === undefined ? {} : { status: query.status }),
+      });
+
+      if (!reportsResult.ok) {
+        return status(500, buildErrorResponse('internal_error'));
+      }
+      logger.info('Admin list reports endpoint hit');
+      return buildApiResponse(reportsResult.value);
+    },
+    {
+      query: t.Object({
+        status: t.Optional(reportStatusSchema),
+        page: t.Optional(t.Number()),
+        pageSize: t.Optional(t.Number()),
+        page_size: t.Optional(t.Number()),
+      }),
+    },
+  )
+  .get(
+    '/reports/:report_id',
+    async ({ params }) => {
+      const reportId = params.report_id as ReportId;
+      const reportResult = await getReportDetail(reportId);
+
+      if (!reportResult.ok) {
+        return buildServiceErrorResponse(reportResult.error);
+      }
+      logger.info({ reportId }, 'Admin get report detail endpoint hit');
+      return buildApiResponse(reportResult.value);
+    },
+    {
+      params: t.Object({
+        report_id: t.Numeric({ minimum: 1 }),
+      }),
+    },
+  )
+  .post(
+    '/reports/:report_id/handle',
+    async ({ authenticatedAdmin, params, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+
+      const reportId = params.report_id as ReportId;
+      const handleResult = await handleReport(authenticatedAdmin, reportId, body);
+
+      if (!handleResult.ok) {
+        return buildServiceErrorResponse(handleResult.error);
+      }
+      logger.info({ reportId, action: body.action }, 'Admin handle report endpoint hit');
+      return buildEmptyApiResponse();
+    },
+    {
+      params: t.Object({
+        report_id: t.Numeric({ minimum: 1 }),
+      }),
+      body: t.Object({
+        action: t.Enum({
+          accept: 'accept',
+          reject: 'reject',
+        }),
+        note: t.Optional(t.String({ maxLength: 500 })),
       }),
     },
   )

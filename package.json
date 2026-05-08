@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run --watch src/index.ts",
-    "test": "bun test tests/payment.integration.test.ts && bun test tests/admin.integration.test.ts && bun test tests/email-verification.integration.test.ts && bun test tests/image.integration.test.ts",
+    "test": "bun test tests/payment.integration.test.ts && bun test tests/admin.integration.test.ts && bun test tests/email-verification.integration.test.ts && bun test tests/image.integration.test.ts && bun test tests/report.integration.test.ts",
     "e2e": "bun run scripts/e2e-flow.ts",
     "e2e:negative": "bun run scripts/e2e-negative.ts",
     "lint": "eslint .",

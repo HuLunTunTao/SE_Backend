@@ -211,3 +211,12 @@ export interface OrderPaymentDto {
   paid_at: number;
   payment_txn_id: string;
 }
+
+// ─── 商品举报 ────────────────────────────────────────────────────────
+
+export interface ReportSubmittedDto {
+  report_id: number;
+  item_id: number;
+  status: 'pending';
+  created_at: number;
+}

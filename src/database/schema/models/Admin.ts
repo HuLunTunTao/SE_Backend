@@ -228,6 +228,7 @@ export type AdminWhereInput = {
   closedOrders?: Prisma.OrderListRelationFilter
   punishments?: Prisma.PunishmentListRelationFilter
   operationLogs?: Prisma.AdminOperationLogListRelationFilter
+  handledReports?: Prisma.ReportListRelationFilter
 }
 
 export type AdminOrderByWithRelationInput = {
@@ -241,6 +242,7 @@ export type AdminOrderByWithRelationInput = {
   closedOrders?: Prisma.OrderOrderByRelationAggregateInput
   punishments?: Prisma.PunishmentOrderByRelationAggregateInput
   operationLogs?: Prisma.AdminOperationLogOrderByRelationAggregateInput
+  handledReports?: Prisma.ReportOrderByRelationAggregateInput
 }
 
 export type AdminWhereUniqueInput = Prisma.AtLeast<{
@@ -257,6 +259,7 @@ export type AdminWhereUniqueInput = Prisma.AtLeast<{
   closedOrders?: Prisma.OrderListRelationFilter
   punishments?: Prisma.PunishmentListRelationFilter
   operationLogs?: Prisma.AdminOperationLogListRelationFilter
+  handledReports?: Prisma.ReportListRelationFilter
 }, "id" | "username">
 
 export type AdminOrderByWithAggregationInput = {
@@ -295,6 +298,7 @@ export type AdminCreateInput = {
   closedOrders?: Prisma.OrderCreateNestedManyWithoutClosedByAdminInput
   punishments?: Prisma.PunishmentCreateNestedManyWithoutAdminInput
   operationLogs?: Prisma.AdminOperationLogCreateNestedManyWithoutAdminInput
+  handledReports?: Prisma.ReportCreateNestedManyWithoutHandledByAdminInput
 }
 
 export type AdminUncheckedCreateInput = {
@@ -308,6 +312,7 @@ export type AdminUncheckedCreateInput = {
   closedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutClosedByAdminInput
   punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutAdminInput
   operationLogs?: Prisma.AdminOperationLogUncheckedCreateNestedManyWithoutAdminInput
+  handledReports?: Prisma.ReportUncheckedCreateNestedManyWithoutHandledByAdminInput
 }
 
 export type AdminUpdateInput = {
@@ -320,6 +325,7 @@ export type AdminUpdateInput = {
   closedOrders?: Prisma.OrderUpdateManyWithoutClosedByAdminNestedInput
   punishments?: Prisma.PunishmentUpdateManyWithoutAdminNestedInput
   operationLogs?: Prisma.AdminOperationLogUpdateManyWithoutAdminNestedInput
+  handledReports?: Prisma.ReportUpdateManyWithoutHandledByAdminNestedInput
 }
 
 export type AdminUncheckedUpdateInput = {
@@ -333,6 +339,7 @@ export type AdminUncheckedUpdateInput = {
   closedOrders?: Prisma.OrderUncheckedUpdateManyWithoutClosedByAdminNestedInput
   punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutAdminNestedInput
   operationLogs?: Prisma.AdminOperationLogUncheckedUpdateManyWithoutAdminNestedInput
+  handledReports?: Prisma.ReportUncheckedUpdateManyWithoutHandledByAdminNestedInput
 }
 
 export type AdminCreateManyInput = {
@@ -486,6 +493,22 @@ export type AdminUpdateOneWithoutClosedOrdersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AdminUpdateToOneWithWhereWithoutClosedOrdersInput, Prisma.AdminUpdateWithoutClosedOrdersInput>, Prisma.AdminUncheckedUpdateWithoutClosedOrdersInput>
 }
 
+export type AdminCreateNestedOneWithoutHandledReportsInput = {
+  create?: Prisma.XOR<Prisma.AdminCreateWithoutHandledReportsInput, Prisma.AdminUncheckedCreateWithoutHandledReportsInput>
+  connectOrCreate?: Prisma.AdminCreateOrConnectWithoutHandledReportsInput
+  connect?: Prisma.AdminWhereUniqueInput
+}
+
+export type AdminUpdateOneWithoutHandledReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.AdminCreateWithoutHandledReportsInput, Prisma.AdminUncheckedCreateWithoutHandledReportsInput>
+  connectOrCreate?: Prisma.AdminCreateOrConnectWithoutHandledReportsInput
+  upsert?: Prisma.AdminUpsertWithoutHandledReportsInput
+  disconnect?: Prisma.AdminWhereInput | boolean
+  delete?: Prisma.AdminWhereInput | boolean
+  connect?: Prisma.AdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AdminUpdateToOneWithWhereWithoutHandledReportsInput, Prisma.AdminUpdateWithoutHandledReportsInput>, Prisma.AdminUncheckedUpdateWithoutHandledReportsInput>
+}
+
 export type AdminCreateWithoutOperationLogsInput = {
   username: string
   passwordHash: string
@@ -495,6 +518,7 @@ export type AdminCreateWithoutOperationLogsInput = {
   reviewedItems?: Prisma.ItemCreateNestedManyWithoutReviewedByAdminInput
   closedOrders?: Prisma.OrderCreateNestedManyWithoutClosedByAdminInput
   punishments?: Prisma.PunishmentCreateNestedManyWithoutAdminInput
+  handledReports?: Prisma.ReportCreateNestedManyWithoutHandledByAdminInput
 }
 
 export type AdminUncheckedCreateWithoutOperationLogsInput = {
@@ -507,6 +531,7 @@ export type AdminUncheckedCreateWithoutOperationLogsInput = {
   reviewedItems?: Prisma.ItemUncheckedCreateNestedManyWithoutReviewedByAdminInput
   closedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutClosedByAdminInput
   punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutAdminInput
+  handledReports?: Prisma.ReportUncheckedCreateNestedManyWithoutHandledByAdminInput
 }
 
 export type AdminCreateOrConnectWithoutOperationLogsInput = {
@@ -534,6 +559,7 @@ export type AdminUpdateWithoutOperationLogsInput = {
   reviewedItems?: Prisma.ItemUpdateManyWithoutReviewedByAdminNestedInput
   closedOrders?: Prisma.OrderUpdateManyWithoutClosedByAdminNestedInput
   punishments?: Prisma.PunishmentUpdateManyWithoutAdminNestedInput
+  handledReports?: Prisma.ReportUpdateManyWithoutHandledByAdminNestedInput
 }
 
 export type AdminUncheckedUpdateWithoutOperationLogsInput = {
@@ -546,6 +572,7 @@ export type AdminUncheckedUpdateWithoutOperationLogsInput = {
   reviewedItems?: Prisma.ItemUncheckedUpdateManyWithoutReviewedByAdminNestedInput
   closedOrders?: Prisma.OrderUncheckedUpdateManyWithoutClosedByAdminNestedInput
   punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutAdminNestedInput
+  handledReports?: Prisma.ReportUncheckedUpdateManyWithoutHandledByAdminNestedInput
 }
 
 export type AdminCreateWithoutPunishmentsInput = {
@@ -557,6 +584,7 @@ export type AdminCreateWithoutPunishmentsInput = {
   reviewedItems?: Prisma.ItemCreateNestedManyWithoutReviewedByAdminInput
   closedOrders?: Prisma.OrderCreateNestedManyWithoutClosedByAdminInput
   operationLogs?: Prisma.AdminOperationLogCreateNestedManyWithoutAdminInput
+  handledReports?: Prisma.ReportCreateNestedManyWithoutHandledByAdminInput
 }
 
 export type AdminUncheckedCreateWithoutPunishmentsInput = {
@@ -569,6 +597,7 @@ export type AdminUncheckedCreateWithoutPunishmentsInput = {
   reviewedItems?: Prisma.ItemUncheckedCreateNestedManyWithoutReviewedByAdminInput
   closedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutClosedByAdminInput
   operationLogs?: Prisma.AdminOperationLogUncheckedCreateNestedManyWithoutAdminInput
+  handledReports?: Prisma.ReportUncheckedCreateNestedManyWithoutHandledByAdminInput
 }
 
 export type AdminCreateOrConnectWithoutPunishmentsInput = {
@@ -596,6 +625,7 @@ export type AdminUpdateWithoutPunishmentsInput = {
   reviewedItems?: Prisma.ItemUpdateManyWithoutReviewedByAdminNestedInput
   closedOrders?: Prisma.OrderUpdateManyWithoutClosedByAdminNestedInput
   operationLogs?: Prisma.AdminOperationLogUpdateManyWithoutAdminNestedInput
+  handledReports?: Prisma.ReportUpdateManyWithoutHandledByAdminNestedInput
 }
 
 export type AdminUncheckedUpdateWithoutPunishmentsInput = {
@@ -608,6 +638,7 @@ export type AdminUncheckedUpdateWithoutPunishmentsInput = {
   reviewedItems?: Prisma.ItemUncheckedUpdateManyWithoutReviewedByAdminNestedInput
   closedOrders?: Prisma.OrderUncheckedUpdateManyWithoutClosedByAdminNestedInput
   operationLogs?: Prisma.AdminOperationLogUncheckedUpdateManyWithoutAdminNestedInput
+  handledReports?: Prisma.ReportUncheckedUpdateManyWithoutHandledByAdminNestedInput
 }
 
 export type AdminCreateWithoutReviewedItemsInput = {
@@ -619,6 +650,7 @@ export type AdminCreateWithoutReviewedItemsInput = {
   closedOrders?: Prisma.OrderCreateNestedManyWithoutClosedByAdminInput
   punishments?: Prisma.PunishmentCreateNestedManyWithoutAdminInput
   operationLogs?: Prisma.AdminOperationLogCreateNestedManyWithoutAdminInput
+  handledReports?: Prisma.ReportCreateNestedManyWithoutHandledByAdminInput
 }
 
 export type AdminUncheckedCreateWithoutReviewedItemsInput = {
@@ -631,6 +663,7 @@ export type AdminUncheckedCreateWithoutReviewedItemsInput = {
   closedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutClosedByAdminInput
   punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutAdminInput
   operationLogs?: Prisma.AdminOperationLogUncheckedCreateNestedManyWithoutAdminInput
+  handledReports?: Prisma.ReportUncheckedCreateNestedManyWithoutHandledByAdminInput
 }
 
 export type AdminCreateOrConnectWithoutReviewedItemsInput = {
@@ -658,6 +691,7 @@ export type AdminUpdateWithoutReviewedItemsInput = {
   closedOrders?: Prisma.OrderUpdateManyWithoutClosedByAdminNestedInput
   punishments?: Prisma.PunishmentUpdateManyWithoutAdminNestedInput
   operationLogs?: Prisma.AdminOperationLogUpdateManyWithoutAdminNestedInput
+  handledReports?: Prisma.ReportUpdateManyWithoutHandledByAdminNestedInput
 }
 
 export type AdminUncheckedUpdateWithoutReviewedItemsInput = {
@@ -670,6 +704,7 @@ export type AdminUncheckedUpdateWithoutReviewedItemsInput = {
   closedOrders?: Prisma.OrderUncheckedUpdateManyWithoutClosedByAdminNestedInput
   punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutAdminNestedInput
   operationLogs?: Prisma.AdminOperationLogUncheckedUpdateManyWithoutAdminNestedInput
+  handledReports?: Prisma.ReportUncheckedUpdateManyWithoutHandledByAdminNestedInput
 }
 
 export type AdminCreateWithoutClosedOrdersInput = {
@@ -681,6 +716,7 @@ export type AdminCreateWithoutClosedOrdersInput = {
   reviewedItems?: Prisma.ItemCreateNestedManyWithoutReviewedByAdminInput
   punishments?: Prisma.PunishmentCreateNestedManyWithoutAdminInput
   operationLogs?: Prisma.AdminOperationLogCreateNestedManyWithoutAdminInput
+  handledReports?: Prisma.ReportCreateNestedManyWithoutHandledByAdminInput
 }
 
 export type AdminUncheckedCreateWithoutClosedOrdersInput = {
@@ -693,6 +729,7 @@ export type AdminUncheckedCreateWithoutClosedOrdersInput = {
   reviewedItems?: Prisma.ItemUncheckedCreateNestedManyWithoutReviewedByAdminInput
   punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutAdminInput
   operationLogs?: Prisma.AdminOperationLogUncheckedCreateNestedManyWithoutAdminInput
+  handledReports?: Prisma.ReportUncheckedCreateNestedManyWithoutHandledByAdminInput
 }
 
 export type AdminCreateOrConnectWithoutClosedOrdersInput = {
@@ -720,6 +757,7 @@ export type AdminUpdateWithoutClosedOrdersInput = {
   reviewedItems?: Prisma.ItemUpdateManyWithoutReviewedByAdminNestedInput
   punishments?: Prisma.PunishmentUpdateManyWithoutAdminNestedInput
   operationLogs?: Prisma.AdminOperationLogUpdateManyWithoutAdminNestedInput
+  handledReports?: Prisma.ReportUpdateManyWithoutHandledByAdminNestedInput
 }
 
 export type AdminUncheckedUpdateWithoutClosedOrdersInput = {
@@ -730,6 +768,73 @@ export type AdminUncheckedUpdateWithoutClosedOrdersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewedItems?: Prisma.ItemUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutAdminNestedInput
+  operationLogs?: Prisma.AdminOperationLogUncheckedUpdateManyWithoutAdminNestedInput
+  handledReports?: Prisma.ReportUncheckedUpdateManyWithoutHandledByAdminNestedInput
+}
+
+export type AdminCreateWithoutHandledReportsInput = {
+  username: string
+  passwordHash: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviewedItems?: Prisma.ItemCreateNestedManyWithoutReviewedByAdminInput
+  closedOrders?: Prisma.OrderCreateNestedManyWithoutClosedByAdminInput
+  punishments?: Prisma.PunishmentCreateNestedManyWithoutAdminInput
+  operationLogs?: Prisma.AdminOperationLogCreateNestedManyWithoutAdminInput
+}
+
+export type AdminUncheckedCreateWithoutHandledReportsInput = {
+  id?: number
+  username: string
+  passwordHash: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviewedItems?: Prisma.ItemUncheckedCreateNestedManyWithoutReviewedByAdminInput
+  closedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutClosedByAdminInput
+  punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutAdminInput
+  operationLogs?: Prisma.AdminOperationLogUncheckedCreateNestedManyWithoutAdminInput
+}
+
+export type AdminCreateOrConnectWithoutHandledReportsInput = {
+  where: Prisma.AdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.AdminCreateWithoutHandledReportsInput, Prisma.AdminUncheckedCreateWithoutHandledReportsInput>
+}
+
+export type AdminUpsertWithoutHandledReportsInput = {
+  update: Prisma.XOR<Prisma.AdminUpdateWithoutHandledReportsInput, Prisma.AdminUncheckedUpdateWithoutHandledReportsInput>
+  create: Prisma.XOR<Prisma.AdminCreateWithoutHandledReportsInput, Prisma.AdminUncheckedCreateWithoutHandledReportsInput>
+  where?: Prisma.AdminWhereInput
+}
+
+export type AdminUpdateToOneWithWhereWithoutHandledReportsInput = {
+  where?: Prisma.AdminWhereInput
+  data: Prisma.XOR<Prisma.AdminUpdateWithoutHandledReportsInput, Prisma.AdminUncheckedUpdateWithoutHandledReportsInput>
+}
+
+export type AdminUpdateWithoutHandledReportsInput = {
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedItems?: Prisma.ItemUpdateManyWithoutReviewedByAdminNestedInput
+  closedOrders?: Prisma.OrderUpdateManyWithoutClosedByAdminNestedInput
+  punishments?: Prisma.PunishmentUpdateManyWithoutAdminNestedInput
+  operationLogs?: Prisma.AdminOperationLogUpdateManyWithoutAdminNestedInput
+}
+
+export type AdminUncheckedUpdateWithoutHandledReportsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedItems?: Prisma.ItemUncheckedUpdateManyWithoutReviewedByAdminNestedInput
+  closedOrders?: Prisma.OrderUncheckedUpdateManyWithoutClosedByAdminNestedInput
   punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutAdminNestedInput
   operationLogs?: Prisma.AdminOperationLogUncheckedUpdateManyWithoutAdminNestedInput
 }
@@ -744,6 +849,7 @@ export type AdminCountOutputType = {
   closedOrders: number
   punishments: number
   operationLogs: number
+  handledReports: number
 }
 
 export type AdminCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -751,6 +857,7 @@ export type AdminCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   closedOrders?: boolean | AdminCountOutputTypeCountClosedOrdersArgs
   punishments?: boolean | AdminCountOutputTypeCountPunishmentsArgs
   operationLogs?: boolean | AdminCountOutputTypeCountOperationLogsArgs
+  handledReports?: boolean | AdminCountOutputTypeCountHandledReportsArgs
 }
 
 /**
@@ -791,6 +898,13 @@ export type AdminCountOutputTypeCountOperationLogsArgs<ExtArgs extends runtime.T
   where?: Prisma.AdminOperationLogWhereInput
 }
 
+/**
+ * AdminCountOutputType without action
+ */
+export type AdminCountOutputTypeCountHandledReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportWhereInput
+}
+
 
 export type AdminSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -803,6 +917,7 @@ export type AdminSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   closedOrders?: boolean | Prisma.Admin$closedOrdersArgs<ExtArgs>
   punishments?: boolean | Prisma.Admin$punishmentsArgs<ExtArgs>
   operationLogs?: boolean | Prisma.Admin$operationLogsArgs<ExtArgs>
+  handledReports?: boolean | Prisma.Admin$handledReportsArgs<ExtArgs>
   _count?: boolean | Prisma.AdminCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["admin"]>
 
@@ -839,6 +954,7 @@ export type AdminInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   closedOrders?: boolean | Prisma.Admin$closedOrdersArgs<ExtArgs>
   punishments?: boolean | Prisma.Admin$punishmentsArgs<ExtArgs>
   operationLogs?: boolean | Prisma.Admin$operationLogsArgs<ExtArgs>
+  handledReports?: boolean | Prisma.Admin$handledReportsArgs<ExtArgs>
   _count?: boolean | Prisma.AdminCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AdminIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -851,6 +967,7 @@ export type $AdminPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     closedOrders: Prisma.$OrderPayload<ExtArgs>[]
     punishments: Prisma.$PunishmentPayload<ExtArgs>[]
     operationLogs: Prisma.$AdminOperationLogPayload<ExtArgs>[]
+    handledReports: Prisma.$ReportPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1257,6 +1374,7 @@ export interface Prisma__AdminClient<T, Null = never, ExtArgs extends runtime.Ty
   closedOrders<T extends Prisma.Admin$closedOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Admin$closedOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   punishments<T extends Prisma.Admin$punishmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Admin$punishmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PunishmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   operationLogs<T extends Prisma.Admin$operationLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Admin$operationLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminOperationLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  handledReports<T extends Prisma.Admin$handledReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Admin$handledReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1778,6 +1896,30 @@ export type Admin$operationLogsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.AdminOperationLogScalarFieldEnum | Prisma.AdminOperationLogScalarFieldEnum[]
+}
+
+/**
+ * Admin.handledReports
+ */
+export type Admin$handledReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Report
+   */
+  select?: Prisma.ReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Report
+   */
+  omit?: Prisma.ReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportInclude<ExtArgs> | null
+  where?: Prisma.ReportWhereInput
+  orderBy?: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[]
+  cursor?: Prisma.ReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
 }
 
 /**

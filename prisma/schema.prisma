@@ -41,6 +41,12 @@ enum OrderStatus {
   closed
 }
 
+enum ReportStatus {
+  pending
+  accepted
+  rejected
+}
+
 model Admin {
   id           Int       @id @default(autoincrement())
   username     String    @unique
@@ -53,6 +59,7 @@ model Admin {
   closedOrders  Order[]
   punishments   Punishment[]
   operationLogs AdminOperationLog[]
+  handledReports Report[]
 }
 
 model AdminOperationLog {
@@ -86,6 +93,7 @@ model User {
   soldOrders      Order[]      @relation("OrderSeller")
   emailVerifications EmailVerification[]
   uploadedImages  Image[]
+  submittedReports Report[]    @relation("ReportReporter")
 }
 
 model EmailVerification {
@@ -141,6 +149,7 @@ model Item {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   orders            Order[]
+  reports           Report[]
 }
 
 model Order {
@@ -162,4 +171,24 @@ model Order {
   closedByAdmin   Admin?      @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+}
+
+model Report {
+  id               Int          @id @default(autoincrement())
+  reporterId       Int
+  reporter         User         @relation("ReportReporter", fields: [reporterId], references: [id])
+  itemId           Int
+  item             Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  reason           String
+  status           ReportStatus @default(pending)
+  handledByAdminId Int?
+  handledByAdmin   Admin?       @relation(fields: [handledByAdminId], references: [id], onDelete: SetNull)
+  handledAt        DateTime?
+  adminNote        String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([itemId])
+  @@index([status])
+  @@index([reporterId, itemId, status])
 }

@@ -14,3 +14,4 @@ export type OrderId = Brand<number, 'OrderId'>;
 export type PunishmentId = Brand<number, 'PunishmentId'>;
 export type OperationLogId = Brand<number, 'OperationLogId'>;
 export type ImageId = Brand<number, 'ImageId'>;
+export type ReportId = Brand<number, 'ReportId'>;

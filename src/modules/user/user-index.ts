@@ -37,6 +37,7 @@ import {
 } from './services/order.service';
 import { payOrder } from './services/payment.service';
 import { sendVerificationCode, verifyEmailCode } from './services/email-verification.service';
+import { submitItemReport } from './services/item-report.service';
 import type {
   ItemBrowseSort,
   MyItemStatusFilter,
@@ -446,6 +447,40 @@ const protectedUserApp = new Elysia()
     {
       params: t.Object({
         item_id: t.Numeric({ minimum: 1 }),
+      }),
+    },
+  )
+
+  // ─── 2.7.x 商品举报 ────────────────────────────────────────────────
+  .post(
+    '/items/:item_id/report',
+    async ({ authenticatedUser, params, body }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const itemId = params.item_id as ItemId;
+      const result = await submitItemReport(authenticatedUser, itemId, body);
+      if (!result.ok) {
+        if (result.error === 'invalid_params') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        if (result.error === 'forbidden') {
+          return status(403, buildErrorResponse('forbidden'));
+        }
+        return buildServiceErrorResponse(result.error);
+      }
+      logger.info(
+        { userId: authenticatedUser.userId, itemId, reportId: result.value.report_id },
+        'User submit item report endpoint hit',
+      );
+      return buildApiResponse(result.value, '举报已提交');
+    },
+    {
+      params: t.Object({
+        item_id: t.Numeric({ minimum: 1 }),
+      }),
+      body: t.Object({
+        reason: t.String({ minLength: 1, maxLength: 500 }),
       }),
     },
   )

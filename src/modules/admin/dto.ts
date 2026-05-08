@@ -148,7 +148,7 @@ export interface CategoryStatDto {
 
 // ─── Operation logs ──────────────────────────────────────────────────
 
-export type OperationTargetType = 'admin' | 'user' | 'item' | 'order';
+export type OperationTargetType = 'admin' | 'user' | 'item' | 'order' | 'report';
 
 export interface OperationLogDto {
   log_id: number;
@@ -158,4 +158,26 @@ export interface OperationLogDto {
   target_id: number;
   meta: Prisma.JsonValue;
   created_at: number;
+}
+
+// ─── Reports ─────────────────────────────────────────────────────────
+
+export type ReportStatus = 'pending' | 'accepted' | 'rejected';
+
+export interface ReportListItemDto {
+  report_id: number;
+  item_id: number;
+  item_name: string;
+  reporter_id: number;
+  reporter_nickname: string;
+  reason: string;
+  status: ReportStatus;
+  created_at: number;
+}
+
+export interface ReportDetailDto extends ReportListItemDto {
+  handled_by_admin_id: number | null;
+  handled_at: number | null;
+  admin_note: string | null;
+  updated_at: number;
 }

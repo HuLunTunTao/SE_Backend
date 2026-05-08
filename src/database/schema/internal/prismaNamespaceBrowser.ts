@@ -58,7 +58,8 @@ export const ModelName = {
   Image: 'Image',
   Punishment: 'Punishment',
   Item: 'Item',
-  Order: 'Order'
+  Order: 'Order',
+  Report: 'Report'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -192,6 +193,22 @@ export const OrderScalarFieldEnum = {
 } as const
 
 export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
+export const ReportScalarFieldEnum = {
+  id: 'id',
+  reporterId: 'reporterId',
+  itemId: 'itemId',
+  reason: 'reason',
+  status: 'status',
+  handledByAdminId: 'handledByAdminId',
+  handledAt: 'handledAt',
+  adminNote: 'adminNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
 
 
 export const SortOrder = {

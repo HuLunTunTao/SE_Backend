@@ -57,3 +57,8 @@ export type Item = Prisma.ItemModel
  * 
  */
 export type Order = Prisma.OrderModel
+/**
+ * Model Report
+ * 
+ */
+export type Report = Prisma.ReportModel

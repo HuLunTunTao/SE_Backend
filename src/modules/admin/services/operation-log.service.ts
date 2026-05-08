@@ -23,7 +23,8 @@ export type OperationAction =
   | 'order_close'
   | 'admin_register'
   | 'admin_delete'
-  | 'admin_password_change';
+  | 'admin_password_change'
+  | 'report_handle';
 
 export interface WriteLogParams {
   adminId: AdminId;
