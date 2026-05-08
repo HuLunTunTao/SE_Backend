@@ -85,6 +85,7 @@ model User {
   boughtOrders    Order[]      @relation("OrderBuyer")
   soldOrders      Order[]      @relation("OrderSeller")
   emailVerifications EmailVerification[]
+  uploadedImages  Image[]
 }
 
 model EmailVerification {
@@ -99,6 +100,18 @@ model EmailVerification {
 
   @@index([userId])
   @@index([email])
+}
+
+model Image {
+  id         Int      @id @default(autoincrement())
+  uploaderId Int
+  uploader   User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  mime       String
+  size       Int
+  bytes      Bytes
+  createdAt  DateTime @default(now())
+
+  @@index([uploaderId])
 }
 
 model Punishment {

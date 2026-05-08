@@ -36,7 +36,12 @@ const baseUrl = 'http://localhost/api/v1';
 export async function buildTestApp() {
   const adminApp = (await import('../../src/modules/admin/admin-index')).default;
   const userApp = (await import('../../src/modules/user/user-index')).default;
-  return new Elysia({ prefix: '/api/v1' }).use(requestIdPlugin).use(adminApp).use(userApp);
+  const imageApp = (await import('../../src/modules/image/image-index')).default;
+  return new Elysia({ prefix: '/api/v1' })
+    .use(requestIdPlugin)
+    .use(adminApp)
+    .use(userApp)
+    .use(imageApp);
 }
 /* eslint-enable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
 

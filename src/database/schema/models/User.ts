@@ -285,6 +285,7 @@ export type UserWhereInput = {
   boughtOrders?: Prisma.OrderListRelationFilter
   soldOrders?: Prisma.OrderListRelationFilter
   emailVerifications?: Prisma.EmailVerificationListRelationFilter
+  uploadedImages?: Prisma.ImageListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -306,6 +307,7 @@ export type UserOrderByWithRelationInput = {
   boughtOrders?: Prisma.OrderOrderByRelationAggregateInput
   soldOrders?: Prisma.OrderOrderByRelationAggregateInput
   emailVerifications?: Prisma.EmailVerificationOrderByRelationAggregateInput
+  uploadedImages?: Prisma.ImageOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -330,6 +332,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   boughtOrders?: Prisma.OrderListRelationFilter
   soldOrders?: Prisma.OrderListRelationFilter
   emailVerifications?: Prisma.EmailVerificationListRelationFilter
+  uploadedImages?: Prisma.ImageListRelationFilter
 }, "id" | "openId" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -390,6 +393,7 @@ export type UserCreateInput = {
   boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageCreateNestedManyWithoutUploaderInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -411,6 +415,7 @@ export type UserUncheckedCreateInput = {
   boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageUncheckedCreateNestedManyWithoutUploaderInput
 }
 
 export type UserUpdateInput = {
@@ -431,6 +436,7 @@ export type UserUpdateInput = {
   boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUpdateManyWithoutUploaderNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -452,6 +458,7 @@ export type UserUncheckedUpdateInput = {
   boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUncheckedUpdateManyWithoutUploaderNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -584,6 +591,20 @@ export type UserUpdateOneRequiredWithoutEmailVerificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEmailVerificationsInput, Prisma.UserUpdateWithoutEmailVerificationsInput>, Prisma.UserUncheckedUpdateWithoutEmailVerificationsInput>
 }
 
+export type UserCreateNestedOneWithoutUploadedImagesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUploadedImagesInput, Prisma.UserUncheckedCreateWithoutUploadedImagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUploadedImagesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutUploadedImagesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUploadedImagesInput, Prisma.UserUncheckedCreateWithoutUploadedImagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUploadedImagesInput
+  upsert?: Prisma.UserUpsertWithoutUploadedImagesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUploadedImagesInput, Prisma.UserUpdateWithoutUploadedImagesInput>, Prisma.UserUncheckedUpdateWithoutUploadedImagesInput>
+}
+
 export type UserCreateNestedOneWithoutPunishmentsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutPunishmentsInput, Prisma.UserUncheckedCreateWithoutPunishmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutPunishmentsInput
@@ -657,6 +678,7 @@ export type UserCreateWithoutEmailVerificationsInput = {
   items?: Prisma.ItemCreateNestedManyWithoutSellerInput
   boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  uploadedImages?: Prisma.ImageCreateNestedManyWithoutUploaderInput
 }
 
 export type UserUncheckedCreateWithoutEmailVerificationsInput = {
@@ -677,6 +699,7 @@ export type UserUncheckedCreateWithoutEmailVerificationsInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
   boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  uploadedImages?: Prisma.ImageUncheckedCreateNestedManyWithoutUploaderInput
 }
 
 export type UserCreateOrConnectWithoutEmailVerificationsInput = {
@@ -712,6 +735,7 @@ export type UserUpdateWithoutEmailVerificationsInput = {
   items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
   boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  uploadedImages?: Prisma.ImageUpdateManyWithoutUploaderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
@@ -732,6 +756,105 @@ export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
   boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  uploadedImages?: Prisma.ImageUncheckedUpdateManyWithoutUploaderNestedInput
+}
+
+export type UserCreateWithoutUploadedImagesInput = {
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  punishments?: Prisma.PunishmentCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutUploadedImagesInput = {
+  id?: number
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutUploadedImagesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutUploadedImagesInput, Prisma.UserUncheckedCreateWithoutUploadedImagesInput>
+}
+
+export type UserUpsertWithoutUploadedImagesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutUploadedImagesInput, Prisma.UserUncheckedUpdateWithoutUploadedImagesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutUploadedImagesInput, Prisma.UserUncheckedCreateWithoutUploadedImagesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutUploadedImagesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutUploadedImagesInput, Prisma.UserUncheckedUpdateWithoutUploadedImagesInput>
+}
+
+export type UserUpdateWithoutUploadedImagesInput = {
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  punishments?: Prisma.PunishmentUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutUploadedImagesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPunishmentsInput = {
@@ -751,6 +874,7 @@ export type UserCreateWithoutPunishmentsInput = {
   boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageCreateNestedManyWithoutUploaderInput
 }
 
 export type UserUncheckedCreateWithoutPunishmentsInput = {
@@ -771,6 +895,7 @@ export type UserUncheckedCreateWithoutPunishmentsInput = {
   boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageUncheckedCreateNestedManyWithoutUploaderInput
 }
 
 export type UserCreateOrConnectWithoutPunishmentsInput = {
@@ -806,6 +931,7 @@ export type UserUpdateWithoutPunishmentsInput = {
   boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUpdateManyWithoutUploaderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPunishmentsInput = {
@@ -826,6 +952,7 @@ export type UserUncheckedUpdateWithoutPunishmentsInput = {
   boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUncheckedUpdateManyWithoutUploaderNestedInput
 }
 
 export type UserCreateWithoutItemsInput = {
@@ -845,6 +972,7 @@ export type UserCreateWithoutItemsInput = {
   boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageCreateNestedManyWithoutUploaderInput
 }
 
 export type UserUncheckedCreateWithoutItemsInput = {
@@ -865,6 +993,7 @@ export type UserUncheckedCreateWithoutItemsInput = {
   boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageUncheckedCreateNestedManyWithoutUploaderInput
 }
 
 export type UserCreateOrConnectWithoutItemsInput = {
@@ -900,6 +1029,7 @@ export type UserUpdateWithoutItemsInput = {
   boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUpdateManyWithoutUploaderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemsInput = {
@@ -920,6 +1050,7 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUncheckedUpdateManyWithoutUploaderNestedInput
 }
 
 export type UserCreateWithoutBoughtOrdersInput = {
@@ -939,6 +1070,7 @@ export type UserCreateWithoutBoughtOrdersInput = {
   items?: Prisma.ItemCreateNestedManyWithoutSellerInput
   soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageCreateNestedManyWithoutUploaderInput
 }
 
 export type UserUncheckedCreateWithoutBoughtOrdersInput = {
@@ -959,6 +1091,7 @@ export type UserUncheckedCreateWithoutBoughtOrdersInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
   soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageUncheckedCreateNestedManyWithoutUploaderInput
 }
 
 export type UserCreateOrConnectWithoutBoughtOrdersInput = {
@@ -983,6 +1116,7 @@ export type UserCreateWithoutSoldOrdersInput = {
   items?: Prisma.ItemCreateNestedManyWithoutSellerInput
   boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
   emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageCreateNestedManyWithoutUploaderInput
 }
 
 export type UserUncheckedCreateWithoutSoldOrdersInput = {
@@ -1003,6 +1137,7 @@ export type UserUncheckedCreateWithoutSoldOrdersInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
   boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
   emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageUncheckedCreateNestedManyWithoutUploaderInput
 }
 
 export type UserCreateOrConnectWithoutSoldOrdersInput = {
@@ -1038,6 +1173,7 @@ export type UserUpdateWithoutBoughtOrdersInput = {
   items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
   soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUpdateManyWithoutUploaderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBoughtOrdersInput = {
@@ -1058,6 +1194,7 @@ export type UserUncheckedUpdateWithoutBoughtOrdersInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
   soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUncheckedUpdateManyWithoutUploaderNestedInput
 }
 
 export type UserUpsertWithoutSoldOrdersInput = {
@@ -1088,6 +1225,7 @@ export type UserUpdateWithoutSoldOrdersInput = {
   items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
   boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
   emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUpdateManyWithoutUploaderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSoldOrdersInput = {
@@ -1108,6 +1246,7 @@ export type UserUncheckedUpdateWithoutSoldOrdersInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
   boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
   emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUncheckedUpdateManyWithoutUploaderNestedInput
 }
 
 
@@ -1121,6 +1260,7 @@ export type UserCountOutputType = {
   boughtOrders: number
   soldOrders: number
   emailVerifications: number
+  uploadedImages: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1129,6 +1269,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   boughtOrders?: boolean | UserCountOutputTypeCountBoughtOrdersArgs
   soldOrders?: boolean | UserCountOutputTypeCountSoldOrdersArgs
   emailVerifications?: boolean | UserCountOutputTypeCountEmailVerificationsArgs
+  uploadedImages?: boolean | UserCountOutputTypeCountUploadedImagesArgs
 }
 
 /**
@@ -1176,6 +1317,13 @@ export type UserCountOutputTypeCountEmailVerificationsArgs<ExtArgs extends runti
   where?: Prisma.EmailVerificationWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountUploadedImagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ImageWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1196,6 +1344,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   boughtOrders?: boolean | Prisma.User$boughtOrdersArgs<ExtArgs>
   soldOrders?: boolean | Prisma.User$soldOrdersArgs<ExtArgs>
   emailVerifications?: boolean | Prisma.User$emailVerificationsArgs<ExtArgs>
+  uploadedImages?: boolean | Prisma.User$uploadedImagesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1254,6 +1403,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   boughtOrders?: boolean | Prisma.User$boughtOrdersArgs<ExtArgs>
   soldOrders?: boolean | Prisma.User$soldOrdersArgs<ExtArgs>
   emailVerifications?: boolean | Prisma.User$emailVerificationsArgs<ExtArgs>
+  uploadedImages?: boolean | Prisma.User$uploadedImagesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1267,6 +1417,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     boughtOrders: Prisma.$OrderPayload<ExtArgs>[]
     soldOrders: Prisma.$OrderPayload<ExtArgs>[]
     emailVerifications: Prisma.$EmailVerificationPayload<ExtArgs>[]
+    uploadedImages: Prisma.$ImagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1681,6 +1832,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   boughtOrders<T extends Prisma.User$boughtOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$boughtOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   soldOrders<T extends Prisma.User$soldOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$soldOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   emailVerifications<T extends Prisma.User$emailVerificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailVerificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  uploadedImages<T extends Prisma.User$uploadedImagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedImagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2233,6 +2385,30 @@ export type User$emailVerificationsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.EmailVerificationScalarFieldEnum | Prisma.EmailVerificationScalarFieldEnum[]
+}
+
+/**
+ * User.uploadedImages
+ */
+export type User$uploadedImagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Image
+   */
+  select?: Prisma.ImageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Image
+   */
+  omit?: Prisma.ImageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ImageInclude<ExtArgs> | null
+  where?: Prisma.ImageWhereInput
+  orderBy?: Prisma.ImageOrderByWithRelationInput | Prisma.ImageOrderByWithRelationInput[]
+  cursor?: Prisma.ImageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ImageScalarFieldEnum | Prisma.ImageScalarFieldEnum[]
 }
 
 /**

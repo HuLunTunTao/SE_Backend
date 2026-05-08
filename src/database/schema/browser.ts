@@ -38,6 +38,11 @@ export type User = Prisma.UserModel
  */
 export type EmailVerification = Prisma.EmailVerificationModel
 /**
+ * Model Image
+ * 
+ */
+export type Image = Prisma.ImageModel
+/**
  * Model Punishment
  * 
  */

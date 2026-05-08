@@ -3,6 +3,7 @@ import { openapi } from '@elysiajs/openapi';
 
 import adminApp from './modules/admin/admin-index';
 import userApp from './modules/user/user-index';
+import imageApp from './modules/image/image-index';
 import { requestIdPlugin } from './middleware/request-id';
 import { logger } from './utils/logger';
 
@@ -11,6 +12,7 @@ const app = new Elysia({ prefix: '/api/v1' })
   .use(openapi())
   .use(adminApp)
   .use(userApp)
+  .use(imageApp)
   .get('/', () => 'Hello Elysia')
   .get('/health', () => ({ status: 'ok' }))
   .listen(3000);

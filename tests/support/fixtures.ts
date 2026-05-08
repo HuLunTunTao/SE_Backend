@@ -141,6 +141,47 @@ export async function loginMockUser(
 }
 
 /**
+ * 登录 + 邮箱认证一条龙。要求 WECHAT_MOCK_ENABLED=true && EMAIL_MOCK_ENABLED=true。
+ * 返回的 jwt 角色为 'user'，可直接调写接口（发布商品 / 下单 / 改资料 / 上传图片等）。
+ */
+export async function loginAndVerifyMockUser(
+  call: CallFn,
+  code: string,
+  email?: string,
+): Promise<{ jwt: string; userId: number; email: string }> {
+  const guest = await loginMockUser(call, code);
+  const targetEmail = email ?? `${code.toLowerCase().replace(/[^a-z0-9]/gu, '')}@cau.edu.cn`;
+
+  const sendResp = await call<EmailSendCodeData>('POST', '/user/email/send-code', {
+    token: guest.jwt,
+    body: { email: targetEmail },
+  });
+  if (sendResp.status !== 200) {
+    throw new Error(`send-code (${targetEmail}) failed: status ${String(sendResp.status)}`);
+  }
+
+  /* eslint-disable @typescript-eslint/naming-convention -- importing test seam */
+  const { __getLastMockedCode } =
+    await import('../../src/modules/user/services/email-verification.service');
+  /* eslint-enable @typescript-eslint/naming-convention */
+
+  const plainCode = __getLastMockedCode(targetEmail);
+  if (plainCode === undefined) {
+    throw new Error(`mock code missing for ${targetEmail} (is EMAIL_MOCK_ENABLED=true?)`);
+  }
+
+  const verifyResp = await call<EmailVerifyResponseData>('POST', '/user/email/verify', {
+    token: guest.jwt,
+    body: { email: targetEmail, code: plainCode },
+  });
+  if (verifyResp.status !== 200) {
+    throw new Error(`email verify (${targetEmail}) failed: status ${String(verifyResp.status)}`);
+  }
+
+  return { jwt: verifyResp.body.data.jwt, userId: guest.userId, email: targetEmail };
+}
+
+/**
  * 卖家发布一件商品 + 管理员审核通过；返回 item_id。
  */
 export async function publishAndApproveItem(

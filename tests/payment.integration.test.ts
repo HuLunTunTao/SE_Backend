@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { buildTestApp, makeCall, resetDatabaseSync, type CallFn } from './support/api-client';
 import {
   bootstrapPersistedAdmin,
-  loginMockUser,
+  loginAndVerifyMockUser,
   publishAndApproveItem,
   type OrderCreatedData,
   type OrderDetailData,
@@ -15,6 +15,7 @@ import {
 } from './support/fixtures';
 
 process.env['WECHAT_MOCK_ENABLED'] = 'true';
+process.env['EMAIL_MOCK_ENABLED'] = 'true';
 
 resetDatabaseSync();
 
@@ -52,8 +53,8 @@ async function createOrderAs(buyerJwt: string, itemId: number): Promise<number> 
 beforeAll(async () => {
   ({ jwt: adminJwt } = await bootstrapPersistedAdmin(call));
 
-  ({ jwt: aliceJwt, userId: aliceId } = await loginMockUser(call, 'mock_alice'));
-  ({ jwt: bobJwt, userId: bobId } = await loginMockUser(call, 'mock_bob'));
+  ({ jwt: aliceJwt, userId: aliceId } = await loginAndVerifyMockUser(call, 'mock_alice'));
+  ({ jwt: bobJwt, userId: bobId } = await loginAndVerifyMockUser(call, 'mock_bob'));
 
   await call('POST', '/user/profile/update', {
     token: aliceJwt,

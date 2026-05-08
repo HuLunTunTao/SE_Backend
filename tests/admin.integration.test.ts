@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { buildTestApp, makeCall, resetDatabaseSync, type CallFn } from './support/api-client';
 import {
   bootstrapPersistedAdmin,
-  loginMockUser,
+  loginAndVerifyMockUser,
   publishAndApproveItem,
   type AdminLoginData,
   type ItemPublishedData,
@@ -14,6 +14,7 @@ import {
 } from './support/fixtures';
 
 process.env['WECHAT_MOCK_ENABLED'] = 'true';
+process.env['EMAIL_MOCK_ENABLED'] = 'true';
 
 resetDatabaseSync();
 
@@ -71,8 +72,8 @@ let mockUserCounter = 0;
 async function makeMockUser(): Promise<{ jwt: string; userId: number; code: string }> {
   mockUserCounter += 1;
   const code = `mock_admin_test_${String(mockUserCounter)}`;
-  const result = await loginMockUser(call, code);
-  return { ...result, code };
+  const result = await loginAndVerifyMockUser(call, code);
+  return { jwt: result.jwt, userId: result.userId, code };
 }
 
 async function bobPublishItem(): Promise<number> {
@@ -96,8 +97,8 @@ async function bobPublishItem(): Promise<number> {
 beforeAll(async () => {
   ({ jwt: adminJwt } = await bootstrapPersistedAdmin(call));
 
-  // bob 作为卖家用于产生 pending_review / on_sale 商品和后续订单
-  const bob = await loginMockUser(call, 'admin_test_bob');
+  // bob 作为卖家用于产生 pending_review / on_sale 商品和后续订单。需要邮箱认证后才能调写接口。
+  const bob = await loginAndVerifyMockUser(call, 'admin_test_bob');
   bobJwt = bob.jwt;
   await call('POST', '/user/profile/update', {
     token: bobJwt,
