@@ -40,6 +40,8 @@ export type UserMinAggregateOutputType = {
   nickname: string | null
   avatar: string | null
   contact: string | null
+  email: string | null
+  emailVerifiedAt: Date | null
   status: $Enums.UserStatus | null
   bannedReason: string | null
   bannedUntil: Date | null
@@ -54,6 +56,8 @@ export type UserMaxAggregateOutputType = {
   nickname: string | null
   avatar: string | null
   contact: string | null
+  email: string | null
+  emailVerifiedAt: Date | null
   status: $Enums.UserStatus | null
   bannedReason: string | null
   bannedUntil: Date | null
@@ -68,6 +72,8 @@ export type UserCountAggregateOutputType = {
   nickname: number
   avatar: number
   contact: number
+  email: number
+  emailVerifiedAt: number
   status: number
   bannedReason: number
   bannedUntil: number
@@ -92,6 +98,8 @@ export type UserMinAggregateInputType = {
   nickname?: true
   avatar?: true
   contact?: true
+  email?: true
+  emailVerifiedAt?: true
   status?: true
   bannedReason?: true
   bannedUntil?: true
@@ -106,6 +114,8 @@ export type UserMaxAggregateInputType = {
   nickname?: true
   avatar?: true
   contact?: true
+  email?: true
+  emailVerifiedAt?: true
   status?: true
   bannedReason?: true
   bannedUntil?: true
@@ -120,6 +130,8 @@ export type UserCountAggregateInputType = {
   nickname?: true
   avatar?: true
   contact?: true
+  email?: true
+  emailVerifiedAt?: true
   status?: true
   bannedReason?: true
   bannedUntil?: true
@@ -221,6 +233,8 @@ export type UserGroupByOutputType = {
   nickname: string
   avatar: string | null
   contact: string | null
+  email: string | null
+  emailVerifiedAt: Date | null
   status: $Enums.UserStatus
   bannedReason: string | null
   bannedUntil: Date | null
@@ -258,6 +272,8 @@ export type UserWhereInput = {
   nickname?: Prisma.StringFilter<"User"> | string
   avatar?: Prisma.StringNullableFilter<"User"> | string | null
   contact?: Prisma.StringNullableFilter<"User"> | string | null
+  email?: Prisma.StringNullableFilter<"User"> | string | null
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   bannedReason?: Prisma.StringNullableFilter<"User"> | string | null
   bannedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -268,6 +284,7 @@ export type UserWhereInput = {
   items?: Prisma.ItemListRelationFilter
   boughtOrders?: Prisma.OrderListRelationFilter
   soldOrders?: Prisma.OrderListRelationFilter
+  emailVerifications?: Prisma.EmailVerificationListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -276,6 +293,8 @@ export type UserOrderByWithRelationInput = {
   nickname?: Prisma.SortOrder
   avatar?: Prisma.SortOrderInput | Prisma.SortOrder
   contact?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   bannedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   bannedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -286,17 +305,20 @@ export type UserOrderByWithRelationInput = {
   items?: Prisma.ItemOrderByRelationAggregateInput
   boughtOrders?: Prisma.OrderOrderByRelationAggregateInput
   soldOrders?: Prisma.OrderOrderByRelationAggregateInput
+  emailVerifications?: Prisma.EmailVerificationOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: number
   openId?: string
+  email?: string
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   nickname?: Prisma.StringFilter<"User"> | string
   avatar?: Prisma.StringNullableFilter<"User"> | string | null
   contact?: Prisma.StringNullableFilter<"User"> | string | null
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   bannedReason?: Prisma.StringNullableFilter<"User"> | string | null
   bannedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -307,7 +329,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   items?: Prisma.ItemListRelationFilter
   boughtOrders?: Prisma.OrderListRelationFilter
   soldOrders?: Prisma.OrderListRelationFilter
-}, "id" | "openId">
+  emailVerifications?: Prisma.EmailVerificationListRelationFilter
+}, "id" | "openId" | "email">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -315,6 +338,8 @@ export type UserOrderByWithAggregationInput = {
   nickname?: Prisma.SortOrder
   avatar?: Prisma.SortOrderInput | Prisma.SortOrder
   contact?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   bannedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   bannedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -337,6 +362,8 @@ export type UserScalarWhereWithAggregatesInput = {
   nickname?: Prisma.StringWithAggregatesFilter<"User"> | string
   avatar?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   contact?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  email?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
   bannedReason?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   bannedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
@@ -350,6 +377,8 @@ export type UserCreateInput = {
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -360,6 +389,7 @@ export type UserCreateInput = {
   items?: Prisma.ItemCreateNestedManyWithoutSellerInput
   boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -368,6 +398,8 @@ export type UserUncheckedCreateInput = {
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -378,6 +410,7 @@ export type UserUncheckedCreateInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
   boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -385,6 +418,8 @@ export type UserUpdateInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -395,6 +430,7 @@ export type UserUpdateInput = {
   items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
   boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -403,6 +439,8 @@ export type UserUncheckedUpdateInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -413,6 +451,7 @@ export type UserUncheckedUpdateInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
   boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -421,6 +460,8 @@ export type UserCreateManyInput = {
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -434,6 +475,8 @@ export type UserUpdateManyMutationInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -448,6 +491,8 @@ export type UserUncheckedUpdateManyInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -462,6 +507,8 @@ export type UserCountOrderByAggregateInput = {
   nickname?: Prisma.SortOrder
   avatar?: Prisma.SortOrder
   contact?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   bannedReason?: Prisma.SortOrder
   bannedUntil?: Prisma.SortOrder
@@ -480,6 +527,8 @@ export type UserMaxOrderByAggregateInput = {
   nickname?: Prisma.SortOrder
   avatar?: Prisma.SortOrder
   contact?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   bannedReason?: Prisma.SortOrder
   bannedUntil?: Prisma.SortOrder
@@ -494,6 +543,8 @@ export type UserMinOrderByAggregateInput = {
   nickname?: Prisma.SortOrder
   avatar?: Prisma.SortOrder
   contact?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   bannedReason?: Prisma.SortOrder
   bannedUntil?: Prisma.SortOrder
@@ -517,6 +568,20 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type EnumUserStatusFieldUpdateOperationsInput = {
   set?: $Enums.UserStatus
+}
+
+export type UserCreateNestedOneWithoutEmailVerificationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationsInput, Prisma.UserUncheckedCreateWithoutEmailVerificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailVerificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEmailVerificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationsInput, Prisma.UserUncheckedCreateWithoutEmailVerificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailVerificationsInput
+  upsert?: Prisma.UserUpsertWithoutEmailVerificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEmailVerificationsInput, Prisma.UserUpdateWithoutEmailVerificationsInput>, Prisma.UserUncheckedUpdateWithoutEmailVerificationsInput>
 }
 
 export type UserCreateNestedOneWithoutPunishmentsInput = {
@@ -575,11 +640,107 @@ export type UserUpdateOneRequiredWithoutSoldOrdersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSoldOrdersInput, Prisma.UserUpdateWithoutSoldOrdersInput>, Prisma.UserUncheckedUpdateWithoutSoldOrdersInput>
 }
 
+export type UserCreateWithoutEmailVerificationsInput = {
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  punishments?: Prisma.PunishmentCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+}
+
+export type UserUncheckedCreateWithoutEmailVerificationsInput = {
+  id?: number
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+}
+
+export type UserCreateOrConnectWithoutEmailVerificationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationsInput, Prisma.UserUncheckedCreateWithoutEmailVerificationsInput>
+}
+
+export type UserUpsertWithoutEmailVerificationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEmailVerificationsInput, Prisma.UserUncheckedUpdateWithoutEmailVerificationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationsInput, Prisma.UserUncheckedCreateWithoutEmailVerificationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEmailVerificationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEmailVerificationsInput, Prisma.UserUncheckedUpdateWithoutEmailVerificationsInput>
+}
+
+export type UserUpdateWithoutEmailVerificationsInput = {
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  punishments?: Prisma.PunishmentUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+}
+
 export type UserCreateWithoutPunishmentsInput = {
   openId: string
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -589,6 +750,7 @@ export type UserCreateWithoutPunishmentsInput = {
   items?: Prisma.ItemCreateNestedManyWithoutSellerInput
   boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPunishmentsInput = {
@@ -597,6 +759,8 @@ export type UserUncheckedCreateWithoutPunishmentsInput = {
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -606,6 +770,7 @@ export type UserUncheckedCreateWithoutPunishmentsInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
   boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPunishmentsInput = {
@@ -629,6 +794,8 @@ export type UserUpdateWithoutPunishmentsInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -638,6 +805,7 @@ export type UserUpdateWithoutPunishmentsInput = {
   items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
   boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPunishmentsInput = {
@@ -646,6 +814,8 @@ export type UserUncheckedUpdateWithoutPunishmentsInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -655,6 +825,7 @@ export type UserUncheckedUpdateWithoutPunishmentsInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
   boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutItemsInput = {
@@ -662,6 +833,8 @@ export type UserCreateWithoutItemsInput = {
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -671,6 +844,7 @@ export type UserCreateWithoutItemsInput = {
   punishments?: Prisma.PunishmentCreateNestedManyWithoutUserInput
   boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutItemsInput = {
@@ -679,6 +853,8 @@ export type UserUncheckedCreateWithoutItemsInput = {
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -688,6 +864,7 @@ export type UserUncheckedCreateWithoutItemsInput = {
   punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutUserInput
   boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
   soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutItemsInput = {
@@ -711,6 +888,8 @@ export type UserUpdateWithoutItemsInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -720,6 +899,7 @@ export type UserUpdateWithoutItemsInput = {
   punishments?: Prisma.PunishmentUpdateManyWithoutUserNestedInput
   boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemsInput = {
@@ -728,6 +908,8 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -737,6 +919,7 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutUserNestedInput
   boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
   soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBoughtOrdersInput = {
@@ -744,6 +927,8 @@ export type UserCreateWithoutBoughtOrdersInput = {
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -753,6 +938,7 @@ export type UserCreateWithoutBoughtOrdersInput = {
   punishments?: Prisma.PunishmentCreateNestedManyWithoutUserInput
   items?: Prisma.ItemCreateNestedManyWithoutSellerInput
   soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBoughtOrdersInput = {
@@ -761,6 +947,8 @@ export type UserUncheckedCreateWithoutBoughtOrdersInput = {
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -770,6 +958,7 @@ export type UserUncheckedCreateWithoutBoughtOrdersInput = {
   punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutUserInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
   soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBoughtOrdersInput = {
@@ -782,6 +971,8 @@ export type UserCreateWithoutSoldOrdersInput = {
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -791,6 +982,7 @@ export type UserCreateWithoutSoldOrdersInput = {
   punishments?: Prisma.PunishmentCreateNestedManyWithoutUserInput
   items?: Prisma.ItemCreateNestedManyWithoutSellerInput
   boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSoldOrdersInput = {
@@ -799,6 +991,8 @@ export type UserUncheckedCreateWithoutSoldOrdersInput = {
   nickname: string
   avatar?: string | null
   contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
   status?: $Enums.UserStatus
   bannedReason?: string | null
   bannedUntil?: Date | string | null
@@ -808,6 +1002,7 @@ export type UserUncheckedCreateWithoutSoldOrdersInput = {
   punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutUserInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
   boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSoldOrdersInput = {
@@ -831,6 +1026,8 @@ export type UserUpdateWithoutBoughtOrdersInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -840,6 +1037,7 @@ export type UserUpdateWithoutBoughtOrdersInput = {
   punishments?: Prisma.PunishmentUpdateManyWithoutUserNestedInput
   items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
   soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBoughtOrdersInput = {
@@ -848,6 +1046,8 @@ export type UserUncheckedUpdateWithoutBoughtOrdersInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -857,6 +1057,7 @@ export type UserUncheckedUpdateWithoutBoughtOrdersInput = {
   punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutUserNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
   soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSoldOrdersInput = {
@@ -875,6 +1076,8 @@ export type UserUpdateWithoutSoldOrdersInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -884,6 +1087,7 @@ export type UserUpdateWithoutSoldOrdersInput = {
   punishments?: Prisma.PunishmentUpdateManyWithoutUserNestedInput
   items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
   boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSoldOrdersInput = {
@@ -892,6 +1096,8 @@ export type UserUncheckedUpdateWithoutSoldOrdersInput = {
   nickname?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -901,6 +1107,7 @@ export type UserUncheckedUpdateWithoutSoldOrdersInput = {
   punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutUserNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
   boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -913,6 +1120,7 @@ export type UserCountOutputType = {
   items: number
   boughtOrders: number
   soldOrders: number
+  emailVerifications: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -920,6 +1128,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   items?: boolean | UserCountOutputTypeCountItemsArgs
   boughtOrders?: boolean | UserCountOutputTypeCountBoughtOrdersArgs
   soldOrders?: boolean | UserCountOutputTypeCountSoldOrdersArgs
+  emailVerifications?: boolean | UserCountOutputTypeCountEmailVerificationsArgs
 }
 
 /**
@@ -960,6 +1169,13 @@ export type UserCountOutputTypeCountSoldOrdersArgs<ExtArgs extends runtime.Types
   where?: Prisma.OrderWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEmailVerificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailVerificationWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -967,6 +1183,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   nickname?: boolean
   avatar?: boolean
   contact?: boolean
+  email?: boolean
+  emailVerifiedAt?: boolean
   status?: boolean
   bannedReason?: boolean
   bannedUntil?: boolean
@@ -977,6 +1195,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   items?: boolean | Prisma.User$itemsArgs<ExtArgs>
   boughtOrders?: boolean | Prisma.User$boughtOrdersArgs<ExtArgs>
   soldOrders?: boolean | Prisma.User$soldOrdersArgs<ExtArgs>
+  emailVerifications?: boolean | Prisma.User$emailVerificationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -986,6 +1205,8 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   nickname?: boolean
   avatar?: boolean
   contact?: boolean
+  email?: boolean
+  emailVerifiedAt?: boolean
   status?: boolean
   bannedReason?: boolean
   bannedUntil?: boolean
@@ -1000,6 +1221,8 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   nickname?: boolean
   avatar?: boolean
   contact?: boolean
+  email?: boolean
+  emailVerifiedAt?: boolean
   status?: boolean
   bannedReason?: boolean
   bannedUntil?: boolean
@@ -1014,6 +1237,8 @@ export type UserSelectScalar = {
   nickname?: boolean
   avatar?: boolean
   contact?: boolean
+  email?: boolean
+  emailVerifiedAt?: boolean
   status?: boolean
   bannedReason?: boolean
   bannedUntil?: boolean
@@ -1022,12 +1247,13 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "openId" | "nickname" | "avatar" | "contact" | "status" | "bannedReason" | "bannedUntil" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "openId" | "nickname" | "avatar" | "contact" | "email" | "emailVerifiedAt" | "status" | "bannedReason" | "bannedUntil" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   punishments?: boolean | Prisma.User$punishmentsArgs<ExtArgs>
   items?: boolean | Prisma.User$itemsArgs<ExtArgs>
   boughtOrders?: boolean | Prisma.User$boughtOrdersArgs<ExtArgs>
   soldOrders?: boolean | Prisma.User$soldOrdersArgs<ExtArgs>
+  emailVerifications?: boolean | Prisma.User$emailVerificationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1040,6 +1266,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     items: Prisma.$ItemPayload<ExtArgs>[]
     boughtOrders: Prisma.$OrderPayload<ExtArgs>[]
     soldOrders: Prisma.$OrderPayload<ExtArgs>[]
+    emailVerifications: Prisma.$EmailVerificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1047,6 +1274,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     nickname: string
     avatar: string | null
     contact: string | null
+    email: string | null
+    emailVerifiedAt: Date | null
     status: $Enums.UserStatus
     bannedReason: string | null
     bannedUntil: Date | null
@@ -1451,6 +1680,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   items<T extends Prisma.User$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   boughtOrders<T extends Prisma.User$boughtOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$boughtOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   soldOrders<T extends Prisma.User$soldOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$soldOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  emailVerifications<T extends Prisma.User$emailVerificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailVerificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1485,6 +1715,8 @@ export interface UserFieldRefs {
   readonly nickname: Prisma.FieldRef<"User", 'String'>
   readonly avatar: Prisma.FieldRef<"User", 'String'>
   readonly contact: Prisma.FieldRef<"User", 'String'>
+  readonly email: Prisma.FieldRef<"User", 'String'>
+  readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
   readonly bannedReason: Prisma.FieldRef<"User", 'String'>
   readonly bannedUntil: Prisma.FieldRef<"User", 'DateTime'>
@@ -1977,6 +2209,30 @@ export type User$soldOrdersArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[]
+}
+
+/**
+ * User.emailVerifications
+ */
+export type User$emailVerificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailVerification
+   */
+  select?: Prisma.EmailVerificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailVerification
+   */
+  omit?: Prisma.EmailVerificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailVerificationInclude<ExtArgs> | null
+  where?: Prisma.EmailVerificationWhereInput
+  orderBy?: Prisma.EmailVerificationOrderByWithRelationInput | Prisma.EmailVerificationOrderByWithRelationInput[]
+  cursor?: Prisma.EmailVerificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailVerificationScalarFieldEnum | Prisma.EmailVerificationScalarFieldEnum[]
 }
 
 /**

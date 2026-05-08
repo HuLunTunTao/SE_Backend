@@ -38,3 +38,8 @@ export const WECHAT_MINI_PROGRAM_CONFIG = {
   // 开启后跳过真实微信调用，把 code 直接当 openId 使用 —— 仅用于本地调试/e2e 脚本。
   mockEnabled: parseBooleanEnv(process.env['WECHAT_MOCK_ENABLED']),
 } as const;
+
+export const EMAIL_SENDER_CONFIG = {
+  // 开启后跳过真实邮件投递，验证码只写日志 —— 仅用于本地调试/e2e 脚本。
+  mockEnabled: parseBooleanEnv(process.env['EMAIL_MOCK_ENABLED']),
+} as const;

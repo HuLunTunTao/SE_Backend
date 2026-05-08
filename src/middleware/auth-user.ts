@@ -111,6 +111,7 @@ export async function loginUserAndIssueToken(
           nickname: true,
           status: true,
           bannedUntil: true,
+          emailVerifiedAt: true,
         },
       });
 
@@ -127,7 +128,7 @@ export async function loginUserAndIssueToken(
               ? { status: 'active' as const, bannedReason: null, bannedUntil: null }
               : {}),
           },
-          select: { id: true, nickname: true },
+          select: { id: true, nickname: true, emailVerifiedAt: true },
         });
 
         return {
@@ -136,6 +137,7 @@ export async function loginUserAndIssueToken(
             userId: updatedUser.id as UserId,
             nickname: updatedUser.nickname,
             isNewUser: false,
+            emailVerifiedAt: updatedUser.emailVerifiedAt,
           },
         } as const;
       }
@@ -146,7 +148,7 @@ export async function loginUserAndIssueToken(
           nickname: '微信用户',
           lastLoginAt: now,
         },
-        select: { id: true, nickname: true },
+        select: { id: true, nickname: true, emailVerifiedAt: true },
       });
 
       return {
@@ -155,6 +157,7 @@ export async function loginUserAndIssueToken(
           userId: createdUser.id as UserId,
           nickname: createdUser.nickname,
           isNewUser: true,
+          emailVerifiedAt: createdUser.emailVerifiedAt,
         },
       } as const;
     });
@@ -163,7 +166,7 @@ export async function loginUserAndIssueToken(
       return loginResult;
     }
 
-    const issuedRole: UserTier = 'guest';
+    const issuedRole: UserTier = loginResult.value.emailVerifiedAt !== null ? 'user' : 'guest';
     const jwt = await issueUserAccessToken(adapter, {
       userId: loginResult.value.userId,
       nickname: loginResult.value.nickname,
@@ -286,7 +289,7 @@ export function createUserAuthPlugin() {
 // ─── 登出 ────────────────────────────────────────────────────────────
 
 export function logoutUser(authenticatedUser: AuthenticatedUser): AuthenticatedUser {
-  revokeUserToken(authenticatedUser.jwt, authenticatedUser.token.exp);
+  revokeUserAccessToken(authenticatedUser.jwt, authenticatedUser.token.exp);
   return authenticatedUser;
 }
 
@@ -294,7 +297,7 @@ export function getUserJwtExpiresInSeconds(): number {
   return parseDurationToSeconds(AUTH_JWT_CONFIG.expiresIn);
 }
 
-function revokeUserToken(token: string, expiresAt: number | undefined): void {
+export function revokeUserAccessToken(token: string, expiresAt: number | undefined): void {
   cleanupRevokedUserTokens();
   revokedUserTokens.set(token, expiresAt ?? null);
 }

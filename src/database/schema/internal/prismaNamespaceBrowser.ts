@@ -54,6 +54,7 @@ export const ModelName = {
   Admin: 'Admin',
   AdminOperationLog: 'AdminOperationLog',
   User: 'User',
+  EmailVerification: 'EmailVerification',
   Punishment: 'Punishment',
   Item: 'Item',
   Order: 'Order'
@@ -106,6 +107,8 @@ export const UserScalarFieldEnum = {
   nickname: 'nickname',
   avatar: 'avatar',
   contact: 'contact',
+  email: 'email',
+  emailVerifiedAt: 'emailVerifiedAt',
   status: 'status',
   bannedReason: 'bannedReason',
   bannedUntil: 'bannedUntil',
@@ -115,6 +118,19 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const EmailVerificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  email: 'email',
+  codeHash: 'codeHash',
+  expiresAt: 'expiresAt',
+  attempts: 'attempts',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailVerificationScalarFieldEnum = (typeof EmailVerificationScalarFieldEnum)[keyof typeof EmailVerificationScalarFieldEnum]
 
 
 export const PunishmentScalarFieldEnum = {

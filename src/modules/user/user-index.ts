@@ -36,6 +36,7 @@ import {
   completeOrderByBuyer,
 } from './services/order.service';
 import { payOrder } from './services/payment.service';
+import { sendVerificationCode, verifyEmailCode } from './services/email-verification.service';
 import type {
   ItemBrowseSort,
   MyItemStatusFilter,
@@ -103,6 +104,15 @@ const publishItemBodySchema = t.Object({
   images: t.Array(t.String({ minLength: 1 }), { minItems: 1, maxItems: 9 }),
 });
 
+const emailSendCodeBodySchema = t.Object({
+  email: t.String({ minLength: 5, maxLength: 254 }),
+});
+
+const emailVerifyBodySchema = t.Object({
+  email: t.String({ minLength: 5, maxLength: 254 }),
+  code: t.String({ pattern: '^[0-9]{6}$' }),
+});
+
 const editItemBodySchema = t.Object({
   name: t.Optional(t.String({ minLength: 1, maxLength: 80 })),
   category: t.Optional(t.String({ minLength: 1, maxLength: 32 })),
@@ -163,6 +173,65 @@ const protectedUserApp = new Elysia()
         contact: t.Optional(t.Union([t.String(), t.Null()])),
       }),
     },
+  )
+
+  // ─── 2.7.1.1 邮箱认证（@cau.edu.cn）────────────────────────────────
+  .post(
+    '/email/send-code',
+    async ({ authenticatedUser, body }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const result = await sendVerificationCode(authenticatedUser, body.email);
+      if (!result.ok) {
+        if (result.error === 'invalid_params') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        if (result.error === 'forbidden') {
+          return status(403, buildErrorResponse('forbidden'));
+        }
+        if (result.error === 'rate_limited' || result.error === 'conflict') {
+          return status(409, buildErrorResponse('conflict'));
+        }
+        if (result.error === 'send_failed') {
+          return status(500, buildErrorResponse('internal_error'));
+        }
+        return buildServiceErrorResponse(result.error);
+      }
+      logger.info({ userId: authenticatedUser.userId }, 'Email send-code endpoint hit');
+      return buildApiResponse(result.value, '验证码已发送');
+    },
+    { body: emailSendCodeBodySchema },
+  )
+  .post(
+    '/email/verify',
+    async ({ authenticatedUser, body, authJwt }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const result = await verifyEmailCode(authenticatedUser, body.email, body.code, authJwt);
+      if (!result.ok) {
+        if (result.error === 'invalid_params') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        if (result.error === 'forbidden') {
+          return status(403, buildErrorResponse('forbidden'));
+        }
+        if (result.error === 'not_found') {
+          return status(404, buildErrorResponse('not_found'));
+        }
+        if (result.error === 'rate_limited' || result.error === 'conflict') {
+          return status(409, buildErrorResponse('conflict'));
+        }
+        if (result.error === 'send_failed') {
+          return status(500, buildErrorResponse('internal_error'));
+        }
+        return buildServiceErrorResponse(result.error);
+      }
+      logger.info({ userId: authenticatedUser.userId }, 'Email verify endpoint hit');
+      return buildApiResponse(result.value, '邮箱已验证');
+    },
+    { body: emailVerifyBodySchema },
   )
 
   // ─── 2.7.2 商品浏览 ────────────────────────────────────────────────

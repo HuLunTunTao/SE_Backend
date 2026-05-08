@@ -57,6 +57,11 @@ export type AdminOperationLog = Prisma.AdminOperationLogModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model EmailVerification
+ * 
+ */
+export type EmailVerification = Prisma.EmailVerificationModel
+/**
  * Model Punishment
  * 
  */

@@ -13,6 +13,22 @@ export interface UserLoginData {
   expires_in: number;
   user_id: number;
   is_new_user: boolean;
+  role?: 'guest' | 'user';
+}
+
+export interface EmailSendCodeData {
+  email: string;
+  cooldown_seconds: number;
+  expires_in: number;
+}
+
+export interface EmailVerifyResponseData {
+  jwt: string;
+  expires_in: number;
+  user_id: number;
+  role: 'user';
+  email: string;
+  email_verified_at: number;
 }
 
 export interface ItemPublishedData {

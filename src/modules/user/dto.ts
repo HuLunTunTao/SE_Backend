@@ -46,6 +46,23 @@ export interface UserProfileUpdatedDto {
   contact: string | null;
 }
 
+// ─── 邮箱认证（.cau.edu.cn 升级 guest → user）────────────────────────
+
+export interface EmailSendCodeData {
+  email: string;
+  cooldown_seconds: number;
+  expires_in: number;
+}
+
+export interface EmailVerifyData {
+  jwt: string;
+  expires_in: number;
+  user_id: number;
+  role: 'user';
+  email: string;
+  email_verified_at: number;
+}
+
 // ─── 商品浏览（买家视角）─────────────────────────────────────────────
 
 export interface BuyerItemListItemDto {
