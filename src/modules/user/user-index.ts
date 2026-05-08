@@ -38,6 +38,7 @@ import {
 import { payOrder } from './services/payment.service';
 import { sendVerificationCode, verifyEmailCode } from './services/email-verification.service';
 import { submitItemReport } from './services/item-report.service';
+import { getSellerStatistics } from './services/seller-statistics.service';
 import type {
   ItemBrowseSort,
   MyItemStatusFilter,
@@ -661,7 +662,18 @@ const protectedUserApp = new Elysia()
         order_id: t.Numeric({ minimum: 1 }),
       }),
     },
-  );
+  )
+  .get('/my/statistics', async ({ authenticatedUser }) => {
+    if (authenticatedUser === undefined) {
+      return status(401, buildErrorResponse('unauthorized'));
+    }
+    const result = await getSellerStatistics(authenticatedUser);
+    if (!result.ok) {
+      return buildServiceErrorResponse(result.error);
+    }
+    logger.info({ userId: authenticatedUser.userId }, 'Seller statistics endpoint hit');
+    return buildApiResponse(result.value);
+  });
 
 // ─── 公开路由（仅 /login）+ 鉴权 app ─────────────────────────────────
 

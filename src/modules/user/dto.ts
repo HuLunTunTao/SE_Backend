@@ -220,3 +220,14 @@ export interface ReportSubmittedDto {
   status: 'pending';
   created_at: number;
 }
+
+// ─── 卖家个人统计 ────────────────────────────────────────────────────
+
+export interface SellerStatsDto {
+  on_sale_count: number;
+  off_shelf_count: number;
+  completed_order_count: number;
+  total_gmv: number;
+  /** pending + trading 之和，给卖家做工作流提醒。 */
+  in_progress_order_count: number;
+}

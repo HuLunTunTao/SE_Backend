@@ -47,6 +47,7 @@ import {
 } from './services/order-management.service';
 import { listOperationLogs, type OperationAction } from './services/operation-log.service';
 import { getReportDetail, handleReport, listReports } from './services/report-management.service';
+import { getHotCategories, getOverviewStats, getTrends } from './services/statistics.service';
 import type { AdminId, ItemId, OrderId, ReportId, UserId } from '../../utils/ids';
 import type {
   ItemStatus,
@@ -122,6 +123,15 @@ const operationTargetTypeSchema = t.Union([
   t.Literal('report'),
   t.Literal('all'),
 ]);
+
+const trendMetricSchema = t.Union([
+  t.Literal('new_users'),
+  t.Literal('new_items'),
+  t.Literal('completed_orders'),
+  t.Literal('gmv'),
+]);
+
+const trendGranularitySchema = t.Union([t.Literal('day'), t.Literal('week'), t.Literal('month')]);
 
 const reportStatusSchema = t.Union([
   t.Literal('pending'),
@@ -779,6 +789,115 @@ const protectedAdminApp = new Elysia()
         page: t.Optional(t.Number()),
         pageSize: t.Optional(t.Number()),
         page_size: t.Optional(t.Number()),
+      }),
+    },
+  )
+  .get(
+    '/statistics/overview',
+    async ({ authenticatedAdmin, query }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const result = await getOverviewStats({
+        startTs: query.start_date,
+        endTs: query.end_date,
+      });
+      if (!result.ok) {
+        if (result.error === 'invalid_params') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        return status(500, buildErrorResponse('internal_error'));
+      }
+      logger.info(
+        {
+          adminId: authenticatedAdmin.adminId,
+          startTs: query.start_date,
+          endTs: query.end_date,
+        },
+        'Admin statistics overview endpoint hit',
+      );
+      return buildApiResponse(result.value);
+    },
+    {
+      query: t.Object({
+        start_date: t.Numeric({ minimum: 0 }),
+        end_date: t.Numeric({ minimum: 0 }),
+      }),
+    },
+  )
+  .get(
+    '/statistics/trends',
+    async ({ authenticatedAdmin, query }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const result = await getTrends({
+        metric: query.metric,
+        granularity: query.granularity,
+        startTs: query.start_date,
+        endTs: query.end_date,
+      });
+      if (!result.ok) {
+        if (result.error === 'invalid_params') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        return status(500, buildErrorResponse('internal_error'));
+      }
+      logger.info(
+        {
+          adminId: authenticatedAdmin.adminId,
+          metric: query.metric,
+          granularity: query.granularity,
+          startTs: query.start_date,
+          endTs: query.end_date,
+        },
+        'Admin statistics trends endpoint hit',
+      );
+      return buildApiResponse(result.value);
+    },
+    {
+      query: t.Object({
+        metric: trendMetricSchema,
+        granularity: trendGranularitySchema,
+        start_date: t.Numeric({ minimum: 0 }),
+        end_date: t.Numeric({ minimum: 0 }),
+      }),
+    },
+  )
+  .get(
+    '/statistics/categories',
+    async ({ authenticatedAdmin, query }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const limit = query.limit ?? 10;
+      const result = await getHotCategories({
+        startTs: query.start_date,
+        endTs: query.end_date,
+        limit,
+      });
+      if (!result.ok) {
+        if (result.error === 'invalid_params') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        return status(500, buildErrorResponse('internal_error'));
+      }
+      logger.info(
+        {
+          adminId: authenticatedAdmin.adminId,
+          startTs: query.start_date,
+          endTs: query.end_date,
+          limit,
+        },
+        'Admin statistics categories endpoint hit',
+      );
+      return buildApiResponse(result.value);
+    },
+    {
+      query: t.Object({
+        start_date: t.Numeric({ minimum: 0 }),
+        end_date: t.Numeric({ minimum: 0 }),
+        limit: t.Optional(t.Numeric({ minimum: 1 })),
       }),
     },
   );
