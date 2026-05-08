@@ -47,6 +47,11 @@ enum ReportStatus {
   rejected
 }
 
+enum MessageKind {
+  text
+  image
+}
+
 model Admin {
   id           Int       @id @default(autoincrement())
   username     String    @unique
@@ -94,6 +99,9 @@ model User {
   emailVerifications EmailVerification[]
   uploadedImages  Image[]
   submittedReports Report[]    @relation("ReportReporter")
+  conversationsAsA Conversation[] @relation("ConversationUserA")
+  conversationsAsB Conversation[] @relation("ConversationUserB")
+  sentMessages    Message[]
 }
 
 model EmailVerification {
@@ -118,6 +126,7 @@ model Image {
   size       Int
   bytes      Bytes
   createdAt  DateTime @default(now())
+  messages   Message[]
 
   @@index([uploaderId])
 }
@@ -150,6 +159,7 @@ model Item {
   updatedAt         DateTime      @updatedAt
   orders            Order[]
   reports           Report[]
+  conversations     Conversation[]
 }
 
 model Order {
@@ -191,4 +201,47 @@ model Report {
   @@index([itemId])
   @@index([status])
   @@index([reporterId, itemId, status])
+}
+
+// 站内私信会话。规范化键：写入时强制 userAId < userBId，
+// 这样 (userAId, userBId, itemId) 唯一约束直接挡掉重复会话；itemId 可空表示无商品上下文。
+// 未读数维护成双侧 counter（unreadCountA/B），避免列表查询里再做子查询。
+model Conversation {
+  id              Int       @id @default(autoincrement())
+  userAId         Int
+  userA           User      @relation("ConversationUserA", fields: [userAId], references: [id])
+  userBId         Int
+  userB           User      @relation("ConversationUserB", fields: [userBId], references: [id])
+  itemId          Int?
+  item            Item?     @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  lastMessageAt   DateTime  @default(now())
+  lastMessageId   Int?
+  unreadCountA    Int       @default(0)
+  unreadCountB    Int       @default(0)
+  userALastReadAt DateTime?
+  userBLastReadAt DateTime?
+  createdAt       DateTime  @default(now())
+  messages        Message[]
+
+  @@unique([userAId, userBId, itemId], name: "uniq_pair_item")
+  @@index([userAId, lastMessageAt(sort: Desc)])
+  @@index([userBId, lastMessageAt(sort: Desc)])
+}
+
+// 单条消息。kind=text 时 content 必填、imageId 必为 null；kind=image 反之。
+// 业务约束在 service 层校验（schema 层不做 CHECK，便于将来扩展 system 类消息）。
+model Message {
+  id             Int          @id @default(autoincrement())
+  conversationId Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       Int
+  sender         User         @relation(fields: [senderId], references: [id])
+  kind           MessageKind
+  content        String?
+  imageId        Int?
+  image          Image?       @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt(sort: Desc)])
+  @@index([senderId])
 }

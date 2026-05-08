@@ -62,3 +62,13 @@ export type Order = Prisma.OrderModel
  * 
  */
 export type Report = Prisma.ReportModel
+/**
+ * Model Conversation
+ * 
+ */
+export type Conversation = Prisma.ConversationModel
+/**
+ * Model Message
+ * 
+ */
+export type Message = Prisma.MessageModel

@@ -59,7 +59,9 @@ export const ModelName = {
   Punishment: 'Punishment',
   Item: 'Item',
   Order: 'Order',
-  Report: 'Report'
+  Report: 'Report',
+  Conversation: 'Conversation',
+  Message: 'Message'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -209,6 +211,36 @@ export const ReportScalarFieldEnum = {
 } as const
 
 export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
+
+
+export const ConversationScalarFieldEnum = {
+  id: 'id',
+  userAId: 'userAId',
+  userBId: 'userBId',
+  itemId: 'itemId',
+  lastMessageAt: 'lastMessageAt',
+  lastMessageId: 'lastMessageId',
+  unreadCountA: 'unreadCountA',
+  unreadCountB: 'unreadCountB',
+  userALastReadAt: 'userALastReadAt',
+  userBLastReadAt: 'userBLastReadAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
+
+
+export const MessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  senderId: 'senderId',
+  kind: 'kind',
+  content: 'content',
+  imageId: 'imageId',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
 
 
 export const SortOrder = {

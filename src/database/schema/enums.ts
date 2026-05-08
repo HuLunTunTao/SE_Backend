@@ -57,3 +57,11 @@ export const ReportStatus = {
 } as const
 
 export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus]
+
+
+export const MessageKind = {
+  text: 'text',
+  image: 'image'
+} as const
+
+export type MessageKind = (typeof MessageKind)[keyof typeof MessageKind]
