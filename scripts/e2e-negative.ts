@@ -17,12 +17,13 @@ import {
 } from '../tests/support/api-client';
 import {
   bootstrapPersistedAdmin,
-  loginMockUser,
+  loginAndVerifyMockUser,
   publishAndApproveItem,
   type OrderCreatedData,
 } from '../tests/support/fixtures';
 
 process.env['WECHAT_MOCK_ENABLED'] = 'true';
+process.env['EMAIL_MOCK_ENABLED'] = 'true';
 
 resetDatabaseSync();
 
@@ -54,10 +55,10 @@ async function setup() {
 
   const { jwt: adminJwt } = await bootstrapPersistedAdmin(call);
 
-  const alice = await loginMockUser(call, 'mock_alice');
-  const bob = await loginMockUser(call, 'mock_bob');
-  const charlie = await loginMockUser(call, 'mock_charlie');
-  const evil = await loginMockUser(call, 'mock_evil');
+  const alice = await loginAndVerifyMockUser(call, 'mock_alice');
+  const bob = await loginAndVerifyMockUser(call, 'mock_bob');
+  const charlie = await loginAndVerifyMockUser(call, 'mock_charlie');
+  const evil = await loginAndVerifyMockUser(call, 'mock_evil');
 
   const itemIds: number[] = [];
   for (let index = 1; index <= 4; index += 1) {

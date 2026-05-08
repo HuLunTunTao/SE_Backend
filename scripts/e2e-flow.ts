@@ -17,7 +17,7 @@ import {
 } from '../tests/support/api-client';
 import {
   bootstrapPersistedAdmin,
-  loginMockUser,
+  loginAndVerifyMockUser,
   type ItemPublishedData,
   type OrderCreatedData,
   type OrderPaymentData,
@@ -25,6 +25,7 @@ import {
 } from '../tests/support/fixtures';
 
 process.env['WECHAT_MOCK_ENABLED'] = 'true';
+process.env['EMAIL_MOCK_ENABLED'] = 'true';
 
 resetDatabaseSync();
 
@@ -57,13 +58,13 @@ async function main() {
   step('Bootstrap admin → persist real admin → login as real admin');
   const { jwt: adminJwt } = await bootstrapPersistedAdmin(call);
 
-  step('Alice (buyer) login via mock code');
-  const alice = await loginMockUser(call, 'mock_alice');
+  step('Alice (buyer) login + email verify via mock');
+  const alice = await loginAndVerifyMockUser(call, 'mock_alice');
   const aliceJwt = alice.jwt;
   const aliceId = alice.userId;
 
-  step('Bob (seller) login via mock code');
-  const bob = await loginMockUser(call, 'mock_bob');
+  step('Bob (seller) login + email verify via mock');
+  const bob = await loginAndVerifyMockUser(call, 'mock_bob');
   const bobJwt = bob.jwt;
   const bobId = bob.userId;
 
