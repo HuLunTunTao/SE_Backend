@@ -21,7 +21,15 @@ bun run format:check # prettier --check .
 bun run check        # typecheck + lint + format:check — MUST pass before any commit/PR
 ```
 
-There is **no test runner wired up yet** (`bun run test` is a placeholder that exits 1). Prisma commands must be run through Bun: `bun --bun run prisma <command>` (see `prisma.config.ts`).
+`bun run test` is wired to the integration test suite under `tests/`. It resets the configured PostgreSQL database through Prisma migrations, so do not run it unless the local test database is intentionally available and reset is acceptable. Prisma commands must be run through Bun: `bun --bun run prisma <command>` (see `prisma.config.ts`).
+
+## Branch And Trust Baseline
+
+- The trusted implementation baseline is `develop`.
+- As of 2026-06-07, large simulated wallet/escrow/order-state implementation commits were moved to the `try` branch because they are not trusted enough for review.
+- Treat `try` as an experiment/reference only. Do not assume its schema, migrations, generated client, services, routes, tests, or scripts are correct.
+- Do not restore or cherry-pick `try` in bulk. If behavior from `try` is needed, re-read `develop`, compare with `docs/spec/`, and rebuild it as small commits with focused verification.
+- When reporting work, explicitly distinguish Spec target, `develop` implementation, and `try` experiments.
 
 ## High-Level Architecture
 
@@ -53,7 +61,7 @@ There is **no test runner wired up yet** (`bun run test` is a placeholder that e
 
 ### Persistence
 
-Prisma is configured (`prisma/schema.prisma`, `prisma.config.ts` with `DATABASE_URL` from env, Postgres provider, generated client output to `src/generated/prisma`) but **the schema has no models yet** and `src/database/db-client.ts` is empty. Assume no DB access is wired until that changes.
+Prisma is configured (`prisma/schema.prisma`, `prisma.config.ts` with `DATABASE_URL` from env, Postgres provider, generated client output under `src/database/schema`). The current `develop` schema already contains persisted domain models such as `User`, `Item`, `Order`, `Report`, `Conversation`, and `Message`. Always inspect the current `develop` schema before changing database code or migrations.
 
 ### Config & secrets
 
