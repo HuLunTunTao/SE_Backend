@@ -5,6 +5,7 @@ import adminApp from './modules/admin/admin-index';
 import userApp from './modules/user/user-index';
 import imageApp from './modules/image/image-index';
 import { requestIdPlugin } from './middleware/request-id';
+import { APP_ENV } from './config/env';
 import { logger } from './utils/logger';
 
 const app = new Elysia({ prefix: '/api/v1' })
@@ -22,5 +23,7 @@ logger.info(
   '🦊 Elysia is running. Visit at http://localhost:3000',
 );
 
-const healthCheck = await app.handle(new Request('http://localhost:3000/api/v1/health'));
-logger.info({ status: healthCheck.status }, 'Health check response received');
+if (APP_ENV !== 'production') {
+  const healthCheck = await app.handle(new Request('http://localhost:3000/api/v1/health'));
+  logger.info({ status: healthCheck.status }, 'Health check response received');
+}

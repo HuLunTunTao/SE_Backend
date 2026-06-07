@@ -3,7 +3,12 @@
 // scripts/e2e-*.ts 与 tests/*.test.ts 通过这里复用同一份 HTTP 客户端，
 // 避免每个文件重复 ApiBody / CallResult / call() 定义而漂移。
 
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { Elysia } from 'elysia';
+import { parse } from 'yaml';
 
 export interface ApiBody<TData> {
   code: number;
@@ -77,20 +82,95 @@ export function makeCall(app: TestApp): CallFn {
   };
 }
 
+export interface DatabaseResetSafetyInput {
+  appEnv: string | undefined;
+  allowReset: string | undefined;
+  databaseUrl: string;
+}
+
+interface TestConfigFile {
+  database?: {
+    url?: unknown;
+  };
+}
+
 /**
- * 同步重置开发数据库 —— scripts/test 文件加载时调用一次。
- * 需要 PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION 在 AI 触发场景下传入。
+ * 同步重置测试数据库 —— scripts/test 文件加载时调用一次。
+ * 这是 destructive 操作，必须显式确认且只能指向命名清晰的 test 数据库。
  */
 export function resetDatabaseSync(): void {
+  const appEnv = process.env['APP_ENV'];
+  const databaseUrl = readTestDatabaseUrl();
+  assertDatabaseResetIsSafe({
+    appEnv,
+    allowReset: process.env['ALLOW_TEST_DB_RESET'],
+    databaseUrl,
+  });
+
   const reset = Bun.spawnSync({
     cmd: ['bun', '--bun', 'run', 'prisma', 'migrate', 'reset', '--force'],
     stdio: ['inherit', 'inherit', 'inherit'],
     env: {
       ...process.env,
-      APP_ENV: process.env['APP_ENV'] ?? 'test',
+      APP_ENV: appEnv,
     },
   });
   if (reset.exitCode !== 0) {
     throw new Error(`Database reset failed (exit ${String(reset.exitCode)})`);
   }
+}
+
+export function assertDatabaseResetIsSafe(input: DatabaseResetSafetyInput): void {
+  const databaseName = parseDatabaseName(input.databaseUrl);
+  const failures: string[] = [];
+
+  if (input.appEnv !== 'test') {
+    failures.push(`APP_ENV must be "test" (current: ${input.appEnv ?? '<unset>'})`);
+  }
+  if (input.allowReset !== 'true') {
+    failures.push('ALLOW_TEST_DB_RESET must be "true"');
+  }
+  if (!isAllowedTestDatabaseName(databaseName)) {
+    failures.push(
+      `database name must be swe_test, end with _test, or start with test_ (current: ${databaseName})`,
+    );
+  }
+
+  if (failures.length > 0) {
+    throw new Error(`Refusing to reset database. ${failures.join('; ')}.`);
+  }
+}
+
+export function parseDatabaseName(databaseUrl: string): string {
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(databaseUrl);
+  } catch {
+    throw new Error('Refusing to reset database. database.url is not a valid URL.');
+  }
+
+  const databaseName = decodeURIComponent(parsedUrl.pathname.replace(/^\/+/u, ''));
+  if (databaseName.length === 0) {
+    throw new Error('Refusing to reset database. database name is empty.');
+  }
+  return databaseName;
+}
+
+function isAllowedTestDatabaseName(databaseName: string): boolean {
+  return (
+    databaseName === 'swe_test' ||
+    databaseName.endsWith('_test') ||
+    databaseName.startsWith('test_')
+  );
+}
+
+function readTestDatabaseUrl(): string {
+  const currentDir = dirname(fileURLToPath(import.meta.url));
+  const configPath = resolve(currentDir, '../../config/config.test.yaml');
+  const parsedConfig = parse(readFileSync(configPath, 'utf8')) as TestConfigFile;
+  const databaseUrl = parsedConfig.database?.url;
+  if (typeof databaseUrl !== 'string' || databaseUrl.trim().length === 0) {
+    throw new Error('Refusing to reset database. config/config.test.yaml database.url is missing.');
+  }
+  return databaseUrl;
 }

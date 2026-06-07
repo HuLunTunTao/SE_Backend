@@ -11,7 +11,7 @@ auth:
     audience: swe-admin-client
 
 database:
-  url: postgresql://user:password@localhost:5432/mydatabase
+  url: postgresql://user:password@localhost:5432/swe_test
 
 wechat:
   appId: ''
