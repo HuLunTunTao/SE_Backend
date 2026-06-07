@@ -61,7 +61,10 @@ export const ModelName = {
   Order: 'Order',
   Report: 'Report',
   Conversation: 'Conversation',
-  Message: 'Message'
+  Message: 'Message',
+  Wallet: 'Wallet',
+  WalletTransaction: 'WalletTransaction',
+  EscrowAccount: 'EscrowAccount'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -188,6 +191,7 @@ export const OrderScalarFieldEnum = {
   paidAt: 'paidAt',
   paymentTxnId: 'paymentTxnId',
   refundedAt: 'refundedAt',
+  priceAtOrder: 'priceAtOrder',
   closedReason: 'closedReason',
   closedByAdminId: 'closedByAdminId',
   createdAt: 'createdAt',
@@ -241,6 +245,47 @@ export const MessageScalarFieldEnum = {
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const WalletScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  availableBalance: 'availableBalance',
+  frozenBalance: 'frozenBalance',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WalletScalarFieldEnum = (typeof WalletScalarFieldEnum)[keyof typeof WalletScalarFieldEnum]
+
+
+export const WalletTransactionScalarFieldEnum = {
+  id: 'id',
+  walletUserId: 'walletUserId',
+  orderId: 'orderId',
+  type: 'type',
+  amount: 'amount',
+  balanceAfter: 'balanceAfter',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type WalletTransactionScalarFieldEnum = (typeof WalletTransactionScalarFieldEnum)[keyof typeof WalletTransactionScalarFieldEnum]
+
+
+export const EscrowAccountScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  buyerId: 'buyerId',
+  sellerId: 'sellerId',
+  amount: 'amount',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EscrowAccountScalarFieldEnum = (typeof EscrowAccountScalarFieldEnum)[keyof typeof EscrowAccountScalarFieldEnum]
 
 
 export const SortOrder = {

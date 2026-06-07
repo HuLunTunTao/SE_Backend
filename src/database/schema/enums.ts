@@ -31,6 +31,7 @@ export type ItemCondition = (typeof ItemCondition)[keyof typeof ItemCondition]
 export const ItemStatus = {
   pending_review: 'pending_review',
   on_sale: 'on_sale',
+  reserved: 'reserved',
   trading: 'trading',
   sold: 'sold',
   off_shelf: 'off_shelf',
@@ -41,9 +42,13 @@ export type ItemStatus = (typeof ItemStatus)[keyof typeof ItemStatus]
 
 
 export const OrderStatus = {
-  pending: 'pending',
-  trading: 'trading',
+  pending_payment: 'pending_payment',
+  escrowed: 'escrowed',
+  shipped: 'shipped',
+  disputed: 'disputed',
   completed: 'completed',
+  cancelled: 'cancelled',
+  refunded: 'refunded',
   closed: 'closed'
 } as const
 
@@ -65,3 +70,32 @@ export const MessageKind = {
 } as const
 
 export type MessageKind = (typeof MessageKind)[keyof typeof MessageKind]
+
+
+export const WalletStatus = {
+  normal: 'normal',
+  frozen: 'frozen'
+} as const
+
+export type WalletStatus = (typeof WalletStatus)[keyof typeof WalletStatus]
+
+
+export const WalletTransactionType = {
+  payment_hold: 'payment_hold',
+  settlement: 'settlement',
+  refund: 'refund',
+  admin_adjust: 'admin_adjust'
+} as const
+
+export type WalletTransactionType = (typeof WalletTransactionType)[keyof typeof WalletTransactionType]
+
+
+export const EscrowStatus = {
+  held: 'held',
+  released: 'released',
+  refunded: 'refunded',
+  frozen: 'frozen',
+  closed: 'closed'
+} as const
+
+export type EscrowStatus = (typeof EscrowStatus)[keyof typeof EscrowStatus]

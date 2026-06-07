@@ -31,6 +31,7 @@ export type OrderAvgAggregateOutputType = {
   buyerId: number | null
   sellerId: number | null
   itemId: number | null
+  priceAtOrder: runtime.Decimal | null
   closedByAdminId: number | null
 }
 
@@ -39,6 +40,7 @@ export type OrderSumAggregateOutputType = {
   buyerId: number | null
   sellerId: number | null
   itemId: number | null
+  priceAtOrder: runtime.Decimal | null
   closedByAdminId: number | null
 }
 
@@ -51,6 +53,7 @@ export type OrderMinAggregateOutputType = {
   paidAt: Date | null
   paymentTxnId: string | null
   refundedAt: Date | null
+  priceAtOrder: runtime.Decimal | null
   closedReason: string | null
   closedByAdminId: number | null
   createdAt: Date | null
@@ -66,6 +69,7 @@ export type OrderMaxAggregateOutputType = {
   paidAt: Date | null
   paymentTxnId: string | null
   refundedAt: Date | null
+  priceAtOrder: runtime.Decimal | null
   closedReason: string | null
   closedByAdminId: number | null
   createdAt: Date | null
@@ -81,6 +85,7 @@ export type OrderCountAggregateOutputType = {
   paidAt: number
   paymentTxnId: number
   refundedAt: number
+  priceAtOrder: number
   closedReason: number
   closedByAdminId: number
   createdAt: number
@@ -94,6 +99,7 @@ export type OrderAvgAggregateInputType = {
   buyerId?: true
   sellerId?: true
   itemId?: true
+  priceAtOrder?: true
   closedByAdminId?: true
 }
 
@@ -102,6 +108,7 @@ export type OrderSumAggregateInputType = {
   buyerId?: true
   sellerId?: true
   itemId?: true
+  priceAtOrder?: true
   closedByAdminId?: true
 }
 
@@ -114,6 +121,7 @@ export type OrderMinAggregateInputType = {
   paidAt?: true
   paymentTxnId?: true
   refundedAt?: true
+  priceAtOrder?: true
   closedReason?: true
   closedByAdminId?: true
   createdAt?: true
@@ -129,6 +137,7 @@ export type OrderMaxAggregateInputType = {
   paidAt?: true
   paymentTxnId?: true
   refundedAt?: true
+  priceAtOrder?: true
   closedReason?: true
   closedByAdminId?: true
   createdAt?: true
@@ -144,6 +153,7 @@ export type OrderCountAggregateInputType = {
   paidAt?: true
   paymentTxnId?: true
   refundedAt?: true
+  priceAtOrder?: true
   closedReason?: true
   closedByAdminId?: true
   createdAt?: true
@@ -246,6 +256,7 @@ export type OrderGroupByOutputType = {
   paidAt: Date | null
   paymentTxnId: string | null
   refundedAt: Date | null
+  priceAtOrder: runtime.Decimal | null
   closedReason: string | null
   closedByAdminId: number | null
   createdAt: Date
@@ -284,6 +295,7 @@ export type OrderWhereInput = {
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   paymentTxnId?: Prisma.StringNullableFilter<"Order"> | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  priceAtOrder?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.StringNullableFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -292,6 +304,8 @@ export type OrderWhereInput = {
   seller?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   item?: Prisma.XOR<Prisma.ItemScalarRelationFilter, Prisma.ItemWhereInput>
   closedByAdmin?: Prisma.XOR<Prisma.AdminNullableScalarRelationFilter, Prisma.AdminWhereInput> | null
+  escrowAccount?: Prisma.XOR<Prisma.EscrowAccountNullableScalarRelationFilter, Prisma.EscrowAccountWhereInput> | null
+  walletTransactions?: Prisma.WalletTransactionListRelationFilter
 }
 
 export type OrderOrderByWithRelationInput = {
@@ -303,6 +317,7 @@ export type OrderOrderByWithRelationInput = {
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentTxnId?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  priceAtOrder?: Prisma.SortOrderInput | Prisma.SortOrder
   closedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -311,6 +326,8 @@ export type OrderOrderByWithRelationInput = {
   seller?: Prisma.UserOrderByWithRelationInput
   item?: Prisma.ItemOrderByWithRelationInput
   closedByAdmin?: Prisma.AdminOrderByWithRelationInput
+  escrowAccount?: Prisma.EscrowAccountOrderByWithRelationInput
+  walletTransactions?: Prisma.WalletTransactionOrderByRelationAggregateInput
 }
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<{
@@ -325,6 +342,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  priceAtOrder?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.StringNullableFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -333,6 +351,8 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   seller?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   item?: Prisma.XOR<Prisma.ItemScalarRelationFilter, Prisma.ItemWhereInput>
   closedByAdmin?: Prisma.XOR<Prisma.AdminNullableScalarRelationFilter, Prisma.AdminWhereInput> | null
+  escrowAccount?: Prisma.XOR<Prisma.EscrowAccountNullableScalarRelationFilter, Prisma.EscrowAccountWhereInput> | null
+  walletTransactions?: Prisma.WalletTransactionListRelationFilter
 }, "id" | "paymentTxnId">
 
 export type OrderOrderByWithAggregationInput = {
@@ -344,6 +364,7 @@ export type OrderOrderByWithAggregationInput = {
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentTxnId?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  priceAtOrder?: Prisma.SortOrderInput | Prisma.SortOrder
   closedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -367,6 +388,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   paymentTxnId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   refundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  priceAtOrder?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
@@ -378,6 +400,7 @@ export type OrderCreateInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -385,6 +408,8 @@ export type OrderCreateInput = {
   seller: Prisma.UserCreateNestedOneWithoutSoldOrdersInput
   item: Prisma.ItemCreateNestedOneWithoutOrdersInput
   closedByAdmin?: Prisma.AdminCreateNestedOneWithoutClosedOrdersInput
+  escrowAccount?: Prisma.EscrowAccountCreateNestedOneWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateInput = {
@@ -396,10 +421,13 @@ export type OrderUncheckedCreateInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedCreateNestedOneWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUpdateInput = {
@@ -407,6 +435,7 @@ export type OrderUpdateInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -414,6 +443,8 @@ export type OrderUpdateInput = {
   seller?: Prisma.UserUpdateOneRequiredWithoutSoldOrdersNestedInput
   item?: Prisma.ItemUpdateOneRequiredWithoutOrdersNestedInput
   closedByAdmin?: Prisma.AdminUpdateOneWithoutClosedOrdersNestedInput
+  escrowAccount?: Prisma.EscrowAccountUpdateOneWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateInput = {
@@ -425,10 +456,13 @@ export type OrderUncheckedUpdateInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedUpdateOneWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderCreateManyInput = {
@@ -440,6 +474,7 @@ export type OrderCreateManyInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
@@ -451,6 +486,7 @@ export type OrderUpdateManyMutationInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -465,6 +501,7 @@ export type OrderUncheckedUpdateManyInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -490,6 +527,7 @@ export type OrderCountOrderByAggregateInput = {
   paidAt?: Prisma.SortOrder
   paymentTxnId?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
+  priceAtOrder?: Prisma.SortOrder
   closedReason?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -501,6 +539,7 @@ export type OrderAvgOrderByAggregateInput = {
   buyerId?: Prisma.SortOrder
   sellerId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
+  priceAtOrder?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
 }
 
@@ -513,6 +552,7 @@ export type OrderMaxOrderByAggregateInput = {
   paidAt?: Prisma.SortOrder
   paymentTxnId?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
+  priceAtOrder?: Prisma.SortOrder
   closedReason?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -528,6 +568,7 @@ export type OrderMinOrderByAggregateInput = {
   paidAt?: Prisma.SortOrder
   paymentTxnId?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
+  priceAtOrder?: Prisma.SortOrder
   closedReason?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -539,7 +580,18 @@ export type OrderSumOrderByAggregateInput = {
   buyerId?: Prisma.SortOrder
   sellerId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
+  priceAtOrder?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
+}
+
+export type OrderNullableScalarRelationFilter = {
+  is?: Prisma.OrderWhereInput | null
+  isNot?: Prisma.OrderWhereInput | null
+}
+
+export type OrderScalarRelationFilter = {
+  is?: Prisma.OrderWhereInput
+  isNot?: Prisma.OrderWhereInput
 }
 
 export type OrderCreateNestedManyWithoutClosedByAdminInput = {
@@ -714,17 +766,58 @@ export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
 }
 
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type OrderCreateNestedOneWithoutWalletTransactionsInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutWalletTransactionsInput, Prisma.OrderUncheckedCreateWithoutWalletTransactionsInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutWalletTransactionsInput
+  connect?: Prisma.OrderWhereUniqueInput
+}
+
+export type OrderUpdateOneWithoutWalletTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutWalletTransactionsInput, Prisma.OrderUncheckedCreateWithoutWalletTransactionsInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutWalletTransactionsInput
+  upsert?: Prisma.OrderUpsertWithoutWalletTransactionsInput
+  disconnect?: Prisma.OrderWhereInput | boolean
+  delete?: Prisma.OrderWhereInput | boolean
+  connect?: Prisma.OrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutWalletTransactionsInput, Prisma.OrderUpdateWithoutWalletTransactionsInput>, Prisma.OrderUncheckedUpdateWithoutWalletTransactionsInput>
+}
+
+export type OrderCreateNestedOneWithoutEscrowAccountInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutEscrowAccountInput, Prisma.OrderUncheckedCreateWithoutEscrowAccountInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutEscrowAccountInput
+  connect?: Prisma.OrderWhereUniqueInput
+}
+
+export type OrderUpdateOneRequiredWithoutEscrowAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutEscrowAccountInput, Prisma.OrderUncheckedCreateWithoutEscrowAccountInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutEscrowAccountInput
+  upsert?: Prisma.OrderUpsertWithoutEscrowAccountInput
+  connect?: Prisma.OrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutEscrowAccountInput, Prisma.OrderUpdateWithoutEscrowAccountInput>, Prisma.OrderUncheckedUpdateWithoutEscrowAccountInput>
+}
+
 export type OrderCreateWithoutClosedByAdminInput = {
   status?: $Enums.OrderStatus
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
   seller: Prisma.UserCreateNestedOneWithoutSoldOrdersInput
   item: Prisma.ItemCreateNestedOneWithoutOrdersInput
+  escrowAccount?: Prisma.EscrowAccountCreateNestedOneWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutClosedByAdminInput = {
@@ -736,9 +829,12 @@ export type OrderUncheckedCreateWithoutClosedByAdminInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedCreateNestedOneWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutClosedByAdminInput = {
@@ -779,6 +875,7 @@ export type OrderScalarWhereInput = {
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   paymentTxnId?: Prisma.StringNullableFilter<"Order"> | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  priceAtOrder?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.StringNullableFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -790,12 +887,15 @@ export type OrderCreateWithoutBuyerInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutSoldOrdersInput
   item: Prisma.ItemCreateNestedOneWithoutOrdersInput
   closedByAdmin?: Prisma.AdminCreateNestedOneWithoutClosedOrdersInput
+  escrowAccount?: Prisma.EscrowAccountCreateNestedOneWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutBuyerInput = {
@@ -806,10 +906,13 @@ export type OrderUncheckedCreateWithoutBuyerInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedCreateNestedOneWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutBuyerInput = {
@@ -827,12 +930,15 @@ export type OrderCreateWithoutSellerInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
   item: Prisma.ItemCreateNestedOneWithoutOrdersInput
   closedByAdmin?: Prisma.AdminCreateNestedOneWithoutClosedOrdersInput
+  escrowAccount?: Prisma.EscrowAccountCreateNestedOneWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutSellerInput = {
@@ -843,10 +949,13 @@ export type OrderUncheckedCreateWithoutSellerInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedCreateNestedOneWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutSellerInput = {
@@ -896,12 +1005,15 @@ export type OrderCreateWithoutItemInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
   seller: Prisma.UserCreateNestedOneWithoutSoldOrdersInput
   closedByAdmin?: Prisma.AdminCreateNestedOneWithoutClosedOrdersInput
+  escrowAccount?: Prisma.EscrowAccountCreateNestedOneWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutItemInput = {
@@ -912,10 +1024,13 @@ export type OrderUncheckedCreateWithoutItemInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedCreateNestedOneWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutItemInput = {
@@ -944,6 +1059,170 @@ export type OrderUpdateManyWithWhereWithoutItemInput = {
   data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyWithoutItemInput>
 }
 
+export type OrderCreateWithoutWalletTransactionsInput = {
+  status?: $Enums.OrderStatus
+  paidAt?: Date | string | null
+  paymentTxnId?: string | null
+  refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  closedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
+  seller: Prisma.UserCreateNestedOneWithoutSoldOrdersInput
+  item: Prisma.ItemCreateNestedOneWithoutOrdersInput
+  closedByAdmin?: Prisma.AdminCreateNestedOneWithoutClosedOrdersInput
+  escrowAccount?: Prisma.EscrowAccountCreateNestedOneWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutWalletTransactionsInput = {
+  id?: number
+  buyerId: number
+  sellerId: number
+  itemId: number
+  status?: $Enums.OrderStatus
+  paidAt?: Date | string | null
+  paymentTxnId?: string | null
+  refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  closedReason?: string | null
+  closedByAdminId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedCreateNestedOneWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutWalletTransactionsInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutWalletTransactionsInput, Prisma.OrderUncheckedCreateWithoutWalletTransactionsInput>
+}
+
+export type OrderUpsertWithoutWalletTransactionsInput = {
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutWalletTransactionsInput, Prisma.OrderUncheckedUpdateWithoutWalletTransactionsInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutWalletTransactionsInput, Prisma.OrderUncheckedCreateWithoutWalletTransactionsInput>
+  where?: Prisma.OrderWhereInput
+}
+
+export type OrderUpdateToOneWithWhereWithoutWalletTransactionsInput = {
+  where?: Prisma.OrderWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutWalletTransactionsInput, Prisma.OrderUncheckedUpdateWithoutWalletTransactionsInput>
+}
+
+export type OrderUpdateWithoutWalletTransactionsInput = {
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
+  seller?: Prisma.UserUpdateOneRequiredWithoutSoldOrdersNestedInput
+  item?: Prisma.ItemUpdateOneRequiredWithoutOrdersNestedInput
+  closedByAdmin?: Prisma.AdminUpdateOneWithoutClosedOrdersNestedInput
+  escrowAccount?: Prisma.EscrowAccountUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutWalletTransactionsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  buyerId?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  itemId?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderCreateWithoutEscrowAccountInput = {
+  status?: $Enums.OrderStatus
+  paidAt?: Date | string | null
+  paymentTxnId?: string | null
+  refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  closedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
+  seller: Prisma.UserCreateNestedOneWithoutSoldOrdersInput
+  item: Prisma.ItemCreateNestedOneWithoutOrdersInput
+  closedByAdmin?: Prisma.AdminCreateNestedOneWithoutClosedOrdersInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutEscrowAccountInput = {
+  id?: number
+  buyerId: number
+  sellerId: number
+  itemId: number
+  status?: $Enums.OrderStatus
+  paidAt?: Date | string | null
+  paymentTxnId?: string | null
+  refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  closedReason?: string | null
+  closedByAdminId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutEscrowAccountInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutEscrowAccountInput, Prisma.OrderUncheckedCreateWithoutEscrowAccountInput>
+}
+
+export type OrderUpsertWithoutEscrowAccountInput = {
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutEscrowAccountInput, Prisma.OrderUncheckedUpdateWithoutEscrowAccountInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutEscrowAccountInput, Prisma.OrderUncheckedCreateWithoutEscrowAccountInput>
+  where?: Prisma.OrderWhereInput
+}
+
+export type OrderUpdateToOneWithWhereWithoutEscrowAccountInput = {
+  where?: Prisma.OrderWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutEscrowAccountInput, Prisma.OrderUncheckedUpdateWithoutEscrowAccountInput>
+}
+
+export type OrderUpdateWithoutEscrowAccountInput = {
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
+  seller?: Prisma.UserUpdateOneRequiredWithoutSoldOrdersNestedInput
+  item?: Prisma.ItemUpdateOneRequiredWithoutOrdersNestedInput
+  closedByAdmin?: Prisma.AdminUpdateOneWithoutClosedOrdersNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutEscrowAccountInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  buyerId?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  itemId?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
+}
+
 export type OrderCreateManyClosedByAdminInput = {
   id?: number
   buyerId: number
@@ -953,6 +1232,7 @@ export type OrderCreateManyClosedByAdminInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -963,12 +1243,15 @@ export type OrderUpdateWithoutClosedByAdminInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutSoldOrdersNestedInput
   item?: Prisma.ItemUpdateOneRequiredWithoutOrdersNestedInput
+  escrowAccount?: Prisma.EscrowAccountUpdateOneWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutClosedByAdminInput = {
@@ -980,9 +1263,12 @@ export type OrderUncheckedUpdateWithoutClosedByAdminInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedUpdateOneWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutClosedByAdminInput = {
@@ -994,6 +1280,7 @@ export type OrderUncheckedUpdateManyWithoutClosedByAdminInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1007,6 +1294,7 @@ export type OrderCreateManyBuyerInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
@@ -1021,6 +1309,7 @@ export type OrderCreateManySellerInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
@@ -1032,12 +1321,15 @@ export type OrderUpdateWithoutBuyerInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutSoldOrdersNestedInput
   item?: Prisma.ItemUpdateOneRequiredWithoutOrdersNestedInput
   closedByAdmin?: Prisma.AdminUpdateOneWithoutClosedOrdersNestedInput
+  escrowAccount?: Prisma.EscrowAccountUpdateOneWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutBuyerInput = {
@@ -1048,10 +1340,13 @@ export type OrderUncheckedUpdateWithoutBuyerInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedUpdateOneWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutBuyerInput = {
@@ -1062,6 +1357,7 @@ export type OrderUncheckedUpdateManyWithoutBuyerInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1073,12 +1369,15 @@ export type OrderUpdateWithoutSellerInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
   item?: Prisma.ItemUpdateOneRequiredWithoutOrdersNestedInput
   closedByAdmin?: Prisma.AdminUpdateOneWithoutClosedOrdersNestedInput
+  escrowAccount?: Prisma.EscrowAccountUpdateOneWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutSellerInput = {
@@ -1089,10 +1388,13 @@ export type OrderUncheckedUpdateWithoutSellerInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedUpdateOneWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutSellerInput = {
@@ -1103,6 +1405,7 @@ export type OrderUncheckedUpdateManyWithoutSellerInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1117,6 +1420,7 @@ export type OrderCreateManyItemInput = {
   paidAt?: Date | string | null
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
+  priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
@@ -1128,12 +1432,15 @@ export type OrderUpdateWithoutItemInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutSoldOrdersNestedInput
   closedByAdmin?: Prisma.AdminUpdateOneWithoutClosedOrdersNestedInput
+  escrowAccount?: Prisma.EscrowAccountUpdateOneWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutItemInput = {
@@ -1144,10 +1451,13 @@ export type OrderUncheckedUpdateWithoutItemInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  escrowAccount?: Prisma.EscrowAccountUncheckedUpdateOneWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutItemInput = {
@@ -1158,12 +1468,42 @@ export type OrderUncheckedUpdateManyWithoutItemInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type OrderCountOutputType
+ */
+
+export type OrderCountOutputType = {
+  walletTransactions: number
+}
+
+export type OrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  walletTransactions?: boolean | OrderCountOutputTypeCountWalletTransactionsArgs
+}
+
+/**
+ * OrderCountOutputType without action
+ */
+export type OrderCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderCountOutputType
+   */
+  select?: Prisma.OrderCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * OrderCountOutputType without action
+ */
+export type OrderCountOutputTypeCountWalletTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalletTransactionWhereInput
+}
 
 
 export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1175,6 +1515,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   paidAt?: boolean
   paymentTxnId?: boolean
   refundedAt?: boolean
+  priceAtOrder?: boolean
   closedReason?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
@@ -1183,6 +1524,9 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
   closedByAdmin?: boolean | Prisma.Order$closedByAdminArgs<ExtArgs>
+  escrowAccount?: boolean | Prisma.Order$escrowAccountArgs<ExtArgs>
+  walletTransactions?: boolean | Prisma.Order$walletTransactionsArgs<ExtArgs>
+  _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
 export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1194,6 +1538,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   paidAt?: boolean
   paymentTxnId?: boolean
   refundedAt?: boolean
+  priceAtOrder?: boolean
   closedReason?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
@@ -1213,6 +1558,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   paidAt?: boolean
   paymentTxnId?: boolean
   refundedAt?: boolean
+  priceAtOrder?: boolean
   closedReason?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
@@ -1232,18 +1578,22 @@ export type OrderSelectScalar = {
   paidAt?: boolean
   paymentTxnId?: boolean
   refundedAt?: boolean
+  priceAtOrder?: boolean
   closedReason?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "buyerId" | "sellerId" | "itemId" | "status" | "paidAt" | "paymentTxnId" | "refundedAt" | "closedReason" | "closedByAdminId" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "buyerId" | "sellerId" | "itemId" | "status" | "paidAt" | "paymentTxnId" | "refundedAt" | "priceAtOrder" | "closedReason" | "closedByAdminId" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   buyer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
   closedByAdmin?: boolean | Prisma.Order$closedByAdminArgs<ExtArgs>
+  escrowAccount?: boolean | Prisma.Order$escrowAccountArgs<ExtArgs>
+  walletTransactions?: boolean | Prisma.Order$walletTransactionsArgs<ExtArgs>
+  _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   buyer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1265,6 +1615,8 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     seller: Prisma.$UserPayload<ExtArgs>
     item: Prisma.$ItemPayload<ExtArgs>
     closedByAdmin: Prisma.$AdminPayload<ExtArgs> | null
+    escrowAccount: Prisma.$EscrowAccountPayload<ExtArgs> | null
+    walletTransactions: Prisma.$WalletTransactionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1275,6 +1627,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     paidAt: Date | null
     paymentTxnId: string | null
     refundedAt: Date | null
+    priceAtOrder: runtime.Decimal | null
     closedReason: string | null
     closedByAdminId: number | null
     createdAt: Date
@@ -1677,6 +2030,8 @@ export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Ty
   seller<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   item<T extends Prisma.ItemDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ItemDefaultArgs<ExtArgs>>): Prisma.Prisma__ItemClient<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   closedByAdmin<T extends Prisma.Order$closedByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$closedByAdminArgs<ExtArgs>>): Prisma.Prisma__AdminClient<runtime.Types.Result.GetResult<Prisma.$AdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  escrowAccount<T extends Prisma.Order$escrowAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$escrowAccountArgs<ExtArgs>>): Prisma.Prisma__EscrowAccountClient<runtime.Types.Result.GetResult<Prisma.$EscrowAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  walletTransactions<T extends Prisma.Order$walletTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$walletTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1714,6 +2069,7 @@ export interface OrderFieldRefs {
   readonly paidAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly paymentTxnId: Prisma.FieldRef<"Order", 'String'>
   readonly refundedAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly priceAtOrder: Prisma.FieldRef<"Order", 'Decimal'>
   readonly closedReason: Prisma.FieldRef<"Order", 'String'>
   readonly closedByAdminId: Prisma.FieldRef<"Order", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
@@ -2135,6 +2491,49 @@ export type Order$closedByAdminArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.AdminInclude<ExtArgs> | null
   where?: Prisma.AdminWhereInput
+}
+
+/**
+ * Order.escrowAccount
+ */
+export type Order$escrowAccountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EscrowAccount
+   */
+  select?: Prisma.EscrowAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EscrowAccount
+   */
+  omit?: Prisma.EscrowAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EscrowAccountInclude<ExtArgs> | null
+  where?: Prisma.EscrowAccountWhereInput
+}
+
+/**
+ * Order.walletTransactions
+ */
+export type Order$walletTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WalletTransaction
+   */
+  select?: Prisma.WalletTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WalletTransaction
+   */
+  omit?: Prisma.WalletTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalletTransactionInclude<ExtArgs> | null
+  where?: Prisma.WalletTransactionWhereInput
+  orderBy?: Prisma.WalletTransactionOrderByWithRelationInput | Prisma.WalletTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.WalletTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalletTransactionScalarFieldEnum | Prisma.WalletTransactionScalarFieldEnum[]
 }
 
 /**

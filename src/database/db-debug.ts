@@ -3,6 +3,9 @@ import { prisma } from './db-client';
 
 async function clearDatabase(): Promise<void> {
   await prisma.$transaction([
+    prisma.walletTransaction.deleteMany(),
+    prisma.escrowAccount.deleteMany(),
+    prisma.wallet.deleteMany(),
     prisma.order.deleteMany(),
     prisma.item.deleteMany(),
     prisma.user.deleteMany(),

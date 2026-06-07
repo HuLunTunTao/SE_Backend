@@ -28,6 +28,7 @@ enum ItemCondition {
 enum ItemStatus {
   pending_review
   on_sale
+  reserved
   trading
   sold
   off_shelf
@@ -35,9 +36,13 @@ enum ItemStatus {
 }
 
 enum OrderStatus {
-  pending
-  trading
+  pending_payment
+  escrowed
+  shipped
+  disputed
   completed
+  cancelled
+  refunded
   closed
 }
 
@@ -50,6 +55,26 @@ enum ReportStatus {
 enum MessageKind {
   text
   image
+}
+
+enum WalletStatus {
+  normal
+  frozen
+}
+
+enum WalletTransactionType {
+  payment_hold
+  settlement
+  refund
+  admin_adjust
+}
+
+enum EscrowStatus {
+  held
+  released
+  refunded
+  frozen
+  closed
 }
 
 model Admin {
@@ -102,6 +127,7 @@ model User {
   conversationsAsA Conversation[] @relation("ConversationUserA")
   conversationsAsB Conversation[] @relation("ConversationUserB")
   sentMessages    Message[]
+  wallet          Wallet?
 }
 
 model EmailVerification {
@@ -170,17 +196,20 @@ model Order {
   seller          User        @relation("OrderSeller", fields: [sellerId], references: [id])
   itemId          Int
   item            Item        @relation(fields: [itemId], references: [id])
-  status          OrderStatus @default(pending)
+  status          OrderStatus @default(pending_payment)
   // 模拟支付字段：不接入真实 SDK，仅用于在 pending 状态内部区分"未付/已付"。
   // paidAt=null 表示未付款；paymentTxnId 形如 "MOCK-PAY-xxxxxx"；refundedAt 在 cancel 已付款订单时由后端写入。
   paidAt          DateTime?
   paymentTxnId    String?     @unique
   refundedAt      DateTime?
+  priceAtOrder    Decimal?    @db.Decimal(10, 2)
   closedReason    String?
   closedByAdminId Int?
   closedByAdmin   Admin?      @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+  escrowAccount   EscrowAccount?
+  walletTransactions WalletTransaction[]
 }
 
 model Report {
@@ -244,4 +273,50 @@ model Message {
 
   @@index([conversationId, createdAt(sort: Desc)])
   @@index([senderId])
+}
+
+// ─── 模拟钱包（课程演示用，非真实支付）────────────────────────────────
+model Wallet {
+  id              Int            @id @default(autoincrement())
+  userId          Int            @unique
+  user            User           @relation(fields: [userId], references: [id])
+  availableBalance Decimal       @db.Decimal(10, 2) @default(0)
+  frozenBalance   Decimal        @db.Decimal(10, 2) @default(0)
+  status          WalletStatus   @default(normal)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  transactions    WalletTransaction[]
+}
+
+// ─── 钱包流水 ─────────────────────────────────────────────────────────
+model WalletTransaction {
+  id              Int                    @id @default(autoincrement())
+  walletUserId    Int
+  wallet          Wallet                 @relation(fields: [walletUserId], references: [userId])
+  orderId         Int?
+  order           Order?                 @relation(fields: [orderId], references: [id])
+  type            WalletTransactionType
+  amount          Decimal                @db.Decimal(10, 2)
+  balanceAfter    Decimal                @db.Decimal(10, 2)
+  reason          String?
+  createdAt       DateTime               @default(now())
+
+  @@index([walletUserId])
+  @@index([orderId])
+}
+
+// ─── 模拟托管账户（课程演示用）────────────────────────────────────────
+model EscrowAccount {
+  id              Int          @id @default(autoincrement())
+  orderId         Int          @unique
+  order           Order        @relation(fields: [orderId], references: [id])
+  buyerId         Int
+  sellerId        Int
+  amount          Decimal      @db.Decimal(10, 2)
+  status          EscrowStatus @default(held)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([buyerId])
+  @@index([sellerId])
 }
