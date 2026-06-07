@@ -24,8 +24,7 @@ import {
   type OrderTransitionData,
 } from '../tests/support/fixtures';
 
-process.env['WECHAT_MOCK_ENABLED'] = 'true';
-process.env['EMAIL_MOCK_ENABLED'] = 'true';
+process.env['APP_ENV'] = 'test';
 
 resetDatabaseSync();
 

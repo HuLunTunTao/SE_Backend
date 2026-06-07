@@ -127,7 +127,7 @@ export async function bootstrapPersistedAdmin(
 }
 
 /**
- * Mock-mode 用户登录。要求 WECHAT_MOCK_ENABLED=true。
+ * Mock-mode 用户登录。要求 APP_ENV=test 或当前 YAML 开启 wechat.mockEnabled=true。
  */
 export async function loginMockUser(
   call: CallFn,
@@ -141,7 +141,7 @@ export async function loginMockUser(
 }
 
 /**
- * 登录 + 邮箱认证一条龙。要求 WECHAT_MOCK_ENABLED=true && EMAIL_MOCK_ENABLED=true。
+ * 登录 + 邮箱认证一条龙。要求 APP_ENV=test 或当前 YAML 开启 wechat/email mock。
  * 返回的 jwt 角色为 'user'，可直接调写接口（发布商品 / 下单 / 改资料 / 上传图片等）。
  */
 export async function loginAndVerifyMockUser(
@@ -167,7 +167,7 @@ export async function loginAndVerifyMockUser(
 
   const plainCode = __getLastMockedCode(targetEmail);
   if (plainCode === undefined) {
-    throw new Error(`mock code missing for ${targetEmail} (is EMAIL_MOCK_ENABLED=true?)`);
+    throw new Error(`mock code missing for ${targetEmail} (is email.mockEnabled=true?)`);
   }
 
   const verifyResp = await call<EmailVerifyResponseData>('POST', '/user/email/verify', {

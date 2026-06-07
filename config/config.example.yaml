@@ -1,0 +1,39 @@
+# Copy this file to config.development.yaml or config.production.yaml and fill real values.
+admin:
+  first:
+    username: admin
+    password: password123
+
+auth:
+  jwt:
+    secret: replace-this-secret-before-production
+    expiresIn: 2h
+    issuer: swe-admin-api
+    audience: swe-admin-client
+
+database:
+  url: postgresql://user:password@localhost:5432/mydatabase
+
+wechat:
+  appId: ''
+  secret: ''
+  code2SessionUrl: https://api.weixin.qq.com/sns/jscode2session
+  mockEnabled: false
+
+email:
+  mockEnabled: false
+
+emailVerification:
+  allowedPattern: '^[a-z0-9._%+-]+@cau\.edu\.cn$'
+
+image:
+  maxBytes: 2097152
+  allowedMimes:
+    - image/jpeg
+    - image/png
+    - image/webp
+    - image/gif
+  cacheMaxAgeSeconds: 31536000
+
+logger:
+  level: info

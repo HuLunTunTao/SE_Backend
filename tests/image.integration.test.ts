@@ -15,10 +15,7 @@ import {
   type EmailSendCodeData,
 } from './support/fixtures';
 
-process.env['WECHAT_MOCK_ENABLED'] = 'true';
-process.env['EMAIL_MOCK_ENABLED'] = 'true';
-// 测试里把上限缩到 1KB，方便构造越界用例
-process.env['IMAGE_MAX_BYTES'] = '1024';
+process.env['APP_ENV'] = 'test';
 
 resetDatabaseSync();
 
@@ -150,7 +147,7 @@ describe('image upload — validation', () => {
     expect([400, 422]).toContain(resp.status);
   });
 
-  test('payload exceeding IMAGE_MAX_BYTES (1KB) → 422 / 400', async () => {
+  test('payload exceeding configured 1KB image max size → 422 / 400', async () => {
     const user = await makeVerifiedUser();
     const big = new Uint8Array(2048);
     big.fill(0xab);

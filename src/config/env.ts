@@ -1,62 +1,207 @@
-// This admin will be valid only in first login, and will be used to create the first admin account. After that, this admin account will be deleted, and the first admin account will be used to create other admin accounts.
-// ONLY FOR FIRST LOGIN.
-const ADMIN_USERNAME = 'admin';
-const ADMIN_ACCOUNT_PASSWORD = 'password123';
-const AUTH_JWT_SECRET = 'replace-this-secret-before-production';
-const AUTH_JWT_EXPIRES_IN = '2h';
-const AUTH_JWT_ISSUER = 'swe-admin-api';
-const AUTH_JWT_AUDIENCE = 'swe-admin-client';
-const WECHAT_CODE2SESSION_URL = 'https://api.weixin.qq.com/sns/jscode2session';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export const FIRST_ADMIN = {
-  username: ADMIN_USERNAME,
-  password: ADMIN_ACCOUNT_PASSWORD,
-};
+import { parse } from 'yaml';
 
-export const AUTH_JWT_CONFIG = {
-  secret: AUTH_JWT_SECRET,
-  expiresIn: AUTH_JWT_EXPIRES_IN,
-  issuer: AUTH_JWT_ISSUER,
-  audience: AUTH_JWT_AUDIENCE,
-} as const;
+export type AppEnv = 'development' | 'test' | 'production';
 
-export const DATABASE_URL =
-  process.env['DATABASE_URL'] ?? 'postgresql://user:password@localhost:5432/mydatabase';
-
-function parseBooleanEnv(value: string | undefined): boolean {
-  if (value === undefined) {
-    return false;
-  }
-  const normalized = value.trim().toLowerCase();
-  return normalized === 'true' || normalized === '1' || normalized === 'yes' || normalized === 'on';
+interface AppConfig {
+  appEnv: AppEnv;
+  configPath: string;
+  admin: {
+    first: {
+      username: string;
+      password: string;
+    };
+  };
+  auth: {
+    jwt: {
+      secret: string;
+      expiresIn: string;
+      issuer: string;
+      audience: string;
+    };
+  };
+  database: {
+    url: string;
+  };
+  wechat: {
+    appId: string;
+    secret: string;
+    code2SessionUrl: string;
+    mockEnabled: boolean;
+  };
+  email: {
+    mockEnabled: boolean;
+  };
+  emailVerification: {
+    allowedPattern: string;
+  };
+  image: {
+    maxBytes: number;
+    allowedMimes: string[];
+    cacheMaxAgeSeconds: number;
+  };
+  logger: {
+    level: string;
+  };
 }
 
-function parseIntEnv(value: string | undefined, fallback: number): number {
-  if (value === undefined) {
-    return fallback;
+type ConfigRecord = Record<string, unknown>;
+
+const DEFAULT_APP_ENV: AppEnv = 'development';
+const VALID_APP_ENVS = new Set<AppEnv>(['development', 'test', 'production']);
+
+export const APP_ENV: AppEnv = readAppEnv();
+export const APP_CONFIG: AppConfig = loadAppConfig(APP_ENV);
+
+export const FIRST_ADMIN = APP_CONFIG.admin.first;
+
+export const AUTH_JWT_CONFIG = APP_CONFIG.auth.jwt;
+
+export const DATABASE_URL = APP_CONFIG.database.url;
+
+export const WECHAT_MINI_PROGRAM_CONFIG = APP_CONFIG.wechat;
+
+export const EMAIL_SENDER_CONFIG = APP_CONFIG.email;
+
+export const EMAIL_VERIFICATION_CONFIG = APP_CONFIG.emailVerification;
+
+export const IMAGE_STORAGE_CONFIG = APP_CONFIG.image;
+
+export const LOGGER_CONFIG = APP_CONFIG.logger;
+
+function readAppEnv(): AppEnv {
+  const rawValue = process.env['APP_ENV'];
+  if (rawValue === undefined || rawValue.trim().length === 0) {
+    return DEFAULT_APP_ENV;
   }
-  const parsed = Number.parseInt(value.trim(), 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+
+  const normalized = rawValue.trim().toLowerCase();
+  if (VALID_APP_ENVS.has(normalized as AppEnv)) {
+    return normalized as AppEnv;
+  }
+
+  throw new Error(`Invalid APP_ENV "${rawValue}". Expected one of: development, test, production.`);
 }
 
-export const WECHAT_MINI_PROGRAM_CONFIG = {
-  appId: process.env['WECHAT_APP_ID'] ?? '',
-  secret: process.env['WECHAT_APP_SECRET'] ?? '',
-  code2SessionUrl: process.env['WECHAT_CODE2SESSION_URL'] ?? WECHAT_CODE2SESSION_URL,
-  // 开启后跳过真实微信调用，把 code 直接当 openId 使用 —— 仅用于本地调试/e2e 脚本。
-  mockEnabled: parseBooleanEnv(process.env['WECHAT_MOCK_ENABLED']),
-} as const;
+function loadAppConfig(appEnv: AppEnv): AppConfig {
+  const configPath = resolveConfigPath(appEnv);
+  if (!existsSync(configPath)) {
+    throw new Error(
+      `Missing backend config file: ${configPath}. Set APP_ENV or create config/config.${appEnv}.yaml from config/config.example.yaml.`,
+    );
+  }
 
-export const EMAIL_SENDER_CONFIG = {
-  // 开启后跳过真实邮件投递，验证码只写日志 —— 仅用于本地调试/e2e 脚本。
-  mockEnabled: parseBooleanEnv(process.env['EMAIL_MOCK_ENABLED']),
-} as const;
+  const parsedConfig = parse(readFileSync(configPath, 'utf8')) as unknown;
+  const root = readObject(parsedConfig, 'config');
 
-export const IMAGE_STORAGE_CONFIG = {
-  // 单图最大字节数。BYTEA 字段对 PG 没有硬限，但走 Bun 进程内存读写，必须有上限。
-  maxBytes: parseIntEnv(process.env['IMAGE_MAX_BYTES'], 2 * 1024 * 1024),
-  // mime 白名单。前端传上来的 file.type 必须命中其一，否则 400。
-  allowedMimes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as const,
-  // GET /image/:id 的 Cache-Control 时长。同一 id 内容不可变（哈希式 URL 模式），可放心长缓存。
-  cacheMaxAgeSeconds: 60 * 60 * 24 * 365,
-} as const;
+  const admin = readObject(root['admin'], 'admin');
+  const adminFirst = readObject(admin['first'], 'admin.first');
+  const auth = readObject(root['auth'], 'auth');
+  const authJwt = readObject(auth['jwt'], 'auth.jwt');
+  const database = readObject(root['database'], 'database');
+  const wechat = readObject(root['wechat'], 'wechat');
+  const email = readObject(root['email'], 'email');
+  const emailVerification = readObject(root['emailVerification'], 'emailVerification');
+  const image = readObject(root['image'], 'image');
+  const logger = readObject(root['logger'], 'logger');
+
+  return {
+    appEnv,
+    configPath,
+    admin: {
+      first: {
+        username: readNonEmptyString(adminFirst['username'], 'admin.first.username'),
+        password: readNonEmptyString(adminFirst['password'], 'admin.first.password'),
+      },
+    },
+    auth: {
+      jwt: {
+        secret: readNonEmptyString(authJwt['secret'], 'auth.jwt.secret'),
+        expiresIn: readNonEmptyString(authJwt['expiresIn'], 'auth.jwt.expiresIn'),
+        issuer: readNonEmptyString(authJwt['issuer'], 'auth.jwt.issuer'),
+        audience: readNonEmptyString(authJwt['audience'], 'auth.jwt.audience'),
+      },
+    },
+    database: {
+      url: readNonEmptyString(database['url'], 'database.url'),
+    },
+    wechat: {
+      appId: readString(wechat['appId'], 'wechat.appId'),
+      secret: readString(wechat['secret'], 'wechat.secret'),
+      code2SessionUrl: readNonEmptyString(wechat['code2SessionUrl'], 'wechat.code2SessionUrl'),
+      mockEnabled: readBoolean(wechat['mockEnabled'], 'wechat.mockEnabled'),
+    },
+    email: {
+      mockEnabled: readBoolean(email['mockEnabled'], 'email.mockEnabled'),
+    },
+    emailVerification: {
+      allowedPattern: readNonEmptyString(
+        emailVerification['allowedPattern'],
+        'emailVerification.allowedPattern',
+      ),
+    },
+    image: {
+      maxBytes: readPositiveInteger(image['maxBytes'], 'image.maxBytes'),
+      allowedMimes: readStringArray(image['allowedMimes'], 'image.allowedMimes'),
+      cacheMaxAgeSeconds: readPositiveInteger(
+        image['cacheMaxAgeSeconds'],
+        'image.cacheMaxAgeSeconds',
+      ),
+    },
+    logger: {
+      level: readNonEmptyString(logger['level'], 'logger.level'),
+    },
+  };
+}
+
+function resolveConfigPath(appEnv: AppEnv): string {
+  const currentDir = dirname(fileURLToPath(import.meta.url));
+  return resolve(currentDir, '../../config', `config.${appEnv}.yaml`);
+}
+
+function readObject(value: unknown, path: string): ConfigRecord {
+  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+    return value as ConfigRecord;
+  }
+  throw new Error(`Invalid backend config: ${path} must be an object.`);
+}
+
+function readString(value: unknown, path: string): string {
+  if (typeof value === 'string') {
+    return value;
+  }
+  throw new Error(`Invalid backend config: ${path} must be a string.`);
+}
+
+function readNonEmptyString(value: unknown, path: string): string {
+  const text = readString(value, path);
+  if (text.trim().length === 0) {
+    throw new Error(`Invalid backend config: ${path} must not be empty.`);
+  }
+  return text;
+}
+
+function readBoolean(value: unknown, path: string): boolean {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+  throw new Error(`Invalid backend config: ${path} must be a boolean.`);
+}
+
+function readPositiveInteger(value: unknown, path: string): number {
+  if (Number.isInteger(value) && typeof value === 'number' && value > 0) {
+    return value;
+  }
+  throw new Error(`Invalid backend config: ${path} must be a positive integer.`);
+}
+
+function readStringArray(value: unknown, path: string): string[] {
+  if (!Array.isArray(value)) {
+    throw new Error(`Invalid backend config: ${path} must be a string array.`);
+  }
+
+  return value.map((entry, index) => readNonEmptyString(entry, `${path}[${String(index)}]`));
+}

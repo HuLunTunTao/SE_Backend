@@ -4,7 +4,7 @@
 // client on globalThis prevents leaking Postgres connections in development.
 
 import { PrismaPg } from '@prisma/adapter-pg';
-import { DATABASE_URL } from '../config/env';
+import { APP_ENV, DATABASE_URL } from '../config/env';
 import { PrismaClient } from './schema/client';
 
 declare global {
@@ -21,6 +21,6 @@ function createPrismaClient(): PrismaClient {
 
 export const prisma: PrismaClient = globalThis.prismaClient ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== 'production') {
+if (APP_ENV !== 'production') {
   globalThis.prismaClient = prisma;
 }

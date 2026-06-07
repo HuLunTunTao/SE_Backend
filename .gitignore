@@ -29,6 +29,8 @@ yarn-error.log*
 .env.development.local
 .env.test.local
 .env.production.local
+config/config.development.yaml
+config/config.production.yaml
 
 # vercel
 .vercel

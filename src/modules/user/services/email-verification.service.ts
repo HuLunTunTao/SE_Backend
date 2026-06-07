@@ -254,7 +254,7 @@ export async function verifyEmailCode(
 /* eslint-disable @typescript-eslint/naming-convention -- test seams use __ prefix to mark "do not call from prod paths" */
 
 /**
- * 仅在 EMAIL_MOCK_ENABLED=true 时返回最近一次发给该邮箱的明文验证码；
+ * 仅在 email.mockEnabled=true 时返回最近一次发给该邮箱的明文验证码；
  * 否则返回 undefined。集成测试用来代替"读邮件"。生产路径不会调用。
  */
 export function __getLastMockedCode(email: string): string | undefined {

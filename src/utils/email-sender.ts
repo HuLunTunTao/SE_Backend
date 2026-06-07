@@ -1,8 +1,7 @@
 // 邮件投递抽象。当前阶段仅实现 mock 通道（写日志），真实 SMTP/服务商 API 留待上线前接入。
 //
 // 设计：调用方拿到 Result，路由层把 'send_failed' 折叠成 500 internal_error。
-// mock 模式与 WECHAT_MOCK_ENABLED 同样仅供本地开发 / 集成测试使用，
-// 生产环境必须保持 EMAIL_MOCK_ENABLED=false（默认值）。
+// mock 模式仅供本地开发 / 集成测试使用，生产配置必须保持 email.mockEnabled=false。
 
 /* eslint-disable @typescript-eslint/require-await -- placeholder real-sender path returns a Result without awaiting yet; will await SMTP in a follow-up PR */
 

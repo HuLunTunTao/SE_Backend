@@ -59,6 +59,22 @@ bun run check        # typecheck + lint + format:check — MUST pass before any 
 - Timestamps are **Unix seconds (UTC)** as integers. Pagination params are `page` / `page_size`.
 - Base path: `/api/v1`.
 
+#### API contract persistence for multi-agent work
+
+Multiple agents may work on backend routes, frontend integration, and deployment concurrently. Backend agents must persist endpoint contract details in the root Spec, not only in code or chat.
+
+When adding or changing any route, update the shared root document `../docs/spec/03-接口文档.md` in the same task with:
+
+- method and full `/api/v1` path
+- auth requirement and role requirement
+- query/path params
+- JSON request body, including required/optional fields and `snake_case` wire names
+- success response body
+- business error codes and state-conflict cases
+- any difference between the Spec target and current `develop` implementation
+
+Do not create extra backend API note files for handoff. The allowed shared documents for cross-agent coordination are the root `docs/spec/03-接口文档.md`, `docs/spec/04-数据与状态规格.md`, `docs/spec/05-业务流程规格.md`, `docs/spec/07-实现路线图与Agent任务拆分.md`, `docs/deploy/ubuntu-server-deployment-plan.md`, and `docs/项目进展维护部署记录.md`.
+
 ### Persistence
 
 Prisma is configured (`prisma/schema.prisma`, `prisma.config.ts` with `DATABASE_URL` from env, Postgres provider, generated client output under `src/database/schema`). The current `develop` schema already contains persisted domain models such as `User`, `Item`, `Order`, `Report`, `Conversation`, and `Message`. Always inspect the current `develop` schema before changing database code or migrations.

@@ -5,8 +5,6 @@
 
 import { Elysia } from 'elysia';
 
-import { requestIdPlugin } from '../../src/middleware/request-id';
-
 export interface ApiBody<TData> {
   code: number;
   message: string;
@@ -34,6 +32,7 @@ const baseUrl = 'http://localhost/api/v1';
  */
 /* eslint-disable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
 export async function buildTestApp() {
+  const { requestIdPlugin } = await import('../../src/middleware/request-id');
   const adminApp = (await import('../../src/modules/admin/admin-index')).default;
   const userApp = (await import('../../src/modules/user/user-index')).default;
   const imageApp = (await import('../../src/modules/image/image-index')).default;
@@ -86,6 +85,10 @@ export function resetDatabaseSync(): void {
   const reset = Bun.spawnSync({
     cmd: ['bun', '--bun', 'run', 'prisma', 'migrate', 'reset', '--force'],
     stdio: ['inherit', 'inherit', 'inherit'],
+    env: {
+      ...process.env,
+      APP_ENV: process.env['APP_ENV'] ?? 'test',
+    },
   });
   if (reset.exitCode !== 0) {
     throw new Error(`Database reset failed (exit ${String(reset.exitCode)})`);

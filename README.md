@@ -1,15 +1,109 @@
-# Elysia with Bun runtime
+# SE_Backend
 
-## Getting Started
-To get started with this template, simply paste this command into your terminal:
+Bun + Elysia + TypeScript backend for the course marketplace project.
+
+## Requirements
+
+- Bun
+- PostgreSQL
+- A YAML runtime config file under `config/`
+
+Install dependencies:
+
 ```bash
-bun create elysia ./elysia-example
+bun install
 ```
 
-## Development
-To start the development server run:
+## Configuration
+
+Runtime configuration is loaded from YAML. `APP_ENV` selects the file:
+
+| `APP_ENV` | Config file |
+| --- | --- |
+| unset / `development` | `config/config.development.yaml` |
+| `test` | `config/config.test.yaml` |
+| `production` | `config/config.production.yaml` |
+
+Create a local config from the template:
+
 ```bash
-bun run dev
+cp config/config.example.yaml config/config.development.yaml
 ```
 
-Open http://localhost:3000/ with your browser to see the result.
+Then edit `config/config.development.yaml` and fill real values:
+
+- `database.url`: PostgreSQL connection string.
+- `auth.jwt.secret`: replace the placeholder before any shared deployment.
+- `admin.first.username` / `admin.first.password`: first admin bootstrap credentials.
+- `wechat.*`: WeChat mini-program settings. Use `mockEnabled: true` only for local demos/tests.
+- `email.mockEnabled`: when `true`, verification codes are logged instead of sent.
+- `image.maxBytes`, `image.allowedMimes`, `image.cacheMaxAgeSeconds`: upload constraints.
+- `logger.level`: pino log level.
+
+Do not commit real `config/config.development.yaml` or `config/config.production.yaml`. They are ignored by Git. `config/config.test.yaml` and `config/config.example.yaml` should be committed.
+
+## Database And Prisma
+
+Prisma also reads the same YAML config through `prisma.config.ts`, so run Prisma commands with the intended `APP_ENV`.
+
+Development example:
+
+```bash
+APP_ENV=development bun --bun run prisma migrate deploy
+```
+
+Test config example:
+
+```bash
+APP_ENV=test bun --bun run prisma migrate reset --force
+```
+
+If `APP_ENV` is omitted, Prisma tries `config/config.development.yaml`. A fresh checkout without that file will fail until you create it from the template.
+
+## Development Server
+
+```bash
+APP_ENV=development bun run dev
+```
+
+The server listens on `http://localhost:3000` and exposes APIs under `/api/v1`.
+
+## Checks And Tests
+
+Static checks:
+
+```bash
+bun run typecheck
+bun run check
+```
+
+Integration tests reset the configured PostgreSQL database. Confirm `config/config.test.yaml` points to a disposable test database before running:
+
+```bash
+bun run test
+```
+
+Focused examples:
+
+```bash
+bun test tests/email-verification.integration.test.ts
+bun test tests/image.integration.test.ts
+```
+
+## E2E Smoke Scripts
+
+These scripts build the Elysia app in process, use `APP_ENV=test`, and reset the configured test database.
+
+Positive flow:
+
+```bash
+bun run e2e
+```
+
+Negative/permission flow:
+
+```bash
+bun run e2e:negative
+```
+
+Do not point `config/config.test.yaml` at a database containing data you need to keep.

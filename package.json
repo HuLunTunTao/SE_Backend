@@ -25,7 +25,8 @@
     "elysia": "latest",
     "pg": "^8.20.0",
     "pino": "^10.3.1",
-    "prismabox": "^1.1.26"
+    "prismabox": "^1.1.26",
+    "yaml": "^2.9.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
