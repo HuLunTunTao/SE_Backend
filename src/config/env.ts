@@ -34,6 +34,13 @@ interface AppConfig {
   };
   email: {
     mockEnabled: boolean;
+    service: {
+      baseUrl: string;
+      sharedSecret: string;
+      loginPath: string;
+      sendVerificationPath: string;
+      requestTimeoutMs: number;
+    };
   };
   emailVerification: {
     allowedPattern: string;
@@ -104,6 +111,7 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
   const database = readObject(root['database'], 'database');
   const wechat = readObject(root['wechat'], 'wechat');
   const email = readObject(root['email'], 'email');
+  const emailService = readObject(email['service'], 'email.service');
   const emailVerification = readObject(root['emailVerification'], 'emailVerification');
   const image = readObject(root['image'], 'image');
   const logger = readObject(root['logger'], 'logger');
@@ -134,9 +142,7 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
       code2SessionUrl: readNonEmptyString(wechat['code2SessionUrl'], 'wechat.code2SessionUrl'),
       mockEnabled: readBoolean(wechat['mockEnabled'], 'wechat.mockEnabled'),
     },
-    email: {
-      mockEnabled: readBoolean(email['mockEnabled'], 'email.mockEnabled'),
-    },
+    email: readEmailConfig(email, emailService),
     emailVerification: {
       allowedPattern: readNonEmptyString(
         emailVerification['allowedPattern'],
@@ -155,6 +161,41 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
       level: readNonEmptyString(logger['level'], 'logger.level'),
     },
   };
+}
+
+function readEmailConfig(email: ConfigRecord, emailService: ConfigRecord): AppConfig['email'] {
+  const mockEnabled = readBoolean(email['mockEnabled'], 'email.mockEnabled');
+  const service = {
+    baseUrl: readString(emailService['baseUrl'], 'email.service.baseUrl'),
+    sharedSecret: readString(emailService['sharedSecret'], 'email.service.sharedSecret'),
+    loginPath: readNonEmptyString(emailService['loginPath'], 'email.service.loginPath'),
+    sendVerificationPath: readNonEmptyString(
+      emailService['sendVerificationPath'],
+      'email.service.sendVerificationPath',
+    ),
+    requestTimeoutMs: readPositiveInteger(
+      emailService['requestTimeoutMs'],
+      'email.service.requestTimeoutMs',
+    ),
+  };
+
+  if (!service.loginPath.startsWith('/')) {
+    throw new Error('Invalid backend config: email.service.loginPath must start with "/".');
+  }
+  if (!service.sendVerificationPath.startsWith('/')) {
+    throw new Error(
+      'Invalid backend config: email.service.sendVerificationPath must start with "/".',
+    );
+  }
+
+  if (!mockEnabled) {
+    assertValidUrl(service.baseUrl, 'email.service.baseUrl');
+    if (service.sharedSecret.trim().length === 0) {
+      throw new Error('Invalid backend config: email.service.sharedSecret must not be empty.');
+    }
+  }
+
+  return { mockEnabled, service };
 }
 
 function resolveConfigPath(appEnv: AppEnv): string {
@@ -204,4 +245,15 @@ function readStringArray(value: unknown, path: string): string[] {
   }
 
   return value.map((entry, index) => readNonEmptyString(entry, `${path}[${String(index)}]`));
+}
+
+function assertValidUrl(value: string, path: string): void {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      throw new Error('unsupported protocol');
+    }
+  } catch {
+    throw new Error(`Invalid backend config: ${path} must be an http(s) URL.`);
+  }
 }

@@ -21,6 +21,12 @@ wechat:
 
 email:
   mockEnabled: true
+  service:
+    baseUrl: http://127.0.0.1:3001
+    sharedSecret: ''
+    loginPath: /login
+    sendVerificationPath: /send_verfication
+    requestTimeoutMs: 5000
 
 emailVerification:
   allowedPattern: '^[a-z0-9._%+-]+@cau\.edu\.cn$'

@@ -36,7 +36,21 @@ Then edit `config/config.development.yaml` and fill real values:
 - `auth.jwt.secret`: replace the placeholder before any shared deployment.
 - `admin.first.username` / `admin.first.password`: first admin bootstrap credentials.
 - `wechat.*`: WeChat mini-program settings. Use `mockEnabled: true` only for local demos/tests.
-- `email.mockEnabled`: when `true`, verification codes are logged instead of sent.
+- `email.mockEnabled`: when `true`, verification codes are not sent through the Go email service.
+- `email.service.*`: Go email service connection settings. Production normally uses:
+
+```yaml
+email:
+  mockEnabled: false
+  service:
+    baseUrl: http://127.0.0.1:3001
+    sharedSecret: replace-with-email-service-jwt-secret
+    loginPath: /login
+    sendVerificationPath: /send_verfication
+    requestTimeoutMs: 5000
+```
+
+When `email.mockEnabled=false`, the backend calls `POST /login` with `sharedSecret`, then calls `POST /send_verfication` with the returned token in the raw `Authorization` header. Logs include the full target email and delivery stage, but must not include verification codes, service tokens, or secrets.
 - `image.maxBytes`, `image.allowedMimes`, `image.cacheMaxAgeSeconds`: upload constraints.
 - `logger.level`: pino log level.
 

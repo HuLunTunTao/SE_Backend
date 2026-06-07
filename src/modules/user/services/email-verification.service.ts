@@ -120,6 +120,10 @@ export async function sendVerificationCode(
     if (!sendResult.ok) {
       // 发送失败：把刚刚写入的待验证记录也回滚掉，避免用户陷入"以为已发码"状态。
       await prisma.emailVerification.deleteMany({ where: { userId: actor.userId } });
+      logger.error(
+        { userId: actor.userId, email, result: 'send_failed' },
+        'Email verification code dispatch failed',
+      );
       return { ok: false, error: 'send_failed' };
     }
 
@@ -130,7 +134,10 @@ export async function sendVerificationCode(
     sendsByUser.set(actor.userId, [...userBucket, nowSec]);
     sendsByEmail.set(email, [...emailBucket, nowSec]);
 
-    logger.info({ userId: actor.userId, email }, 'Email verification code dispatched');
+    logger.info(
+      { userId: actor.userId, email, result: 'sent' },
+      'Email verification code dispatched',
+    );
 
     return {
       ok: true,
