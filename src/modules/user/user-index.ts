@@ -39,6 +39,7 @@ import { payOrder } from './services/payment.service';
 import { sendVerificationCode, verifyEmailCode } from './services/email-verification.service';
 import { submitItemReport } from './services/item-report.service';
 import { getSellerStatistics } from './services/seller-statistics.service';
+import { getWalletBalance } from './services/wallet.service';
 import {
   startConversation,
   listConversations,
@@ -98,9 +99,13 @@ const myItemStatusSchema = t.Union([
 const myOrderRoleSchema = t.Union([t.Literal('buyer'), t.Literal('seller'), t.Literal('all')]);
 
 const myOrderStatusSchema = t.Union([
-  t.Literal('pending'),
-  t.Literal('trading'),
+  t.Literal('pending_payment'),
+  t.Literal('escrowed'),
+  t.Literal('shipped'),
+  t.Literal('disputed'),
   t.Literal('completed'),
+  t.Literal('cancelled'),
+  t.Literal('refunded'),
   t.Literal('closed'),
   t.Literal('all'),
 ]);
@@ -532,6 +537,13 @@ const protectedUserApp = new Elysia()
         if (result.error === 'forbidden') {
           return status(403, buildErrorResponse('forbidden'));
         }
+        if (
+          result.error === 'wallet_not_found' ||
+          result.error === 'wallet_unavailable' ||
+          result.error === 'insufficient_balance'
+        ) {
+          return status(409, buildErrorResponse('conflict'));
+        }
         return buildServiceErrorResponse(result.error);
       }
       logger.info({ orderId }, 'Buyer pay order endpoint hit');
@@ -680,6 +692,19 @@ const protectedUserApp = new Elysia()
       return buildServiceErrorResponse(result.error);
     }
     logger.info({ userId: authenticatedUser.userId }, 'Seller statistics endpoint hit');
+    return buildApiResponse(result.value);
+  })
+
+  // ─── 2.7.x 钱包（课程演示用模拟钱包）─────────────────────────────────
+  .get('/wallet', async ({ authenticatedUser }) => {
+    if (authenticatedUser === undefined) {
+      return status(401, buildErrorResponse('unauthorized'));
+    }
+    const result = await getWalletBalance(authenticatedUser);
+    if (!result.ok) {
+      return buildServiceErrorResponse(result.error);
+    }
+    logger.info({ userId: authenticatedUser.userId }, 'Wallet balance endpoint hit');
     return buildApiResponse(result.value);
   })
 

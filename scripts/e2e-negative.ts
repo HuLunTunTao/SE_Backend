@@ -183,7 +183,7 @@ async function main() {
   const confirm = await call('POST', `/user/orders/${String(aliceOrderId)}/confirm`, {
     token: ctx.bobJwt,
   });
-  expectStatus(confirm, 200, 'bob confirms → 200 (trading)');
+  expectStatus(confirm, 200, 'bob confirms → 200 (shipped)');
   const complete = await call('POST', `/user/orders/${String(aliceOrderId)}/complete`, {
     token: ctx.aliceJwt,
   });
@@ -200,10 +200,11 @@ async function main() {
     body: { item_id: itemOffShelf },
   });
   expectStatus(aliceOrderForOffShelf, 200, 'alice creates pending order → 200');
+  // item is now reserved after order creation, off_shelf should still fail (only on_sale/trading allowed)
   const offShelf = await call('POST', `/user/items/${String(itemOffShelf)}/off_shelf`, {
     token: ctx.bobJwt,
   });
-  expectStatus(offShelf, 409, 'bob tries to off_shelf with pending order → 409');
+  expectStatus(offShelf, 409, 'bob tries to off_shelf reserved item → 409');
 
   scenario('Edit rejected on trading item');
   const aliceOrderForEdit = await call<OrderCreatedData>('POST', '/user/orders/create', {

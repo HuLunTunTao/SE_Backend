@@ -132,7 +132,7 @@ export async function closeOrder(
   if (order === null) {
     return { ok: false, error: 'not_found' };
   }
-  if (order.status === 'completed' || order.status === 'closed') {
+  if (order.status === 'completed' || order.status === 'cancelled' || order.status === 'closed') {
     return { ok: false, error: 'conflict' };
   }
 

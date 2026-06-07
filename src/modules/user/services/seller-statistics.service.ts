@@ -23,7 +23,7 @@ export async function getSellerStatistics(
           select: { item: { select: { price: true } } },
         }),
         prisma.order.count({
-          where: { sellerId, status: { in: ['pending', 'trading'] } },
+          where: { sellerId, status: { in: ['pending_payment', 'escrowed'] } },
         }),
       ]);
 

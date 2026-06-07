@@ -131,6 +131,13 @@ export async function loginUserAndIssueToken(
           select: { id: true, nickname: true, emailVerifiedAt: true },
         });
 
+        // 确保已有用户也有钱包（兜底 backfill）
+        await tx.wallet.upsert({
+          where: { userId: updatedUser.id },
+          create: { userId: updatedUser.id, availableBalance: 1000 },
+          update: {},
+        });
+
         return {
           ok: true,
           value: {
@@ -149,6 +156,11 @@ export async function loginUserAndIssueToken(
           lastLoginAt: now,
         },
         select: { id: true, nickname: true, emailVerifiedAt: true },
+      });
+
+      // 新用户自动创建模拟钱包，初始余额 1000
+      await tx.wallet.create({
+        data: { userId: createdUser.id, availableBalance: 1000 },
       });
 
       return {

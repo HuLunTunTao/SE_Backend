@@ -72,6 +72,7 @@ export interface PunishmentDto {
 
 export type ItemStatus =
   | 'on_sale'
+  | 'reserved'
   | 'trading'
   | 'sold'
   | 'off_shelf'
@@ -97,7 +98,15 @@ export interface ItemDetailDto extends ItemListItemDto {
 
 // ─── Orders ──────────────────────────────────────────────────────────
 
-export type OrderStatus = 'pending' | 'trading' | 'completed' | 'closed';
+export type OrderStatus =
+  | 'pending_payment'
+  | 'escrowed'
+  | 'shipped'
+  | 'disputed'
+  | 'completed'
+  | 'cancelled'
+  | 'refunded'
+  | 'closed';
 export type OrderRole = 'buyer' | 'seller';
 
 export interface UserOrderListItemDto {

@@ -13,6 +13,8 @@ export type ItemCondition =
   | 'not_working'
   | 'other';
 
+export type WalletStatus = 'normal' | 'frozen';
+
 export type ItemBrowseSort = 'newest' | 'price_asc' | 'price_desc';
 
 export type MyItemStatusFilter = ItemStatus | 'all';
@@ -94,7 +96,7 @@ export interface BuyerItemDetailDto {
   price: number;
   description: string;
   images: string[];
-  status: Extract<ItemStatus, 'on_sale' | 'trading' | 'sold'>;
+  status: Extract<ItemStatus, 'on_sale' | 'reserved' | 'trading' | 'sold'>;
   seller: BuyerItemSellerDto;
   created_at: number;
   updated_at: number;
@@ -191,7 +193,8 @@ export interface OrderCreatedDto {
   item_id: number;
   buyer_id: number;
   seller_id: number;
-  status: 'pending';
+  status: 'pending_payment';
+  price_at_order: number;
   created_at: number;
 }
 
@@ -206,10 +209,12 @@ export interface OrderTransitionDto {
 
 export interface OrderPaymentDto {
   order_id: number;
-  /** 支付完成后订单仍处于 pending（卖家尚未 confirm），此处状态原样回传以便前端联动展示。 */
+  /** 支付完成后订单进入 escrowed 状态。 */
   status: OrderStatus;
   paid_at: number;
   payment_txn_id: string;
+  wallet_balance: number;
+  escrow_amount: number;
 }
 
 // ─── 商品举报 ────────────────────────────────────────────────────────
@@ -219,6 +224,14 @@ export interface ReportSubmittedDto {
   item_id: number;
   status: 'pending';
   created_at: number;
+}
+
+// ─── 钱包 ────────────────────────────────────────────────────────
+
+export interface WalletBalanceDto {
+  available_balance: number;
+  frozen_balance: number;
+  status: WalletStatus;
 }
 
 // ─── 卖家个人统计 ────────────────────────────────────────────────────

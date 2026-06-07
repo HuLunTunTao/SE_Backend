@@ -66,7 +66,7 @@ describe('getSellerStatistics', () => {
     expect(seenStatuses).toContain('off_shelf');
   });
 
-  test('in_progress_order_count combines pending and trading', async () => {
+  test('in_progress_order_count combines pending_payment and escrowed', async () => {
     let inProgressArgs: { where?: { status?: unknown } } | undefined;
     orderCountMock.mockImplementation(((args: { where?: { status?: unknown } }) => {
       const status = args.where?.status;
@@ -84,7 +84,7 @@ describe('getSellerStatistics', () => {
       expect(result.value.completed_order_count).toBe(8);
       expect(result.value.in_progress_order_count).toBe(3);
     }
-    expect(inProgressArgs?.where?.status).toEqual({ in: ['pending', 'trading'] });
+    expect(inProgressArgs?.where?.status).toEqual({ in: ['pending_payment', 'escrowed'] });
   });
 
   test('sums GMV across completed orders, converting Decimal to number', async () => {

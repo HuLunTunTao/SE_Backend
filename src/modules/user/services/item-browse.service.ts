@@ -1,5 +1,5 @@
 // 商品浏览 service（买家视角）—— 列表 / 详情。
-// 注意：列表只能看到 status='on_sale'；详情允许 'on_sale' | 'trading' | 'sold'。
+// 注意：列表只能看到 status='on_sale'；详情允许 'on_sale' | 'reserved' | 'trading' | 'sold'。
 
 import { prisma } from '../../../database/db-client';
 import type { Prisma } from '../../../database/schema/client';
@@ -156,7 +156,7 @@ export async function getItemDetailForBuyer(
         orders: {
           where: {
             buyerId: actor.userId,
-            status: { in: ['trading', 'completed'] },
+            status: { in: ['escrowed', 'shipped', 'completed'] },
           },
           select: { id: true },
           take: 1,
@@ -210,5 +210,5 @@ function toItemBrowseOrder(sort: ItemBrowseSort | undefined): Prisma.ItemOrderBy
 }
 
 function isBuyerVisibleItemStatus(status: string): status is BuyerItemDetailDto['status'] {
-  return status === 'on_sale' || status === 'trading' || status === 'sold';
+  return status === 'on_sale' || status === 'reserved' || status === 'trading' || status === 'sold';
 }

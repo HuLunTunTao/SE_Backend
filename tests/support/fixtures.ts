@@ -43,6 +43,7 @@ export interface OrderCreatedData {
   buyer_id: number;
   seller_id: number;
   status: string;
+  price_at_order: number;
   created_at: number;
 }
 
@@ -58,6 +59,8 @@ export interface OrderPaymentData {
   status: string;
   paid_at: number;
   payment_txn_id: string;
+  wallet_balance: number;
+  escrow_amount: number;
 }
 
 export interface OrderDetailData {

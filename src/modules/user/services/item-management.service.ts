@@ -524,7 +524,10 @@ async function transitionOwnItemStatus(
         }
         if (options.rejectPendingOrders === true) {
           const pendingOrderCount = await tx.order.count({
-            where: { itemId, status: 'pending' },
+            where: {
+              itemId,
+              status: { in: ['pending_payment', 'escrowed', 'shipped', 'disputed'] },
+            },
           });
           if (pendingOrderCount > 0) {
             return { ok: false, error: 'conflict' } as const;

@@ -1,7 +1,8 @@
-// 模拟支付 service —— 不接入真实 SDK / 网关，只在本地落一条 mock 流水。
+// 模拟支付 service —— 不接入真实 SDK / 网关，使用模拟钱包扣减 + 模拟托管。
 // 状态约束：
-//   - payOrder：仅当 order.status === 'pending' && paidAt === null 时允许；重复支付直接 'conflict'
-//   - refundPaidOrderInTx：必须在调用方事务内执行，避免和 cancelOrder 拆事务
+//   - payOrder：仅当 order.status === 'pending_payment' && paidAt === null 时允许
+//   - 事务内完成：钱包扣款 + 钱包流水 + 托管创建 + 订单状态 + 商品状态
+//   - refundPaidOrderInTx：必须在调用方事务内执行，模拟退款恢复余额
 
 import { randomUUID } from 'node:crypto';
 
@@ -15,10 +16,18 @@ import { toUnixSeconds } from '../../../utils/time';
 import type { OrderPaymentDto } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
 
-export type PayOrderError = 'not_found' | 'forbidden' | 'conflict' | 'internal_error';
+export type PayOrderError =
+  | 'not_found'
+  | 'forbidden'
+  | 'conflict'
+  | 'wallet_not_found'
+  | 'wallet_unavailable'
+  | 'insufficient_balance'
+  | 'internal_error';
 
 /**
- * 买家对 pending 未付订单发起模拟支付。事务里完成"校验 + 写流水"，避免重复支付竞态。
+ * 买家对 pending_payment 未付订单发起模拟钱包付款。
+ * 事务内完成：余额校验 → 扣减 → 写流水 → 创建托管 → 订单 escrowed → 商品 trading。
  */
 export async function payOrder(
   actor: AuthenticatedUser,
@@ -35,9 +44,18 @@ export async function payOrder(
   try {
     return await prisma.$transaction(
       async (tx) => {
+        // 1. 查订单
         const order = await tx.order.findUnique({
           where: { id: orderId },
-          select: { id: true, buyerId: true, status: true, paidAt: true },
+          select: {
+            id: true,
+            buyerId: true,
+            sellerId: true,
+            itemId: true,
+            status: true,
+            paidAt: true,
+            priceAtOrder: true,
+          },
         });
         if (order === null) {
           return { ok: false, error: 'not_found' } as const;
@@ -45,33 +63,109 @@ export async function payOrder(
         if (order.buyerId !== actor.userId) {
           return { ok: false, error: 'forbidden' } as const;
         }
-        if (order.status !== 'pending') {
+        if (order.status !== 'pending_payment') {
           return { ok: false, error: 'conflict' } as const;
         }
         if (order.paidAt !== null) {
           return { ok: false, error: 'conflict' } as const;
         }
 
+        // 2. 查商品状态
+        const item = await tx.item.findUnique({
+          where: { id: order.itemId },
+          select: { id: true, status: true, price: true },
+        });
+        if (item?.status !== 'reserved') {
+          return { ok: false, error: 'conflict' } as const;
+        }
+
+        // 3. 查买家钱包
+        const wallet = await tx.wallet.findUnique({
+          where: { userId: actor.userId },
+          select: { userId: true, availableBalance: true, status: true },
+        });
+        if (wallet === null) {
+          return { ok: false, error: 'wallet_not_found' } as const;
+        }
+        if (wallet.status !== 'normal') {
+          return { ok: false, error: 'wallet_unavailable' } as const;
+        }
+
+        // 4. 计算订单金额（优先用价格快照）
+        const orderAmount = order.priceAtOrder ?? item.price;
+        const balance = wallet.availableBalance;
+        if (balance.lessThan(orderAmount)) {
+          return { ok: false, error: 'insufficient_balance' } as const;
+        }
+
+        // 5. 幂等检查：是否已有托管记录
+        const existingEscrow = await tx.escrowAccount.findUnique({
+          where: { orderId },
+          select: { id: true },
+        });
+        if (existingEscrow !== null) {
+          return { ok: false, error: 'conflict' } as const;
+        }
+
+        // 6. 扣减余额
+        const newBalance = balance.minus(orderAmount);
+        await tx.wallet.update({
+          where: { userId: actor.userId },
+          data: { availableBalance: newBalance },
+        });
+
+        // 7. 写钱包流水
         const paymentTxnId = `MOCK-PAY-${randomUUID()}`;
-        const updated = await tx.order.update({
+        await tx.walletTransaction.create({
+          data: {
+            walletUserId: actor.userId,
+            orderId,
+            type: 'payment_hold',
+            amount: orderAmount,
+            balanceAfter: newBalance,
+            reason: `订单 #${String(orderId)} 付款`,
+          },
+        });
+
+        // 8. 创建托管记录
+        await tx.escrowAccount.create({
+          data: {
+            orderId,
+            buyerId: order.buyerId,
+            sellerId: order.sellerId,
+            amount: orderAmount,
+            status: 'held',
+          },
+        });
+
+        // 9. 更新订单状态
+        const updatedOrder = await tx.order.update({
           where: { id: orderId },
-          data: { paidAt: new Date(), paymentTxnId },
+          data: { status: 'escrowed', paidAt: new Date(), paymentTxnId },
           select: { id: true, status: true, paidAt: true, paymentTxnId: true },
         });
 
-        if (updated.paidAt === null || updated.paymentTxnId === null) {
+        // 10. 更新商品状态
+        await tx.item.update({
+          where: { id: order.itemId },
+          data: { status: 'trading' },
+        });
+
+        if (updatedOrder.paidAt === null || updatedOrder.paymentTxnId === null) {
           return { ok: false, error: 'internal_error' } as const;
         }
 
-        logger.info({ orderId, paymentTxnId }, 'Mock payment captured');
+        logger.info({ orderId, paymentTxnId }, 'Simulated wallet payment + escrow created');
 
         return {
           ok: true,
           value: {
-            order_id: updated.id,
-            status: updated.status,
-            paid_at: toUnixSeconds(updated.paidAt),
-            payment_txn_id: updated.paymentTxnId,
+            order_id: updatedOrder.id,
+            status: updatedOrder.status,
+            paid_at: toUnixSeconds(updatedOrder.paidAt),
+            payment_txn_id: updatedOrder.paymentTxnId,
+            wallet_balance: Number(newBalance),
+            escrow_amount: Number(orderAmount),
           },
         } as const;
       },
@@ -81,24 +175,62 @@ export async function payOrder(
     if (isSerializableConflict(err)) {
       return { ok: false, error: 'conflict' };
     }
-    logger.error({ err, orderId }, 'Failed to capture mock payment');
+    logger.error({ err, orderId }, 'Failed to process simulated wallet payment');
     return { ok: false, error: 'internal_error' };
   }
 }
 
 /**
- * 内部 helper：取消已付款订单时模拟"原路退款"。
+ * 内部 helper：取消已付款订单时模拟"退款"。
+ * 恢复买家钱包余额 + 写 refund 流水 + 释放托管。
  * 必须在外层 cancelOrder 的事务里调用，本函数不开新事务；失败直接 throw 让外层回滚。
  */
 export async function refundPaidOrderInTx(
   tx: Prisma.TransactionClient,
   orderId: OrderId,
 ): Promise<void> {
+  // 查托管记录获取退款金额
+  const escrow = await tx.escrowAccount.findUnique({
+    where: { orderId },
+    select: { id: true, buyerId: true, amount: true, status: true },
+  });
+
+  if (escrow !== null && escrow.status === 'held') {
+    // 恢复买家余额
+    const wallet = await tx.wallet.findUnique({
+      where: { userId: escrow.buyerId },
+      select: { availableBalance: true },
+    });
+    if (wallet !== null) {
+      const restoredBalance = wallet.availableBalance.plus(escrow.amount);
+      await tx.wallet.update({
+        where: { userId: escrow.buyerId },
+        data: { availableBalance: restoredBalance },
+      });
+      // 写退款流水
+      await tx.walletTransaction.create({
+        data: {
+          walletUserId: escrow.buyerId,
+          orderId,
+          type: 'refund',
+          amount: escrow.amount,
+          balanceAfter: restoredBalance,
+          reason: `订单 #${String(orderId)} 退款`,
+        },
+      });
+    }
+    // 释放托管
+    await tx.escrowAccount.update({
+      where: { orderId },
+      data: { status: 'refunded' },
+    });
+  }
+
   await tx.order.update({
     where: { id: orderId },
     data: { refundedAt: new Date() },
   });
-  logger.info({ orderId }, 'Mock refund issued');
+  logger.info({ orderId }, 'Simulated refund issued (wallet balance restored)');
 }
 
 function isSerializableConflict(err: unknown): boolean {

@@ -131,7 +131,7 @@ async function main() {
   });
   logCall('POST', '/user/orders/create', orderCreate);
   expectOk(orderCreate.status === 200, 'order create should be 200');
-  expectOk(orderCreate.body.data.status === 'pending', 'order is pending');
+  expectOk(orderCreate.body.data.status === 'pending_payment', 'order is pending_payment');
   expectOk(orderCreate.body.data.buyer_id === aliceId, 'buyer is alice');
   expectOk(orderCreate.body.data.seller_id === bobId, 'seller is bob');
   const orderId = orderCreate.body.data.order_id;
@@ -144,8 +144,10 @@ async function main() {
   expectOk(pay.status === 200, 'pay should be 200');
   expectOk(pay.body.data.paid_at > 0, 'paid_at is set');
   expectOk(pay.body.data.payment_txn_id.startsWith('MOCK-PAY-'), 'mock txn id has expected prefix');
+  expectOk(pay.body.data.status === 'escrowed', 'order is escrowed after pay');
+  expectOk(pay.body.data.wallet_balance === 1000 - 35, 'wallet balance reduced');
 
-  step('Bob confirms order');
+  step('Bob confirms order (escrowed → shipped)');
   const confirm = await call<OrderTransitionData>(
     'POST',
     `/user/orders/${String(orderId)}/confirm`,
@@ -153,10 +155,10 @@ async function main() {
   );
   logCall('POST', `/user/orders/${String(orderId)}/confirm`, confirm);
   expectOk(confirm.status === 200, 'confirm should be 200');
-  expectOk(confirm.body.data.status === 'trading', 'order is trading');
+  expectOk(confirm.body.data.status === 'shipped', 'order is shipped');
   expectOk(confirm.body.data.item_status === 'trading', 'item is trading');
 
-  step('Alice completes order');
+  step('Alice completes order (escrowed → completed)');
   const complete = await call<OrderTransitionData>(
     'POST',
     `/user/orders/${String(orderId)}/complete`,

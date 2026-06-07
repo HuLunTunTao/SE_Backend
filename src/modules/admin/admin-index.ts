@@ -76,6 +76,7 @@ function toPageQuery(query: RoutePageQuery): PageQuery {
 
 const itemStatusSchema = t.Union([
   t.Literal('on_sale'),
+  t.Literal('reserved'),
   t.Literal('trading'),
   t.Literal('sold'),
   t.Literal('off_shelf'),
@@ -86,6 +87,7 @@ const itemStatusSchema = t.Union([
 
 const userItemStatusSchema = t.Union([
   t.Literal('on_sale'),
+  t.Literal('reserved'),
   t.Literal('trading'),
   t.Literal('sold'),
   t.Literal('off_shelf'),
@@ -93,9 +95,13 @@ const userItemStatusSchema = t.Union([
 ]);
 
 const orderStatusSchema = t.Union([
-  t.Literal('pending'),
-  t.Literal('trading'),
+  t.Literal('pending_payment'),
+  t.Literal('escrowed'),
+  t.Literal('shipped'),
+  t.Literal('disputed'),
   t.Literal('completed'),
+  t.Literal('cancelled'),
+  t.Literal('refunded'),
   t.Literal('closed'),
   t.Literal('all'),
 ]);

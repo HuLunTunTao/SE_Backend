@@ -1,9 +1,9 @@
 // 订单 service —— 下单 / 列表 / 详情 / 状态流转。
-// 状态机（参见 docs/产品抽象.md 第三节）：
-//   pending  --(seller confirm)--> trading
-//   pending  --(buyer/seller cancel)--> closed   item: on_sale
-//   trading  --(buyer/seller cancel)--> closed   item: on_sale
-//   trading  --(buyer complete)--> completed     item: sold
+// 状态机（MVP-1 目标）：
+//   pending_payment --(buyer pay)--> escrowed   item: reserved→trading
+//   pending_payment --(buyer/seller cancel)--> cancelled  item: reserved→on_sale
+//   escrowed        --(buyer/seller cancel)--> refunded   item: trading→on_sale  (mock refund)
+//   escrowed        --(buyer complete)--> completed       item: trading→sold
 // 每次状态流转都要在事务里联动 Item.status，避免半态。
 
 import { prisma } from '../../../database/db-client';
@@ -44,16 +44,13 @@ interface Paginated<T> {
 /**
  * 买家对在售商品下单。
  *
- * 实现：
- *  1) prisma.item.findUnique；不存在 → 'not_found'
- *  2) item.status !== 'on_sale' → 'conflict'
- *  3) item.sellerId === actor.userId → 'invalid_params'（不能买自己的）
- *  4) 该商品已存在 status in {pending, trading} 的订单 → 'conflict'
- *     （ER 图里说"同一时刻只能有一条进行中的订单"）
- *  5) actor.status banned → 'forbidden'
- *  6) prisma.order.create({ data: { itemId, buyerId: actor.userId, sellerId: item.sellerId, status: 'pending' } })
- *     注意：是否要在此刻就把 item 锁成 trading？产品抽象里是"卖家确认后"才转 trading，
- *     所以这里 item 保持 on_sale，但要靠步骤 4 的并发查重防止重复下单。
+ * 实现（事务）：
+ *  1) 校验买家身份、用户状态
+ *  2) 查商品，校验 on_sale
+ *  3) 校验非自购
+ *  4) 校验无有效订单（pending_payment | escrowed | shipped | disputed）
+ *  5) 条件更新商品状态 on_sale → reserved（防并发）
+ *  6) 创建订单，status=pending_payment，写入价格快照
  */
 export async function createOrder(
   actor: AuthenticatedUser,
@@ -64,7 +61,6 @@ export async function createOrder(
     'invalid_params' | 'not_found' | 'forbidden' | 'conflict' | 'internal_error'
   >
 > {
-  // 游客（认证未完成）禁止下单。早于事务返回，避免无谓的 DB 往返。
   if (actor.token.role === 'guest') {
     return { ok: false, error: 'forbidden' };
   }
@@ -79,7 +75,7 @@ export async function createOrder(
           }),
           tx.item.findUnique({
             where: { id: itemId },
-            select: { id: true, sellerId: true, status: true },
+            select: { id: true, sellerId: true, status: true, price: true },
           }),
         ]);
 
@@ -103,10 +99,19 @@ export async function createOrder(
         const activeOrderCount = await tx.order.count({
           where: {
             itemId,
-            status: { in: ['pending', 'trading'] },
+            status: { in: ['pending_payment', 'escrowed', 'shipped', 'disputed'] },
           },
         });
         if (activeOrderCount > 0) {
+          return { ok: false, error: 'conflict' } as const;
+        }
+
+        // 条件更新商品状态：只在 on_sale 时才能锁定，防并发
+        const updateResult = await tx.item.updateMany({
+          where: { id: itemId, status: 'on_sale' },
+          data: { status: 'reserved' },
+        });
+        if (updateResult.count === 0) {
           return { ok: false, error: 'conflict' } as const;
         }
 
@@ -115,7 +120,8 @@ export async function createOrder(
             itemId,
             buyerId: actor.userId,
             sellerId: item.sellerId,
-            status: 'pending',
+            status: 'pending_payment',
+            priceAtOrder: item.price,
           },
           select: {
             id: true,
@@ -123,6 +129,7 @@ export async function createOrder(
             buyerId: true,
             sellerId: true,
             status: true,
+            priceAtOrder: true,
             createdAt: true,
           },
         });
@@ -134,7 +141,8 @@ export async function createOrder(
             item_id: order.itemId,
             buyer_id: order.buyerId,
             seller_id: order.sellerId,
-            status: 'pending',
+            status: 'pending_payment',
+            price_at_order: Number(order.priceAtOrder ?? item.price),
             created_at: toUnixSeconds(order.createdAt),
           },
         } as const;
@@ -311,16 +319,11 @@ export async function getMyOrderDetail(
 // ─── 状态流转 ────────────────────────────────────────────────────────
 
 /**
- * 卖家确认接单：pending → trading；同时 Item.status: on_sale → trading。
+ * 卖家确认接单：escrowed → shipped（MVP-1 后续阶段，暂时保留兼容）。
  *
- * 实现（事务）：
- *  1) findUnique；不存在 → 'not_found'
- *  2) order.sellerId !== actor.userId → 'forbidden'
- *  3) status !== 'pending' → 'conflict'
- *  4) order.paidAt === null → 'conflict'（核心 gate：未付款订单卖家不能接单）
- *  5) tx.order.update({ status: 'trading' })
- *     tx.item.update({ where: { id: itemId }, data: { status: 'trading' } })
- *  6) 返回 OrderTransitionDto
+ * 在 MVP-1 第一段中，付款后订单自动进入 escrowed，商品自动进入 trading，
+ * 卖家确认步骤暂时简化为：escrowed → shipped（后续发货流程再用）。
+ * 当前阶段此接口保留但不再作为主流程必需步骤。
  */
 export async function confirmOrderBySeller(
   actor: AuthenticatedUser,
@@ -353,20 +356,20 @@ export async function confirmOrderBySeller(
       if (order.sellerId !== actor.userId) {
         return { ok: false, error: 'forbidden' } as const;
       }
-      if (order.status !== 'pending') {
+      if (order.status !== 'escrowed') {
         return { ok: false, error: 'conflict' } as const;
       }
       if (order.paidAt === null) {
         return { ok: false, error: 'conflict' } as const;
       }
-      if (order.item.status !== 'on_sale') {
+      if (order.item.status !== 'trading') {
         return { ok: false, error: 'conflict' } as const;
       }
 
       const [updatedOrder, updatedItem] = await Promise.all([
         tx.order.update({
           where: { id: orderId },
-          data: { status: 'trading' },
+          data: { status: 'shipped' },
           select: { id: true, status: true, itemId: true },
         }),
         tx.item.update({
@@ -394,19 +397,18 @@ export async function confirmOrderBySeller(
 
 /**
  * 取消订单。
- *  - pending 阶段：买家或卖家任一方均可取消 → closed；item 保持 on_sale（无需变更）
- *  - trading 阶段：买家或卖家任一方均可协商取消 → closed；item 回到 on_sale
- *  - completed / closed：'conflict'
+ *  - pending_payment 阶段：买家或卖家任一方均可取消 → cancelled；item: reserved → on_sale
+ *  - escrowed 阶段：买家或卖家任一方均可协商取消 → refunded；item: trading → on_sale（mock refund）
+ *  - 其它状态：'conflict'
  *
  * 实现（事务）：
  *  1) findUnique；不存在 → 'not_found'
  *  2) actor 既不是 buyer 也不是 seller → 'forbidden'
- *  3) status 非 'pending' / 'trading' → 'conflict'
- *  4) tx.order.update({ status: 'closed', closedReason: input.reason ?? '用户取消' })
- *  5) 若原 status === 'trading'：tx.item.update({ status: 'on_sale' })
- *     若原 status === 'pending'：item 本来就是 on_sale，不动
- *  6) 若 paidAt !== null && refundedAt === null：在同一事务里调 refundPaidOrderInTx 模拟退款
- *  7) 返回 OrderTransitionDto
+ *  3) status 非 'pending_payment' / 'escrowed' → 'conflict'
+ *  4) tx.order.update({ status: pending_payment -> cancelled, escrowed -> refunded })
+ *  5) 若原 status === 'escrowed'：tx.item.update({ status: 'on_sale' })，mock refund
+ *     若原 status === 'pending_payment'：item.status reserved → on_sale
+ *  6) 返回 OrderTransitionDto
  */
 export interface CancelOrderInput {
   reason?: string;
@@ -438,26 +440,29 @@ export async function cancelOrder(
       if (order.buyerId !== actor.userId && order.sellerId !== actor.userId) {
         return { ok: false, error: 'forbidden' } as const;
       }
-      if (order.status !== 'pending' && order.status !== 'trading') {
+      if (order.status !== 'pending_payment' && order.status !== 'escrowed') {
         return { ok: false, error: 'conflict' } as const;
       }
 
       const closedReason = normalizeClosedReason(input.reason);
+      const nextOrderStatus: OrderStatus = order.status === 'escrowed' ? 'refunded' : 'cancelled';
       const updatedOrder = await tx.order.update({
         where: { id: orderId },
         data: {
-          status: 'closed',
+          status: nextOrderStatus,
           closedReason,
         },
         select: { id: true, status: true, itemId: true },
       });
 
+      // 如果已付款（escrowed），mock 退款：恢复余额 + 写流水 + 释放托管
       if (order.paidAt !== null && order.refundedAt === null) {
         await refundPaidOrderInTx(tx, orderId);
       }
 
       let itemStatus = order.item.status;
-      if (order.status === 'trading' && order.item.status === 'trading') {
+      // reserved → on_sale（pending_payment 阶段取消）或 trading → on_sale（escrowed 阶段取消）
+      if (order.item.status === 'reserved' || order.item.status === 'trading') {
         const updatedItem = await tx.item.update({
           where: { id: order.itemId },
           data: { status: 'on_sale' },
@@ -483,12 +488,12 @@ export async function cancelOrder(
 }
 
 /**
- * 买家确认收货：trading → completed；同时 Item.status: trading → sold。
+ * 买家确认收货：escrowed/shipped → completed；同时 Item.status: trading → sold。
  *
  * 实现（事务）：
  *  1) findUnique；不存在 → 'not_found'
  *  2) order.buyerId !== actor.userId → 'forbidden'
- *  3) status !== 'trading' → 'conflict'
+ *  3) status !== 'escrowed' && status !== 'shipped' → 'conflict'
  *  4) tx.order.update({ status: 'completed' })
  *     tx.item.update({ where: { id: itemId }, data: { status: 'sold' } })
  *  5) 返回 OrderTransitionDto
@@ -523,7 +528,7 @@ export async function completeOrderByBuyer(
       if (order.buyerId !== actor.userId) {
         return { ok: false, error: 'forbidden' } as const;
       }
-      if (order.status !== 'trading') {
+      if (order.status !== 'escrowed' && order.status !== 'shipped') {
         return { ok: false, error: 'conflict' } as const;
       }
       if (order.item.status !== 'trading') {
@@ -629,7 +634,7 @@ function toOrderCounterpartyDto(
 }
 
 function canSeeCounterpartyContact(orderStatus: OrderStatus): boolean {
-  return orderStatus === 'trading' || orderStatus === 'completed';
+  return orderStatus === 'escrowed' || orderStatus === 'shipped' || orderStatus === 'completed';
 }
 
 function normalizeClosedReason(reason: string | undefined): string {
