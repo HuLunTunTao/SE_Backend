@@ -3,6 +3,7 @@
 //   - payOrder：仅当 order.status === 'pending_payment' && paidAt === null 时允许
 //   - 事务内完成：钱包扣款 + 钱包流水 + 托管创建 + 订单状态 + 商品状态
 //   - refundPaidOrderInTx：必须在调用方事务内执行，模拟退款恢复余额
+//   - settleEscrowToSellerInTx：必须在调用方事务内执行，模拟结算给卖家
 
 import { randomUUID } from 'node:crypto';
 
@@ -24,6 +25,8 @@ export type PayOrderError =
   | 'wallet_unavailable'
   | 'insufficient_balance'
   | 'internal_error';
+
+export type EscrowTransferError = 'conflict' | 'wallet_not_found' | 'wallet_unavailable';
 
 /**
  * 买家对 pending_payment 未付订单发起模拟钱包付款。
@@ -231,6 +234,61 @@ export async function refundPaidOrderInTx(
     data: { refundedAt: new Date() },
   });
   logger.info({ orderId }, 'Simulated refund issued (wallet balance restored)');
+}
+
+/**
+ * 内部 helper：买家确认收货时模拟"结算"。
+ * 托管 held → released，卖家钱包入账并写 settlement 流水。
+ * 必须在外层 completeOrder 的事务里调用，本函数不开新事务。
+ */
+export async function settleEscrowToSellerInTx(
+  tx: Prisma.TransactionClient,
+  orderId: OrderId,
+): Promise<Result<void, EscrowTransferError>> {
+  const escrow = await tx.escrowAccount.findUnique({
+    where: { orderId },
+    select: { sellerId: true, amount: true, status: true },
+  });
+
+  if (escrow?.status !== 'held') {
+    return { ok: false, error: 'conflict' };
+  }
+
+  const sellerWallet = await tx.wallet.findUnique({
+    where: { userId: escrow.sellerId },
+    select: { availableBalance: true, status: true },
+  });
+  if (sellerWallet === null) {
+    return { ok: false, error: 'wallet_not_found' };
+  }
+  if (sellerWallet.status !== 'normal') {
+    return { ok: false, error: 'wallet_unavailable' };
+  }
+
+  const settledBalance = sellerWallet.availableBalance.plus(escrow.amount);
+  await tx.wallet.update({
+    where: { userId: escrow.sellerId },
+    data: { availableBalance: settledBalance },
+  });
+
+  await tx.walletTransaction.create({
+    data: {
+      walletUserId: escrow.sellerId,
+      orderId,
+      type: 'settlement',
+      amount: escrow.amount,
+      balanceAfter: settledBalance,
+      reason: `订单 #${String(orderId)} 结算`,
+    },
+  });
+
+  await tx.escrowAccount.update({
+    where: { orderId },
+    data: { status: 'released' },
+  });
+
+  logger.info({ orderId }, 'Simulated escrow released to seller');
+  return { ok: true, value: undefined };
 }
 
 function isSerializableConflict(err: unknown): boolean {

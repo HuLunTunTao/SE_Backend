@@ -158,7 +158,7 @@ async function main() {
   expectOk(confirm.body.data.status === 'shipped', 'order is shipped');
   expectOk(confirm.body.data.item_status === 'trading', 'item is trading');
 
-  step('Alice completes order (escrowed → completed)');
+  step('Alice completes order (shipped → completed)');
   const complete = await call<OrderTransitionData>(
     'POST',
     `/user/orders/${String(orderId)}/complete`,

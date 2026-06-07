@@ -3,7 +3,8 @@
 //   pending_payment --(buyer pay)--> escrowed   item: reserved→trading
 //   pending_payment --(buyer/seller cancel)--> cancelled  item: reserved→on_sale
 //   escrowed        --(buyer/seller cancel)--> refunded   item: trading→on_sale  (mock refund)
-//   escrowed        --(buyer complete)--> completed       item: trading→sold
+//   escrowed        --(seller ship)--> shipped            item: trading
+//   shipped         --(buyer complete)--> completed       item: trading→sold
 // 每次状态流转都要在事务里联动 Item.status，避免半态。
 
 import { prisma } from '../../../database/db-client';
@@ -32,7 +33,7 @@ import type {
   ItemStatus,
 } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
-import { refundPaidOrderInTx } from './payment.service';
+import { refundPaidOrderInTx, settleEscrowToSellerInTx } from './payment.service';
 
 interface Paginated<T> {
   list: T[];
@@ -488,15 +489,16 @@ export async function cancelOrder(
 }
 
 /**
- * 买家确认收货：escrowed/shipped → completed；同时 Item.status: trading → sold。
+ * 买家确认收货：shipped → completed；同时 Item.status: trading → sold，并释放模拟托管给卖家。
  *
  * 实现（事务）：
  *  1) findUnique；不存在 → 'not_found'
  *  2) order.buyerId !== actor.userId → 'forbidden'
- *  3) status !== 'escrowed' && status !== 'shipped' → 'conflict'
- *  4) tx.order.update({ status: 'completed' })
+ *  3) status !== 'shipped' → 'conflict'
+ *  4) settleEscrowToSellerInTx：托管 held → released，卖家钱包入账并写 settlement 流水
+ *  5) tx.order.update({ status: 'completed' })
  *     tx.item.update({ where: { id: itemId }, data: { status: 'sold' } })
- *  5) 返回 OrderTransitionDto
+ *  6) 返回 OrderTransitionDto
  */
 export async function completeOrderByBuyer(
   actor: AuthenticatedUser,
@@ -528,10 +530,15 @@ export async function completeOrderByBuyer(
       if (order.buyerId !== actor.userId) {
         return { ok: false, error: 'forbidden' } as const;
       }
-      if (order.status !== 'escrowed' && order.status !== 'shipped') {
+      if (order.status !== 'shipped') {
         return { ok: false, error: 'conflict' } as const;
       }
       if (order.item.status !== 'trading') {
+        return { ok: false, error: 'conflict' } as const;
+      }
+
+      const settlementResult = await settleEscrowToSellerInTx(tx, orderId);
+      if (!settlementResult.ok) {
         return { ok: false, error: 'conflict' } as const;
       }
 

@@ -29,6 +29,10 @@ let bobJwt = '';
 let bobId = 0;
 let itemCounter = 0;
 
+interface WalletBalanceData {
+  available_balance: number;
+}
+
 async function freshItem(price?: number): Promise<number> {
   itemCounter += 1;
   return publishAndApproveItem(call, {
@@ -47,6 +51,12 @@ async function createOrderAs(buyerJwt: string, itemId: number): Promise<number> 
   expect(created.status).toBe(200);
   expect(created.body.data.status).toBe('pending_payment');
   return created.body.data.order_id;
+}
+
+async function getWalletBalance(token: string): Promise<number> {
+  const wallet = await call<WalletBalanceData>('GET', '/user/wallet', { token });
+  expect(wallet.status).toBe(200);
+  return wallet.body.data.available_balance;
 }
 
 beforeAll(async () => {
@@ -70,9 +80,11 @@ afterAll(async () => {
 });
 
 describe('simulated wallet payment integration', () => {
-  test('happy path: create → pay → complete', async () => {
+  test('happy path: create → pay → ship → complete settles escrow', async () => {
     const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
+    const buyerBalanceBeforePay = await getWalletBalance(aliceJwt);
+    const sellerBalanceBeforeSettlement = await getWalletBalance(bobJwt);
 
     const pay = await call<OrderPaymentData>('POST', `/user/orders/${String(orderId)}/pay`, {
       token: aliceJwt,
@@ -81,8 +93,18 @@ describe('simulated wallet payment integration', () => {
     expect(pay.body.data.status).toBe('escrowed');
     expect(pay.body.data.paid_at).toBeGreaterThan(0);
     expect(pay.body.data.payment_txn_id.startsWith('MOCK-PAY-')).toBe(true);
-    expect(pay.body.data.wallet_balance).toBe(1000 - 21); // initial 1000 - price
-    expect(pay.body.data.escrow_amount).toBe(21);
+    expect(pay.body.data.wallet_balance).toBe(buyerBalanceBeforePay - pay.body.data.escrow_amount);
+
+    const ship = await call<OrderTransitionData>(
+      'POST',
+      `/user/orders/${String(orderId)}/confirm`,
+      {
+        token: bobJwt,
+      },
+    );
+    expect(ship.status).toBe(200);
+    expect(ship.body.data.status).toBe('shipped');
+    expect(ship.body.data.item_status).toBe('trading');
 
     const complete = await call<OrderTransitionData>(
       'POST',
@@ -92,6 +114,9 @@ describe('simulated wallet payment integration', () => {
     expect(complete.status).toBe(200);
     expect(complete.body.data.status).toBe('completed');
     expect(complete.body.data.item_status).toBe('sold');
+    expect(await getWalletBalance(bobJwt)).toBe(
+      sellerBalanceBeforeSettlement + pay.body.data.escrow_amount,
+    );
 
     const detail = await call<OrderDetailData>('GET', `/user/orders/${String(orderId)}`, {
       token: aliceJwt,
@@ -100,6 +125,21 @@ describe('simulated wallet payment integration', () => {
     expect(detail.body.data.paid_at).toBeGreaterThan(0);
     expect(detail.body.data.payment_txn_id).toMatch(/^MOCK-PAY-/);
     expect(detail.body.data.refunded_at).toBeNull();
+
+    const escrow = await prisma.escrowAccount.findUniqueOrThrow({
+      where: { orderId },
+      select: { status: true, amount: true },
+    });
+    expect(escrow.status).toBe('released');
+    expect(Number(escrow.amount)).toBe(pay.body.data.escrow_amount);
+
+    const settlement = await prisma.walletTransaction.findFirst({
+      where: { orderId, walletUserId: bobId, type: 'settlement' },
+      select: { amount: true, balanceAfter: true },
+    });
+    expect(settlement).not.toBeNull();
+    expect(Number(settlement?.amount)).toBe(pay.body.data.escrow_amount);
+    expect(Number(settlement?.balanceAfter)).toBe(await getWalletBalance(bobJwt));
   });
 
   test('complete before pay returns 409', async () => {
@@ -110,6 +150,25 @@ describe('simulated wallet payment integration', () => {
       token: aliceJwt,
     });
     expect(complete.status).toBe(409);
+  });
+
+  test('complete after pay before seller ships returns 409', async () => {
+    const itemId = await freshItem();
+    const orderId = await createOrderAs(aliceJwt, itemId);
+
+    const pay = await call('POST', `/user/orders/${String(orderId)}/pay`, { token: aliceJwt });
+    expect(pay.status).toBe(200);
+
+    const complete = await call('POST', `/user/orders/${String(orderId)}/complete`, {
+      token: aliceJwt,
+    });
+    expect(complete.status).toBe(409);
+
+    const escrow = await prisma.escrowAccount.findUniqueOrThrow({
+      where: { orderId },
+      select: { status: true },
+    });
+    expect(escrow.status).toBe('held');
   });
 
   test('double pay returns 409', async () => {
@@ -159,7 +218,7 @@ describe('simulated wallet payment integration', () => {
       },
     );
     expect(cancel.status).toBe(200);
-    expect(cancel.body.data.status).toBe('refunded');
+    expect(cancel.body.data.status).toBe('cancelled');
     expect(cancel.body.data.item_status).toBe('on_sale');
 
     const detail = await call<OrderDetailData>('GET', `/user/orders/${String(orderId)}`, {
@@ -174,6 +233,7 @@ describe('simulated wallet payment integration', () => {
   test('cancel after pay refunds and restores item to on_sale', async () => {
     const itemId = await freshItem();
     const orderId = await createOrderAs(aliceJwt, itemId);
+    const buyerBalanceBeforePay = await getWalletBalance(aliceJwt);
 
     const pay = await call('POST', `/user/orders/${String(orderId)}/pay`, { token: aliceJwt });
     expect(pay.status).toBe(200);
@@ -184,7 +244,7 @@ describe('simulated wallet payment integration', () => {
       { token: bobJwt, body: { reason: '协商取消' } },
     );
     expect(cancel.status).toBe(200);
-    expect(cancel.body.data.status).toBe('cancelled');
+    expect(cancel.body.data.status).toBe('refunded');
     expect(cancel.body.data.item_status).toBe('on_sale');
 
     const detail = await call<OrderDetailData>('GET', `/user/orders/${String(orderId)}`, {
@@ -192,12 +252,14 @@ describe('simulated wallet payment integration', () => {
     });
     expect(detail.body.data.refunded_at).toBeGreaterThan(0);
 
-    // 验证钱包余额恢复
-    const wallet = await call<{ available_balance: number }>('GET', '/user/wallet', {
-      token: aliceJwt,
+    // 验证钱包余额恢复到本订单付款前
+    expect(await getWalletBalance(aliceJwt)).toBe(buyerBalanceBeforePay);
+
+    const escrow = await prisma.escrowAccount.findUniqueOrThrow({
+      where: { orderId },
+      select: { status: true },
     });
-    expect(wallet.status).toBe(200);
-    expect(wallet.body.data.available_balance).toBe(1000);
+    expect(escrow.status).toBe('refunded');
   });
 
   test('pay non-existent order returns 404', async () => {
