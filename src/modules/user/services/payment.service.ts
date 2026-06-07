@@ -187,6 +187,7 @@ export async function payOrder(
  * 内部 helper：取消已付款订单时模拟"退款"。
  * 恢复买家钱包余额 + 写 refund 流水 + 释放托管。
  * 必须在外层 cancelOrder 的事务里调用，本函数不开新事务；失败直接 throw 让外层回滚。
+ * 退款缺任一步都会造成买家余额/托管状态不一致，因此异常必须冒泡并回滚整个取消事务。
  */
 export async function refundPaidOrderInTx(
   tx: Prisma.TransactionClient,
@@ -240,6 +241,7 @@ export async function refundPaidOrderInTx(
  * 内部 helper：买家确认收货时模拟"结算"。
  * 托管 held → released，卖家钱包入账并写 settlement 流水。
  * 必须在外层 completeOrder 的事务里调用，本函数不开新事务。
+ * 结算的业务前置失败返回 Result，让确认收货路由优雅映射为 conflict/internal error。
  */
 export async function settleEscrowToSellerInTx(
   tx: Prisma.TransactionClient,

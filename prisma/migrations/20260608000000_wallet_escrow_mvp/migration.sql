@@ -39,6 +39,8 @@ FROM "Item"
 WHERE "Order"."itemId" = "Item"."id" AND "Order"."priceAtOrder" IS NULL;
 
 -- Simulated wallet. Course demo users start with 1000, not real money.
+-- This migration is a historical database artifact and cannot reference the TS
+-- DEMO_WALLET_INITIAL_BALANCE constant used by runtime code.
 CREATE TABLE "Wallet" (
     "id" SERIAL NOT NULL,
     "userId" INTEGER NOT NULL,

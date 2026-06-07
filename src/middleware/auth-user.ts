@@ -1,5 +1,6 @@
 import { Elysia, status, t } from 'elysia';
 
+import { DEMO_WALLET_INITIAL_BALANCE } from '../config/demo-wallet';
 import { AUTH_JWT_CONFIG, WECHAT_MINI_PROGRAM_CONFIG } from '../config/env';
 import { prisma } from '../database/db-client';
 import type { UserId } from '../utils/ids';
@@ -131,13 +132,6 @@ export async function loginUserAndIssueToken(
           select: { id: true, nickname: true, emailVerifiedAt: true },
         });
 
-        // 确保已有用户也有钱包（兜底 backfill）
-        await tx.wallet.upsert({
-          where: { userId: updatedUser.id },
-          create: { userId: updatedUser.id, availableBalance: 1000 },
-          update: {},
-        });
-
         return {
           ok: true,
           value: {
@@ -158,9 +152,9 @@ export async function loginUserAndIssueToken(
         select: { id: true, nickname: true, emailVerifiedAt: true },
       });
 
-      // 新用户自动创建模拟钱包，初始余额 1000
+      // 新用户自动创建模拟钱包，和用户创建保持强一致。
       await tx.wallet.create({
-        data: { userId: createdUser.id, availableBalance: 1000 },
+        data: { userId: createdUser.id, availableBalance: DEMO_WALLET_INITIAL_BALANCE },
       });
 
       return {
@@ -176,6 +170,10 @@ export async function loginUserAndIssueToken(
 
     if (!loginResult.ok) {
       return loginResult;
+    }
+
+    if (!loginResult.value.isNewUser) {
+      await backfillExistingUserWalletBestEffort(loginResult.value.userId);
     }
 
     const issuedRole: UserTier = loginResult.value.emailVerifiedAt !== null ? 'user' : 'guest';
@@ -197,6 +195,18 @@ export async function loginUserAndIssueToken(
   } catch (err) {
     logger.error({ err }, 'User login failed with internal error');
     return { ok: false, error: 'internal_error' };
+  }
+}
+
+async function backfillExistingUserWalletBestEffort(userId: UserId): Promise<void> {
+  try {
+    await prisma.wallet.upsert({
+      where: { userId },
+      create: { userId, availableBalance: DEMO_WALLET_INITIAL_BALANCE },
+      update: {},
+    });
+  } catch (err) {
+    logger.warn({ err, userId }, 'Failed to backfill wallet for existing user login');
   }
 }
 

@@ -9,7 +9,7 @@ export type WalletError = 'not_found' | 'internal_error';
 
 /**
  * 获取当前登录用户的钱包余额。
- * 钱包在登录时自动创建（initial_balance=1000），此处只做查询。
+ * 钱包在登录时自动创建（initial_balance=DEMO_WALLET_INITIAL_BALANCE），此处只做查询。
  */
 export async function getWalletBalance(
   actor: AuthenticatedUser,
