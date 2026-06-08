@@ -56,6 +56,7 @@ export const ModelName = {
   User: 'User',
   EmailVerification: 'EmailVerification',
   Image: 'Image',
+  ImageUploadGrant: 'ImageUploadGrant',
   Punishment: 'Punishment',
   Item: 'Item',
   Order: 'Order',
@@ -154,6 +155,20 @@ export const ImageScalarFieldEnum = {
 } as const
 
 export type ImageScalarFieldEnum = (typeof ImageScalarFieldEnum)[keyof typeof ImageScalarFieldEnum]
+
+
+export const ImageUploadGrantScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  storageKey: 'storageKey',
+  mime: 'mime',
+  size: 'size',
+  expiresAt: 'expiresAt',
+  confirmedAt: 'confirmedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ImageUploadGrantScalarFieldEnum = (typeof ImageUploadGrantScalarFieldEnum)[keyof typeof ImageUploadGrantScalarFieldEnum]
 
 
 export const PunishmentScalarFieldEnum = {

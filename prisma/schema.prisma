@@ -85,10 +85,10 @@ model Admin {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  reviewedItems Item[]
-  closedOrders  Order[]
-  punishments   Punishment[]
-  operationLogs AdminOperationLog[]
+  reviewedItems  Item[]
+  closedOrders   Order[]
+  punishments    Punishment[]
+  operationLogs  AdminOperationLog[]
   handledReports Report[]
 }
 
@@ -104,32 +104,33 @@ model AdminOperationLog {
 }
 
 model User {
-  id              Int          @id @default(autoincrement())
-  openId          String       @unique
-  nickname        String
-  avatar          String?
-  contact         String?
-  email           String?      @unique
-  emailVerifiedAt DateTime?
-  status          UserStatus   @default(active)
-  bannedReason    String? // NOTE: when it is unbanned, this field should be cleared
-  bannedUntil     DateTime?
-  lastLoginAt     DateTime?
-  avatarImageId   Int?
-  avatarImage     Image?        @relation("UserAvatar", fields: [avatarImageId], references: [id], onDelete: SetNull)
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  punishments     Punishment[]
-  items           Item[]
-  boughtOrders    Order[]      @relation("OrderBuyer")
-  soldOrders      Order[]      @relation("OrderSeller")
+  id                 Int                 @id @default(autoincrement())
+  openId             String              @unique
+  nickname           String
+  avatar             String?
+  contact            String?
+  email              String?             @unique
+  emailVerifiedAt    DateTime?
+  status             UserStatus          @default(active)
+  bannedReason       String? // NOTE: when it is unbanned, this field should be cleared
+  bannedUntil        DateTime?
+  lastLoginAt        DateTime?
+  avatarImageId      Int?
+  avatarImage        Image?              @relation("UserAvatar", fields: [avatarImageId], references: [id], onDelete: SetNull)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  punishments        Punishment[]
+  items              Item[]
+  boughtOrders       Order[]             @relation("OrderBuyer")
+  soldOrders         Order[]             @relation("OrderSeller")
   emailVerifications EmailVerification[]
-  uploadedImages  Image[]
-  submittedReports Report[]    @relation("ReportReporter")
-  conversationsAsA Conversation[] @relation("ConversationUserA")
-  conversationsAsB Conversation[] @relation("ConversationUserB")
-  sentMessages    Message[]
-  wallet          Wallet?
+  uploadedImages     Image[]
+  imageUploadGrants  ImageUploadGrant[]
+  submittedReports   Report[]            @relation("ReportReporter")
+  conversationsAsA   Conversation[]      @relation("ConversationUserA")
+  conversationsAsB   Conversation[]      @relation("ConversationUserB")
+  sentMessages       Message[]
+  wallet             Wallet?
 }
 
 model EmailVerification {
@@ -147,21 +148,36 @@ model EmailVerification {
 }
 
 model Image {
-  id         Int      @id @default(autoincrement())
-  uploaderId Int
-  uploader   User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
-  mime       String
-  size       Int
-  storageKey String   @unique
-  url        String
-  etag       String?
-  deletedAt  DateTime?
-  createdAt  DateTime @default(now())
-  messages   Message[]
-  avatarUsers User[]  @relation("UserAvatar")
+  id          Int       @id @default(autoincrement())
+  uploaderId  Int
+  uploader    User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  mime        String
+  size        Int
+  storageKey  String    @unique
+  url         String
+  etag        String?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  messages    Message[]
+  avatarUsers User[]    @relation("UserAvatar")
 
   @@index([uploaderId])
   @@index([deletedAt, createdAt])
+}
+
+model ImageUploadGrant {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storageKey  String    @unique
+  mime        String
+  size        Int
+  expiresAt   DateTime
+  confirmedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([expiresAt, confirmedAt])
 }
 
 model Punishment {
@@ -176,46 +192,46 @@ model Punishment {
 }
 
 model Item {
-  id                Int           @id @default(autoincrement())
+  id                Int            @id @default(autoincrement())
   sellerId          Int
-  seller            User          @relation(fields: [sellerId], references: [id])
+  seller            User           @relation(fields: [sellerId], references: [id])
   name              String
   category          String
   condition         ItemCondition
-  price             Decimal       @db.Decimal(10, 2)
+  price             Decimal        @db.Decimal(10, 2)
   description       String
   imageIds          Int[] // 图片 ID 列表；展示时解析为 URL
   reviewedByAdminId Int?
-  reviewedByAdmin   Admin?        @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
-  status            ItemStatus    @default(pending_review)
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  reviewedByAdmin   Admin?         @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+  status            ItemStatus     @default(pending_review)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
   orders            Order[]
   reports           Report[]
   conversations     Conversation[]
 }
 
 model Order {
-  id              Int         @id @default(autoincrement())
-  buyerId         Int
-  buyer           User        @relation("OrderBuyer", fields: [buyerId], references: [id])
-  sellerId        Int
-  seller          User        @relation("OrderSeller", fields: [sellerId], references: [id])
-  itemId          Int
-  item            Item        @relation(fields: [itemId], references: [id])
-  status          OrderStatus @default(pending_payment)
+  id                 Int                 @id @default(autoincrement())
+  buyerId            Int
+  buyer              User                @relation("OrderBuyer", fields: [buyerId], references: [id])
+  sellerId           Int
+  seller             User                @relation("OrderSeller", fields: [sellerId], references: [id])
+  itemId             Int
+  item               Item                @relation(fields: [itemId], references: [id])
+  status             OrderStatus         @default(pending_payment)
   // 模拟支付字段：不接入真实 SDK，仅用于在 pending 状态内部区分"未付/已付"。
   // paidAt=null 表示未付款；paymentTxnId 形如 "MOCK-PAY-xxxxxx"；refundedAt 在 cancel 已付款订单时由后端写入。
-  paidAt          DateTime?
-  paymentTxnId    String?     @unique
-  refundedAt      DateTime?
-  priceAtOrder    Decimal?    @db.Decimal(10, 2)
-  closedReason    String?
-  closedByAdminId Int?
-  closedByAdmin   Admin?      @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-  escrowAccount   EscrowAccount?
+  paidAt             DateTime?
+  paymentTxnId       String?             @unique
+  refundedAt         DateTime?
+  priceAtOrder       Decimal?            @db.Decimal(10, 2)
+  closedReason       String?
+  closedByAdminId    Int?
+  closedByAdmin      Admin?              @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  escrowAccount      EscrowAccount?
   walletTransactions WalletTransaction[]
 }
 
@@ -284,29 +300,29 @@ model Message {
 
 // ─── 模拟钱包（课程演示用，非真实支付）────────────────────────────────
 model Wallet {
-  id              Int            @id @default(autoincrement())
-  userId          Int            @unique
-  user            User           @relation(fields: [userId], references: [id])
-  availableBalance Decimal       @db.Decimal(10, 2) @default(0)
-  frozenBalance   Decimal        @db.Decimal(10, 2) @default(0)
-  status          WalletStatus   @default(normal)
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  transactions    WalletTransaction[]
+  id               Int                 @id @default(autoincrement())
+  userId           Int                 @unique
+  user             User                @relation(fields: [userId], references: [id])
+  availableBalance Decimal             @default(0) @db.Decimal(10, 2)
+  frozenBalance    Decimal             @default(0) @db.Decimal(10, 2)
+  status           WalletStatus        @default(normal)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  transactions     WalletTransaction[]
 }
 
 // ─── 钱包流水 ─────────────────────────────────────────────────────────
 model WalletTransaction {
-  id              Int                    @id @default(autoincrement())
-  walletUserId    Int
-  wallet          Wallet                 @relation(fields: [walletUserId], references: [userId])
-  orderId         Int?
-  order           Order?                 @relation(fields: [orderId], references: [id])
-  type            WalletTransactionType
-  amount          Decimal                @db.Decimal(10, 2)
-  balanceAfter    Decimal                @db.Decimal(10, 2)
-  reason          String?
-  createdAt       DateTime               @default(now())
+  id           Int                   @id @default(autoincrement())
+  walletUserId Int
+  wallet       Wallet                @relation(fields: [walletUserId], references: [userId])
+  orderId      Int?
+  order        Order?                @relation(fields: [orderId], references: [id])
+  type         WalletTransactionType
+  amount       Decimal               @db.Decimal(10, 2)
+  balanceAfter Decimal               @db.Decimal(10, 2)
+  reason       String?
+  createdAt    DateTime              @default(now())
 
   @@index([walletUserId])
   @@index([orderId])
@@ -314,15 +330,15 @@ model WalletTransaction {
 
 // ─── 模拟托管账户（课程演示用）────────────────────────────────────────
 model EscrowAccount {
-  id              Int          @id @default(autoincrement())
-  orderId         Int          @unique
-  order           Order        @relation(fields: [orderId], references: [id])
-  buyerId         Int
-  sellerId        Int
-  amount          Decimal      @db.Decimal(10, 2)
-  status          EscrowStatus @default(held)
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  id        Int          @id @default(autoincrement())
+  orderId   Int          @unique
+  order     Order        @relation(fields: [orderId], references: [id])
+  buyerId   Int
+  sellerId  Int
+  amount    Decimal      @db.Decimal(10, 2)
+  status    EscrowStatus @default(held)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
   @@index([buyerId])
   @@index([sellerId])

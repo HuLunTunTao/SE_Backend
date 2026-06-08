@@ -9,6 +9,10 @@ const imageFindManyMock = mock(() =>
   ]),
 );
 const imageUpdateManyMock = mock((_args: unknown) => Promise.resolve({ count: 1 }));
+const grantFindManyMock = mock(() =>
+  Promise.resolve([{ storageKey: 'test/expired-unconfirmed.png' }]),
+);
+const grantDeleteManyMock = mock((_args: unknown) => Promise.resolve({ count: 1 }));
 const userCountMock = mock((args: { where: { avatarImageId: number } }) =>
   Promise.resolve(args.where.avatarImageId === 1 ? 1 : 0),
 );
@@ -20,6 +24,10 @@ await mock.module('../../../database/db-client', () => ({
     image: {
       findMany: imageFindManyMock,
       updateMany: imageUpdateManyMock,
+    },
+    imageUploadGrant: {
+      findMany: grantFindManyMock,
+      deleteMany: grantDeleteManyMock,
     },
     user: { count: userCountMock },
     message: { count: messageCountMock },
@@ -40,6 +48,8 @@ const { cleanupOrphanImages } = await import('./orphan-image-cleanup.service');
 beforeEach(() => {
   imageFindManyMock.mockClear();
   imageUpdateManyMock.mockClear();
+  grantFindManyMock.mockClear();
+  grantDeleteManyMock.mockClear();
   userCountMock.mockClear();
   messageCountMock.mockClear();
   itemCountMock.mockClear();
@@ -50,8 +60,13 @@ describe('cleanupOrphanImages', () => {
   test('deletes only unreferenced images and marks them deleted', async () => {
     const result = await cleanupOrphanImages();
 
-    expect(result).toEqual({ scanned: 2, deleted: 1, skipped: false });
+    expect(result).toEqual({ scanned: 3, deleted: 2, skipped: false });
+    expect(deleteImageObjectsMock).toHaveBeenCalledWith(['test/expired-unconfirmed.png']);
     expect(deleteImageObjectsMock).toHaveBeenCalledWith(['test/orphan.png']);
+    const deleteGrantArgs = grantDeleteManyMock.mock.calls[0]?.[0] as
+      | { where: { storageKey: { in: string[] } } }
+      | undefined;
+    expect(deleteGrantArgs?.where.storageKey.in).toEqual(['test/expired-unconfirmed.png']);
     const updateArgs = imageUpdateManyMock.mock.calls[0]?.[0] as
       | { where: { storageKey: { in: string[] } } }
       | undefined;

@@ -1,7 +1,8 @@
 // 图片对象存储模块。前缀 `/image`，挂在 `/api/v1` 之下。
 //
 // 路由：
-//   POST /image/upload   —— 鉴权（需要正式用户，guest 被 ensureUserCanWrite 拦下）
+//   POST /image/upload-policy —— 鉴权，签发 COS PostObject 直传 policy
+//   POST /image/confirm       —— 鉴权，确认已直传对象并创建 Image 元数据
 //   GET  /image/:id      —— 公开读，302 到 COS/CDN 公开 URL
 //
 // 注意：GET /image/:id 不走 buildApiResponse 包装，直接返回重定向响应。
@@ -15,45 +16,90 @@ import {
   buildServiceErrorResponse,
 } from '../../utils/api-response';
 import { logger } from '../../utils/logger';
-import { IMAGE_STORAGE_CONFIG } from '../../config/env';
 import type { ImageId } from '../../utils/ids';
-import { getImage, uploadImage } from '../user/services/image.service';
+import { IMAGE_STORAGE_CONFIG } from '../../config/env';
+import {
+  confirmUploadedImage,
+  createImageUploadPolicy,
+  getImage,
+} from '../user/services/image.service';
 
-const uploadBodySchema = t.Object({
-  // 注意：这里不写 `type:` 限制 mime —— Elysia 一旦带上 `type:` 就会走 file-type 包的
-  // magic-byte 检测，而该包不在依赖里，所有上传都会被打 422。mime 校验由 image.service
-  // 层面用 Blob.type 完成（虽然标签可伪造，但不弱于现状；后续如要严格校验，再装 file-type）。
-  file: t.File({ maxSize: IMAGE_STORAGE_CONFIG.maxBytes }),
+const uploadPolicyBodySchema = t.Object({
+  mime: t.String({ minLength: 1 }),
+  size: t.Numeric({ minimum: 1 }),
 });
 
-const protectedImageApp = new Elysia().use(createUserAuthPlugin()).post(
-  '/upload',
-  async ({ authenticatedUser, body }) => {
-    if (authenticatedUser === undefined) {
-      return status(401, buildErrorResponse('unauthorized'));
-    }
-    const result = await uploadImage(authenticatedUser, body.file);
-    if (!result.ok) {
-      if (result.error === 'invalid_params') {
-        return status(400, buildErrorResponse('invalid_params'));
+const confirmBodySchema = t.Object({
+  storage_key: t.String({ minLength: 1 }),
+  etag: t.Optional(t.String({ minLength: 1 })),
+});
+
+const protectedImageApp = new Elysia()
+  .use(createUserAuthPlugin())
+  .post(
+    '/upload-policy',
+    async ({ authenticatedUser, body }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
       }
-      if (result.error === 'forbidden') {
-        return status(403, buildErrorResponse('forbidden'));
+      const result = await createImageUploadPolicy(authenticatedUser, body);
+      if (!result.ok) {
+        if (result.error === 'invalid_params') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        if (result.error === 'forbidden') {
+          return status(403, buildErrorResponse('forbidden'));
+        }
+        if (result.error === 'unsupported_media_type' || result.error === 'payload_too_large') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        return buildServiceErrorResponse(result.error);
       }
-      if (result.error === 'unsupported_media_type' || result.error === 'payload_too_large') {
-        // 接口契约只放 400/401/403/404/409/500；超大 / 不支持的 mime 都翻成 400 invalid_params。
-        return status(400, buildErrorResponse('invalid_params'));
+      logger.info(
+        { userId: authenticatedUser.userId, storageKey: result.value.storage_key },
+        'Image upload policy issued',
+      );
+      return buildApiResponse(result.value, '上传授权已签发');
+    },
+    { body: uploadPolicyBodySchema },
+  )
+  .post(
+    '/confirm',
+    async ({ authenticatedUser, body }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
       }
-      return buildServiceErrorResponse(result.error);
-    }
-    logger.info(
-      { userId: authenticatedUser.userId, imageId: result.value.image_id },
-      'Image upload endpoint hit',
-    );
-    return buildApiResponse(result.value, '上传成功');
-  },
-  { body: uploadBodySchema, type: 'multipart/form-data' },
-);
+      const result = await confirmUploadedImage(authenticatedUser, {
+        storageKey: body.storage_key,
+        ...(body.etag === undefined ? {} : { etag: body.etag }),
+      });
+      if (!result.ok) {
+        if (result.error === 'invalid_params') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        if (result.error === 'forbidden') {
+          return status(403, buildErrorResponse('forbidden'));
+        }
+        if (result.error === 'unsupported_media_type' || result.error === 'payload_too_large') {
+          // 接口契约只放 400/401/403/404/409/500；超大 / 不支持的 mime 都翻成 400 invalid_params。
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        if (result.error === 'not_found') {
+          return status(404, buildErrorResponse('not_found'));
+        }
+        if (result.error === 'conflict') {
+          return status(409, buildErrorResponse('conflict'));
+        }
+        return buildServiceErrorResponse(result.error);
+      }
+      logger.info(
+        { userId: authenticatedUser.userId, imageId: result.value.image_id },
+        'Image direct upload confirmed',
+      );
+      return buildApiResponse(result.value, '上传成功');
+    },
+    { body: confirmBodySchema },
+  );
 
 const imageApp = new Elysia({ prefix: '/image' })
   .get(

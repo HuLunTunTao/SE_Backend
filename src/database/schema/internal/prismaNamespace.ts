@@ -389,6 +389,7 @@ export const ModelName = {
   User: 'User',
   EmailVerification: 'EmailVerification',
   Image: 'Image',
+  ImageUploadGrant: 'ImageUploadGrant',
   Punishment: 'Punishment',
   Item: 'Item',
   Order: 'Order',
@@ -413,7 +414,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "admin" | "adminOperationLog" | "user" | "emailVerification" | "image" | "punishment" | "item" | "order" | "report" | "conversation" | "message" | "wallet" | "walletTransaction" | "escrowAccount"
+    modelProps: "admin" | "adminOperationLog" | "user" | "emailVerification" | "image" | "imageUploadGrant" | "punishment" | "item" | "order" | "report" | "conversation" | "message" | "wallet" | "walletTransaction" | "escrowAccount"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -784,6 +785,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ImageCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ImageCountAggregateOutputType> | number
+        }
+      }
+    }
+    ImageUploadGrant: {
+      payload: Prisma.$ImageUploadGrantPayload<ExtArgs>
+      fields: Prisma.ImageUploadGrantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ImageUploadGrantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ImageUploadGrantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload>
+        }
+        findFirst: {
+          args: Prisma.ImageUploadGrantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ImageUploadGrantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload>
+        }
+        findMany: {
+          args: Prisma.ImageUploadGrantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload>[]
+        }
+        create: {
+          args: Prisma.ImageUploadGrantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload>
+        }
+        createMany: {
+          args: Prisma.ImageUploadGrantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ImageUploadGrantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload>[]
+        }
+        delete: {
+          args: Prisma.ImageUploadGrantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload>
+        }
+        update: {
+          args: Prisma.ImageUploadGrantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload>
+        }
+        deleteMany: {
+          args: Prisma.ImageUploadGrantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ImageUploadGrantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ImageUploadGrantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload>[]
+        }
+        upsert: {
+          args: Prisma.ImageUploadGrantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImageUploadGrantPayload>
+        }
+        aggregate: {
+          args: Prisma.ImageUploadGrantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateImageUploadGrant>
+        }
+        groupBy: {
+          args: Prisma.ImageUploadGrantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ImageUploadGrantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ImageUploadGrantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ImageUploadGrantCountAggregateOutputType> | number
         }
       }
     }
@@ -1565,6 +1640,20 @@ export const ImageScalarFieldEnum = {
 export type ImageScalarFieldEnum = (typeof ImageScalarFieldEnum)[keyof typeof ImageScalarFieldEnum]
 
 
+export const ImageUploadGrantScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  storageKey: 'storageKey',
+  mime: 'mime',
+  size: 'size',
+  expiresAt: 'expiresAt',
+  confirmedAt: 'confirmedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ImageUploadGrantScalarFieldEnum = (typeof ImageUploadGrantScalarFieldEnum)[keyof typeof ImageUploadGrantScalarFieldEnum]
+
+
 export const PunishmentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2072,6 +2161,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   emailVerification?: Prisma.EmailVerificationOmit
   image?: Prisma.ImageOmit
+  imageUploadGrant?: Prisma.ImageUploadGrantOmit
   punishment?: Prisma.PunishmentOmit
   item?: Prisma.ItemOmit
   order?: Prisma.OrderOmit

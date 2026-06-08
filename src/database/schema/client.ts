@@ -67,6 +67,11 @@ export type EmailVerification = Prisma.EmailVerificationModel
  */
 export type Image = Prisma.ImageModel
 /**
+ * Model ImageUploadGrant
+ * 
+ */
+export type ImageUploadGrant = Prisma.ImageUploadGrantModel
+/**
  * Model Punishment
  * 
  */

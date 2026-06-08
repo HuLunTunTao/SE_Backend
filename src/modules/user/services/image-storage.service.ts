@@ -1,18 +1,34 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 
 import cosSdk from 'cos-nodejs-sdk-v5';
 
 import { APP_ENV, IMAGE_STORAGE_CONFIG } from '../../../config/env';
 
-interface StoredObject {
+export interface PostObjectPolicy {
+  upload_url: string;
+  method: 'POST';
   storageKey: string;
-  url: string;
-  etag: string | null;
+  formFields: Record<string, string>;
+  expiresAt: Date;
 }
 
-const memoryObjects = new Map<string, Uint8Array>();
+export interface HeadObjectMetadata {
+  storageKey: string;
+  mime: string;
+  size: number;
+  etag: string | null;
+  url: string;
+}
+
+const UPLOAD_POLICY_TTL_SECONDS = 5 * 60;
+
+const memoryObjects = new Map<
+  string,
+  { bytes: Uint8Array; mime: string; etag: string | null; cacheControl?: string }
+>();
 
 const cosConfig = IMAGE_STORAGE_CONFIG.storage.cos;
+const cacheControl = `public, max-age=${String(IMAGE_STORAGE_CONFIG.cacheMaxAgeSeconds)}, immutable`;
 
 const cosClient =
   APP_ENV === 'test'
@@ -22,42 +38,94 @@ const cosClient =
         SecretKey: cosConfig.secretKey,
       });
 
-export async function putImageObject(input: {
+export function createPostObjectPolicy(input: {
   uploaderId: number;
   mime: string;
-  bytes: Uint8Array;
-}): Promise<StoredObject> {
+}): PostObjectPolicy {
   const storageKey = buildStorageKey(input.uploaderId, input.mime);
+  const expiresAt = new Date(Date.now() + UPLOAD_POLICY_TTL_SECONDS * 1000);
+  const startSeconds = Math.floor(Date.now() / 1000);
+  const endSeconds = Math.floor(expiresAt.getTime() / 1000);
+  const keyTime = `${String(startSeconds)};${String(endSeconds)}`;
+  const policy = {
+    expiration: expiresAt.toISOString(),
+    conditions: [
+      { key: storageKey },
+      { 'Content-Type': input.mime },
+      { 'Cache-Control': cacheControl },
+      { 'x-cos-storage-class': cosConfig.storageClass },
+      { 'x-cos-forbid-overwrite': 'true' },
+      ['content-length-range', 1, IMAGE_STORAGE_CONFIG.maxBytes],
+    ],
+  };
+  const encodedPolicy = Buffer.from(JSON.stringify(policy)).toString('base64');
+  const signKey = hmacSha1(cosConfig.secretKey, keyTime);
+  const stringToSign = sha1(encodedPolicy);
+  const signature = hmacSha1(signKey, stringToSign);
+
+  return {
+    upload_url: buildUploadUrl(),
+    method: 'POST',
+    storageKey,
+    expiresAt,
+    formFields: {
+      key: storageKey,
+      policy: encodedPolicy,
+      'q-sign-algorithm': 'sha1',
+      'q-ak': cosConfig.secretId,
+      'q-key-time': keyTime,
+      'q-signature': signature,
+      'Content-Type': input.mime,
+      'Cache-Control': cacheControl,
+      'x-cos-storage-class': cosConfig.storageClass,
+      'x-cos-forbid-overwrite': 'true',
+    },
+  };
+}
+
+export async function headImageObject(storageKey: string): Promise<HeadObjectMetadata | null> {
   const url = buildPublicUrl(storageKey);
 
   if (APP_ENV === 'test') {
-    memoryObjects.set(storageKey, input.bytes);
-    return { storageKey, url, etag: `"test-${storageKey}"` };
+    const stored = memoryObjects.get(storageKey);
+    if (stored === undefined) {
+      return null;
+    }
+    return {
+      storageKey,
+      mime: stored.mime,
+      size: stored.bytes.byteLength,
+      etag: stored.etag,
+      url,
+    };
   }
 
   if (cosClient === null) {
     throw new Error('COS client is not initialized.');
   }
 
-  const result = await retryCosOperation(
-    async () =>
-      cosClient.putObject({
+  try {
+    const result = (await retryCosOperation(() =>
+      cosClient.headObject({
         Bucket: cosConfig.bucket,
         Region: cosConfig.region,
         Key: storageKey,
-        Body: Buffer.from(input.bytes),
-        ContentLength: input.bytes.byteLength,
-        ContentType: input.mime,
-        CacheControl: `public, max-age=${String(IMAGE_STORAGE_CONFIG.cacheMaxAgeSeconds)}, immutable`,
-        StorageClass: cosConfig.storageClass,
-      }) as Promise<{ ETag?: string }>,
-  );
-
-  return {
-    storageKey,
-    url,
-    etag: result.ETag ?? null,
-  };
+      }),
+    )) as { headers?: Record<string, string | number | undefined>; ETag?: string };
+    const headers = result.headers ?? {};
+    return {
+      storageKey,
+      mime: String(headers['content-type'] ?? ''),
+      size: Number(headers['content-length'] ?? 0),
+      etag: normalizeEtag(headers['etag'] ?? result.ETag ?? null),
+      url,
+    };
+  } catch (err) {
+    if (isCosNotFound(err)) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function deleteImageObjects(storageKeys: string[]): Promise<Set<string>> {
@@ -92,12 +160,33 @@ export function buildPublicUrl(storageKey: string): string {
   return `${cosConfig.publicBaseUrl}/${encodeURIComponentObjectKey(storageKey)}`;
 }
 
+export function putTestUploadedObject(input: {
+  storageKey: string;
+  bytes: Uint8Array;
+  mime: string;
+  etag?: string | null;
+}): void {
+  if (APP_ENV !== 'test') {
+    throw new Error('__putTestUploadedObject is test-only.');
+  }
+  memoryObjects.set(input.storageKey, {
+    bytes: input.bytes,
+    mime: input.mime,
+    etag: input.etag ?? `"test-${input.storageKey}"`,
+    cacheControl,
+  });
+}
+
 function buildStorageKey(uploaderId: number, mime: string): string {
   const now = new Date();
   const year = String(now.getUTCFullYear());
   const month = String(now.getUTCMonth() + 1).padStart(2, '0');
   const day = String(now.getUTCDate()).padStart(2, '0');
   return `${cosConfig.prefix}${year}/${month}/${day}/user-${String(uploaderId)}/${randomUUID()}${extensionForMime(mime)}`;
+}
+
+function buildUploadUrl(): string {
+  return `https://${cosConfig.bucket}.cos.${cosConfig.region}.myqcloud.com`;
 }
 
 function extensionForMime(mime: string): string {
@@ -113,6 +202,26 @@ function extensionForMime(mime: string): string {
     default:
       return '.bin';
   }
+}
+
+function sha1(value: string): string {
+  return createHash('sha1').update(value).digest('hex');
+}
+
+function hmacSha1(key: string, value: string): string {
+  return createHmac('sha1', key).update(value).digest('hex');
+}
+
+function normalizeEtag(etag: unknown): string | null {
+  return typeof etag === 'string' && etag.length > 0 ? etag : null;
+}
+
+function isCosNotFound(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) {
+    return false;
+  }
+  const maybeError = err as { statusCode?: unknown; code?: unknown };
+  return maybeError.statusCode === 404 || maybeError.code === 'NoSuchKey';
 }
 
 function encodeURIComponentObjectKey(storageKey: string): string {

@@ -1,9 +1,9 @@
 // 图片对象存储集成测试。覆盖：
-//   - happy path：上传 PNG → 元数据落库 → GET 302 到公开 URL
+//   - happy path：签发 policy → 模拟 COS 直传 → confirm → GET 302 到公开 URL
 //   - 不允许的 mime → 400
 //   - 超大 → 400
 //   - GET 不存在 id → 404
-//   - 游客身份不能上传
+//   - 游客身份不能获取上传授权
 
 import { afterAll, describe, expect, test } from 'bun:test';
 
@@ -19,9 +19,10 @@ process.env['APP_ENV'] = 'test';
 resetDatabaseSync();
 
 const app = await buildTestApp();
-type TestApp = typeof app;
 const call: CallFn = makeCall(app);
 const { prisma } = await import('../src/database/db-client');
+const { putTestUploadedObject } =
+  await import('../src/modules/user/services/image-storage.service');
 /* eslint-disable @typescript-eslint/naming-convention -- importing test seams from email service */
 const { __getLastMockedCode, __resetEmailVerificationRateLimits } =
   await import('../src/modules/user/services/email-verification.service');
@@ -34,6 +35,14 @@ interface UploadResponseData {
   url: string;
   mime: string;
   size: number;
+}
+
+interface UploadPolicyResponseData {
+  upload_url: string;
+  method: 'POST';
+  storage_key: string;
+  form_fields: Record<string, string>;
+  expires_at: string;
 }
 
 async function makeVerifiedUser(): Promise<{ jwt: string; userId: number }> {
@@ -61,27 +70,15 @@ async function makeVerifiedUser(): Promise<{ jwt: string; userId: number }> {
   return { jwt: verifyResp.body.data.jwt, userId: guest.userId };
 }
 
-async function uploadFile(
-  testApp: TestApp,
+async function createPolicy(
   jwt: string | undefined,
-  bytes: Uint8Array,
   mime: string,
-  filename = 'test.bin',
-): Promise<Response> {
-  const form = new FormData();
-  const blob = new Blob([bytes], { type: mime });
-  form.append('file', blob, filename);
-  const headers = new Headers();
-  if (jwt !== undefined) {
-    headers.set('Authorization', `Bearer ${jwt}`);
-  }
-  return testApp.handle(
-    new Request('http://localhost/api/v1/image/upload', {
-      method: 'POST',
-      headers,
-      body: form,
-    }),
-  );
+  size: number,
+): Promise<{ status: number; body: { code: number; data: UploadPolicyResponseData } }> {
+  return await call<UploadPolicyResponseData>('POST', '/image/upload-policy', {
+    ...(jwt === undefined ? {} : { token: jwt }),
+    body: { mime, size },
+  });
 }
 
 afterAll(async () => {
@@ -89,13 +86,33 @@ afterAll(async () => {
 });
 
 describe('image upload — happy path', () => {
-  test('verified user uploads → GET /image/:id redirects to public COS URL', async () => {
+  test('verified user signs, confirms → GET /image/:id redirects to public COS URL', async () => {
     const user = await makeVerifiedUser();
     const payload = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x01, 0x02]);
 
-    const uploadResp = await uploadFile(app, user.jwt, payload, 'image/png', 'a.png');
+    const policyResp = await createPolicy(user.jwt, 'image/png', payload.byteLength);
+    expect(policyResp.status).toBe(200);
+    expect(policyResp.body.data.method).toBe('POST');
+    expect(policyResp.body.data.storage_key).toContain('swe-project/test-images/');
+    expect(policyResp.body.data.form_fields['Content-Type']).toBe('image/png');
+    const decodedPolicy = JSON.parse(
+      Buffer.from(policyResp.body.data.form_fields['policy'] ?? '', 'base64').toString('utf8'),
+    ) as { conditions: unknown[] };
+    expect(JSON.stringify(decodedPolicy.conditions)).toContain('content-length-range');
+
+    putTestUploadedObject({
+      storageKey: policyResp.body.data.storage_key,
+      bytes: payload,
+      mime: 'image/png',
+      etag: '"happy-etag"',
+    });
+
+    const uploadResp = await call<UploadResponseData>('POST', '/image/confirm', {
+      token: user.jwt,
+      body: { storage_key: policyResp.body.data.storage_key, etag: '"happy-etag"' },
+    });
     expect(uploadResp.status).toBe(200);
-    const uploadBody = (await uploadResp.json()) as { code: number; data: UploadResponseData };
+    const uploadBody = uploadResp.body;
     expect(uploadBody.code).toBe(200);
     expect(uploadBody.data.mime).toBe('image/png');
     expect(uploadBody.data.size).toBe(payload.byteLength);
@@ -113,27 +130,23 @@ describe('image upload — happy path', () => {
     expect(row?.storageKey).toContain('swe-project/test-images/');
     expect(row?.url).toBe(uploadBody.data.url);
     expect(row?.deletedAt).toBeNull();
+    const grant = await prisma.imageUploadGrant.findUnique({
+      where: { storageKey: policyResp.body.data.storage_key },
+    });
+    expect(grant?.confirmedAt).toBeInstanceOf(Date);
   });
 });
 
 describe('image upload — validation', () => {
   test('disallowed mime → 422 / 400', async () => {
     const user = await makeVerifiedUser();
-    const resp = await uploadFile(
-      app,
-      user.jwt,
-      new Uint8Array([1, 2, 3]),
-      'application/pdf',
-      'x.pdf',
-    );
+    const resp = await createPolicy(user.jwt, 'application/pdf', 3);
     expect([400, 422]).toContain(resp.status);
   });
 
   test('payload exceeding configured 1KB image max size → 422 / 400', async () => {
     const user = await makeVerifiedUser();
-    const big = new Uint8Array(2048);
-    big.fill(0xab);
-    const resp = await uploadFile(app, user.jwt, big, 'image/png', 'big.png');
+    const resp = await createPolicy(user.jwt, 'image/png', 2048);
     expect([400, 422]).toContain(resp.status);
   });
 
@@ -143,14 +156,23 @@ describe('image upload — validation', () => {
   });
 
   test('unauthenticated upload → 401', async () => {
-    const resp = await uploadFile(app, undefined, new Uint8Array([1, 2, 3]), 'image/png', 'a.png');
+    const resp = await createPolicy(undefined, 'image/png', 3);
     expect(resp.status).toBe(401);
   });
 
   test('guest (unverified) upload → 403', async () => {
     userCounter += 1;
     const guest = await loginMockUser(call, `image_test_guest_${String(userCounter)}`);
-    const resp = await uploadFile(app, guest.jwt, new Uint8Array([1, 2, 3]), 'image/png', 'a.png');
+    const resp = await createPolicy(guest.jwt, 'image/png', 3);
     expect(resp.status).toBe(403);
+  });
+
+  test('confirm rejects unsigned storage key', async () => {
+    const user = await makeVerifiedUser();
+    const resp = await call<UploadResponseData>('POST', '/image/confirm', {
+      token: user.jwt,
+      body: { storage_key: 'swe-project/test-images/unsigned.png' },
+    });
+    expect(resp.status).toBe(404);
   });
 });

@@ -20,6 +20,29 @@ export async function cleanupOrphanImages(): Promise<OrphanImageCleanupResult> {
   try {
     const config = IMAGE_STORAGE_CONFIG.storage.cos;
     const cutoff = new Date(Date.now() - config.orphanRetentionHours * 60 * 60 * 1000);
+    const now = new Date();
+
+    const expiredGrants = await prisma.imageUploadGrant.findMany({
+      where: {
+        confirmedAt: null,
+        expiresAt: { lt: now },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: config.orphanCleanupBatchSize,
+      select: {
+        storageKey: true,
+      },
+    });
+    const expiredGrantStorageKeys = expiredGrants.map((grant) => grant.storageKey);
+    const deletedGrantStorageKeys = await deleteImageObjects(expiredGrantStorageKeys);
+    if (deletedGrantStorageKeys.size > 0) {
+      await prisma.imageUploadGrant.deleteMany({
+        where: {
+          storageKey: { in: [...deletedGrantStorageKeys] },
+          confirmedAt: null,
+        },
+      });
+    }
 
     const candidates = await prisma.image.findMany({
       where: {
@@ -51,8 +74,8 @@ export async function cleanupOrphanImages(): Promise<OrphanImageCleanupResult> {
     }
 
     return {
-      scanned: candidates.length,
-      deleted: deletedStorageKeys.size,
+      scanned: expiredGrants.length + candidates.length,
+      deleted: deletedGrantStorageKeys.size + deletedStorageKeys.size,
       skipped: false,
     };
   } finally {
