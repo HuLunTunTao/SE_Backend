@@ -41,6 +41,10 @@ image:
     - image/gif
   cacheMaxAgeSeconds: 31536000
 
+# 开发测试身份入口 —— 仅在 development/test 环境使用。
+# 开启后可通过 POST /api/v1/user/dev-login 以任意已存在 userId 签发 JWT。
+# - APP_ENV=production 时此配置必须为 false，否则进程拒绝启动。
+# - 签发 JWT 携带 auth_method: 'dev_login' 供审计区分。
 devAuth:
   enabled: false
 

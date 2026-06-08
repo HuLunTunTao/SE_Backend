@@ -274,6 +274,10 @@ export async function loginDevUserAndIssueToken(
       return { ok: false, error: 'user_banned' };
     }
 
+    // Backfill wallet for existing users that may lack one (e.g. created via
+    // migration or admin insert). Best-effort: failure does not block login.
+    await backfillExistingUserWalletBestEffort(user.id as UserId);
+
     const issuedRole: UserTier = user.emailVerifiedAt !== null ? 'user' : 'guest';
     const jwt = await issueUserAccessToken(
       adapter,
@@ -281,7 +285,7 @@ export async function loginDevUserAndIssueToken(
       'dev_login',
     );
 
-    logger.warn(
+    logger.info(
       { userId: user.id, role: issuedRole },
       'Dev login — identity accessed via dev-login endpoint',
     );

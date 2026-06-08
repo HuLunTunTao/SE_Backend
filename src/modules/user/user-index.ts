@@ -921,6 +921,10 @@ if (APP_ENV !== 'production' && DEV_AUTH_CONFIG.enabled) {
       if (!tokenResult.ok) {
         logger.warn({ error: tokenResult.error, userId: body.user_id }, 'Dev login failed');
         switch (tokenResult.error) {
+          // 'dev_login_disabled' is unreachable here because the route is only
+          // registered under the same APP_ENV + devAuth.enabled guards that
+          // loginDevUserAndIssueToken evaluates. Keep this as a defensive
+          // fallback in case the guards diverge in future refactors.
           case 'dev_login_disabled':
             return status(404, buildErrorResponse('not_found'));
           case 'user_not_found':
@@ -932,7 +936,7 @@ if (APP_ENV !== 'production' && DEV_AUTH_CONFIG.enabled) {
             return status(500, buildErrorResponse('internal_error'));
         }
       }
-      logger.warn({ userId: tokenResult.value.userId }, 'Dev login successful');
+      logger.info({ userId: tokenResult.value.userId }, 'Dev login successful');
       return buildApiResponse(createUserLoginPayload(tokenResult.value), '开发测试登录成功');
     },
     {

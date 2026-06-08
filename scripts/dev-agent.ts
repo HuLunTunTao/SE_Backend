@@ -76,7 +76,15 @@ async function run(): Promise<void> {
     throw new Error(`Dev-login failed (${loginResponse.status}): ${errorBody}`);
   }
 
-  const loginPayload = (await loginResponse.json()) as { data?: { jwt?: string } };
+  let loginPayload: { data?: { jwt?: string } };
+  try {
+    loginPayload = (await loginResponse.json()) as { data?: { jwt?: string } };
+  } catch {
+    const text = await loginResponse.text();
+    throw new Error(
+      `Dev-login returned non-JSON response (${loginResponse.status}): ${text.slice(0, 200)}`,
+    );
+  }
   const jwt = loginPayload.data?.jwt;
   if (jwt === undefined || jwt.length === 0) {
     throw new Error(`Dev-login response missing jwt: ${JSON.stringify(loginPayload)}`);
