@@ -14,10 +14,17 @@ const userUpdateMock = mock((_args: unknown) =>
     contact: null,
   }),
 );
+const userFindUniqueMock = mock((_args: unknown) =>
+  Promise.resolve({
+    status: 'active',
+    bannedUntil: null,
+  }),
+);
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {
     user: {
+      findUnique: userFindUniqueMock,
       update: userUpdateMock,
     },
   },
@@ -53,6 +60,7 @@ const actor: AuthenticatedUser = {
 
 beforeEach(() => {
   userUpdateMock.mockClear();
+  userFindUniqueMock.mockClear();
   ensureUserCanWriteMock.mockClear();
   validateOwnedImageIdsMock.mockClear();
   getImageUrlMapMock.mockClear();
@@ -63,6 +71,23 @@ beforeEach(() => {
 });
 
 describe('updateUserProfile avatar image ownership', () => {
+  test('allows guest to update basic profile fields without write guard', async () => {
+    const guestActor: AuthenticatedUser = {
+      ...actor,
+      token: { ...actor.token, role: 'guest' },
+    };
+
+    const result = await updateUserProfile(guestActor, {
+      nickname: 'new name',
+      contact: 'contact',
+    });
+
+    expect(result.ok).toBe(true);
+    expect(userFindUniqueMock).toHaveBeenCalledTimes(1);
+    expect(ensureUserCanWriteMock).not.toHaveBeenCalled();
+    expect(userUpdateMock).toHaveBeenCalledTimes(1);
+  });
+
   test('rejects avatar_image_id that is not owned by current user', async () => {
     validateOwnedImageIdsMock.mockImplementation(() => Promise.resolve(false));
 

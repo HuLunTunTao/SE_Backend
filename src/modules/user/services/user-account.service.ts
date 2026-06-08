@@ -85,6 +85,7 @@ export async function updateUserProfile(
   Result<UserProfileUpdatedDto, 'invalid_params' | 'not_found' | 'forbidden' | 'internal_error'>
 > {
   const data: Prisma.UserUpdateInput = {};
+  const writesAvatarImage = input.avatar_image_id !== undefined && input.avatar_image_id !== null;
 
   if (input.nickname !== undefined) {
     const nickname = input.nickname.trim();
@@ -120,7 +121,9 @@ export async function updateUserProfile(
   }
 
   try {
-    const writeGuardResult = await ensureUserCanWrite(actor);
+    const writeGuardResult = writesAvatarImage
+      ? await ensureUserCanWrite(actor)
+      : await ensureProfileCanBeUpdated(actor);
     if (!writeGuardResult.ok) {
       return { ok: false, error: writeGuardResult.error };
     }
@@ -151,6 +154,27 @@ export async function updateUserProfile(
       return { ok: false, error: 'not_found' };
     }
     logger.error({ err, userId: actor.userId }, 'Failed to update user profile');
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+async function ensureProfileCanBeUpdated(
+  actor: AuthenticatedUser,
+): Promise<Result<void, 'not_found' | 'forbidden' | 'internal_error'>> {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: actor.userId },
+      select: { status: true, bannedUntil: true },
+    });
+    if (user === null) {
+      return { ok: false, error: 'not_found' };
+    }
+    if (user.status === 'banned' && (user.bannedUntil === null || user.bannedUntil > new Date())) {
+      return { ok: false, error: 'forbidden' };
+    }
+    return { ok: true, value: undefined };
+  } catch (err) {
+    logger.error({ err, userId: actor.userId }, 'Failed to check profile update access');
     return { ok: false, error: 'internal_error' };
   }
 }
