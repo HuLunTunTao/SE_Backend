@@ -131,6 +131,9 @@ describe('image upload — happy path', () => {
       Buffer.from(policyResp.body.data.form_fields['policy'] ?? '', 'base64').toString('utf8'),
     ) as { conditions: unknown[] };
     expect(JSON.stringify(decodedPolicy.conditions)).toContain('content-length-range');
+    expect(policyResp.body.data.form_fields['q-sign-time']).toBeDefined();
+    expect(policyResp.body.data.form_fields['q-key-time']).toBeDefined();
+    expect(JSON.stringify(decodedPolicy.conditions)).toContain('q-sign-time');
 
     putTestUploadedObject({
       storageKey: policyResp.body.data.storage_key,

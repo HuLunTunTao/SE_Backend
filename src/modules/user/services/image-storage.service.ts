@@ -44,11 +44,14 @@ export function createPostObjectPolicy(input: {
   const expiresAt = new Date(Date.now() + cosConfig.uploadPolicyTtlSeconds * 1000);
   const startSeconds = Math.floor(Date.now() / 1000);
   const endSeconds = Math.floor(expiresAt.getTime() / 1000);
-  const keyTime = `${String(startSeconds)};${String(endSeconds)}`;
+  const signTime = `${String(startSeconds)};${String(endSeconds)}`;
   const policy = {
     expiration: expiresAt.toISOString(),
     conditions: [
       { key: storageKey },
+      { 'q-sign-algorithm': 'sha1' },
+      { 'q-ak': cosConfig.secretId },
+      { 'q-sign-time': signTime },
       { 'Content-Type': input.mime },
       { 'Cache-Control': cacheControl },
       { 'x-cos-storage-class': cosConfig.storageClass },
@@ -56,9 +59,10 @@ export function createPostObjectPolicy(input: {
       ['content-length-range', 1, IMAGE_STORAGE_CONFIG.maxBytes],
     ],
   };
-  const encodedPolicy = Buffer.from(JSON.stringify(policy)).toString('base64');
-  const signKey = hmacSha1(cosConfig.secretKey, keyTime);
-  const stringToSign = sha1(encodedPolicy);
+  const policyText = JSON.stringify(policy);
+  const encodedPolicy = Buffer.from(policyText).toString('base64');
+  const signKey = hmacSha1(cosConfig.secretKey, signTime);
+  const stringToSign = sha1(policyText);
   const signature = hmacSha1(signKey, stringToSign);
 
   return {
@@ -72,7 +76,8 @@ export function createPostObjectPolicy(input: {
       // COS PostObject policy signing requires sha1 fields; this is a provider constraint.
       'q-sign-algorithm': 'sha1',
       'q-ak': cosConfig.secretId,
-      'q-key-time': keyTime,
+      'q-key-time': signTime,
+      'q-sign-time': signTime,
       'q-signature': signature,
       'Content-Type': input.mime,
       'Cache-Control': cacheControl,
