@@ -81,6 +81,38 @@ async function createPolicy(
   });
 }
 
+async function createPolicyAndPutObject(input: {
+  jwt: string;
+  mime: string;
+  bytes: Uint8Array;
+  objectMime?: string;
+  etag?: string;
+}): Promise<UploadPolicyResponseData> {
+  const policyResp = await createPolicy(input.jwt, input.mime, input.bytes.byteLength);
+  expect(policyResp.status).toBe(200);
+  putTestUploadedObject({
+    storageKey: policyResp.body.data.storage_key,
+    bytes: input.bytes,
+    mime: input.objectMime ?? input.mime,
+    etag: input.etag ?? '"test-etag"',
+  });
+  return policyResp.body.data;
+}
+
+async function confirmImage(
+  jwt: string,
+  storageKey: string,
+  etag?: string,
+): Promise<{ status: number; body: { code: number; data: UploadResponseData } }> {
+  return await call<UploadResponseData>('POST', '/image/confirm', {
+    token: jwt,
+    body: {
+      storage_key: storageKey,
+      ...(etag === undefined ? {} : { etag }),
+    },
+  });
+}
+
 afterAll(async () => {
   await prisma.$disconnect();
 });
@@ -169,10 +201,80 @@ describe('image upload — validation', () => {
 
   test('confirm rejects unsigned storage key', async () => {
     const user = await makeVerifiedUser();
-    const resp = await call<UploadResponseData>('POST', '/image/confirm', {
-      token: user.jwt,
-      body: { storage_key: 'swe-project/test-images/unsigned.png' },
+    const resp = await confirmImage(user.jwt, 'swe-project/test-images/unsigned.png');
+    expect(resp.status).toBe(404);
+  });
+
+  test('repeat confirm is idempotent and returns the existing image', async () => {
+    const user = await makeVerifiedUser();
+    const policy = await createPolicyAndPutObject({
+      jwt: user.jwt,
+      mime: 'image/png',
+      bytes: new Uint8Array([1, 2, 3, 4]),
+      etag: '"repeat-etag"',
     });
+
+    const first = await confirmImage(user.jwt, policy.storage_key, '"repeat-etag"');
+    expect(first.status).toBe(200);
+    const second = await confirmImage(user.jwt, policy.storage_key, '"repeat-etag"');
+    expect(second.status).toBe(200);
+    expect(second.body.data.image_id).toBe(first.body.data.image_id);
+  });
+
+  test('confirm rejects mismatched etag', async () => {
+    const user = await makeVerifiedUser();
+    const policy = await createPolicyAndPutObject({
+      jwt: user.jwt,
+      mime: 'image/png',
+      bytes: new Uint8Array([1, 2, 3, 4]),
+      etag: '"actual-etag"',
+    });
+
+    const resp = await confirmImage(user.jwt, policy.storage_key, '"wrong-etag"');
+    expect(resp.status).toBe(400);
+  });
+
+  test('confirm rejects object mime that differs from the grant', async () => {
+    const user = await makeVerifiedUser();
+    const policy = await createPolicyAndPutObject({
+      jwt: user.jwt,
+      mime: 'image/png',
+      objectMime: 'image/jpeg',
+      bytes: new Uint8Array([1, 2, 3, 4]),
+    });
+
+    const resp = await confirmImage(user.jwt, policy.storage_key);
+    expect(resp.status).toBe(400);
+  });
+
+  test('confirm rejects object exceeding configured maxBytes', async () => {
+    const user = await makeVerifiedUser();
+    const policyResp = await createPolicy(user.jwt, 'image/png', 16);
+    expect(policyResp.status).toBe(200);
+    const big = new Uint8Array(2048);
+    putTestUploadedObject({
+      storageKey: policyResp.body.data.storage_key,
+      bytes: big,
+      mime: 'image/png',
+    });
+
+    const resp = await confirmImage(user.jwt, policyResp.body.data.storage_key);
+    expect(resp.status).toBe(400);
+  });
+
+  test('confirm rejects expired grant', async () => {
+    const user = await makeVerifiedUser();
+    const policy = await createPolicyAndPutObject({
+      jwt: user.jwt,
+      mime: 'image/png',
+      bytes: new Uint8Array([1, 2, 3, 4]),
+    });
+    await prisma.imageUploadGrant.update({
+      where: { storageKey: policy.storage_key },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+
+    const resp = await confirmImage(user.jwt, policy.storage_key);
     expect(resp.status).toBe(404);
   });
 });

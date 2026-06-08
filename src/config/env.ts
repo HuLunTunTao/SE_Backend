@@ -73,6 +73,7 @@ interface AppConfig {
         prefix: string;
         publicBaseUrl: string;
         storageClass: CosStorageClass;
+        uploadPolicyTtlSeconds: number;
         orphanRetentionHours: number;
         orphanCleanupIntervalHours: number;
         orphanCleanupBatchSize: number;
@@ -270,6 +271,10 @@ function readImageConfig(image: ConfigRecord): AppConfig['image'] {
         prefix,
         publicBaseUrl: publicBaseUrl.replace(/\/+$/, ''),
         storageClass: readCosStorageClass(cos['storageClass']),
+        uploadPolicyTtlSeconds: readPositiveInteger(
+          cos['uploadPolicyTtlSeconds'],
+          'image.storage.cos.uploadPolicyTtlSeconds',
+        ),
         orphanRetentionHours: readPositiveInteger(
           cos['orphanRetentionHours'],
           'image.storage.cos.orphanRetentionHours',

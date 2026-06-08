@@ -20,8 +20,6 @@ export interface HeadObjectMetadata {
   url: string;
 }
 
-const UPLOAD_POLICY_TTL_SECONDS = 5 * 60;
-
 const memoryObjects = new Map<
   string,
   { bytes: Uint8Array; mime: string; etag: string | null; cacheControl?: string }
@@ -43,7 +41,7 @@ export function createPostObjectPolicy(input: {
   mime: string;
 }): PostObjectPolicy {
   const storageKey = buildStorageKey(input.uploaderId, input.mime);
-  const expiresAt = new Date(Date.now() + UPLOAD_POLICY_TTL_SECONDS * 1000);
+  const expiresAt = new Date(Date.now() + cosConfig.uploadPolicyTtlSeconds * 1000);
   const startSeconds = Math.floor(Date.now() / 1000);
   const endSeconds = Math.floor(expiresAt.getTime() / 1000);
   const keyTime = `${String(startSeconds)};${String(endSeconds)}`;
@@ -71,6 +69,7 @@ export function createPostObjectPolicy(input: {
     formFields: {
       key: storageKey,
       policy: encodedPolicy,
+      // COS PostObject policy signing requires sha1 fields; this is a provider constraint.
       'q-sign-algorithm': 'sha1',
       'q-ak': cosConfig.secretId,
       'q-key-time': keyTime,

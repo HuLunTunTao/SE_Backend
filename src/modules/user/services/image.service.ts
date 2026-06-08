@@ -156,9 +156,12 @@ export async function confirmUploadedImage(
       return { ok: false, error: 'not_found' };
     }
     if (grant.confirmedAt !== null) {
-      return { ok: false, error: 'conflict' };
+      const existing = await findConfirmedImageByStorageKey(storageKey, actor.userId);
+      return existing === null ? { ok: false, error: 'conflict' } : { ok: true, value: existing };
     }
     if (grant.expiresAt.getTime() <= Date.now()) {
+      logger.warn({ userId: actor.userId, storageKey }, 'Expired image upload grant confirmed');
+      await cleanupInvalidUploadedObject(storageKey, actor.userId);
       return { ok: false, error: 'not_found' };
     }
 
@@ -217,6 +220,34 @@ export async function confirmUploadedImage(
     logger.error({ err, userId: actor.userId, storageKey }, 'Failed to confirm uploaded image');
     return { ok: false, error: 'internal_error' };
   }
+}
+
+async function findConfirmedImageByStorageKey(
+  storageKey: string,
+  uploaderId: number,
+): Promise<UploadedImageDto | null> {
+  const image = await prisma.image.findFirst({
+    where: {
+      storageKey,
+      uploaderId,
+      deletedAt: null,
+    },
+    select: {
+      id: true,
+      url: true,
+      mime: true,
+      size: true,
+    },
+  });
+  if (image === null) {
+    return null;
+  }
+  return {
+    image_id: image.id,
+    url: image.url,
+    mime: image.mime,
+    size: image.size,
+  };
 }
 
 async function cleanupInvalidUploadedObject(storageKey: string, userId: number): Promise<void> {
