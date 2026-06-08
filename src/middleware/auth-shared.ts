@@ -21,6 +21,7 @@ export const authJwtPayloadSchema = t.Object({
   sub: t.String({ minLength: 1 }),
   role: t.Union([t.Literal('admin'), t.Literal('user'), t.Literal('guest')]),
   username: t.String({ minLength: 1 }),
+  auth_method: t.Optional(t.String({ minLength: 1 })),
   iss: t.Optional(t.String({ minLength: 1 })),
   aud: t.Optional(t.Union([t.String({ minLength: 1 }), t.Array(t.String({ minLength: 1 }))])),
   nbf: t.Optional(t.Number()),
@@ -34,6 +35,7 @@ export interface AuthJwtIdentity {
   userId: number | string;
   role: UserRole;
   username: string;
+  authMethod?: string;
 }
 
 export interface AuthJwtIssueOptions {
@@ -48,6 +50,7 @@ export interface AuthJwtAdapter {
     sub: string;
     role: UserRole;
     username: string;
+    auth_method?: string;
     iss?: string;
     aud?: string | string[];
     nbf?: string | number;
@@ -105,11 +108,14 @@ export class AuthJwt {
     return await this.verifyToken(tokenResult.value);
   }
 
-  static toPayload(identity: AuthJwtIdentity): Pick<AuthJwtPayload, 'sub' | 'role' | 'username'> {
+  static toPayload(
+    identity: AuthJwtIdentity,
+  ): Pick<AuthJwtPayload, 'sub' | 'role' | 'username'> & { auth_method?: string } {
     return {
       sub: String(identity.userId),
       role: identity.role,
       username: identity.username,
+      ...(identity.authMethod === undefined ? {} : { auth_method: identity.authMethod }),
     };
   }
 

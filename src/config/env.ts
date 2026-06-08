@@ -6,6 +6,10 @@ import { parse } from 'yaml';
 
 export type AppEnv = 'development' | 'test' | 'production';
 
+export interface DevAuthConfig {
+  enabled: boolean;
+}
+
 interface AppConfig {
   appEnv: AppEnv;
   configPath: string;
@@ -50,6 +54,7 @@ interface AppConfig {
     allowedMimes: string[];
     cacheMaxAgeSeconds: number;
   };
+  devAuth: DevAuthConfig;
   logger: {
     level: string;
   };
@@ -62,6 +67,10 @@ const VALID_APP_ENVS = new Set<AppEnv>(['development', 'test', 'production']);
 
 export const APP_ENV: AppEnv = readAppEnv();
 export const APP_CONFIG: AppConfig = loadAppConfig(APP_ENV);
+
+if (APP_ENV === 'production' && APP_CONFIG.devAuth.enabled) {
+  throw new Error('Invalid backend config: devAuth.enabled must be false when APP_ENV=production.');
+}
 
 export const FIRST_ADMIN = APP_CONFIG.admin.first;
 
@@ -76,6 +85,8 @@ export const EMAIL_SENDER_CONFIG = APP_CONFIG.email;
 export const EMAIL_VERIFICATION_CONFIG = APP_CONFIG.emailVerification;
 
 export const IMAGE_STORAGE_CONFIG = APP_CONFIG.image;
+
+export const DEV_AUTH_CONFIG = APP_CONFIG.devAuth;
 
 export const LOGGER_CONFIG = APP_CONFIG.logger;
 
@@ -115,6 +126,7 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
   const emailVerification = readObject(root['emailVerification'], 'emailVerification');
   const image = readObject(root['image'], 'image');
   const logger = readObject(root['logger'], 'logger');
+  const devAuth = readObject(root['devAuth'], 'devAuth');
 
   return {
     appEnv,
@@ -156,6 +168,9 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
         image['cacheMaxAgeSeconds'],
         'image.cacheMaxAgeSeconds',
       ),
+    },
+    devAuth: {
+      enabled: readBoolean(devAuth['enabled'], 'devAuth.enabled'),
     },
     logger: {
       level: readNonEmptyString(logger['level'], 'logger.level'),

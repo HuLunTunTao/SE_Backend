@@ -1,9 +1,12 @@
 import { Elysia, status, t } from 'elysia';
 
+import { APP_ENV, DEV_AUTH_CONFIG } from '../../config/env';
 import { authJwtPlugin } from '../../middleware/auth-shared';
 import {
   createUserAuthPlugin,
   createUserLoginPayload,
+  devLoginBodySchema,
+  loginDevUserAndIssueToken,
   loginUserAndIssueToken,
   logoutUser,
   userLoginBodySchema,
@@ -884,19 +887,44 @@ const protectedUserApp = new Elysia()
 
 // ─── 公开路由（仅 /login）+ 鉴权 app ─────────────────────────────────
 
-const userApp = new Elysia({ prefix: '/user' })
-  .use(authJwtPlugin)
-  .post(
-    '/login',
+const userApp = new Elysia({ prefix: '/user' }).use(authJwtPlugin).post(
+  '/login',
+  async ({ body, authJwt }) => {
+    const tokenResult = await loginUserAndIssueToken(body.code, authJwt);
+    if (!tokenResult.ok) {
+      logger.warn({ error: tokenResult.error }, 'User login failed');
+      switch (tokenResult.error) {
+        case 'invalid_code':
+          return status(400, buildErrorResponse('invalid_params'));
+        case 'wechat_exchange_failed':
+          return status(401, buildErrorResponse('unauthorized'));
+        case 'user_banned':
+          return status(403, buildErrorResponse('forbidden'));
+        case 'internal_error':
+        default:
+          return status(500, buildErrorResponse('internal_error'));
+      }
+    }
+    logger.info({ userId: tokenResult.value.userId }, 'User login successful');
+    return buildApiResponse(createUserLoginPayload(tokenResult.value), '登录成功');
+  },
+  {
+    body: userLoginBodySchema,
+  },
+);
+
+if (APP_ENV !== 'production' && DEV_AUTH_CONFIG.enabled) {
+  userApp.post(
+    '/dev-login',
     async ({ body, authJwt }) => {
-      const tokenResult = await loginUserAndIssueToken(body.code, authJwt);
+      const tokenResult = await loginDevUserAndIssueToken(body.user_id, authJwt);
       if (!tokenResult.ok) {
-        logger.warn({ error: tokenResult.error }, 'User login failed');
+        logger.warn({ error: tokenResult.error, userId: body.user_id }, 'Dev login failed');
         switch (tokenResult.error) {
-          case 'invalid_code':
-            return status(400, buildErrorResponse('invalid_params'));
-          case 'wechat_exchange_failed':
-            return status(401, buildErrorResponse('unauthorized'));
+          case 'dev_login_disabled':
+            return status(404, buildErrorResponse('not_found'));
+          case 'user_not_found':
+            return status(404, buildErrorResponse('not_found'));
           case 'user_banned':
             return status(403, buildErrorResponse('forbidden'));
           case 'internal_error':
@@ -904,13 +932,15 @@ const userApp = new Elysia({ prefix: '/user' })
             return status(500, buildErrorResponse('internal_error'));
         }
       }
-      logger.info({ userId: tokenResult.value.userId }, 'User login successful');
-      return buildApiResponse(createUserLoginPayload(tokenResult.value), '登录成功');
+      logger.warn({ userId: tokenResult.value.userId }, 'Dev login successful');
+      return buildApiResponse(createUserLoginPayload(tokenResult.value), '开发测试登录成功');
     },
     {
-      body: userLoginBodySchema,
+      body: devLoginBodySchema,
     },
-  )
-  .use(protectedUserApp);
+  );
+}
+
+userApp.use(protectedUserApp);
 
 export default userApp;

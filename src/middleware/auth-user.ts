@@ -1,7 +1,12 @@
 import { Elysia, status, t } from 'elysia';
 
 import { DEMO_WALLET_INITIAL_BALANCE } from '../config/demo-wallet';
-import { AUTH_JWT_CONFIG, WECHAT_MINI_PROGRAM_CONFIG } from '../config/env';
+import {
+  APP_ENV,
+  AUTH_JWT_CONFIG,
+  DEV_AUTH_CONFIG,
+  WECHAT_MINI_PROGRAM_CONFIG,
+} from '../config/env';
 import { prisma } from '../database/db-client';
 import type { UserId } from '../utils/ids';
 import { AuthJwt, authJwtPlugin, type AuthJwtAdapter, type AuthJwtPayload } from './auth-shared';
@@ -28,14 +33,25 @@ export const userLoginDataSchema = t.Object({
   role: t.Union([t.Literal('guest'), t.Literal('user')]),
 });
 
+export const devLoginBodySchema = t.Object({
+  user_id: t.Integer({ minimum: 1 }),
+});
+
 export type UserLoginBody = typeof userLoginBodySchema.static;
 export type UserLoginData = typeof userLoginDataSchema.static;
+export type DevLoginBody = typeof devLoginBodySchema.static;
 
 // ─── 错误类型 ────────────────────────────────────────────────────────
 
 export type UserLoginError =
   | 'invalid_code'
   | 'wechat_exchange_failed'
+  | 'user_banned'
+  | 'internal_error';
+
+export type DevLoginError =
+  | 'dev_login_disabled'
+  | 'user_not_found'
   | 'user_banned'
   | 'internal_error';
 
@@ -220,15 +236,82 @@ export function createUserLoginPayload(issued: UserLoginIssued): UserLoginData {
   };
 }
 
+/**
+ * 开发测试身份登录：通过 userId 直接签发 JWT。
+ *
+ * 限制：
+ *  - 仅在 APP_ENV !== 'production' 且 devAuth.enabled 时可用
+ *  - 目标用户必须存在且未被封禁
+ *  - 不创建新用户、不创建钱包、不更新 lastLoginAt
+ *  - JWT 中增加 auth_method: 'dev_login' 用于审计区分
+ */
+export async function loginDevUserAndIssueToken(
+  userId: number,
+  adapter: AuthJwtAdapter,
+): Promise<Result<UserLoginIssued, DevLoginError>> {
+  if (APP_ENV === 'production' || !DEV_AUTH_CONFIG.enabled) {
+    return { ok: false, error: 'dev_login_disabled' };
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        nickname: true,
+        status: true,
+        bannedUntil: true,
+        emailVerifiedAt: true,
+      },
+    });
+
+    if (user === null) {
+      return { ok: false, error: 'user_not_found' };
+    }
+
+    const now = new Date();
+    if (isUserBanActive(user.status, user.bannedUntil, now)) {
+      return { ok: false, error: 'user_banned' };
+    }
+
+    const issuedRole: UserTier = user.emailVerifiedAt !== null ? 'user' : 'guest';
+    const jwt = await issueUserAccessToken(
+      adapter,
+      { userId: user.id as UserId, nickname: user.nickname, role: issuedRole },
+      'dev_login',
+    );
+
+    logger.warn(
+      { userId: user.id, role: issuedRole },
+      'Dev login — identity accessed via dev-login endpoint',
+    );
+
+    return {
+      ok: true,
+      value: {
+        jwt,
+        userId: user.id as UserId,
+        isNewUser: false,
+        role: issuedRole,
+      },
+    };
+  } catch (err) {
+    logger.error({ err, userId }, 'Dev login failed with internal error');
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
 async function issueUserAccessToken(
   adapter: AuthJwtAdapter,
   account: UserAccount & { role: UserTier },
+  authMethod?: string,
 ): Promise<string> {
   const authJwt = new AuthJwt(adapter);
   return await authJwt.issueToken({
     userId: account.userId,
     role: account.role,
     username: account.nickname,
+    ...(authMethod === undefined ? {} : { authMethod }),
   });
 }
 

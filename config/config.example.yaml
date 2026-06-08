@@ -41,5 +41,8 @@ image:
     - image/gif
   cacheMaxAgeSeconds: 31536000
 
+devAuth:
+  enabled: false
+
 logger:
   level: info
