@@ -17,6 +17,7 @@ import {
 } from '../tests/support/api-client';
 import {
   bootstrapPersistedAdmin,
+  createUploadedImage,
   loginAndVerifyMockUser,
   publishAndApproveItem,
   type OrderCreatedData,
@@ -107,6 +108,7 @@ async function main() {
   });
   expectStatus(evilProfile, 403, 'banned user profile/update → 403');
 
+  const evilImageId = await createUploadedImage(ctx.evilJwt, 'evil');
   const evilPublish = await call('POST', '/user/items/publish', {
     token: ctx.evilJwt,
     body: {
@@ -115,7 +117,7 @@ async function main() {
       condition: 'brand_new',
       price: 1,
       description: '不应通过',
-      images: ['https://cdn.example.com/items/evil/0.jpg'],
+      image_ids: [evilImageId],
     },
   });
   expectStatus(evilPublish, 403, 'banned user publish → 403');

@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, mock, test } from 'bun:test';
 import type { AuthenticatedUser } from '../../../../middleware/auth-user';
 import type { ConversationId, UserId } from '../../../../utils/ids';
 
+process.env['APP_ENV'] = 'test';
+
 const userFindUniqueMock = mock((): Promise<{ id: number } | null> => Promise.resolve(null));
 const itemFindUniqueMock = mock((): Promise<{ id: number } | null> => Promise.resolve(null));
 const conversationFindFirstMock = mock((): Promise<{ id: number } | null> => Promise.resolve(null));
@@ -36,6 +38,15 @@ await mock.module('../user-write-guard.service', () => ({
   ensureUserCanWrite: ensureUserCanWriteMock,
 }));
 
+await mock.module('../image.service', () => ({
+  getImageUrlMap: (imageIds: number[]): Promise<Map<number, string>> =>
+    Promise.resolve(
+      new Map(imageIds.map((imageId) => [imageId, `/api/v1/image/${String(imageId)}`])),
+    ),
+  getImageUrls: (imageIds: number[]): Promise<string[]> =>
+    Promise.resolve(imageIds.map((imageId) => `/api/v1/image/${String(imageId)}`)),
+}));
+
 const { startConversation, listConversations, getConversation, markRead } =
   await import('./conversation.service');
 
@@ -57,7 +68,7 @@ const peerSummaryRow = {
   unreadCountB: 0,
   userA: { id: 7, nickname: 'tester', avatar: null },
   userB: { id: 9, nickname: 'peer', avatar: null },
-  item: { id: 100, name: '自行车', price: '399.00', images: ['/api/v1/image/1'] },
+  item: { id: 100, name: '自行车', price: '399.00', imageIds: [1] },
   messages: [
     {
       id: 555,

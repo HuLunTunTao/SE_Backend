@@ -17,6 +17,7 @@ import {
 } from '../tests/support/api-client';
 import {
   bootstrapPersistedAdmin,
+  createUploadedImage,
   loginAndVerifyMockUser,
   type ItemPublishedData,
   type OrderCreatedData,
@@ -84,6 +85,7 @@ async function main() {
   expectOk(bobProfile.status === 200, 'bob profile update should be 200');
 
   step('Bob publishes an item');
+  const imageId = await createUploadedImage(bobJwt, 'e2e-flow');
   const publish = await call<ItemPublishedData>('POST', '/user/items/publish', {
     token: bobJwt,
     body: {
@@ -92,7 +94,7 @@ async function main() {
       condition: 'cosmetic_damage',
       price: 35,
       description: '封面有轻微磨损，内页全新，无笔记。',
-      images: ['https://cdn.example.com/items/tmp/0.jpg'],
+      image_ids: [imageId],
     },
   });
   logCall('POST', '/user/items/publish', publish);

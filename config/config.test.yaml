@@ -39,6 +39,22 @@ image:
     - image/webp
     - image/gif
   cacheMaxAgeSeconds: 31536000
+  storage:
+    provider: cos
+    cos:
+      bucket: test-bucket-1250000000
+      region: ap-guangzhou
+      secretId: test-secret-id
+      secretKey: test-secret-key
+      prefix: swe-project/test-images/
+      publicBaseUrl: https://test-bucket-1250000000.cos.ap-guangzhou.myqcloud.com
+      storageClass: STANDARD
+      orphanRetentionHours: 24
+      orphanCleanupIntervalHours: 6
+      orphanCleanupBatchSize: 100
 
 logger:
   level: info
+
+devAuth:
+  enabled: true

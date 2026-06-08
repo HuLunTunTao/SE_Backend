@@ -18,6 +18,7 @@ import {
   type CallResult,
 } from './support/api-client';
 import {
+  createUploadedImage,
   loginMockUser,
   type EmailSendCodeData,
   type EmailVerifyResponseData,
@@ -104,6 +105,7 @@ describe('email verification — happy path', () => {
     expect(verifyResult.body.data.jwt).not.toBe(guest.jwt);
 
     const newJwt = verifyResult.body.data.jwt;
+    const imageId = await createUploadedImage(newJwt, 'email-test');
 
     const publish = await call('POST', '/user/items/publish', {
       token: newJwt,
@@ -113,7 +115,7 @@ describe('email verification — happy path', () => {
         condition: 'cosmetic_damage',
         price: 30,
         description: 'after verify',
-        images: ['https://cdn.example.com/items/email-test.jpg'],
+        image_ids: [imageId],
       },
     });
     expect(publish.status).toBe(200);

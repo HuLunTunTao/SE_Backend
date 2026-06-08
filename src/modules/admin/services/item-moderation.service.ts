@@ -8,6 +8,7 @@ import { prisma } from '../../../database/db-client';
 import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 import type { Prisma } from '../../../database/schema/client';
 import { writeLog } from './operation-log.service';
+import { getImageUrls } from '../../user/services/image.service';
 
 interface Paginated<T> {
   list: T[];
@@ -79,7 +80,7 @@ export async function getItemDetailForAdmin(
       name: true,
       category: true,
       description: true,
-      images: true,
+      imageIds: true,
       condition: true,
       status: true,
       price: true,
@@ -100,7 +101,7 @@ export async function getItemDetailForAdmin(
       name: item.name,
       category: item.category,
       description: item.description,
-      images: item.images,
+      images: await getImageUrls(item.imageIds),
       condition: item.condition,
       status: item.status,
       price: Number(item.price),

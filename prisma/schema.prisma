@@ -115,6 +115,8 @@ model User {
   bannedReason    String? // NOTE: when it is unbanned, this field should be cleared
   bannedUntil     DateTime?
   lastLoginAt     DateTime?
+  avatarImageId   Int?
+  avatarImage     Image?        @relation("UserAvatar", fields: [avatarImageId], references: [id], onDelete: SetNull)
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
   punishments     Punishment[]
@@ -150,11 +152,16 @@ model Image {
   uploader   User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
   mime       String
   size       Int
-  bytes      Bytes
+  storageKey String   @unique
+  url        String
+  etag       String?
+  deletedAt  DateTime?
   createdAt  DateTime @default(now())
   messages   Message[]
+  avatarUsers User[]  @relation("UserAvatar")
 
   @@index([uploaderId])
+  @@index([deletedAt, createdAt])
 }
 
 model Punishment {
@@ -177,7 +184,7 @@ model Item {
   condition         ItemCondition
   price             Decimal       @db.Decimal(10, 2)
   description       String
-  images            String[] // 图片 URL 列表
+  imageIds          Int[] // 图片 ID 列表；展示时解析为 URL
   reviewedByAdminId Int?
   reviewedByAdmin   Admin?        @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
   status            ItemStatus    @default(pending_review)

@@ -119,7 +119,7 @@ const publishItemBodySchema = t.Object({
   condition: itemConditionSchema,
   price: t.Number({ minimum: 0 }),
   description: t.String({ minLength: 1, maxLength: 2000 }),
-  images: t.Array(t.String({ minLength: 1 }), { minItems: 1, maxItems: 9 }),
+  image_ids: t.Array(t.Number({ minimum: 1 }), { minItems: 1, maxItems: 9 }),
 });
 
 const emailSendCodeBodySchema = t.Object({
@@ -137,7 +137,7 @@ const editItemBodySchema = t.Object({
   condition: t.Optional(itemConditionSchema),
   price: t.Optional(t.Number({ minimum: 0 })),
   description: t.Optional(t.String({ minLength: 1, maxLength: 2000 })),
-  images: t.Optional(t.Array(t.String({ minLength: 1 }), { minItems: 1, maxItems: 9 })),
+  image_ids: t.Optional(t.Array(t.Number({ minimum: 1 }), { minItems: 1, maxItems: 9 })),
 });
 
 // ─── 鉴权后的路由 ────────────────────────────────────────────────────
@@ -187,7 +187,7 @@ const protectedUserApp = new Elysia()
     {
       body: t.Object({
         nickname: t.Optional(t.String({ minLength: 1, maxLength: 32 })),
-        avatar: t.Optional(t.Union([t.String(), t.Null()])),
+        avatar_image_id: t.Optional(t.Union([t.Number({ minimum: 1 }), t.Null()])),
         contact: t.Optional(t.Union([t.String(), t.Null()])),
       }),
     },

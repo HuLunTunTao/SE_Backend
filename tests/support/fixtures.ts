@@ -78,7 +78,7 @@ export interface PublishItemInput {
   condition?: string;
   price?: number;
   description?: string;
-  images?: string[];
+  image_ids?: number[];
 }
 
 interface BootstrapAdminOptions {
@@ -198,6 +198,7 @@ export async function publishAndApproveItem(
 ): Promise<number> {
   const item = options.item ?? {};
   const suffix = options.nameSuffix ?? '';
+  const imageIds = item.image_ids ?? [await createUploadedImage(options.sellerJwt, suffix)];
   const publish = await call<ItemPublishedData>('POST', '/user/items/publish', {
     token: options.sellerJwt,
     body: {
@@ -206,7 +207,7 @@ export async function publishAndApproveItem(
       condition: item.condition ?? 'cosmetic_damage',
       price: item.price ?? 20,
       description: item.description ?? '集成测试商品',
-      images: item.images ?? [`https://cdn.example.com/items/test/${suffix || 'x'}.jpg`],
+      image_ids: imageIds,
     },
   });
   if (publish.status !== 200) {
@@ -223,4 +224,37 @@ export async function publishAndApproveItem(
   }
 
   return itemId;
+}
+
+export async function createUploadedImage(jwt: string, suffix = ''): Promise<number> {
+  const { prisma } = await import('../../src/database/db-client');
+  const uploaderId = readJwtSubject(jwt);
+  const storageKey = `swe-project/test-images/fixtures/user-${String(uploaderId)}/${suffix || 'image'}-${Date.now().toString()}-${Math.random().toString(16).slice(2)}.png`;
+  const created = await prisma.image.create({
+    data: {
+      uploaderId,
+      mime: 'image/png',
+      size: 8,
+      storageKey,
+      url: `https://test-bucket-1250000000.cos.ap-guangzhou.myqcloud.com/${storageKey}`,
+      etag: '"fixture"',
+    },
+    select: { id: true },
+  });
+  return created.id;
+}
+
+function readJwtSubject(jwt: string): number {
+  const payload = jwt.split('.')[1];
+  if (payload === undefined) {
+    throw new Error('invalid test jwt');
+  }
+  const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+    sub?: unknown;
+  };
+  const userId = Number(decoded.sub);
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    throw new Error('invalid test jwt subject');
+  }
+  return userId;
 }

@@ -37,7 +37,7 @@ export interface UserProfileDto {
 
 export interface UserProfileUpdateInput {
   nickname?: string;
-  avatar?: string | null;
+  avatar_image_id?: number | null;
   contact?: string | null;
 }
 
@@ -110,7 +110,7 @@ export interface PublishItemInput {
   condition: ItemCondition;
   price: number;
   description: string;
-  images: string[];
+  image_ids: number[];
 }
 
 export interface EditItemInput {
@@ -119,7 +119,7 @@ export interface EditItemInput {
   condition?: ItemCondition;
   price?: number;
   description?: string;
-  images?: string[];
+  image_ids?: number[];
 }
 
 export interface MyItemListItemDto {
@@ -142,6 +142,7 @@ export interface MyItemDetailDto {
   price: number;
   description: string;
   images: string[];
+  image_ids: number[];
   status: ItemStatus;
   reviewed_by_admin_id: number | null;
   created_at: number;

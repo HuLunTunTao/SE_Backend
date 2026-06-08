@@ -253,7 +253,7 @@ describe('sendMessage', () => {
       Promise.resolve({ id: 11, userAId: 9, userBId: 7 }),
     );
     imageFindUniqueTxMock.mockImplementation(() =>
-      Promise.resolve({ id: 50, uploaderId: actor.userId }),
+      Promise.resolve({ id: 50, uploaderId: actor.userId, deletedAt: null }),
     );
     messageCreateTxMock.mockImplementation(() =>
       Promise.resolve({

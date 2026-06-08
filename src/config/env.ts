@@ -10,6 +10,16 @@ export interface DevAuthConfig {
   enabled: boolean;
 }
 
+type CosStorageClass =
+  | 'STANDARD'
+  | 'STANDARD_IA'
+  | 'ARCHIVE'
+  | 'DEEP_ARCHIVE'
+  | 'INTELLIGENT_TIERING'
+  | 'MAZ_STANDARD'
+  | 'MAZ_STANDARD_IA'
+  | 'MAZ_INTELLIGENT_TIERING';
+
 interface AppConfig {
   appEnv: AppEnv;
   configPath: string;
@@ -53,6 +63,21 @@ interface AppConfig {
     maxBytes: number;
     allowedMimes: string[];
     cacheMaxAgeSeconds: number;
+    storage: {
+      provider: 'cos';
+      cos: {
+        bucket: string;
+        region: string;
+        secretId: string;
+        secretKey: string;
+        prefix: string;
+        publicBaseUrl: string;
+        storageClass: CosStorageClass;
+        orphanRetentionHours: number;
+        orphanCleanupIntervalHours: number;
+        orphanCleanupBatchSize: number;
+      };
+    };
   };
   devAuth: DevAuthConfig;
   logger: {
@@ -161,14 +186,7 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
         'emailVerification.allowedPattern',
       ),
     },
-    image: {
-      maxBytes: readPositiveInteger(image['maxBytes'], 'image.maxBytes'),
-      allowedMimes: readStringArray(image['allowedMimes'], 'image.allowedMimes'),
-      cacheMaxAgeSeconds: readPositiveInteger(
-        image['cacheMaxAgeSeconds'],
-        'image.cacheMaxAgeSeconds',
-      ),
-    },
+    image: readImageConfig(image),
     devAuth: {
       enabled: readBoolean(devAuth['enabled'], 'devAuth.enabled'),
     },
@@ -211,6 +229,87 @@ function readEmailConfig(email: ConfigRecord, emailService: ConfigRecord): AppCo
   }
 
   return { mockEnabled, service };
+}
+
+function readImageConfig(image: ConfigRecord): AppConfig['image'] {
+  const storage = readObject(image['storage'], 'image.storage');
+  const provider = readNonEmptyString(storage['provider'], 'image.storage.provider');
+  if (provider !== 'cos') {
+    throw new Error('Invalid backend config: image.storage.provider must be "cos".');
+  }
+
+  const cos = readObject(storage['cos'], 'image.storage.cos');
+  const prefix = normalizeCosPrefix(readNonEmptyString(cos['prefix'], 'image.storage.cos.prefix'));
+  const publicBaseUrl = readNonEmptyString(cos['publicBaseUrl'], 'image.storage.cos.publicBaseUrl');
+  assertValidUrl(publicBaseUrl, 'image.storage.cos.publicBaseUrl');
+
+  const orphanCleanupBatchSize = readPositiveInteger(
+    cos['orphanCleanupBatchSize'],
+    'image.storage.cos.orphanCleanupBatchSize',
+  );
+  if (orphanCleanupBatchSize > 1000) {
+    throw new Error(
+      'Invalid backend config: image.storage.cos.orphanCleanupBatchSize must be <= 1000.',
+    );
+  }
+
+  return {
+    maxBytes: readPositiveInteger(image['maxBytes'], 'image.maxBytes'),
+    allowedMimes: readStringArray(image['allowedMimes'], 'image.allowedMimes'),
+    cacheMaxAgeSeconds: readPositiveInteger(
+      image['cacheMaxAgeSeconds'],
+      'image.cacheMaxAgeSeconds',
+    ),
+    storage: {
+      provider: 'cos',
+      cos: {
+        bucket: readNonEmptyString(cos['bucket'], 'image.storage.cos.bucket'),
+        region: readNonEmptyString(cos['region'], 'image.storage.cos.region'),
+        secretId: readNonEmptyString(cos['secretId'], 'image.storage.cos.secretId'),
+        secretKey: readNonEmptyString(cos['secretKey'], 'image.storage.cos.secretKey'),
+        prefix,
+        publicBaseUrl: publicBaseUrl.replace(/\/+$/, ''),
+        storageClass: readCosStorageClass(cos['storageClass']),
+        orphanRetentionHours: readPositiveInteger(
+          cos['orphanRetentionHours'],
+          'image.storage.cos.orphanRetentionHours',
+        ),
+        orphanCleanupIntervalHours: readPositiveInteger(
+          cos['orphanCleanupIntervalHours'],
+          'image.storage.cos.orphanCleanupIntervalHours',
+        ),
+        orphanCleanupBatchSize,
+      },
+    },
+  };
+}
+
+function normalizeCosPrefix(prefix: string): string {
+  if (prefix.startsWith('/') || prefix.startsWith('\\')) {
+    throw new Error(
+      'Invalid backend config: image.storage.cos.prefix must not start with "/" or "\\".',
+    );
+  }
+  const normalizedPrefix = prefix.replace(/\\/g, '/').replace(/\/+/g, '/');
+  return normalizedPrefix.endsWith('/') ? normalizedPrefix : `${normalizedPrefix}/`;
+}
+
+function readCosStorageClass(value: unknown): CosStorageClass {
+  const storageClass = readNonEmptyString(value, 'image.storage.cos.storageClass');
+  const allowed = new Set<CosStorageClass>([
+    'STANDARD',
+    'STANDARD_IA',
+    'ARCHIVE',
+    'DEEP_ARCHIVE',
+    'INTELLIGENT_TIERING',
+    'MAZ_STANDARD',
+    'MAZ_STANDARD_IA',
+    'MAZ_INTELLIGENT_TIERING',
+  ]);
+  if (!allowed.has(storageClass as CosStorageClass)) {
+    throw new Error('Invalid backend config: image.storage.cos.storageClass is unsupported.');
+  }
+  return storageClass as CosStorageClass;
 }
 
 function resolveConfigPath(appEnv: AppEnv): string {

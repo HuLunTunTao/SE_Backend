@@ -1,6 +1,5 @@
 // 图片对象存储集成测试。覆盖：
-//   - happy path：上传 PNG → 取回原始字节、Content-Type、ETag
-//   - 304 If-None-Match
+//   - happy path：上传 PNG → 元数据落库 → GET 302 到公开 URL
 //   - 不允许的 mime → 400
 //   - 超大 → 400
 //   - GET 不存在 id → 404
@@ -90,7 +89,7 @@ afterAll(async () => {
 });
 
 describe('image upload — happy path', () => {
-  test('verified user uploads → GET /image/:id streams back the same bytes with cache headers', async () => {
+  test('verified user uploads → GET /image/:id redirects to public COS URL', async () => {
     const user = await makeVerifiedUser();
     const payload = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x01, 0x02]);
 
@@ -100,37 +99,20 @@ describe('image upload — happy path', () => {
     expect(uploadBody.code).toBe(200);
     expect(uploadBody.data.mime).toBe('image/png');
     expect(uploadBody.data.size).toBe(payload.byteLength);
-    expect(uploadBody.data.url).toBe(`/api/v1/image/${String(uploadBody.data.image_id)}`);
+    expect(uploadBody.data.url).toContain('swe-project/test-images/');
 
-    const getResp = await app.handle(new Request(`http://localhost${uploadBody.data.url}`));
-    expect(getResp.status).toBe(200);
-    expect(getResp.headers.get('content-type')).toBe('image/png');
-    expect(getResp.headers.get('content-length')).toBe(String(payload.byteLength));
-    expect(getResp.headers.get('etag')).toBe(`"img-${String(uploadBody.data.image_id)}"`);
+    const getResp = await app.handle(
+      new Request(`http://localhost/api/v1/image/${String(uploadBody.data.image_id)}`),
+    );
+    expect(getResp.status).toBe(302);
+    expect(getResp.headers.get('location')).toBe(uploadBody.data.url);
     const cacheControl = getResp.headers.get('cache-control') ?? '';
     expect(cacheControl).toContain('immutable');
 
-    const buffer = new Uint8Array(await getResp.arrayBuffer());
-    expect(buffer.length).toBe(payload.length);
-    for (let i = 0; i < payload.length; i += 1) {
-      expect(buffer[i]).toBe(payload[i]);
-    }
-  });
-
-  test('repeat GET with matching If-None-Match returns 304', async () => {
-    const user = await makeVerifiedUser();
-    const payload = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0xff]);
-
-    const uploadResp = await uploadFile(app, user.jwt, payload, 'image/png', 'b.png');
-    const uploadBody = (await uploadResp.json()) as { data: UploadResponseData };
-
-    const getResp = await app.handle(
-      new Request(`http://localhost${uploadBody.data.url}`, {
-        headers: { 'if-none-match': `"img-${String(uploadBody.data.image_id)}"` },
-      }),
-    );
-    expect(getResp.status).toBe(304);
-    expect((await getResp.arrayBuffer()).byteLength).toBe(0);
+    const row = await prisma.image.findUnique({ where: { id: uploadBody.data.image_id } });
+    expect(row?.storageKey).toContain('swe-project/test-images/');
+    expect(row?.url).toBe(uploadBody.data.url);
+    expect(row?.deletedAt).toBeNull();
   });
 });
 

@@ -9,6 +9,7 @@ import { toUnixSeconds } from '../../../utils/time';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { UserProfileDto, UserProfileUpdateInput, UserProfileUpdatedDto } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
+import { getImageUrlMap, validateOwnedImageIds } from './image.service';
 
 // ─── 资料 ────────────────────────────────────────────────────────────
 
@@ -31,6 +32,7 @@ export async function getUserProfile(
         id: true,
         nickname: true,
         avatar: true,
+        avatarImage: { select: { url: true } },
         contact: true,
         status: true,
         bannedReason: true,
@@ -49,7 +51,7 @@ export async function getUserProfile(
       value: {
         user_id: user.id,
         nickname: user.nickname,
-        avatar: user.avatar,
+        avatar: user.avatarImage?.url ?? user.avatar,
         contact: user.contact,
         status: user.status,
         banned_reason: user.status === 'banned' ? user.bannedReason : null,
@@ -71,7 +73,7 @@ export async function getUserProfile(
  * 修改昵称 / 头像 / 联系方式。
  *
  * 实现：
- *  1) 字段级校验：nickname 若提供必须非空字符串；avatar / contact 允许空串（视为清空 → null）
+ *  1) 字段级校验：nickname 若提供必须非空字符串；avatar_image_id 必须归属本人；contact 允许空串
  *  2) banned 用户禁止修改资料？按团队约定决定；暂不限制（管理员能看见原昵称）
  *  3) prisma.user.update({ where: { id: userId }, data: { ... } })
  *  4) 仅返回此次更新后稳定的展示字段（见 UserProfileUpdatedDto）
@@ -92,8 +94,25 @@ export async function updateUserProfile(
     data.nickname = nickname;
   }
 
-  if (input.avatar !== undefined) {
-    data.avatar = normalizeNullableText(input.avatar);
+  if (input.avatar_image_id !== undefined) {
+    if (input.avatar_image_id === null) {
+      data.avatarImage = { disconnect: true };
+      data.avatar = null;
+    } else if (!Number.isSafeInteger(input.avatar_image_id) || input.avatar_image_id <= 0) {
+      return { ok: false, error: 'invalid_params' };
+    } else {
+      const avatarImageId = input.avatar_image_id;
+      const imageIdsValid = await validateOwnedImageIds(actor.userId, [avatarImageId]);
+      if (!imageIdsValid) {
+        return { ok: false, error: 'invalid_params' };
+      }
+      const avatarUrl = (await getImageUrlMap([avatarImageId])).get(avatarImageId);
+      if (avatarUrl === undefined) {
+        return { ok: false, error: 'invalid_params' };
+      }
+      data.avatarImage = { connect: { id: avatarImageId } };
+      data.avatar = avatarUrl;
+    }
   }
 
   if (input.contact !== undefined) {
@@ -113,6 +132,7 @@ export async function updateUserProfile(
         id: true,
         nickname: true,
         avatar: true,
+        avatarImage: { select: { url: true } },
         contact: true,
       },
     });
@@ -122,7 +142,7 @@ export async function updateUserProfile(
       value: {
         user_id: updatedUser.id,
         nickname: updatedUser.nickname,
-        avatar: updatedUser.avatar,
+        avatar: updatedUser.avatarImage?.url ?? updatedUser.avatar,
         contact: updatedUser.contact,
       },
     };

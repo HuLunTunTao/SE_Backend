@@ -40,6 +40,19 @@ image:
     - image/webp
     - image/gif
   cacheMaxAgeSeconds: 31536000
+  storage:
+    provider: cos
+    cos:
+      bucket: your-bucket-1250000000
+      region: ap-guangzhou
+      secretId: replace-with-cos-secret-id
+      secretKey: replace-with-cos-secret-key
+      prefix: swe-project/images/
+      publicBaseUrl: https://your-bucket-1250000000.cos.ap-guangzhou.myqcloud.com
+      storageClass: STANDARD
+      orphanRetentionHours: 24
+      orphanCleanupIntervalHours: 6
+      orphanCleanupBatchSize: 100
 
 # 开发测试身份入口 —— 仅在 development/test 环境使用。
 # 开启后可通过 POST /api/v1/user/dev-login 以任意已存在 userId 签发 JWT。

@@ -28,6 +28,7 @@ import type {
 } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
 import { findProhibitedWords } from '../../../utils/prohibited-words';
+import { getImageUrlMap, getImageUrls, validateOwnedImageIds } from './image.service';
 
 interface Paginated<T> {
   list: T[];
@@ -40,7 +41,7 @@ interface Paginated<T> {
  * 卖家发布新商品。落库后 status='pending_review'，等管理员审核。
  *
  * 实现：
- *  1) 校验：name 非空、price > 0、images.length 介于 [1, 9]、condition 是合法枚举
+ *  1) 校验：name 非空、price > 0、image_ids.length 介于 [1, 9]、condition 是合法枚举
  *     不合法 → 'invalid_params'
  *  2) actor 处于 banned → 'forbidden'
  *  3) prisma.item.create({ data: { ...input, sellerId: actor.userId, status: 'pending_review' } })
@@ -75,10 +76,19 @@ export async function publishItem(
         error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
       };
     }
+    const imageIdsValid = await validateOwnedImageIds(actor.userId, normalizedInput.imageIds);
+    if (!imageIdsValid) {
+      return { ok: false, error: 'invalid_params' };
+    }
 
     const item = await prisma.item.create({
       data: {
-        ...normalizedInput,
+        name: normalizedInput.name,
+        category: normalizedInput.category,
+        condition: normalizedInput.condition,
+        price: normalizedInput.price,
+        description: normalizedInput.description,
+        imageIds: normalizedInput.imageIds,
         sellerId: actor.userId,
         status: 'pending_review',
       },
@@ -118,7 +128,7 @@ export interface ListMyItemsQuery extends PageQuery {
  *  2) status !== 'all' && status !== undefined → 追加 status filter
  *  3) keyword → name contains
  *  4) orderBy createdAt desc
- *  5) cover_image = images[0] ?? null
+ *  5) cover_image = imageIds[0] 对应 URL ?? null
  */
 export async function listMyItems(
   actor: AuthenticatedUser,
@@ -146,13 +156,15 @@ export async function listMyItems(
           category: true,
           condition: true,
           price: true,
-          images: true,
+          imageIds: true,
           status: true,
           createdAt: true,
           updatedAt: true,
         },
       }),
     ]);
+
+    const coverUrlMap = await getImageUrlMap(items.flatMap((item) => item.imageIds.slice(0, 1)));
 
     return {
       ok: true,
@@ -163,7 +175,7 @@ export async function listMyItems(
           category: item.category,
           condition: item.condition,
           price: Number(item.price),
-          cover_image: item.images[0] ?? null,
+          cover_image: getFirstImageUrl(item.imageIds, coverUrlMap),
           status: item.status,
           created_at: toUnixSeconds(item.createdAt),
           updated_at: toUnixSeconds(item.updatedAt),
@@ -200,7 +212,7 @@ export async function getMyItemDetail(
         condition: true,
         price: true,
         description: true,
-        images: true,
+        imageIds: true,
         status: true,
         reviewedByAdminId: true,
         createdAt: true,
@@ -221,7 +233,8 @@ export async function getMyItemDetail(
         condition: item.condition,
         price: Number(item.price),
         description: item.description,
-        images: item.images,
+        images: await getImageUrls(item.imageIds),
+        image_ids: item.imageIds,
         status: item.status,
         reviewed_by_admin_id: item.reviewedByAdminId,
         created_at: toUnixSeconds(item.createdAt),
@@ -313,6 +326,13 @@ export async function editItem(
       data.status = 'pending_review';
     }
 
+    if (data.imageIds !== undefined) {
+      const imageIdsValid = await validateOwnedImageIds(actor.userId, data.imageIds as number[]);
+      if (!imageIdsValid) {
+        return { ok: false, error: 'invalid_params' };
+      }
+    }
+
     const updatedItem = await prisma.item.update({
       where: { id: itemId },
       data,
@@ -372,8 +392,9 @@ export async function restoreMyItem(
   return await transitionOwnItemStatus(actor, itemId, 'off_shelf', 'pending_review');
 }
 
-type NormalizedPublishItemInput = Omit<PublishItemInput, 'condition'> & {
+type NormalizedPublishItemInput = Omit<PublishItemInput, 'condition' | 'image_ids'> & {
   condition: ItemCondition;
+  imageIds: number[];
 };
 
 function normalizePublishItemInput(input: PublishItemInput): NormalizedPublishItemInput | null {
@@ -383,7 +404,7 @@ function normalizePublishItemInput(input: PublishItemInput): NormalizedPublishIt
     condition: input.condition,
     price: input.price,
     description: input.description.trim(),
-    images: input.images.map((image) => image.trim()),
+    imageIds: input.image_ids,
   };
 
   if (
@@ -393,9 +414,9 @@ function normalizePublishItemInput(input: PublishItemInput): NormalizedPublishIt
     !isValidItemCondition(normalizedInput.condition) ||
     !Number.isFinite(normalizedInput.price) ||
     normalizedInput.price <= 0 ||
-    normalizedInput.images.length < 1 ||
-    normalizedInput.images.length > 9 ||
-    normalizedInput.images.some((image) => image.length === 0)
+    normalizedInput.imageIds.length < 1 ||
+    normalizedInput.imageIds.length > 9 ||
+    normalizedInput.imageIds.some((imageId) => !Number.isSafeInteger(imageId) || imageId <= 0)
   ) {
     return null;
   }
@@ -444,12 +465,16 @@ function normalizeEditItemInput(input: EditItemInput): Prisma.ItemUpdateInput | 
     data.description = description;
   }
 
-  if (input.images !== undefined) {
-    const images = input.images.map((image) => image.trim());
-    if (images.length < 1 || images.length > 9 || images.some((image) => image.length === 0)) {
+  if (input.image_ids !== undefined) {
+    const imageIds = input.image_ids;
+    if (
+      imageIds.length < 1 ||
+      imageIds.length > 9 ||
+      imageIds.some((imageId) => !Number.isSafeInteger(imageId) || imageId <= 0)
+    ) {
       return null;
     }
-    data.images = images;
+    data.imageIds = imageIds;
   }
 
   return data;
@@ -486,6 +511,14 @@ function isValidItemCondition(condition: string): condition is ItemCondition {
 
 function canEditItemStatus(status: MyItemStatusFilter): boolean {
   return status === 'pending_review' || status === 'on_sale' || status === 'off_shelf';
+}
+
+function getFirstImageUrl(
+  imageIds: readonly number[],
+  imageUrlMap: Map<number, string>,
+): string | null {
+  const firstImageId = imageIds[0];
+  return firstImageId === undefined ? null : (imageUrlMap.get(firstImageId) ?? null);
 }
 
 async function transitionOwnItemStatus(

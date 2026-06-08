@@ -1,10 +1,10 @@
-// 图片对象存储 service —— BYTEA 落 Postgres，URL 形如 `/api/v1/image/:id`。
+// 图片对象存储 service —— 二进制落腾讯云 COS，数据库只保存元数据。
 //
 // 设计取舍（详见对话记录）：
 //   - 上传必须经过 ensureUserCanWrite —— 游客 / 封禁用户都不能上传，避免被滥用塞图。
 //   - 单图 ≤ IMAGE_STORAGE_CONFIG.maxBytes（默认 2MB）；mime 必须命中白名单。
-//   - 读路径返回原始字节 + 长缓存头；id 命中即不可变（不会改写已有行）。
-//   - 暂不做软删；Item / Avatar 解引用后 Image 行作为孤儿留在表里，靠后续 cron 清理。
+//   - 读路径按 id 返回公开 URL，由路由层 302 到 COS/CDN。
+//   - Item / Avatar 解引用后 Image 行作为孤儿留在表里，靠低频清理任务删除 COS 对象。
 
 import { prisma } from '../../../database/db-client';
 import { IMAGE_STORAGE_CONFIG } from '../../../config/env';
@@ -13,6 +13,7 @@ import { logger } from '../../../utils/logger';
 import type { Result } from '../../../utils/result';
 import type { ImageId } from '../../../utils/ids';
 import { ensureUserCanWrite } from './user-write-guard.service';
+import { deleteImageObjects, putImageObject } from './image-storage.service';
 
 export type UploadImageError =
   | 'invalid_params'
@@ -33,14 +34,15 @@ export interface ImageBlob {
   id: ImageId;
   mime: string;
   size: number;
-  bytes: Uint8Array;
+  url: string;
+  etag: string | null;
   createdAt: Date;
 }
 
 const ALLOWED_MIMES = new Set<string>(IMAGE_STORAGE_CONFIG.allowedMimes);
 
 /**
- * 上传一张图。返回稳定 URL，调用方（前端）把它写进 item.images 或 user.avatar。
+ * 上传一张图。返回稳定 URL，调用方（前端）把 image_id 写进业务对象。
  */
 export async function uploadImage(
   actor: AuthenticatedUser,
@@ -73,21 +75,42 @@ export async function uploadImage(
       return { ok: false, error: 'payload_too_large' };
     }
 
-    const created = await prisma.image.create({
-      data: {
-        uploaderId: actor.userId,
-        mime,
-        size: buffer.byteLength,
-        bytes: buffer,
-      },
-      select: { id: true, mime: true, size: true },
+    const stored = await putImageObject({
+      uploaderId: actor.userId,
+      mime,
+      bytes: buffer,
     });
+
+    let created: { id: number; mime: string; size: number };
+    try {
+      created = await prisma.image.create({
+        data: {
+          uploaderId: actor.userId,
+          mime,
+          size: buffer.byteLength,
+          storageKey: stored.storageKey,
+          url: stored.url,
+          etag: stored.etag,
+        },
+        select: { id: true, mime: true, size: true },
+      });
+    } catch (err) {
+      try {
+        await deleteImageObjects([stored.storageKey]);
+      } catch (cleanupErr) {
+        logger.warn(
+          { err: cleanupErr, userId: actor.userId, storageKey: stored.storageKey },
+          'Failed to cleanup COS object after image metadata insert failed',
+        );
+      }
+      throw err;
+    }
 
     return {
       ok: true,
       value: {
         image_id: created.id,
-        url: buildImageUrl(created.id),
+        url: stored.url,
         mime: created.mime,
         size: created.size,
       },
@@ -99,8 +122,7 @@ export async function uploadImage(
 }
 
 /**
- * 公开读：按 id 返回原始字节。不做权限校验 —— 图片走 URL 即视为公开。
- * 调用方（路由层）把 bytes 写进 Response，并设置 Content-Type / Cache-Control / ETag。
+ * 公开读：按 id 返回公开 URL。不做权限校验 —— 图片走 URL 即视为公开。
  */
 export async function getImage(
   imageId: ImageId,
@@ -108,9 +130,20 @@ export async function getImage(
   try {
     const row = await prisma.image.findUnique({
       where: { id: imageId },
-      select: { id: true, mime: true, size: true, bytes: true, createdAt: true },
+      select: {
+        id: true,
+        mime: true,
+        size: true,
+        url: true,
+        etag: true,
+        createdAt: true,
+        deletedAt: true,
+      },
     });
     if (row === null) {
+      return { ok: false, error: 'not_found' };
+    }
+    if (row.deletedAt !== null) {
       return { ok: false, error: 'not_found' };
     }
     return {
@@ -119,7 +152,8 @@ export async function getImage(
         id: row.id as ImageId,
         mime: row.mime,
         size: row.size,
-        bytes: row.bytes,
+        url: row.url,
+        etag: row.etag,
         createdAt: row.createdAt,
       },
     };
@@ -131,4 +165,46 @@ export async function getImage(
 
 export function buildImageUrl(imageId: number): string {
   return `/api/v1/image/${String(imageId)}`;
+}
+
+export async function getImageUrlMap(imageIds: readonly number[]): Promise<Map<number, string>> {
+  if (imageIds.length === 0) {
+    return new Map<number, string>();
+  }
+
+  const rows = await prisma.image.findMany({
+    where: { id: { in: [...new Set(imageIds)] }, deletedAt: null },
+    select: { id: true, url: true },
+  });
+  return new Map(rows.map((row) => [row.id, row.url]));
+}
+
+export async function getImageUrls(imageIds: readonly number[]): Promise<string[]> {
+  const imageUrlMap = await getImageUrlMap(imageIds);
+  return imageIds.flatMap((imageId) => {
+    const url = imageUrlMap.get(imageId);
+    return url === undefined ? [] : [url];
+  });
+}
+
+export async function validateOwnedImageIds(
+  uploaderId: number,
+  imageIds: readonly number[],
+): Promise<boolean> {
+  const uniqueIds = [...new Set(imageIds)];
+  if (uniqueIds.length !== imageIds.length) {
+    return false;
+  }
+  if (uniqueIds.length === 0) {
+    return true;
+  }
+
+  const count = await prisma.image.count({
+    where: {
+      id: { in: uniqueIds },
+      uploaderId,
+      deletedAt: null,
+    },
+  });
+  return count === uniqueIds.length;
 }

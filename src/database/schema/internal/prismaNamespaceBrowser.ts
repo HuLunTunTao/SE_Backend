@@ -120,6 +120,7 @@ export const UserScalarFieldEnum = {
   bannedReason: 'bannedReason',
   bannedUntil: 'bannedUntil',
   lastLoginAt: 'lastLoginAt',
+  avatarImageId: 'avatarImageId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -145,7 +146,10 @@ export const ImageScalarFieldEnum = {
   uploaderId: 'uploaderId',
   mime: 'mime',
   size: 'size',
-  bytes: 'bytes',
+  storageKey: 'storageKey',
+  url: 'url',
+  etag: 'etag',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt'
 } as const
 
@@ -172,7 +176,7 @@ export const ItemScalarFieldEnum = {
   condition: 'condition',
   price: 'price',
   description: 'description',
-  images: 'images',
+  imageIds: 'imageIds',
   reviewedByAdminId: 'reviewedByAdminId',
   status: 'status',
   createdAt: 'createdAt',

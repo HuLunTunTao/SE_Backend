@@ -62,9 +62,9 @@ export async function sendMessage(
       if (validated.value.kind === 'image') {
         const image = await tx.image.findUnique({
           where: { id: validated.value.imageId },
-          select: { id: true, uploaderId: true },
+          select: { id: true, uploaderId: true, deletedAt: true },
         });
-        if (image?.uploaderId !== actor.userId) {
+        if (image?.uploaderId !== actor.userId || image.deletedAt !== null) {
           return { ok: false, error: 'forbidden' } as const;
         }
       }

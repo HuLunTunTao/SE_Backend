@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { buildTestApp, makeCall, resetDatabaseSync, type CallFn } from './support/api-client';
 import {
   bootstrapPersistedAdmin,
+  createUploadedImage,
   loginAndVerifyMockUser,
   loginMockUser,
   publishAndApproveItem,
@@ -248,6 +249,7 @@ describe('user submit report — validation', () => {
 
   test('item still in pending_review (not buyer-visible) → 404', async () => {
     itemCounter += 1;
+    const imageId = await createUploadedImage(sellerJwt, `pending-${String(itemCounter)}`);
     const publish = await call<ItemPublishedData>('POST', '/user/items/publish', {
       token: sellerJwt,
       body: {
@@ -256,7 +258,7 @@ describe('user submit report — validation', () => {
         condition: 'cosmetic_damage',
         price: 50,
         description: '尚未审核',
-        images: ['https://cdn.example.com/items/pending/x.jpg'],
+        image_ids: [imageId],
       },
     });
     expect(publish.status).toBe(200);

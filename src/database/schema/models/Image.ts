@@ -43,7 +43,10 @@ export type ImageMinAggregateOutputType = {
   uploaderId: number | null
   mime: string | null
   size: number | null
-  bytes: runtime.Bytes | null
+  storageKey: string | null
+  url: string | null
+  etag: string | null
+  deletedAt: Date | null
   createdAt: Date | null
 }
 
@@ -52,7 +55,10 @@ export type ImageMaxAggregateOutputType = {
   uploaderId: number | null
   mime: string | null
   size: number | null
-  bytes: runtime.Bytes | null
+  storageKey: string | null
+  url: string | null
+  etag: string | null
+  deletedAt: Date | null
   createdAt: Date | null
 }
 
@@ -61,7 +67,10 @@ export type ImageCountAggregateOutputType = {
   uploaderId: number
   mime: number
   size: number
-  bytes: number
+  storageKey: number
+  url: number
+  etag: number
+  deletedAt: number
   createdAt: number
   _all: number
 }
@@ -84,7 +93,10 @@ export type ImageMinAggregateInputType = {
   uploaderId?: true
   mime?: true
   size?: true
-  bytes?: true
+  storageKey?: true
+  url?: true
+  etag?: true
+  deletedAt?: true
   createdAt?: true
 }
 
@@ -93,7 +105,10 @@ export type ImageMaxAggregateInputType = {
   uploaderId?: true
   mime?: true
   size?: true
-  bytes?: true
+  storageKey?: true
+  url?: true
+  etag?: true
+  deletedAt?: true
   createdAt?: true
 }
 
@@ -102,7 +117,10 @@ export type ImageCountAggregateInputType = {
   uploaderId?: true
   mime?: true
   size?: true
-  bytes?: true
+  storageKey?: true
+  url?: true
+  etag?: true
+  deletedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -198,7 +216,10 @@ export type ImageGroupByOutputType = {
   uploaderId: number
   mime: string
   size: number
-  bytes: runtime.Bytes
+  storageKey: string
+  url: string
+  etag: string | null
+  deletedAt: Date | null
   createdAt: Date
   _count: ImageCountAggregateOutputType | null
   _avg: ImageAvgAggregateOutputType | null
@@ -230,10 +251,14 @@ export type ImageWhereInput = {
   uploaderId?: Prisma.IntFilter<"Image"> | number
   mime?: Prisma.StringFilter<"Image"> | string
   size?: Prisma.IntFilter<"Image"> | number
-  bytes?: Prisma.BytesFilter<"Image"> | runtime.Bytes
+  storageKey?: Prisma.StringFilter<"Image"> | string
+  url?: Prisma.StringFilter<"Image"> | string
+  etag?: Prisma.StringNullableFilter<"Image"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Image"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Image"> | Date | string
   uploader?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   messages?: Prisma.MessageListRelationFilter
+  avatarUsers?: Prisma.UserListRelationFilter
 }
 
 export type ImageOrderByWithRelationInput = {
@@ -241,32 +266,43 @@ export type ImageOrderByWithRelationInput = {
   uploaderId?: Prisma.SortOrder
   mime?: Prisma.SortOrder
   size?: Prisma.SortOrder
-  bytes?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
+  url?: Prisma.SortOrder
+  etag?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   uploader?: Prisma.UserOrderByWithRelationInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
+  avatarUsers?: Prisma.UserOrderByRelationAggregateInput
 }
 
 export type ImageWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  storageKey?: string
   AND?: Prisma.ImageWhereInput | Prisma.ImageWhereInput[]
   OR?: Prisma.ImageWhereInput[]
   NOT?: Prisma.ImageWhereInput | Prisma.ImageWhereInput[]
   uploaderId?: Prisma.IntFilter<"Image"> | number
   mime?: Prisma.StringFilter<"Image"> | string
   size?: Prisma.IntFilter<"Image"> | number
-  bytes?: Prisma.BytesFilter<"Image"> | runtime.Bytes
+  url?: Prisma.StringFilter<"Image"> | string
+  etag?: Prisma.StringNullableFilter<"Image"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Image"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Image"> | Date | string
   uploader?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   messages?: Prisma.MessageListRelationFilter
-}, "id">
+  avatarUsers?: Prisma.UserListRelationFilter
+}, "id" | "storageKey">
 
 export type ImageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   uploaderId?: Prisma.SortOrder
   mime?: Prisma.SortOrder
   size?: Prisma.SortOrder
-  bytes?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
+  url?: Prisma.SortOrder
+  etag?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ImageCountOrderByAggregateInput
   _avg?: Prisma.ImageAvgOrderByAggregateInput
@@ -283,17 +319,24 @@ export type ImageScalarWhereWithAggregatesInput = {
   uploaderId?: Prisma.IntWithAggregatesFilter<"Image"> | number
   mime?: Prisma.StringWithAggregatesFilter<"Image"> | string
   size?: Prisma.IntWithAggregatesFilter<"Image"> | number
-  bytes?: Prisma.BytesWithAggregatesFilter<"Image"> | runtime.Bytes
+  storageKey?: Prisma.StringWithAggregatesFilter<"Image"> | string
+  url?: Prisma.StringWithAggregatesFilter<"Image"> | string
+  etag?: Prisma.StringNullableWithAggregatesFilter<"Image"> | string | null
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Image"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Image"> | Date | string
 }
 
 export type ImageCreateInput = {
   mime: string
   size: number
-  bytes: runtime.Bytes
+  storageKey: string
+  url: string
+  etag?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   uploader: Prisma.UserCreateNestedOneWithoutUploadedImagesInput
   messages?: Prisma.MessageCreateNestedManyWithoutImageInput
+  avatarUsers?: Prisma.UserCreateNestedManyWithoutAvatarImageInput
 }
 
 export type ImageUncheckedCreateInput = {
@@ -301,18 +344,26 @@ export type ImageUncheckedCreateInput = {
   uploaderId: number
   mime: string
   size: number
-  bytes: runtime.Bytes
+  storageKey: string
+  url: string
+  etag?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutImageInput
+  avatarUsers?: Prisma.UserUncheckedCreateNestedManyWithoutAvatarImageInput
 }
 
 export type ImageUpdateInput = {
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploader?: Prisma.UserUpdateOneRequiredWithoutUploadedImagesNestedInput
   messages?: Prisma.MessageUpdateManyWithoutImageNestedInput
+  avatarUsers?: Prisma.UserUpdateManyWithoutAvatarImageNestedInput
 }
 
 export type ImageUncheckedUpdateInput = {
@@ -320,9 +371,13 @@ export type ImageUncheckedUpdateInput = {
   uploaderId?: Prisma.IntFieldUpdateOperationsInput | number
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutImageNestedInput
+  avatarUsers?: Prisma.UserUncheckedUpdateManyWithoutAvatarImageNestedInput
 }
 
 export type ImageCreateManyInput = {
@@ -330,14 +385,20 @@ export type ImageCreateManyInput = {
   uploaderId: number
   mime: string
   size: number
-  bytes: runtime.Bytes
+  storageKey: string
+  url: string
+  etag?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
 }
 
 export type ImageUpdateManyMutationInput = {
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -346,8 +407,16 @@ export type ImageUncheckedUpdateManyInput = {
   uploaderId?: Prisma.IntFieldUpdateOperationsInput | number
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ImageNullableScalarRelationFilter = {
+  is?: Prisma.ImageWhereInput | null
+  isNot?: Prisma.ImageWhereInput | null
 }
 
 export type ImageListRelationFilter = {
@@ -365,7 +434,10 @@ export type ImageCountOrderByAggregateInput = {
   uploaderId?: Prisma.SortOrder
   mime?: Prisma.SortOrder
   size?: Prisma.SortOrder
-  bytes?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
+  url?: Prisma.SortOrder
+  etag?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -380,7 +452,10 @@ export type ImageMaxOrderByAggregateInput = {
   uploaderId?: Prisma.SortOrder
   mime?: Prisma.SortOrder
   size?: Prisma.SortOrder
-  bytes?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
+  url?: Prisma.SortOrder
+  etag?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -389,7 +464,10 @@ export type ImageMinOrderByAggregateInput = {
   uploaderId?: Prisma.SortOrder
   mime?: Prisma.SortOrder
   size?: Prisma.SortOrder
-  bytes?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
+  url?: Prisma.SortOrder
+  etag?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -399,9 +477,10 @@ export type ImageSumOrderByAggregateInput = {
   size?: Prisma.SortOrder
 }
 
-export type ImageNullableScalarRelationFilter = {
-  is?: Prisma.ImageWhereInput | null
-  isNot?: Prisma.ImageWhereInput | null
+export type ImageCreateNestedOneWithoutAvatarUsersInput = {
+  create?: Prisma.XOR<Prisma.ImageCreateWithoutAvatarUsersInput, Prisma.ImageUncheckedCreateWithoutAvatarUsersInput>
+  connectOrCreate?: Prisma.ImageCreateOrConnectWithoutAvatarUsersInput
+  connect?: Prisma.ImageWhereUniqueInput
 }
 
 export type ImageCreateNestedManyWithoutUploaderInput = {
@@ -416,6 +495,16 @@ export type ImageUncheckedCreateNestedManyWithoutUploaderInput = {
   connectOrCreate?: Prisma.ImageCreateOrConnectWithoutUploaderInput | Prisma.ImageCreateOrConnectWithoutUploaderInput[]
   createMany?: Prisma.ImageCreateManyUploaderInputEnvelope
   connect?: Prisma.ImageWhereUniqueInput | Prisma.ImageWhereUniqueInput[]
+}
+
+export type ImageUpdateOneWithoutAvatarUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.ImageCreateWithoutAvatarUsersInput, Prisma.ImageUncheckedCreateWithoutAvatarUsersInput>
+  connectOrCreate?: Prisma.ImageCreateOrConnectWithoutAvatarUsersInput
+  upsert?: Prisma.ImageUpsertWithoutAvatarUsersInput
+  disconnect?: Prisma.ImageWhereInput | boolean
+  delete?: Prisma.ImageWhereInput | boolean
+  connect?: Prisma.ImageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ImageUpdateToOneWithWhereWithoutAvatarUsersInput, Prisma.ImageUpdateWithoutAvatarUsersInput>, Prisma.ImageUncheckedUpdateWithoutAvatarUsersInput>
 }
 
 export type ImageUpdateManyWithoutUploaderNestedInput = {
@@ -446,10 +535,6 @@ export type ImageUncheckedUpdateManyWithoutUploaderNestedInput = {
   deleteMany?: Prisma.ImageScalarWhereInput | Prisma.ImageScalarWhereInput[]
 }
 
-export type BytesFieldUpdateOperationsInput = {
-  set?: runtime.Bytes
-}
-
 export type ImageCreateNestedOneWithoutMessagesInput = {
   create?: Prisma.XOR<Prisma.ImageCreateWithoutMessagesInput, Prisma.ImageUncheckedCreateWithoutMessagesInput>
   connectOrCreate?: Prisma.ImageCreateOrConnectWithoutMessagesInput
@@ -466,21 +551,59 @@ export type ImageUpdateOneWithoutMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ImageUpdateToOneWithWhereWithoutMessagesInput, Prisma.ImageUpdateWithoutMessagesInput>, Prisma.ImageUncheckedUpdateWithoutMessagesInput>
 }
 
+export type ImageCreateWithoutAvatarUsersInput = {
+  mime: string
+  size: number
+  storageKey: string
+  url: string
+  etag?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  uploader: Prisma.UserCreateNestedOneWithoutUploadedImagesInput
+  messages?: Prisma.MessageCreateNestedManyWithoutImageInput
+}
+
+export type ImageUncheckedCreateWithoutAvatarUsersInput = {
+  id?: number
+  uploaderId: number
+  mime: string
+  size: number
+  storageKey: string
+  url: string
+  etag?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutImageInput
+}
+
+export type ImageCreateOrConnectWithoutAvatarUsersInput = {
+  where: Prisma.ImageWhereUniqueInput
+  create: Prisma.XOR<Prisma.ImageCreateWithoutAvatarUsersInput, Prisma.ImageUncheckedCreateWithoutAvatarUsersInput>
+}
+
 export type ImageCreateWithoutUploaderInput = {
   mime: string
   size: number
-  bytes: runtime.Bytes
+  storageKey: string
+  url: string
+  etag?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   messages?: Prisma.MessageCreateNestedManyWithoutImageInput
+  avatarUsers?: Prisma.UserCreateNestedManyWithoutAvatarImageInput
 }
 
 export type ImageUncheckedCreateWithoutUploaderInput = {
   id?: number
   mime: string
   size: number
-  bytes: runtime.Bytes
+  storageKey: string
+  url: string
+  etag?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutImageInput
+  avatarUsers?: Prisma.UserUncheckedCreateNestedManyWithoutAvatarImageInput
 }
 
 export type ImageCreateOrConnectWithoutUploaderInput = {
@@ -491,6 +614,42 @@ export type ImageCreateOrConnectWithoutUploaderInput = {
 export type ImageCreateManyUploaderInputEnvelope = {
   data: Prisma.ImageCreateManyUploaderInput | Prisma.ImageCreateManyUploaderInput[]
   skipDuplicates?: boolean
+}
+
+export type ImageUpsertWithoutAvatarUsersInput = {
+  update: Prisma.XOR<Prisma.ImageUpdateWithoutAvatarUsersInput, Prisma.ImageUncheckedUpdateWithoutAvatarUsersInput>
+  create: Prisma.XOR<Prisma.ImageCreateWithoutAvatarUsersInput, Prisma.ImageUncheckedCreateWithoutAvatarUsersInput>
+  where?: Prisma.ImageWhereInput
+}
+
+export type ImageUpdateToOneWithWhereWithoutAvatarUsersInput = {
+  where?: Prisma.ImageWhereInput
+  data: Prisma.XOR<Prisma.ImageUpdateWithoutAvatarUsersInput, Prisma.ImageUncheckedUpdateWithoutAvatarUsersInput>
+}
+
+export type ImageUpdateWithoutAvatarUsersInput = {
+  mime?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  uploader?: Prisma.UserUpdateOneRequiredWithoutUploadedImagesNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutImageNestedInput
+}
+
+export type ImageUncheckedUpdateWithoutAvatarUsersInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  uploaderId?: Prisma.IntFieldUpdateOperationsInput | number
+  mime?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutImageNestedInput
 }
 
 export type ImageUpsertWithWhereUniqueWithoutUploaderInput = {
@@ -517,16 +676,23 @@ export type ImageScalarWhereInput = {
   uploaderId?: Prisma.IntFilter<"Image"> | number
   mime?: Prisma.StringFilter<"Image"> | string
   size?: Prisma.IntFilter<"Image"> | number
-  bytes?: Prisma.BytesFilter<"Image"> | runtime.Bytes
+  storageKey?: Prisma.StringFilter<"Image"> | string
+  url?: Prisma.StringFilter<"Image"> | string
+  etag?: Prisma.StringNullableFilter<"Image"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Image"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Image"> | Date | string
 }
 
 export type ImageCreateWithoutMessagesInput = {
   mime: string
   size: number
-  bytes: runtime.Bytes
+  storageKey: string
+  url: string
+  etag?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   uploader: Prisma.UserCreateNestedOneWithoutUploadedImagesInput
+  avatarUsers?: Prisma.UserCreateNestedManyWithoutAvatarImageInput
 }
 
 export type ImageUncheckedCreateWithoutMessagesInput = {
@@ -534,8 +700,12 @@ export type ImageUncheckedCreateWithoutMessagesInput = {
   uploaderId: number
   mime: string
   size: number
-  bytes: runtime.Bytes
+  storageKey: string
+  url: string
+  etag?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
+  avatarUsers?: Prisma.UserUncheckedCreateNestedManyWithoutAvatarImageInput
 }
 
 export type ImageCreateOrConnectWithoutMessagesInput = {
@@ -557,9 +727,13 @@ export type ImageUpdateToOneWithWhereWithoutMessagesInput = {
 export type ImageUpdateWithoutMessagesInput = {
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploader?: Prisma.UserUpdateOneRequiredWithoutUploadedImagesNestedInput
+  avatarUsers?: Prisma.UserUpdateManyWithoutAvatarImageNestedInput
 }
 
 export type ImageUncheckedUpdateWithoutMessagesInput = {
@@ -567,40 +741,58 @@ export type ImageUncheckedUpdateWithoutMessagesInput = {
   uploaderId?: Prisma.IntFieldUpdateOperationsInput | number
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatarUsers?: Prisma.UserUncheckedUpdateManyWithoutAvatarImageNestedInput
 }
 
 export type ImageCreateManyUploaderInput = {
   id?: number
   mime: string
   size: number
-  bytes: runtime.Bytes
+  storageKey: string
+  url: string
+  etag?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
 }
 
 export type ImageUpdateWithoutUploaderInput = {
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUpdateManyWithoutImageNestedInput
+  avatarUsers?: Prisma.UserUpdateManyWithoutAvatarImageNestedInput
 }
 
 export type ImageUncheckedUpdateWithoutUploaderInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutImageNestedInput
+  avatarUsers?: Prisma.UserUncheckedUpdateManyWithoutAvatarImageNestedInput
 }
 
 export type ImageUncheckedUpdateManyWithoutUploaderInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  etag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -611,10 +803,12 @@ export type ImageUncheckedUpdateManyWithoutUploaderInput = {
 
 export type ImageCountOutputType = {
   messages: number
+  avatarUsers: number
 }
 
 export type ImageCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   messages?: boolean | ImageCountOutputTypeCountMessagesArgs
+  avatarUsers?: boolean | ImageCountOutputTypeCountAvatarUsersArgs
 }
 
 /**
@@ -634,16 +828,27 @@ export type ImageCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.
   where?: Prisma.MessageWhereInput
 }
 
+/**
+ * ImageCountOutputType without action
+ */
+export type ImageCountOutputTypeCountAvatarUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserWhereInput
+}
+
 
 export type ImageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   uploaderId?: boolean
   mime?: boolean
   size?: boolean
-  bytes?: boolean
+  storageKey?: boolean
+  url?: boolean
+  etag?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.Image$messagesArgs<ExtArgs>
+  avatarUsers?: boolean | Prisma.Image$avatarUsersArgs<ExtArgs>
   _count?: boolean | Prisma.ImageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["image"]>
 
@@ -652,7 +857,10 @@ export type ImageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   uploaderId?: boolean
   mime?: boolean
   size?: boolean
-  bytes?: boolean
+  storageKey?: boolean
+  url?: boolean
+  etag?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["image"]>
@@ -662,7 +870,10 @@ export type ImageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   uploaderId?: boolean
   mime?: boolean
   size?: boolean
-  bytes?: boolean
+  storageKey?: boolean
+  url?: boolean
+  etag?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["image"]>
@@ -672,14 +883,18 @@ export type ImageSelectScalar = {
   uploaderId?: boolean
   mime?: boolean
   size?: boolean
-  bytes?: boolean
+  storageKey?: boolean
+  url?: boolean
+  etag?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
 }
 
-export type ImageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "uploaderId" | "mime" | "size" | "bytes" | "createdAt", ExtArgs["result"]["image"]>
+export type ImageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "uploaderId" | "mime" | "size" | "storageKey" | "url" | "etag" | "deletedAt" | "createdAt", ExtArgs["result"]["image"]>
 export type ImageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.Image$messagesArgs<ExtArgs>
+  avatarUsers?: boolean | Prisma.Image$avatarUsersArgs<ExtArgs>
   _count?: boolean | Prisma.ImageCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ImageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -694,13 +909,17 @@ export type $ImagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     uploader: Prisma.$UserPayload<ExtArgs>
     messages: Prisma.$MessagePayload<ExtArgs>[]
+    avatarUsers: Prisma.$UserPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     uploaderId: number
     mime: string
     size: number
-    bytes: runtime.Bytes
+    storageKey: string
+    url: string
+    etag: string | null
+    deletedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["image"]>
   composites: {}
@@ -1098,6 +1317,7 @@ export interface Prisma__ImageClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   uploader<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.Image$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Image$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  avatarUsers<T extends Prisma.Image$avatarUsersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Image$avatarUsersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1131,7 +1351,10 @@ export interface ImageFieldRefs {
   readonly uploaderId: Prisma.FieldRef<"Image", 'Int'>
   readonly mime: Prisma.FieldRef<"Image", 'String'>
   readonly size: Prisma.FieldRef<"Image", 'Int'>
-  readonly bytes: Prisma.FieldRef<"Image", 'Bytes'>
+  readonly storageKey: Prisma.FieldRef<"Image", 'String'>
+  readonly url: Prisma.FieldRef<"Image", 'String'>
+  readonly etag: Prisma.FieldRef<"Image", 'String'>
+  readonly deletedAt: Prisma.FieldRef<"Image", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Image", 'DateTime'>
 }
     
@@ -1555,6 +1778,30 @@ export type Image$messagesArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * Image.avatarUsers
+ */
+export type Image$avatarUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
+  cursor?: Prisma.UserWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
 /**

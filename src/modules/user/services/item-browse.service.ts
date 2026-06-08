@@ -16,6 +16,7 @@ import {
 import type { Pagination } from '../../../utils/api-response';
 import { toUnixSeconds } from '../../../utils/time';
 import type { BuyerItemListItemDto, BuyerItemDetailDto, ItemBrowseSort } from '../dto';
+import { getImageUrlMap, getImageUrls } from './image.service';
 
 interface Paginated<T> {
   list: T[];
@@ -42,7 +43,7 @@ export interface BrowseItemsQuery extends PageQuery {
  *     - price_asc → orderBy price asc
  *     - price_desc → orderBy price desc
  *     缺省 newest
- *  4) cover_image 取 images[0] ?? null
+ *  4) cover_image 取 imageIds[0] 对应 URL
  *  5) seller 关联只 select 必要的 nickname
  */
 export async function browseItems(
@@ -78,7 +79,7 @@ export async function browseItems(
           category: true,
           condition: true,
           price: true,
-          images: true,
+          imageIds: true,
           sellerId: true,
           createdAt: true,
           seller: {
@@ -90,6 +91,8 @@ export async function browseItems(
       }),
     ]);
 
+    const coverUrlMap = await getImageUrlMap(items.flatMap((item) => item.imageIds.slice(0, 1)));
+
     return {
       ok: true,
       value: {
@@ -99,8 +102,8 @@ export async function browseItems(
           category: item.category,
           condition: item.condition,
           price: Number(item.price),
-          cover_image: item.images[0] ?? null,
-          status: 'on_sale',
+          cover_image: getFirstImageUrl(item.imageIds, coverUrlMap),
+          status: 'on_sale' as const,
           seller_id: item.sellerId,
           seller_nickname: item.seller.nickname,
           created_at: toUnixSeconds(item.createdAt),
@@ -141,7 +144,7 @@ export async function getItemDetailForBuyer(
         condition: true,
         price: true,
         description: true,
-        images: true,
+        imageIds: true,
         status: true,
         createdAt: true,
         updatedAt: true,
@@ -179,7 +182,7 @@ export async function getItemDetailForBuyer(
         condition: item.condition,
         price: Number(item.price),
         description: item.description,
-        images: item.images,
+        images: await getImageUrls(item.imageIds),
         status: item.status,
         seller: {
           user_id: item.seller.id,
@@ -211,4 +214,12 @@ function toItemBrowseOrder(sort: ItemBrowseSort | undefined): Prisma.ItemOrderBy
 
 function isBuyerVisibleItemStatus(status: string): status is BuyerItemDetailDto['status'] {
   return status === 'on_sale' || status === 'reserved' || status === 'trading' || status === 'sold';
+}
+
+function getFirstImageUrl(
+  imageIds: readonly number[],
+  imageUrlMap: Map<number, string>,
+): string | null {
+  const firstImageId = imageIds[0];
+  return firstImageId === undefined ? null : (imageUrlMap.get(firstImageId) ?? null);
 }

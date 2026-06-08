@@ -7,6 +7,7 @@ import imageApp from './modules/image/image-index';
 import { requestIdPlugin } from './middleware/request-id';
 import { APP_ENV } from './config/env';
 import { logger } from './utils/logger';
+import { startOrphanImageCleanupScheduler } from './modules/user/services/orphan-image-cleanup.service';
 
 const app = new Elysia({ prefix: '/api/v1' })
   .use(requestIdPlugin)
@@ -22,6 +23,8 @@ logger.info(
   { host: app.server?.hostname, port: app.server?.port },
   '🦊 Elysia is running. Visit at http://localhost:3000',
 );
+
+startOrphanImageCleanupScheduler();
 
 if (APP_ENV !== 'production') {
   const healthCheck = await app.handle(new Request('http://localhost:3000/api/v1/health'));

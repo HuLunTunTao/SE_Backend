@@ -4,6 +4,8 @@ import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { ItemId, UserId } from '../../../utils/ids';
 import type { PublishItemInput, EditItemInput } from '../dto';
 
+process.env['APP_ENV'] = 'test';
+
 await mock.module('../../../config/prohibited-words', () => ({
   PROHIBITED_WORDS: ['hello', 'forbiddenword', 'badword', '禁词', ''] as const,
 }));
@@ -47,6 +49,18 @@ await mock.module('./user-write-guard.service', () => ({
   ensureUserCanWrite: ensureUserCanWriteMock,
 }));
 
+const validateOwnedImageIdsMock = mock((): Promise<boolean> => Promise.resolve(true));
+
+await mock.module('./image.service', () => ({
+  getImageUrlMap: (imageIds: number[]): Promise<Map<number, string>> =>
+    Promise.resolve(
+      new Map(imageIds.map((imageId) => [imageId, `/api/v1/image/${String(imageId)}`])),
+    ),
+  getImageUrls: (imageIds: number[]): Promise<string[]> =>
+    Promise.resolve(imageIds.map((imageId) => `/api/v1/image/${String(imageId)}`)),
+  validateOwnedImageIds: validateOwnedImageIdsMock,
+}));
+
 const { publishItem, editItem } = await import('./item-management.service');
 
 const actor: AuthenticatedUser = {
@@ -66,7 +80,7 @@ const validPublishInput: PublishItemInput = {
   condition: 'brand_new',
   price: 399,
   description: '代步用，无暗病。',
-  images: ['img_1'],
+  image_ids: [1],
 };
 
 beforeEach(() => {
@@ -74,6 +88,8 @@ beforeEach(() => {
   itemFindUniqueMock.mockClear();
   itemUpdateMock.mockClear();
   ensureUserCanWriteMock.mockClear();
+  validateOwnedImageIdsMock.mockClear();
+  validateOwnedImageIdsMock.mockImplementation(() => Promise.resolve(true));
 });
 
 describe('publishItem', () => {
@@ -108,6 +124,15 @@ describe('publishItem', () => {
 
   test('matching is case-insensitive', async () => {
     const result = await publishItem(actor, { ...validPublishInput, name: 'BADWORD 自行车' });
+
+    expect(result).toEqual({ ok: false, error: 'invalid_params' });
+    expect(itemCreateMock).not.toHaveBeenCalled();
+  });
+
+  test('rejects when image ids are not owned by the seller', async () => {
+    validateOwnedImageIdsMock.mockImplementation(() => Promise.resolve(false));
+
+    const result = await publishItem(actor, validPublishInput);
 
     expect(result).toEqual({ ok: false, error: 'invalid_params' });
     expect(itemCreateMock).not.toHaveBeenCalled();
@@ -148,5 +173,14 @@ describe('editItem', () => {
 
     expect(result.ok).toBe(true);
     expect(itemUpdateMock).toHaveBeenCalledTimes(1);
+  });
+
+  test('rejects edit when replacement image ids are not owned by seller', async () => {
+    validateOwnedImageIdsMock.mockImplementation(() => Promise.resolve(false));
+
+    const result = await editItem(actor, itemId, { image_ids: [2] });
+
+    expect(result).toEqual({ ok: false, error: 'invalid_params' });
+    expect(itemUpdateMock).not.toHaveBeenCalled();
   });
 });

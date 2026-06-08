@@ -2,9 +2,9 @@
 //
 // 路由：
 //   POST /image/upload   —— 鉴权（需要正式用户，guest 被 ensureUserCanWrite 拦下）
-//   GET  /image/:id      —— 公开读，返回原始字节 + 长缓存
+//   GET  /image/:id      —— 公开读，302 到 COS/CDN 公开 URL
 //
-// 注意：GET /image/:id 不走 buildApiResponse 包装，直接返回 Response（二进制+正确 Content-Type）。
+// 注意：GET /image/:id 不走 buildApiResponse 包装，直接返回重定向响应。
 
 import { Elysia, status, t } from 'elysia';
 
@@ -58,7 +58,7 @@ const protectedImageApp = new Elysia().use(createUserAuthPlugin()).post(
 const imageApp = new Elysia({ prefix: '/image' })
   .get(
     '/:id',
-    async ({ params, request }) => {
+    async ({ params }) => {
       const idResult = await getImage(params.id as ImageId);
       if (!idResult.ok) {
         if (idResult.error === 'not_found') {
@@ -67,26 +67,11 @@ const imageApp = new Elysia({ prefix: '/image' })
         return buildServiceErrorResponse(idResult.error);
       }
 
-      const etag = `"img-${String(params.id)}"`;
-      const ifNoneMatch = request.headers.get('if-none-match');
-      if (ifNoneMatch !== null && ifNoneMatch === etag) {
-        return new Response(null, {
-          status: 304,
-          headers: {
-            etag,
-            'cache-control': `public, max-age=${String(IMAGE_STORAGE_CONFIG.cacheMaxAgeSeconds)}, immutable`,
-          },
-        });
-      }
-
-      // 单字节复制：Prisma 返回的 Bytes (Uint8Array) 在 Bun 里能直接喂给 Response。
-      // 不做 Range 支持 —— 图片场景不需要。
-      return new Response(idResult.value.bytes, {
-        status: 200,
+      return new Response(null, {
+        status: 302,
         headers: {
-          'content-type': idResult.value.mime,
-          'content-length': String(idResult.value.size),
-          etag,
+          location: idResult.value.url,
+          ...(idResult.value.etag === null ? {} : { etag: idResult.value.etag }),
           'cache-control': `public, max-age=${String(IMAGE_STORAGE_CONFIG.cacheMaxAgeSeconds)}, immutable`,
         },
       });

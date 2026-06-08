@@ -34,6 +34,7 @@ import type {
 } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
 import { refundPaidOrderInTx, settleEscrowToSellerInTx } from './payment.service';
+import { getImageUrlMap } from './image.service';
 
 interface Paginated<T> {
   list: T[];
@@ -177,8 +178,8 @@ export interface ListMyOrdersQuery extends PageQuery {
  *     - 'seller' → sellerId=userId
  *     - 'all'/undefined → OR: [{buyerId},{sellerId}]
  *  2) status 非 'all' 时追加 status filter
- *  3) include item: { name, price, images }，counterparty 用 buyer/seller relation
- *  4) item_cover = item.images[0] ?? null
+ *  3) include item: { name, price, imageIds }，counterparty 用 buyer/seller relation
+ *  4) item_cover = item.imageIds[0] 对应 URL
  *  5) role 字段：order.buyerId === actor.userId ? 'buyer' : 'seller'
  *  6) counterparty.contact 在 status='trading'/'completed' 时返回真实值，其它返回 null
  */
@@ -211,7 +212,7 @@ export async function listMyOrders(
             select: {
               name: true,
               price: true,
-              images: true,
+              imageIds: true,
             },
           },
           buyer: {
@@ -232,10 +233,14 @@ export async function listMyOrders(
       }),
     ]);
 
+    const coverUrlMap = await getImageUrlMap(
+      orders.flatMap((order) => order.item.imageIds.slice(0, 1)),
+    );
+
     return {
       ok: true,
       value: {
-        list: orders.map((order) => toOrderListItemDto(order, actor.userId)),
+        list: orders.map((order) => toOrderListItemDto(order, actor.userId, coverUrlMap)),
         pagination: buildPagination(page, total),
       },
     };
@@ -277,7 +282,7 @@ export async function getMyOrderDetail(
           select: {
             name: true,
             price: true,
-            images: true,
+            imageIds: true,
           },
         },
         buyer: {
@@ -304,7 +309,11 @@ export async function getMyOrderDetail(
     return {
       ok: true,
       value: {
-        ...toOrderListItemDto(order, actor.userId),
+        ...toOrderListItemDto(
+          order,
+          actor.userId,
+          await getImageUrlMap(order.item.imageIds.slice(0, 1)),
+        ),
         closed_reason: order.status === 'closed' ? order.closedReason : null,
         paid_at: order.paidAt === null ? null : toUnixSeconds(order.paidAt),
         payment_txn_id: order.paymentTxnId,
@@ -582,7 +591,7 @@ interface OrderListRecord {
   item: {
     name: string;
     price: unknown;
-    images: string[];
+    imageIds: number[];
   };
   buyer: {
     id: number;
@@ -611,7 +620,11 @@ function toOrderRoleWhere(
   }
 }
 
-function toOrderListItemDto(order: OrderListRecord, actorUserId: number): MyOrderListItemDto {
+function toOrderListItemDto(
+  order: OrderListRecord,
+  actorUserId: number,
+  imageUrlMap: Map<number, string>,
+): MyOrderListItemDto {
   const role = order.buyerId === actorUserId ? 'buyer' : 'seller';
   const counterparty = role === 'buyer' ? order.seller : order.buyer;
 
@@ -619,7 +632,7 @@ function toOrderListItemDto(order: OrderListRecord, actorUserId: number): MyOrde
     order_id: order.id,
     item_id: order.itemId,
     item_name: order.item.name,
-    item_cover: order.item.images[0] ?? null,
+    item_cover: getFirstImageUrl(order.item.imageIds, imageUrlMap),
     price: Number(order.item.price),
     role,
     counterparty: toOrderCounterpartyDto(counterparty, order.status),
@@ -627,6 +640,14 @@ function toOrderListItemDto(order: OrderListRecord, actorUserId: number): MyOrde
     created_at: toUnixSeconds(order.createdAt),
     updated_at: toUnixSeconds(order.updatedAt),
   };
+}
+
+function getFirstImageUrl(
+  imageIds: readonly number[],
+  imageUrlMap: Map<number, string>,
+): string | null {
+  const firstImageId = imageIds[0];
+  return firstImageId === undefined ? null : (imageUrlMap.get(firstImageId) ?? null);
 }
 
 function toOrderCounterpartyDto(

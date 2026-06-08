@@ -16,6 +16,7 @@ import { buildPagination, toPrismaPagination, type PageQuery } from '../../../..
 import type { Pagination } from '../../../../utils/api-response';
 import type { Result } from '../../../../utils/result';
 import { toUnixSeconds } from '../../../../utils/time';
+import { getImageUrlMap } from '../image.service';
 
 import { canonicalizePair, getParticipantSide } from './chat-validation';
 import type {
@@ -130,7 +131,7 @@ export async function listConversations(
         include: {
           userA: { select: { id: true, nickname: true, avatar: true } },
           userB: { select: { id: true, nickname: true, avatar: true } },
-          item: { select: { id: true, name: true, price: true, images: true } },
+          item: { select: { id: true, name: true, price: true, imageIds: true } },
           messages: {
             take: 1,
             orderBy: { createdAt: 'desc' },
@@ -148,7 +149,10 @@ export async function listConversations(
       prisma.conversation.count({ where }),
     ]);
 
-    const list = rows.map((row) => mapRowToSummary(row, actor.userId));
+    const coverUrlMap = await getImageUrlMap(
+      rows.flatMap((row) => row.item?.imageIds.slice(0, 1) ?? []),
+    );
+    const list = rows.map((row) => mapRowToSummary(row, actor.userId, coverUrlMap));
     return {
       ok: true,
       value: {
@@ -242,7 +246,7 @@ interface ConversationRow {
   unreadCountB: number;
   userA: { id: number; nickname: string; avatar: string | null };
   userB: { id: number; nickname: string; avatar: string | null };
-  item: { id: number; name: string; price: unknown; images: string[] } | null;
+  item: { id: number; name: string; price: unknown; imageIds: number[] } | null;
   messages: {
     id: number;
     kind: 'text' | 'image';
@@ -262,7 +266,7 @@ async function loadConversationSummary(
     include: {
       userA: { select: { id: true, nickname: true, avatar: true } },
       userB: { select: { id: true, nickname: true, avatar: true } },
-      item: { select: { id: true, name: true, price: true, images: true } },
+      item: { select: { id: true, name: true, price: true, imageIds: true } },
       messages: {
         take: 1,
         orderBy: { createdAt: 'desc' },
@@ -283,10 +287,14 @@ async function loadConversationSummary(
   if (getParticipantSide(row, actorId) === null) {
     throw new ConversationForbidden();
   }
-  return mapRowToSummary(row, actorId);
+  return mapRowToSummary(row, actorId, await getImageUrlMap(row.item?.imageIds.slice(0, 1) ?? []));
 }
 
-function mapRowToSummary(row: ConversationRow, actorId: UserId): ConversationSummaryDto {
+function mapRowToSummary(
+  row: ConversationRow,
+  actorId: UserId,
+  imageUrlMap: Map<number, string>,
+): ConversationSummaryDto {
   const side = getParticipantSide(row, actorId);
   // side 在调用前已校验非 null；这里保险起见用 'A' 作为默认避免 throw 影响列表整体加载。
   const peer = side === 'B' ? row.userA : row.userB;
@@ -322,7 +330,7 @@ function mapRowToSummary(row: ConversationRow, actorId: UserId): ConversationSum
             item_id: row.item.id,
             name: row.item.name,
             price: Number(row.item.price),
-            cover_image: row.item.images[0] ?? null,
+            cover_image: getFirstImageUrl(row.item.imageIds, imageUrlMap),
           },
     last_message: lastMessage,
     unread_count: unreadCount,
@@ -332,4 +340,12 @@ function mapRowToSummary(row: ConversationRow, actorId: UserId): ConversationSum
 
 function buildImageUrlForMessage(imageId: number): string {
   return `/api/v1/image/${String(imageId)}`;
+}
+
+function getFirstImageUrl(
+  imageIds: readonly number[],
+  imageUrlMap: Map<number, string>,
+): string | null {
+  const firstImageId = imageIds[0];
+  return firstImageId === undefined ? null : (imageUrlMap.get(firstImageId) ?? null);
 }

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { buildTestApp, makeCall, resetDatabaseSync, type CallFn } from './support/api-client';
 import {
   bootstrapPersistedAdmin,
+  createUploadedImage,
   loginAndVerifyMockUser,
   publishAndApproveItem,
   type AdminLoginData,
@@ -77,6 +78,7 @@ async function makeMockUser(): Promise<{ jwt: string; userId: number; code: stri
 
 async function bobPublishItem(): Promise<number> {
   adminUserCounter += 1;
+  const imageId = await createUploadedImage(bobJwt, `admin-${String(adminUserCounter)}`);
   const publish = await call<ItemPublishedData>('POST', '/user/items/publish', {
     token: bobJwt,
     body: {
@@ -85,7 +87,7 @@ async function bobPublishItem(): Promise<number> {
       condition: 'cosmetic_damage',
       price: 50 + adminUserCounter,
       description: 'admin review test',
-      images: [`https://cdn.example.com/items/admin-test/${String(adminUserCounter)}.jpg`],
+      image_ids: [imageId],
     },
   });
   expect(publish.status).toBe(200);
