@@ -32,6 +32,7 @@ emailVerification:
   allowedPattern: '^[a-z0-9._%+-]+@cau\.edu\.cn$'
 
 image:
+  # Test-only small limit used by image integration tests.
   maxBytes: 1024
   allowedMimes:
     - image/jpeg

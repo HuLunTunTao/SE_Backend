@@ -33,6 +33,8 @@ emailVerification:
   allowedPattern: '^[a-z0-9._%+-]+@cau\.edu\.cn$'
 
 image:
+  # Final server-side hard limit for the bytes accepted by /api/v1/image/upload.
+  # Frontend may compress images before upload, but the backend always enforces this value.
   maxBytes: 2097152
   allowedMimes:
     - image/jpeg
