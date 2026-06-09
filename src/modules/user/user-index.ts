@@ -128,11 +128,11 @@ const publishItemBodySchema = t.Object({
 });
 
 const emailSendCodeBodySchema = t.Object({
-  email: t.String({ minLength: 5, maxLength: 254 }),
+  email: t.String({ maxLength: 254 }),
 });
 
 const emailVerifyBodySchema = t.Object({
-  email: t.String({ minLength: 5, maxLength: 254 }),
+  email: t.String({ maxLength: 254 }),
   code: t.String({ pattern: '^[0-9]{6}$' }),
 });
 
@@ -213,17 +213,31 @@ const protectedUserApp = new Elysia()
       }
       const result = await sendVerificationCode(authenticatedUser, body.email);
       if (!result.ok) {
+        if (
+          result.error === 'email_required' ||
+          result.error === 'email_domain_not_allowed' ||
+          result.error === 'email_identity_format_not_allowed'
+        ) {
+          return status(400, buildErrorResponse(result.error));
+        }
+        if (
+          result.error === 'email_already_verified' ||
+          result.error === 'email_already_bound' ||
+          result.error === 'email_rate_limited'
+        ) {
+          return status(409, buildErrorResponse(result.error));
+        }
+        if (result.error === 'email_send_failed') {
+          return status(500, buildErrorResponse(result.error));
+        }
         if (result.error === 'invalid_params') {
           return status(400, buildErrorResponse('invalid_params'));
         }
-        if (result.error === 'forbidden') {
-          return status(403, buildErrorResponse('forbidden'));
+        if (result.error === 'not_found') {
+          return status(404, buildErrorResponse('not_found'));
         }
-        if (result.error === 'rate_limited' || result.error === 'conflict') {
+        if (result.error === 'conflict') {
           return status(409, buildErrorResponse('conflict'));
-        }
-        if (result.error === 'send_failed') {
-          return status(500, buildErrorResponse('internal_error'));
         }
         return buildServiceErrorResponse(result.error);
       }
@@ -240,20 +254,29 @@ const protectedUserApp = new Elysia()
       }
       const result = await verifyEmailCode(authenticatedUser, body.email, body.code, authJwt);
       if (!result.ok) {
-        if (result.error === 'invalid_params') {
-          return status(400, buildErrorResponse('invalid_params'));
+        if (
+          result.error === 'invalid_params' ||
+          result.error === 'email_required' ||
+          result.error === 'email_domain_not_allowed' ||
+          result.error === 'email_identity_format_not_allowed'
+        ) {
+          return status(400, buildErrorResponse(result.error));
         }
-        if (result.error === 'forbidden') {
-          return status(403, buildErrorResponse('forbidden'));
+        if (
+          result.error === 'email_already_verified' ||
+          result.error === 'email_already_bound' ||
+          result.error === 'email_rate_limited'
+        ) {
+          return status(409, buildErrorResponse(result.error));
         }
         if (result.error === 'not_found') {
           return status(404, buildErrorResponse('not_found'));
         }
-        if (result.error === 'rate_limited' || result.error === 'conflict') {
+        if (result.error === 'conflict') {
           return status(409, buildErrorResponse('conflict'));
         }
-        if (result.error === 'send_failed') {
-          return status(500, buildErrorResponse('internal_error'));
+        if (result.error === 'email_send_failed') {
+          return status(500, buildErrorResponse(result.error));
         }
         return buildServiceErrorResponse(result.error);
       }

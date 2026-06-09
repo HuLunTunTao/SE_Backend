@@ -12,6 +12,13 @@ export type ApiErrorCode = 400 | 401 | 403 | 404 | 409 | 500;
 
 export type ApiErrorMessage =
   | 'invalid_params'
+  | 'email_required'
+  | 'email_domain_not_allowed'
+  | 'email_identity_format_not_allowed'
+  | 'email_already_verified'
+  | 'email_already_bound'
+  | 'email_rate_limited'
+  | 'email_send_failed'
   | 'unauthorized'
   | 'forbidden'
   | 'not_found'
@@ -27,6 +34,34 @@ export const apiErrorDefinitions = {
   invalid_params: {
     code: 400,
     message: 'invalid_params',
+  },
+  email_required: {
+    code: 400,
+    message: 'email_required',
+  },
+  email_domain_not_allowed: {
+    code: 400,
+    message: 'email_domain_not_allowed',
+  },
+  email_identity_format_not_allowed: {
+    code: 400,
+    message: 'email_identity_format_not_allowed',
+  },
+  email_already_verified: {
+    code: 409,
+    message: 'email_already_verified',
+  },
+  email_already_bound: {
+    code: 409,
+    message: 'email_already_bound',
+  },
+  email_rate_limited: {
+    code: 409,
+    message: 'email_rate_limited',
+  },
+  email_send_failed: {
+    code: 500,
+    message: 'email_send_failed',
   },
   unauthorized: {
     code: 401,

@@ -62,6 +62,13 @@ export const apiErrorCodeSchema = t.Union([
 
 export const apiErrorMessageSchema = t.Union([
   t.Literal('invalid_params'),
+  t.Literal('email_required'),
+  t.Literal('email_domain_not_allowed'),
+  t.Literal('email_identity_format_not_allowed'),
+  t.Literal('email_already_verified'),
+  t.Literal('email_already_bound'),
+  t.Literal('email_rate_limited'),
+  t.Literal('email_send_failed'),
   t.Literal('unauthorized'),
   t.Literal('forbidden'),
   t.Literal('not_found'),
@@ -176,6 +183,7 @@ export function buildErrorResponse(definition: {
   code: 500;
   message: 'internal_error';
 }): ErrorResponse<500, 'internal_error'>;
+export function buildErrorResponse(message: ApiErrorMessage): ErrorResponse;
 export function buildErrorResponse(
   codeOrMessage: ApiErrorCode | ApiErrorMessage | ApiErrorDefinition,
 ): ErrorResponse {
@@ -223,6 +231,15 @@ export function buildPaginatedResponse<TItem>(
 
 export const errorResponseSchemas = {
   invalid_params: createErrorResponseSchema(apiErrorDefinitions.invalid_params),
+  email_required: createErrorResponseSchema(apiErrorDefinitions.email_required),
+  email_domain_not_allowed: createErrorResponseSchema(apiErrorDefinitions.email_domain_not_allowed),
+  email_identity_format_not_allowed: createErrorResponseSchema(
+    apiErrorDefinitions.email_identity_format_not_allowed,
+  ),
+  email_already_verified: createErrorResponseSchema(apiErrorDefinitions.email_already_verified),
+  email_already_bound: createErrorResponseSchema(apiErrorDefinitions.email_already_bound),
+  email_rate_limited: createErrorResponseSchema(apiErrorDefinitions.email_rate_limited),
+  email_send_failed: createErrorResponseSchema(apiErrorDefinitions.email_send_failed),
   unauthorized: createErrorResponseSchema(apiErrorDefinitions.unauthorized),
   forbidden: createErrorResponseSchema(apiErrorDefinitions.forbidden),
   not_found: createErrorResponseSchema(apiErrorDefinitions.not_found),

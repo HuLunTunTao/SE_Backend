@@ -33,6 +33,34 @@ export function isAppealableCauEmail(email: string): boolean {
   return isCauEmailDomain(email) && !isAllowedEduEmail(email);
 }
 
+export type EmailVerificationAddressError =
+  | 'email_required'
+  | 'email_domain_not_allowed'
+  | 'email_identity_format_not_allowed';
+
+export function getEmailVerificationAddressError(
+  email: string,
+): EmailVerificationAddressError | null {
+  return getEmailVerificationAddressErrorWithPattern(email, allowedEmailRegex);
+}
+
+export function getEmailVerificationAddressErrorWithPattern(
+  email: string,
+  pattern: RegExp,
+): EmailVerificationAddressError | null {
+  const normalizedEmail = normalizeEmail(email);
+  if (normalizedEmail.length === 0) {
+    return 'email_required';
+  }
+  if (!isCauEmailDomain(normalizedEmail)) {
+    return 'email_domain_not_allowed';
+  }
+  if (!isAllowedEduEmailWithPattern(normalizedEmail, pattern)) {
+    return 'email_identity_format_not_allowed';
+  }
+  return null;
+}
+
 export function isAllowedEduEmailWithPattern(email: string, pattern: RegExp): boolean {
   const normalizedEmail = normalizeEmail(email);
   if (normalizedEmail.length === 0 || normalizedEmail.length > MAX_EMAIL_LENGTH) {

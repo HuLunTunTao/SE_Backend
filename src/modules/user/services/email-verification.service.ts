@@ -24,18 +24,22 @@ import { EMAIL_SENDER_CONFIG } from '../../../config/env';
 import { logger } from '../../../utils/logger';
 import type { Result } from '../../../utils/result';
 import type { UserId } from '../../../utils/ids';
-import { isAllowedEduEmail, normalizeEmail } from '../../../utils/email-domain';
+import { getEmailVerificationAddressError, normalizeEmail } from '../../../utils/email-domain';
 import { sendVerificationEmail } from '../../../utils/email-sender';
 import { nowUnixSeconds, toUnixSeconds } from '../../../utils/time';
 import type { EmailSendCodeData, EmailVerifyData } from '../dto';
 
 export type EmailVerificationError =
   | 'invalid_params'
-  | 'forbidden'
+  | 'email_required'
+  | 'email_domain_not_allowed'
+  | 'email_identity_format_not_allowed'
+  | 'email_already_verified'
+  | 'email_already_bound'
+  | 'email_rate_limited'
+  | 'email_send_failed'
   | 'not_found'
   | 'conflict'
-  | 'rate_limited'
-  | 'send_failed'
   | 'internal_error';
 
 const CODE_TTL_SECONDS = 600;
@@ -54,19 +58,20 @@ const sendsByEmail = new Map<string, number[]>();
 const lastMockedCodes = new Map<string, string>();
 
 /**
- * 发送验证码。仅 guest 可调用；非 guest 视为已升级（单次绑定不可解除），返回 'forbidden'。
+ * 发送验证码。仅 guest 可调用；非 guest 视为已升级（单次绑定不可解除）。
  */
 export async function sendVerificationCode(
   actor: AuthenticatedUser,
   rawEmail: string,
 ): Promise<Result<EmailSendCodeData, EmailVerificationError>> {
   if (actor.token.role !== 'guest') {
-    return { ok: false, error: 'forbidden' };
+    return { ok: false, error: 'email_already_verified' };
   }
 
   const email = normalizeEmail(rawEmail);
-  if (!isAllowedEduEmail(email)) {
-    return { ok: false, error: 'invalid_params' };
+  const addressError = getEmailVerificationAddressError(email);
+  if (addressError !== null) {
+    return { ok: false, error: addressError };
   }
 
   const nowSec = nowUnixSeconds();
@@ -75,16 +80,16 @@ export async function sendVerificationCode(
   if (userBucket.length > 0) {
     const lastSentAt = userBucket[userBucket.length - 1]!;
     if (nowSec - lastSentAt < COOLDOWN_SECONDS) {
-      return { ok: false, error: 'rate_limited' };
+      return { ok: false, error: 'email_rate_limited' };
     }
   }
   if (userBucket.length >= PER_USER_HOURLY_LIMIT) {
-    return { ok: false, error: 'rate_limited' };
+    return { ok: false, error: 'email_rate_limited' };
   }
 
   const emailBucket = pruneAndGet(sendsByEmail, email, nowSec);
   if (emailBucket.length >= PER_EMAIL_HOURLY_LIMIT) {
-    return { ok: false, error: 'rate_limited' };
+    return { ok: false, error: 'email_rate_limited' };
   }
 
   try {
@@ -93,7 +98,7 @@ export async function sendVerificationCode(
       select: { id: true },
     });
     if (conflictingUser !== null) {
-      return { ok: false, error: 'conflict' };
+      return { ok: false, error: 'email_already_bound' };
     }
 
     const plainCode = generateNumericCode(CODE_LENGTH);
@@ -124,7 +129,7 @@ export async function sendVerificationCode(
         { userId: actor.userId, email, result: 'send_failed' },
         'Email verification code dispatch failed',
       );
-      return { ok: false, error: 'send_failed' };
+      return { ok: false, error: 'email_send_failed' };
     }
 
     if (EMAIL_SENDER_CONFIG.mockEnabled) {
@@ -164,12 +169,13 @@ export async function verifyEmailCode(
   adapter: AuthJwtAdapter,
 ): Promise<Result<EmailVerifyData, EmailVerificationError>> {
   if (actor.token.role !== 'guest') {
-    return { ok: false, error: 'forbidden' };
+    return { ok: false, error: 'email_already_verified' };
   }
 
   const email = normalizeEmail(rawEmail);
-  if (!isAllowedEduEmail(email)) {
-    return { ok: false, error: 'invalid_params' };
+  const addressError = getEmailVerificationAddressError(email);
+  if (addressError !== null) {
+    return { ok: false, error: addressError };
   }
   if (!/^[0-9]{6}$/u.test(code)) {
     return { ok: false, error: 'invalid_params' };
@@ -220,7 +226,7 @@ export async function verifyEmailCode(
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
         // unique constraint on User.email —— 并发场景下另一个用户先抢绑了同一邮箱
-        return { ok: false, error: 'conflict' };
+        return { ok: false, error: 'email_already_bound' };
       }
       throw err;
     }
