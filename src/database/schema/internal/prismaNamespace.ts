@@ -388,6 +388,7 @@ export const ModelName = {
   AdminOperationLog: 'AdminOperationLog',
   User: 'User',
   EmailVerification: 'EmailVerification',
+  VerificationAppeal: 'VerificationAppeal',
   Image: 'Image',
   ImageUploadGrant: 'ImageUploadGrant',
   Punishment: 'Punishment',
@@ -414,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "admin" | "adminOperationLog" | "user" | "emailVerification" | "image" | "imageUploadGrant" | "punishment" | "item" | "order" | "report" | "conversation" | "message" | "wallet" | "walletTransaction" | "escrowAccount"
+    modelProps: "admin" | "adminOperationLog" | "user" | "emailVerification" | "verificationAppeal" | "image" | "imageUploadGrant" | "punishment" | "item" | "order" | "report" | "conversation" | "message" | "wallet" | "walletTransaction" | "escrowAccount"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -711,6 +712,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EmailVerificationCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EmailVerificationCountAggregateOutputType> | number
+        }
+      }
+    }
+    VerificationAppeal: {
+      payload: Prisma.$VerificationAppealPayload<ExtArgs>
+      fields: Prisma.VerificationAppealFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VerificationAppealFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VerificationAppealFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload>
+        }
+        findFirst: {
+          args: Prisma.VerificationAppealFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VerificationAppealFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload>
+        }
+        findMany: {
+          args: Prisma.VerificationAppealFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload>[]
+        }
+        create: {
+          args: Prisma.VerificationAppealCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload>
+        }
+        createMany: {
+          args: Prisma.VerificationAppealCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VerificationAppealCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload>[]
+        }
+        delete: {
+          args: Prisma.VerificationAppealDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload>
+        }
+        update: {
+          args: Prisma.VerificationAppealUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload>
+        }
+        deleteMany: {
+          args: Prisma.VerificationAppealDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VerificationAppealUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VerificationAppealUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload>[]
+        }
+        upsert: {
+          args: Prisma.VerificationAppealUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationAppealPayload>
+        }
+        aggregate: {
+          args: Prisma.VerificationAppealAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVerificationAppeal>
+        }
+        groupBy: {
+          args: Prisma.VerificationAppealGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VerificationAppealGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VerificationAppealCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VerificationAppealCountAggregateOutputType> | number
         }
       }
     }
@@ -1625,6 +1700,23 @@ export const EmailVerificationScalarFieldEnum = {
 export type EmailVerificationScalarFieldEnum = (typeof EmailVerificationScalarFieldEnum)[keyof typeof EmailVerificationScalarFieldEnum]
 
 
+export const VerificationAppealScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  email: 'email',
+  description: 'description',
+  evidenceImageIds: 'evidenceImageIds',
+  status: 'status',
+  handledByAdminId: 'handledByAdminId',
+  handledAt: 'handledAt',
+  adminNote: 'adminNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VerificationAppealScalarFieldEnum = (typeof VerificationAppealScalarFieldEnum)[keyof typeof VerificationAppealScalarFieldEnum]
+
+
 export const ImageScalarFieldEnum = {
   id: 'id',
   uploaderId: 'uploaderId',
@@ -1646,6 +1738,7 @@ export const ImageUploadGrantScalarFieldEnum = {
   storageKey: 'storageKey',
   mime: 'mime',
   size: 'size',
+  purpose: 'purpose',
   expiresAt: 'expiresAt',
   confirmedAt: 'confirmedAt',
   createdAt: 'createdAt'
@@ -1908,6 +2001,20 @@ export type ListEnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'VerificationAppealStatus'
+ */
+export type EnumVerificationAppealStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationAppealStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'VerificationAppealStatus[]'
+ */
+export type ListEnumVerificationAppealStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationAppealStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'ItemCondition'
  */
 export type EnumItemConditionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ItemCondition'>
@@ -2160,6 +2267,7 @@ export type GlobalOmitConfig = {
   adminOperationLog?: Prisma.AdminOperationLogOmit
   user?: Prisma.UserOmit
   emailVerification?: Prisma.EmailVerificationOmit
+  verificationAppeal?: Prisma.VerificationAppealOmit
   image?: Prisma.ImageOmit
   imageUploadGrant?: Prisma.ImageUploadGrantOmit
   punishment?: Prisma.PunishmentOmit

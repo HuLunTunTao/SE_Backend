@@ -61,6 +61,8 @@ export interface ImageBlob {
   createdAt: Date;
 }
 
+export type ImageUploadPurpose = 'default' | 'appeal_evidence';
+
 const ALLOWED_MIMES = new Set<string>(IMAGE_STORAGE_CONFIG.allowedMimes);
 
 /**
@@ -68,14 +70,23 @@ const ALLOWED_MIMES = new Set<string>(IMAGE_STORAGE_CONFIG.allowedMimes);
  */
 export async function createImageUploadPolicy(
   actor: AuthenticatedUser,
-  input: { mime: string; size: number },
+  input: { mime: string; size: number; purpose?: ImageUploadPurpose },
 ): Promise<Result<ImageUploadPolicyDto, UploadImageError>> {
-  const writeGuardResult = await ensureUserCanWrite(actor);
-  if (!writeGuardResult.ok) {
-    return {
-      ok: false,
-      error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
-    };
+  const purpose = input.purpose ?? 'default';
+  if (purpose !== 'default' && purpose !== 'appeal_evidence') {
+    return { ok: false, error: 'invalid_params' };
+  }
+
+  if (purpose === 'default') {
+    const writeGuardResult = await ensureUserCanWrite(actor);
+    if (!writeGuardResult.ok) {
+      return {
+        ok: false,
+        error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
+      };
+    }
+  } else if (actor.token.role !== 'guest') {
+    return { ok: false, error: 'forbidden' };
   }
 
   const mime = input.mime.trim().toLowerCase();
@@ -102,6 +113,7 @@ export async function createImageUploadPolicy(
         storageKey: policy.storageKey,
         mime,
         size: input.size,
+        purpose,
         expiresAt: policy.expiresAt,
       },
     });
@@ -127,14 +139,11 @@ export async function createImageUploadPolicy(
  */
 export async function confirmUploadedImage(
   actor: AuthenticatedUser,
-  input: { storageKey: string; etag?: string },
+  input: { storageKey: string; etag?: string; purpose?: ImageUploadPurpose },
 ): Promise<Result<UploadedImageDto, ConfirmImageError>> {
-  const writeGuardResult = await ensureUserCanWrite(actor);
-  if (!writeGuardResult.ok) {
-    return {
-      ok: false,
-      error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
-    };
+  const purpose = input.purpose ?? 'default';
+  if (purpose !== 'default' && purpose !== 'appeal_evidence') {
+    return { ok: false, error: 'invalid_params' };
   }
 
   const storageKey = input.storageKey.trim();
@@ -148,12 +157,20 @@ export async function confirmUploadedImage(
       select: {
         userId: true,
         mime: true,
+        purpose: true,
         expiresAt: true,
         confirmedAt: true,
       },
     });
     if (grant?.userId !== actor.userId) {
       return { ok: false, error: 'not_found' };
+    }
+    if (grant.purpose !== purpose) {
+      return { ok: false, error: 'invalid_params' };
+    }
+    const permission = await canConfirmImage(actor, purpose);
+    if (!permission.ok) {
+      return permission;
     }
     if (grant.confirmedAt !== null) {
       const existing = await findConfirmedImageByStorageKey(storageKey, actor.userId);
@@ -220,6 +237,26 @@ export async function confirmUploadedImage(
     logger.error({ err, userId: actor.userId, storageKey }, 'Failed to confirm uploaded image');
     return { ok: false, error: 'internal_error' };
   }
+}
+
+async function canConfirmImage(
+  actor: AuthenticatedUser,
+  purpose: ImageUploadPurpose,
+): Promise<Result<void, ConfirmImageError>> {
+  if (purpose === 'appeal_evidence') {
+    return actor.token.role === 'guest'
+      ? { ok: true, value: undefined }
+      : { ok: false, error: 'forbidden' };
+  }
+
+  const writeGuardResult = await ensureUserCanWrite(actor);
+  if (!writeGuardResult.ok) {
+    return {
+      ok: false,
+      error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
+    };
+  }
+  return { ok: true, value: undefined };
 }
 
 async function findConfirmedImageByStorageKey(

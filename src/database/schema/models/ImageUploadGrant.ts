@@ -44,6 +44,7 @@ export type ImageUploadGrantMinAggregateOutputType = {
   storageKey: string | null
   mime: string | null
   size: number | null
+  purpose: string | null
   expiresAt: Date | null
   confirmedAt: Date | null
   createdAt: Date | null
@@ -55,6 +56,7 @@ export type ImageUploadGrantMaxAggregateOutputType = {
   storageKey: string | null
   mime: string | null
   size: number | null
+  purpose: string | null
   expiresAt: Date | null
   confirmedAt: Date | null
   createdAt: Date | null
@@ -66,6 +68,7 @@ export type ImageUploadGrantCountAggregateOutputType = {
   storageKey: number
   mime: number
   size: number
+  purpose: number
   expiresAt: number
   confirmedAt: number
   createdAt: number
@@ -91,6 +94,7 @@ export type ImageUploadGrantMinAggregateInputType = {
   storageKey?: true
   mime?: true
   size?: true
+  purpose?: true
   expiresAt?: true
   confirmedAt?: true
   createdAt?: true
@@ -102,6 +106,7 @@ export type ImageUploadGrantMaxAggregateInputType = {
   storageKey?: true
   mime?: true
   size?: true
+  purpose?: true
   expiresAt?: true
   confirmedAt?: true
   createdAt?: true
@@ -113,6 +118,7 @@ export type ImageUploadGrantCountAggregateInputType = {
   storageKey?: true
   mime?: true
   size?: true
+  purpose?: true
   expiresAt?: true
   confirmedAt?: true
   createdAt?: true
@@ -211,6 +217,7 @@ export type ImageUploadGrantGroupByOutputType = {
   storageKey: string
   mime: string
   size: number
+  purpose: string
   expiresAt: Date
   confirmedAt: Date | null
   createdAt: Date
@@ -245,6 +252,7 @@ export type ImageUploadGrantWhereInput = {
   storageKey?: Prisma.StringFilter<"ImageUploadGrant"> | string
   mime?: Prisma.StringFilter<"ImageUploadGrant"> | string
   size?: Prisma.IntFilter<"ImageUploadGrant"> | number
+  purpose?: Prisma.StringFilter<"ImageUploadGrant"> | string
   expiresAt?: Prisma.DateTimeFilter<"ImageUploadGrant"> | Date | string
   confirmedAt?: Prisma.DateTimeNullableFilter<"ImageUploadGrant"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ImageUploadGrant"> | Date | string
@@ -257,6 +265,7 @@ export type ImageUploadGrantOrderByWithRelationInput = {
   storageKey?: Prisma.SortOrder
   mime?: Prisma.SortOrder
   size?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   confirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -272,6 +281,7 @@ export type ImageUploadGrantWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.IntFilter<"ImageUploadGrant"> | number
   mime?: Prisma.StringFilter<"ImageUploadGrant"> | string
   size?: Prisma.IntFilter<"ImageUploadGrant"> | number
+  purpose?: Prisma.StringFilter<"ImageUploadGrant"> | string
   expiresAt?: Prisma.DateTimeFilter<"ImageUploadGrant"> | Date | string
   confirmedAt?: Prisma.DateTimeNullableFilter<"ImageUploadGrant"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ImageUploadGrant"> | Date | string
@@ -284,6 +294,7 @@ export type ImageUploadGrantOrderByWithAggregationInput = {
   storageKey?: Prisma.SortOrder
   mime?: Prisma.SortOrder
   size?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   confirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -303,6 +314,7 @@ export type ImageUploadGrantScalarWhereWithAggregatesInput = {
   storageKey?: Prisma.StringWithAggregatesFilter<"ImageUploadGrant"> | string
   mime?: Prisma.StringWithAggregatesFilter<"ImageUploadGrant"> | string
   size?: Prisma.IntWithAggregatesFilter<"ImageUploadGrant"> | number
+  purpose?: Prisma.StringWithAggregatesFilter<"ImageUploadGrant"> | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"ImageUploadGrant"> | Date | string
   confirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ImageUploadGrant"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ImageUploadGrant"> | Date | string
@@ -312,6 +324,7 @@ export type ImageUploadGrantCreateInput = {
   storageKey: string
   mime: string
   size: number
+  purpose?: string
   expiresAt: Date | string
   confirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -324,6 +337,7 @@ export type ImageUploadGrantUncheckedCreateInput = {
   storageKey: string
   mime: string
   size: number
+  purpose?: string
   expiresAt: Date | string
   confirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -333,6 +347,7 @@ export type ImageUploadGrantUpdateInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -345,6 +360,7 @@ export type ImageUploadGrantUncheckedUpdateInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -356,6 +372,7 @@ export type ImageUploadGrantCreateManyInput = {
   storageKey: string
   mime: string
   size: number
+  purpose?: string
   expiresAt: Date | string
   confirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -365,6 +382,7 @@ export type ImageUploadGrantUpdateManyMutationInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -376,6 +394,7 @@ export type ImageUploadGrantUncheckedUpdateManyInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -397,6 +416,7 @@ export type ImageUploadGrantCountOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mime?: Prisma.SortOrder
   size?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   confirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -414,6 +434,7 @@ export type ImageUploadGrantMaxOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mime?: Prisma.SortOrder
   size?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   confirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -425,6 +446,7 @@ export type ImageUploadGrantMinOrderByAggregateInput = {
   storageKey?: Prisma.SortOrder
   mime?: Prisma.SortOrder
   size?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   confirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -482,6 +504,7 @@ export type ImageUploadGrantCreateWithoutUserInput = {
   storageKey: string
   mime: string
   size: number
+  purpose?: string
   expiresAt: Date | string
   confirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -492,6 +515,7 @@ export type ImageUploadGrantUncheckedCreateWithoutUserInput = {
   storageKey: string
   mime: string
   size: number
+  purpose?: string
   expiresAt: Date | string
   confirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -532,6 +556,7 @@ export type ImageUploadGrantScalarWhereInput = {
   storageKey?: Prisma.StringFilter<"ImageUploadGrant"> | string
   mime?: Prisma.StringFilter<"ImageUploadGrant"> | string
   size?: Prisma.IntFilter<"ImageUploadGrant"> | number
+  purpose?: Prisma.StringFilter<"ImageUploadGrant"> | string
   expiresAt?: Prisma.DateTimeFilter<"ImageUploadGrant"> | Date | string
   confirmedAt?: Prisma.DateTimeNullableFilter<"ImageUploadGrant"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ImageUploadGrant"> | Date | string
@@ -542,6 +567,7 @@ export type ImageUploadGrantCreateManyUserInput = {
   storageKey: string
   mime: string
   size: number
+  purpose?: string
   expiresAt: Date | string
   confirmedAt?: Date | string | null
   createdAt?: Date | string
@@ -551,6 +577,7 @@ export type ImageUploadGrantUpdateWithoutUserInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -561,6 +588,7 @@ export type ImageUploadGrantUncheckedUpdateWithoutUserInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -571,6 +599,7 @@ export type ImageUploadGrantUncheckedUpdateManyWithoutUserInput = {
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mime?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -584,6 +613,7 @@ export type ImageUploadGrantSelect<ExtArgs extends runtime.Types.Extensions.Inte
   storageKey?: boolean
   mime?: boolean
   size?: boolean
+  purpose?: boolean
   expiresAt?: boolean
   confirmedAt?: boolean
   createdAt?: boolean
@@ -596,6 +626,7 @@ export type ImageUploadGrantSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   storageKey?: boolean
   mime?: boolean
   size?: boolean
+  purpose?: boolean
   expiresAt?: boolean
   confirmedAt?: boolean
   createdAt?: boolean
@@ -608,6 +639,7 @@ export type ImageUploadGrantSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   storageKey?: boolean
   mime?: boolean
   size?: boolean
+  purpose?: boolean
   expiresAt?: boolean
   confirmedAt?: boolean
   createdAt?: boolean
@@ -620,12 +652,13 @@ export type ImageUploadGrantSelectScalar = {
   storageKey?: boolean
   mime?: boolean
   size?: boolean
+  purpose?: boolean
   expiresAt?: boolean
   confirmedAt?: boolean
   createdAt?: boolean
 }
 
-export type ImageUploadGrantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "storageKey" | "mime" | "size" | "expiresAt" | "confirmedAt" | "createdAt", ExtArgs["result"]["imageUploadGrant"]>
+export type ImageUploadGrantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "storageKey" | "mime" | "size" | "purpose" | "expiresAt" | "confirmedAt" | "createdAt", ExtArgs["result"]["imageUploadGrant"]>
 export type ImageUploadGrantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -647,6 +680,7 @@ export type $ImageUploadGrantPayload<ExtArgs extends runtime.Types.Extensions.In
     storageKey: string
     mime: string
     size: number
+    purpose: string
     expiresAt: Date
     confirmedAt: Date | null
     createdAt: Date
@@ -1079,6 +1113,7 @@ export interface ImageUploadGrantFieldRefs {
   readonly storageKey: Prisma.FieldRef<"ImageUploadGrant", 'String'>
   readonly mime: Prisma.FieldRef<"ImageUploadGrant", 'String'>
   readonly size: Prisma.FieldRef<"ImageUploadGrant", 'Int'>
+  readonly purpose: Prisma.FieldRef<"ImageUploadGrant", 'String'>
   readonly expiresAt: Prisma.FieldRef<"ImageUploadGrant", 'DateTime'>
   readonly confirmedAt: Prisma.FieldRef<"ImageUploadGrant", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ImageUploadGrant", 'DateTime'>

@@ -55,6 +55,7 @@ export const ModelName = {
   AdminOperationLog: 'AdminOperationLog',
   User: 'User',
   EmailVerification: 'EmailVerification',
+  VerificationAppeal: 'VerificationAppeal',
   Image: 'Image',
   ImageUploadGrant: 'ImageUploadGrant',
   Punishment: 'Punishment',
@@ -142,6 +143,23 @@ export const EmailVerificationScalarFieldEnum = {
 export type EmailVerificationScalarFieldEnum = (typeof EmailVerificationScalarFieldEnum)[keyof typeof EmailVerificationScalarFieldEnum]
 
 
+export const VerificationAppealScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  email: 'email',
+  description: 'description',
+  evidenceImageIds: 'evidenceImageIds',
+  status: 'status',
+  handledByAdminId: 'handledByAdminId',
+  handledAt: 'handledAt',
+  adminNote: 'adminNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VerificationAppealScalarFieldEnum = (typeof VerificationAppealScalarFieldEnum)[keyof typeof VerificationAppealScalarFieldEnum]
+
+
 export const ImageScalarFieldEnum = {
   id: 'id',
   uploaderId: 'uploaderId',
@@ -163,6 +181,7 @@ export const ImageUploadGrantScalarFieldEnum = {
   storageKey: 'storageKey',
   mime: 'mime',
   size: 'size',
+  purpose: 'purpose',
   expiresAt: 'expiresAt',
   confirmedAt: 'confirmedAt',
   createdAt: 'createdAt'

@@ -24,7 +24,8 @@ export type OperationAction =
   | 'admin_register'
   | 'admin_delete'
   | 'admin_password_change'
-  | 'report_handle';
+  | 'report_handle'
+  | 'appeal_handle';
 
 export interface WriteLogParams {
   adminId: AdminId;

@@ -15,6 +15,24 @@ export function isAllowedEduEmail(email: string): boolean {
   return isAllowedEduEmailWithPattern(email, allowedEmailRegex);
 }
 
+export function isCauEmailDomain(email: string): boolean {
+  const normalizedEmail = normalizeEmail(email);
+  if (normalizedEmail.length === 0 || normalizedEmail.length > MAX_EMAIL_LENGTH) {
+    return false;
+  }
+
+  const atIndex = normalizedEmail.lastIndexOf('@');
+  if (atIndex <= 0 || atIndex === normalizedEmail.length - 1) {
+    return false;
+  }
+
+  return normalizedEmail.slice(atIndex + 1) === ALLOWED_EMAIL_DOMAIN;
+}
+
+export function isAppealableCauEmail(email: string): boolean {
+  return isCauEmailDomain(email) && !isAllowedEduEmail(email);
+}
+
 export function isAllowedEduEmailWithPattern(email: string, pattern: RegExp): boolean {
   const normalizedEmail = normalizeEmail(email);
   if (normalizedEmail.length === 0 || normalizedEmail.length > MAX_EMAIL_LENGTH) {

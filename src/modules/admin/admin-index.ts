@@ -47,8 +47,9 @@ import {
 } from './services/order-management.service';
 import { listOperationLogs, type OperationAction } from './services/operation-log.service';
 import { getReportDetail, handleReport, listReports } from './services/report-management.service';
+import { getAppealDetail, handleAppeal, listAppeals } from './services/appeal-management.service';
 import { getHotCategories, getOverviewStats, getTrends } from './services/statistics.service';
-import type { AdminId, ItemId, OrderId, ReportId, UserId } from '../../utils/ids';
+import type { AdminId, AppealId, ItemId, OrderId, ReportId, UserId } from '../../utils/ids';
 import type {
   ItemStatus,
   OperationTargetType,
@@ -56,6 +57,7 @@ import type {
   OrderStatus,
   ReportStatus,
   UserStatus,
+  AppealStatus,
 } from './dto';
 import { normalizePageQuery, type PageQuery } from '../../utils/pagination';
 
@@ -119,6 +121,7 @@ const operationActionSchema = t.Union([
   t.Literal('admin_delete'),
   t.Literal('admin_password_change'),
   t.Literal('report_handle'),
+  t.Literal('appeal_handle'),
 ]);
 
 const operationTargetTypeSchema = t.Union([
@@ -127,6 +130,7 @@ const operationTargetTypeSchema = t.Union([
   t.Literal('item'),
   t.Literal('order'),
   t.Literal('report'),
+  t.Literal('appeal'),
   t.Literal('all'),
 ]);
 
@@ -142,6 +146,13 @@ const trendGranularitySchema = t.Union([t.Literal('day'), t.Literal('week'), t.L
 const reportStatusSchema = t.Union([
   t.Literal('pending'),
   t.Literal('accepted'),
+  t.Literal('rejected'),
+  t.Literal('all'),
+]);
+
+const appealStatusSchema = t.Union([
+  t.Literal('pending'),
+  t.Literal('approved'),
   t.Literal('rejected'),
   t.Literal('all'),
 ]);
@@ -763,6 +774,88 @@ const protectedAdminApp = new Elysia()
           reject: 'reject',
         }),
         note: t.Optional(t.String({ maxLength: 500 })),
+      }),
+    },
+  )
+  .get(
+    '/appeals',
+    async ({
+      query,
+    }: {
+      query: RoutePageQuery & {
+        status?: AppealStatus | 'all';
+      };
+    }) => {
+      const appealsResult = await listAppeals({
+        ...toPageQuery(query),
+        ...(query.status === undefined ? {} : { status: query.status }),
+      });
+
+      if (!appealsResult.ok) {
+        return status(500, buildErrorResponse('internal_error'));
+      }
+      logger.info('Admin list appeals endpoint hit');
+      return buildApiResponse(appealsResult.value);
+    },
+    {
+      query: t.Object({
+        status: t.Optional(appealStatusSchema),
+        page: t.Optional(t.Number()),
+        pageSize: t.Optional(t.Number()),
+        page_size: t.Optional(t.Number()),
+      }),
+    },
+  )
+  .get(
+    '/appeals/:appeal_id',
+    async ({ params }) => {
+      const appealId = params.appeal_id as AppealId;
+      const appealResult = await getAppealDetail(appealId);
+
+      if (!appealResult.ok) {
+        return buildServiceErrorResponse(appealResult.error);
+      }
+      logger.info({ appealId }, 'Admin get appeal detail endpoint hit');
+      return buildApiResponse(appealResult.value);
+    },
+    {
+      params: t.Object({
+        appeal_id: t.Numeric({ minimum: 1 }),
+      }),
+    },
+  )
+  .post(
+    '/appeals/:appeal_id/handle',
+    async ({ authenticatedAdmin, params, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+
+      const appealId = params.appeal_id as AppealId;
+      const handleResult = await handleAppeal(authenticatedAdmin, appealId, {
+        action: body.action,
+        ...(body.admin_note === undefined ? {} : { adminNote: body.admin_note }),
+      });
+
+      if (!handleResult.ok) {
+        if (handleResult.error === 'invalid_params') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        return buildServiceErrorResponse(handleResult.error);
+      }
+      logger.info({ appealId, action: body.action }, 'Admin handle appeal endpoint hit');
+      return buildEmptyApiResponse();
+    },
+    {
+      params: t.Object({
+        appeal_id: t.Numeric({ minimum: 1 }),
+      }),
+      body: t.Object({
+        action: t.Enum({
+          approve: 'approve',
+          reject: 'reject',
+        }),
+        admin_note: t.Optional(t.String({ maxLength: 500 })),
       }),
     },
   )

@@ -257,6 +257,23 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
+export type EnumVerificationAppealStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.VerificationAppealStatus | Prisma.EnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VerificationAppealStatus[] | Prisma.ListEnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VerificationAppealStatus[] | Prisma.ListEnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVerificationAppealStatusFilter<$PrismaModel> | $Enums.VerificationAppealStatus
+}
+
+export type EnumVerificationAppealStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VerificationAppealStatus | Prisma.EnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VerificationAppealStatus[] | Prisma.ListEnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VerificationAppealStatus[] | Prisma.ListEnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVerificationAppealStatusWithAggregatesFilter<$PrismaModel> | $Enums.VerificationAppealStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVerificationAppealStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVerificationAppealStatusFilter<$PrismaModel>
+}
+
 export type EnumItemConditionFilter<$PrismaModel = never> = {
   equals?: $Enums.ItemCondition | Prisma.EnumItemConditionFieldRefInput<$PrismaModel>
   in?: $Enums.ItemCondition[] | Prisma.ListEnumItemConditionFieldRefInput<$PrismaModel>
@@ -674,6 +691,23 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumVerificationAppealStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.VerificationAppealStatus | Prisma.EnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VerificationAppealStatus[] | Prisma.ListEnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VerificationAppealStatus[] | Prisma.ListEnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVerificationAppealStatusFilter<$PrismaModel> | $Enums.VerificationAppealStatus
+}
+
+export type NestedEnumVerificationAppealStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VerificationAppealStatus | Prisma.EnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VerificationAppealStatus[] | Prisma.ListEnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VerificationAppealStatus[] | Prisma.ListEnumVerificationAppealStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVerificationAppealStatusWithAggregatesFilter<$PrismaModel> | $Enums.VerificationAppealStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVerificationAppealStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVerificationAppealStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumItemConditionFilter<$PrismaModel = never> = {

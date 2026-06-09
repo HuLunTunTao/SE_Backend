@@ -64,6 +64,15 @@ export const ReportStatus = {
 export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus]
 
 
+export const VerificationAppealStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected'
+} as const
+
+export type VerificationAppealStatus = (typeof VerificationAppealStatus)[keyof typeof VerificationAppealStatus]
+
+
 export const MessageKind = {
   text: 'text',
   image: 'image'

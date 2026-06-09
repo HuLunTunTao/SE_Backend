@@ -65,6 +65,30 @@ export interface EmailVerifyData {
   email_verified_at: number;
 }
 
+// ─── 邮箱异常申诉 ───────────────────────────────────────────────────
+
+export type AppealStatus = 'pending' | 'approved' | 'rejected';
+
+export interface VerificationAppealDto {
+  appeal_id: number;
+  email: string;
+  description: string;
+  evidence_image_ids: number[];
+  evidence_images: string[];
+  status: AppealStatus;
+  handled_by_admin_id: number | null;
+  handled_at: number | null;
+  admin_note: string | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface VerificationAppealSubmittedDto {
+  appeal_id: number;
+  status: Extract<AppealStatus, 'pending'>;
+  created_at: number;
+}
+
 // ─── 商品浏览（买家视角）─────────────────────────────────────────────
 
 export interface BuyerItemListItemDto {

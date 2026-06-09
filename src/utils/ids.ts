@@ -15,5 +15,6 @@ export type PunishmentId = Brand<number, 'PunishmentId'>;
 export type OperationLogId = Brand<number, 'OperationLogId'>;
 export type ImageId = Brand<number, 'ImageId'>;
 export type ReportId = Brand<number, 'ReportId'>;
+export type AppealId = Brand<number, 'AppealId'>;
 export type ConversationId = Brand<number, 'ConversationId'>;
 export type MessageId = Brand<number, 'MessageId'>;

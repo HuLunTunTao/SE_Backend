@@ -19,7 +19,7 @@ import {
 } from '../../utils/api-response';
 import { logger } from '../../utils/logger';
 import { normalizePageQuery, type PageQuery } from '../../utils/pagination';
-import type { ItemId, OrderId } from '../../utils/ids';
+import type { AppealId, ConversationId, ImageId, ItemId, OrderId } from '../../utils/ids';
 import { getUserProfile, updateUserProfile } from './services/user-account.service';
 import { browseItems, getItemDetailForBuyer } from './services/item-browse.service';
 import {
@@ -40,6 +40,12 @@ import {
 } from './services/order.service';
 import { payOrder } from './services/payment.service';
 import { sendVerificationCode, verifyEmailCode } from './services/email-verification.service';
+import {
+  claimApprovedVerificationAppeal,
+  getLatestVerificationAppeal,
+  getMyVerificationAppeal,
+  submitVerificationAppeal,
+} from './services/verification-appeal.service';
 import { submitItemReport } from './services/item-report.service';
 import { getSellerStatistics } from './services/seller-statistics.service';
 import { getWalletBalance } from './services/wallet.service';
@@ -56,7 +62,6 @@ import type {
   MyOrderRoleFilter,
   MyOrderStatusFilter,
 } from './dto';
-import type { ConversationId } from '../../utils/ids';
 
 // ─── 公共 schema ─────────────────────────────────────────────────────
 
@@ -129,6 +134,12 @@ const emailSendCodeBodySchema = t.Object({
 const emailVerifyBodySchema = t.Object({
   email: t.String({ minLength: 5, maxLength: 254 }),
   code: t.String({ pattern: '^[0-9]{6}$' }),
+});
+
+const appealBodySchema = t.Object({
+  email: t.String({ minLength: 5, maxLength: 254 }),
+  description: t.String({ minLength: 10, maxLength: 1000 }),
+  evidence_image_ids: t.Array(t.Number({ minimum: 1 }), { minItems: 1, maxItems: 5 }),
 });
 
 const editItemBodySchema = t.Object({
@@ -250,6 +261,99 @@ const protectedUserApp = new Elysia()
       return buildApiResponse(result.value, '邮箱已验证');
     },
     { body: emailVerifyBodySchema },
+  )
+
+  // ─── 2.7.1.2 邮箱异常申诉 ─────────────────────────────────────────
+  .post(
+    '/appeals',
+    async ({ authenticatedUser, body }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const result = await submitVerificationAppeal(authenticatedUser, {
+        email: body.email,
+        description: body.description,
+        evidenceImageIds: body.evidence_image_ids as ImageId[],
+      });
+      if (!result.ok) {
+        if (result.error === 'invalid_params') {
+          return status(400, buildErrorResponse('invalid_params'));
+        }
+        if (result.error === 'forbidden') {
+          return status(403, buildErrorResponse('forbidden'));
+        }
+        if (result.error === 'not_found') {
+          return status(404, buildErrorResponse('not_found'));
+        }
+        if (result.error === 'conflict') {
+          return status(409, buildErrorResponse('conflict'));
+        }
+        return buildServiceErrorResponse(result.error);
+      }
+      logger.info({ userId: authenticatedUser.userId }, 'Verification appeal submitted');
+      return buildApiResponse(result.value, '申诉已提交');
+    },
+    { body: appealBodySchema },
+  )
+  .get('/appeals/latest', async ({ authenticatedUser }) => {
+    if (authenticatedUser === undefined) {
+      return status(401, buildErrorResponse('unauthorized'));
+    }
+    const result = await getLatestVerificationAppeal(authenticatedUser);
+    if (!result.ok) {
+      if (result.error === 'not_found') {
+        return status(404, buildErrorResponse('not_found'));
+      }
+      return buildServiceErrorResponse(result.error);
+    }
+    return buildApiResponse(result.value);
+  })
+  .get(
+    '/appeals/:appeal_id',
+    async ({ authenticatedUser, params }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const result = await getMyVerificationAppeal(authenticatedUser, params.appeal_id as AppealId);
+      if (!result.ok) {
+        if (result.error === 'forbidden') {
+          return status(403, buildErrorResponse('forbidden'));
+        }
+        if (result.error === 'not_found') {
+          return status(404, buildErrorResponse('not_found'));
+        }
+        return buildServiceErrorResponse(result.error);
+      }
+      return buildApiResponse(result.value);
+    },
+    { params: t.Object({ appeal_id: t.Numeric({ minimum: 1 }) }) },
+  )
+  .post(
+    '/appeals/:appeal_id/claim',
+    async ({ authenticatedUser, params, authJwt }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const result = await claimApprovedVerificationAppeal(
+        authenticatedUser,
+        params.appeal_id as AppealId,
+        authJwt,
+      );
+      if (!result.ok) {
+        if (result.error === 'forbidden') {
+          return status(403, buildErrorResponse('forbidden'));
+        }
+        if (result.error === 'not_found') {
+          return status(404, buildErrorResponse('not_found'));
+        }
+        if (result.error === 'conflict') {
+          return status(409, buildErrorResponse('conflict'));
+        }
+        return buildServiceErrorResponse(result.error);
+      }
+      return buildApiResponse(result.value, '账号已完成认证');
+    },
+    { params: t.Object({ appeal_id: t.Numeric({ minimum: 1 }) }) },
   )
 
   // ─── 2.7.2 商品浏览 ────────────────────────────────────────────────

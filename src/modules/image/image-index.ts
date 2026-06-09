@@ -27,11 +27,13 @@ import {
 const uploadPolicyBodySchema = t.Object({
   mime: t.String({ minLength: 1 }),
   size: t.Numeric({ minimum: 1 }),
+  purpose: t.Optional(t.Union([t.Literal('default'), t.Literal('appeal_evidence')])),
 });
 
 const confirmBodySchema = t.Object({
   storage_key: t.String({ minLength: 1 }),
   etag: t.Optional(t.String({ minLength: 1 })),
+  purpose: t.Optional(t.Union([t.Literal('default'), t.Literal('appeal_evidence')])),
 });
 
 const protectedImageApp = new Elysia()
@@ -72,6 +74,7 @@ const protectedImageApp = new Elysia()
       const result = await confirmUploadedImage(authenticatedUser, {
         storageKey: body.storage_key,
         ...(body.etag === undefined ? {} : { etag: body.etag }),
+        ...(body.purpose === undefined ? {} : { purpose: body.purpose }),
       });
       if (!result.ok) {
         if (result.error === 'invalid_params') {

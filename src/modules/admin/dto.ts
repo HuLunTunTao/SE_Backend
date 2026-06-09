@@ -157,7 +157,7 @@ export interface CategoryStatDto {
 
 // ─── Operation logs ──────────────────────────────────────────────────
 
-export type OperationTargetType = 'admin' | 'user' | 'item' | 'order' | 'report';
+export type OperationTargetType = 'admin' | 'user' | 'item' | 'order' | 'report' | 'appeal';
 
 export interface OperationLogDto {
   log_id: number;
@@ -185,6 +185,29 @@ export interface ReportListItemDto {
 }
 
 export interface ReportDetailDto extends ReportListItemDto {
+  handled_by_admin_id: number | null;
+  handled_at: number | null;
+  admin_note: string | null;
+  updated_at: number;
+}
+
+// ─── Verification appeals ───────────────────────────────────────────
+
+export type AppealStatus = 'pending' | 'approved' | 'rejected';
+
+export interface AppealListItemDto {
+  appeal_id: number;
+  user_id: number;
+  user_nickname: string;
+  email: string;
+  status: AppealStatus;
+  created_at: number;
+}
+
+export interface AppealDetailDto extends AppealListItemDto {
+  description: string;
+  evidence_image_ids: number[];
+  evidence_images: string[];
   handled_by_admin_id: number | null;
   handled_at: number | null;
   admin_note: string | null;

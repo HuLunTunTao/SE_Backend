@@ -52,6 +52,12 @@ enum ReportStatus {
   rejected
 }
 
+enum VerificationAppealStatus {
+  pending
+  approved
+  rejected
+}
+
 enum MessageKind {
   text
   image
@@ -90,6 +96,7 @@ model Admin {
   punishments    Punishment[]
   operationLogs  AdminOperationLog[]
   handledReports Report[]
+  handledAppeals VerificationAppeal[]
 }
 
 model AdminOperationLog {
@@ -124,6 +131,7 @@ model User {
   boughtOrders       Order[]             @relation("OrderBuyer")
   soldOrders         Order[]             @relation("OrderSeller")
   emailVerifications EmailVerification[]
+  verificationAppeals VerificationAppeal[]
   uploadedImages     Image[]
   imageUploadGrants  ImageUploadGrant[]
   submittedReports   Report[]            @relation("ReportReporter")
@@ -145,6 +153,26 @@ model EmailVerification {
 
   @@index([userId])
   @@index([email])
+}
+
+model VerificationAppeal {
+  id               Int                      @id @default(autoincrement())
+  userId           Int
+  user             User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email            String
+  description      String
+  evidenceImageIds Int[]                    @default([])
+  status           VerificationAppealStatus @default(pending)
+  handledByAdminId Int?
+  handledByAdmin   Admin?                   @relation(fields: [handledByAdminId], references: [id], onDelete: SetNull)
+  handledAt        DateTime?
+  adminNote        String?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  @@index([userId, status])
+  @@index([email])
+  @@index([status, createdAt])
 }
 
 model Image {
@@ -172,6 +200,7 @@ model ImageUploadGrant {
   storageKey  String    @unique
   mime        String
   size        Int
+  purpose     String    @default("default")
   expiresAt   DateTime
   confirmedAt DateTime?
   createdAt   DateTime  @default(now())
