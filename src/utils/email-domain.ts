@@ -1,32 +1,32 @@
-// 校园邮箱白名单工具。当前仅放行 @cau.edu.cn —— 后续如需扩展白名单，把常量改成数组。
+// 校园邮箱白名单工具。规则由 YAML 的 emailVerification.allowedPattern 配置。
+
+import { EMAIL_VERIFICATION_CONFIG } from '../config/env';
 
 const ALLOWED_EMAIL_DOMAIN = 'cau.edu.cn';
 const MAX_EMAIL_LENGTH = 254;
 
-const EMAIL_LOCAL_REGEX = /^[a-z0-9._%+-]+$/u;
+const allowedEmailRegex = buildAllowedEmailRegex(EMAIL_VERIFICATION_CONFIG.allowedPattern);
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
 export function isAllowedEduEmail(email: string): boolean {
-  if (email.length === 0 || email.length > MAX_EMAIL_LENGTH) {
+  return isAllowedEduEmailWithPattern(email, allowedEmailRegex);
+}
+
+export function isAllowedEduEmailWithPattern(email: string, pattern: RegExp): boolean {
+  const normalizedEmail = normalizeEmail(email);
+  if (normalizedEmail.length === 0 || normalizedEmail.length > MAX_EMAIL_LENGTH) {
     return false;
   }
 
-  const atIndex = email.lastIndexOf('@');
-  if (atIndex <= 0 || atIndex === email.length - 1) {
-    return false;
-  }
+  pattern.lastIndex = 0;
+  return pattern.test(normalizedEmail);
+}
 
-  const local = email.slice(0, atIndex);
-  const domain = email.slice(atIndex + 1);
-
-  if (!EMAIL_LOCAL_REGEX.test(local)) {
-    return false;
-  }
-
-  return domain === ALLOWED_EMAIL_DOMAIN;
+export function buildAllowedEmailRegex(pattern: string): RegExp {
+  return new RegExp(pattern, 'iu');
 }
 
 export const EMAIL_DOMAIN = ALLOWED_EMAIL_DOMAIN;
