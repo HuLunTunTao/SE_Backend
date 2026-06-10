@@ -1,0 +1,115 @@
+import { Elysia, status, t } from 'elysia';
+
+import { createAdminAuthPlugin } from '../../../middleware/auth-admin';
+import {
+  getItemDetailForAdmin,
+  listItemsForAdmin,
+  offShelfItem,
+  restoreItem,
+  reviewItem,
+} from '../services/item-moderation.service';
+import { buildEmptyApiResponse, buildErrorResponse } from '../../../utils/api-response';
+import { respond } from '../../../utils/respond';
+import { toPageQuery } from '../../../utils/page-query';
+import { logger } from '../../../utils/logger';
+import type { ItemId } from '../../../utils/ids';
+
+const itemStatusSchema = t.Union([
+  t.Literal('on_sale'),
+  t.Literal('reserved'),
+  t.Literal('trading'),
+  t.Literal('sold'),
+  t.Literal('off_shelf'),
+  t.Literal('pending_review'),
+  t.Literal('rejected'),
+  t.Literal('all'),
+]);
+
+export const adminItemsRoutes = new Elysia()
+  .use(createAdminAuthPlugin())
+  .get(
+    '/items',
+    async ({ query }) => {
+      const result = await listItemsForAdmin({
+        ...toPageQuery(query),
+        ...(query.status === undefined ? {} : { status: query.status }),
+        ...(query.category === undefined ? {} : { category: query.category }),
+        ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
+      });
+      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      logger.info('Admin list items endpoint hit');
+      return respond(result);
+    },
+    {
+      query: t.Object({
+        status: t.Optional(itemStatusSchema),
+        category: t.Optional(t.String()),
+        keyword: t.Optional(t.String()),
+        page: t.Optional(t.Number()),
+        pageSize: t.Optional(t.Number()),
+        page_size: t.Optional(t.Number()),
+      }),
+    },
+  )
+  .get(
+    '/items/:item_id',
+    async ({ params }) => {
+      const itemId = params.item_id as ItemId;
+      const result = await getItemDetailForAdmin(itemId);
+      if (!result.ok) return respond(result);
+      logger.info({ itemId }, 'Admin get item details endpoint hit');
+      return respond(result);
+    },
+    { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
+  )
+  .post(
+    '/items/:item_id/review',
+    async ({ authenticatedAdmin, params, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const itemId = params.item_id as ItemId;
+      const result = await reviewItem(authenticatedAdmin, itemId, body);
+      if (!result.ok) return respond(result);
+      logger.info({ itemId, action: body.action }, 'Admin review item endpoint hit');
+      return buildEmptyApiResponse();
+    },
+    {
+      params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }),
+      body: t.Object({
+        action: t.Enum({ approve: 'approve', reject: 'reject' }),
+        reason: t.Optional(t.String()),
+      }),
+    },
+  )
+  .post(
+    '/items/:item_id/off_shelf',
+    async ({ authenticatedAdmin, params, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const itemId = params.item_id as ItemId;
+      const result = await offShelfItem(authenticatedAdmin, itemId, body);
+      if (!result.ok) return respond(result);
+      logger.info({ itemId }, 'Admin take item off shelf endpoint hit');
+      return buildEmptyApiResponse();
+    },
+    {
+      params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }),
+      body: t.Object({ reason: t.Optional(t.String()) }),
+    },
+  )
+  .post(
+    '/items/:item_id/restore',
+    async ({ authenticatedAdmin, params }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const itemId = params.item_id as ItemId;
+      const result = await restoreItem(authenticatedAdmin, itemId);
+      if (!result.ok) return respond(result);
+      logger.info({ itemId }, 'Admin restore item endpoint hit');
+      return buildEmptyApiResponse();
+    },
+    { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
+  );
