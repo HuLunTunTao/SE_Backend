@@ -27,7 +27,7 @@ Three test tiers:
 
 ```bash
 bun run check           # static: typecheck + lint + format:check — MUST pass before commit
-bun run test:unit       # 140 unit tests, no DB, < 3 s — fast regression check
+bun run test:unit       # 230 unit tests, no DB, < 5 s — fast regression check
 bun run test            # integration tests, requires PostgreSQL swe_test, destructive reset
 bun run test:all        # unit + integration
 ```

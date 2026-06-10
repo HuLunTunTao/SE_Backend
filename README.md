@@ -107,7 +107,7 @@ so they run without PostgreSQL in this command:
 bun run test:unit
 ```
 
-Tests currently total **140 unit tests**. All are fast (< 3 seconds total).
+Tests currently total **230 unit tests**. All are fast (< 5 seconds total).
 
 #### Bun mock.module limitation
 
