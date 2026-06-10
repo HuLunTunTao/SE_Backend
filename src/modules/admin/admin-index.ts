@@ -21,6 +21,11 @@ import { adminReportsRoutes } from './routes/reports.routes';
 import { adminAppealsRoutes } from './routes/appeals.routes';
 import { adminStatisticsRoutes } from './routes/statistics.routes';
 import { adminOperationLogsRoutes } from './routes/operation-logs.routes';
+import { adminConversationRoutes } from './routes/conversations.routes';
+import { adminReviewsRoutes } from './routes/reviews.routes';
+import { adminImagesRoutes } from './routes/images.routes';
+import { adminCategoriesRoutes } from './routes/categories.routes';
+import { adminBannedKeywordsRoutes } from './routes/banned-keywords.routes';
 
 // ── Protected routes (auth + password policy applied once) ─────────────
 
@@ -34,7 +39,12 @@ const protectedAdminApp = new Elysia()
   .use(adminReportsRoutes)
   .use(adminAppealsRoutes)
   .use(adminStatisticsRoutes)
-  .use(adminOperationLogsRoutes);
+  .use(adminOperationLogsRoutes)
+  .use(adminConversationRoutes)
+  .use(adminReviewsRoutes)
+  .use(adminImagesRoutes)
+  .use(adminCategoriesRoutes)
+  .use(adminBannedKeywordsRoutes);
 
 // ── App with public routes ─────────────────────────────────────────────
 

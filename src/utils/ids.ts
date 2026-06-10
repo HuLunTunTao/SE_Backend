@@ -18,3 +18,6 @@ export type ReportId = Brand<number, 'ReportId'>;
 export type AppealId = Brand<number, 'AppealId'>;
 export type ConversationId = Brand<number, 'ConversationId'>;
 export type MessageId = Brand<number, 'MessageId'>;
+export type ReviewId = Brand<number, 'ReviewId'>;
+export type CategoryId = Brand<number, 'CategoryId'>;
+export type BannedKeywordId = Brand<number, 'BannedKeywordId'>;

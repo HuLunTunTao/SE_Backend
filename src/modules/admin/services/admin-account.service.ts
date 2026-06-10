@@ -1,7 +1,14 @@
 import type { AuthenticatedAdmin } from '../../../middleware/auth-admin';
 import type { Result } from '../../../utils/result';
 import type { AdminId } from '../../../utils/ids';
-import type { AdminCreatedDto, AdminProfileDto } from '../dto';
+import type { AdminCreatedDto, AdminListItemDto, AdminProfileDto } from '../dto';
+import {
+  buildPagination,
+  normalizePageQuery,
+  toPrismaPagination,
+  type PageQuery,
+} from '../../../utils/pagination';
+import type { Pagination } from '../../../utils/api-response';
 import { Prisma } from '../../../database/schema/client';
 import { prisma } from '../../../database/db-client';
 import { verifyPassword, hashPassword } from '../../../middleware/auth-shared';
@@ -231,4 +238,43 @@ export async function deleteAdmin(
   });
 
   return { ok: true, value: undefined };
+}
+
+// ─── 管理员列表（P4）────────────────────────────────────────────────
+
+interface Paginated<T> {
+  list: T[];
+  pagination: Pagination;
+}
+
+export async function listAdmins(
+  q: PageQuery,
+): Promise<Result<Paginated<AdminListItemDto>, 'internal_error'>> {
+  const page = normalizePageQuery(q);
+
+  try {
+    const [total, admins] = await Promise.all([
+      prisma.admin.count(),
+      prisma.admin.findMany({
+        orderBy: { createdAt: 'desc' },
+        ...toPrismaPagination(page),
+        select: { id: true, username: true, createdAt: true, lastLoginAt: true },
+      }),
+    ]);
+
+    return {
+      ok: true,
+      value: {
+        list: admins.map((a) => ({
+          admin_id: a.id,
+          username: a.username,
+          created_at: Math.floor(a.createdAt.getTime() / 1000),
+          last_login_at: a.lastLoginAt === null ? null : Math.floor(a.lastLoginAt.getTime() / 1000),
+        })),
+        pagination: buildPagination(page, total),
+      },
+    };
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
 }

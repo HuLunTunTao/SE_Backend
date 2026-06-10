@@ -1,4 +1,4 @@
-import { Elysia, t } from 'elysia';
+import { Elysia, status, t } from 'elysia';
 
 import { createPasswordPolicyPlugin } from '../../../middleware/password-policy';
 import { createAdminAuthPlugin, logoutAdmin } from '../../../middleware/auth-admin';
@@ -7,6 +7,7 @@ import {
   changeAdminPassword,
   deleteAdmin,
   findAdminProfileById,
+  listAdmins,
   registerAdmin,
 } from '../services/admin-account.service';
 import {
@@ -15,9 +16,9 @@ import {
   buildErrorResponse,
 } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
+import { toPageQuery } from '../../../utils/page-query';
 import { logger } from '../../../utils/logger';
 import type { AdminId } from '../../../utils/ids';
-import { status } from 'elysia';
 
 export const adminAccountRoutes = new Elysia()
   .use(createAdminAuthPlugin())
@@ -116,4 +117,39 @@ export const adminAccountRoutes = new Elysia()
       return buildEmptyApiResponse();
     },
     { params: t.Object({ admin_id: t.Numeric({ minimum: 1 }) }) },
-  );
+  )
+  .get(
+    '/admins',
+    async ({ query }) => {
+      const result = await listAdmins(toPageQuery(query));
+      if (!result.ok) return respond(result);
+      logger.info('Admin list admins endpoint hit');
+      return respond(result);
+    },
+    {
+      query: t.Object({
+        page: t.Optional(t.Number()),
+        pageSize: t.Optional(t.Number()),
+        page_size: t.Optional(t.Number()),
+      }),
+    },
+  )
+  .get('/roles', () => {
+    return buildApiResponse({
+      roles: [
+        {
+          role_id: 1,
+          name: 'super_admin',
+          permissions: [
+            'user:manage',
+            'item:manage',
+            'order:manage',
+            'report:manage',
+            'appeal:manage',
+            'admin:manage',
+            'settings:manage',
+          ],
+        },
+      ],
+    });
+  });
