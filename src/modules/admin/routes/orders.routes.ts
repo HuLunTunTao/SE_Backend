@@ -117,9 +117,7 @@ export const adminOrdersRoutes = new Elysia()
           t.Literal('platform_closed'),
         ]),
         admin_note: t.Optional(t.String()),
-        fund_action: t.Optional(
-          t.Union([t.Literal('refund_buyer'), t.Literal('complete_order')]),
-        ),
+        fund_action: t.Optional(t.Union([t.Literal('refund_buyer'), t.Literal('complete_order')])),
       }),
     },
   );

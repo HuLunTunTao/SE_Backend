@@ -1,11 +1,7 @@
 import { Elysia, status, t } from 'elysia';
 
 import { createAdminAuthPlugin } from '../../../middleware/auth-admin';
-import {
-  listImages,
-  restoreImage,
-  softDeleteImage,
-} from '../services/image-management.service';
+import { listImages, restoreImage, softDeleteImage } from '../services/image-management.service';
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';

@@ -106,9 +106,7 @@ describe('handleReport', () => {
     reportFindUniqueTxMock.mockImplementation(() =>
       Promise.resolve({ id: 1, status: 'pending', itemId: 100 }),
     );
-    itemFindUniqueTxMock.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'on_sale' }),
-    );
+    itemFindUniqueTxMock.mockImplementation(() => Promise.resolve({ id: 100, status: 'on_sale' }));
     let itemUpdateArgs: unknown;
     itemUpdateTxMock.mockImplementation((args) => {
       itemUpdateArgs = args;
@@ -131,9 +129,7 @@ describe('handleReport', () => {
     reportFindUniqueTxMock.mockImplementation(() =>
       Promise.resolve({ id: 1, status: 'pending', itemId: 200 }),
     );
-    itemFindUniqueTxMock.mockImplementation(() =>
-      Promise.resolve({ id: 200, status: 'trading' }),
-    );
+    itemFindUniqueTxMock.mockImplementation(() => Promise.resolve({ id: 200, status: 'trading' }));
     let itemUpdateArgs: unknown;
     itemUpdateTxMock.mockImplementation((args) => {
       itemUpdateArgs = args;
@@ -169,9 +165,7 @@ describe('handleReport', () => {
     reportFindUniqueTxMock.mockImplementation(() =>
       Promise.resolve({ id: 1, status: 'pending', itemId: 400 }),
     );
-    itemFindUniqueTxMock.mockImplementation(() =>
-      Promise.resolve({ id: 400, status: 'sold' }),
-    );
+    itemFindUniqueTxMock.mockImplementation(() => Promise.resolve({ id: 400, status: 'sold' }));
 
     const result = await handleReport(admin, reportId, { action: 'accept' });
 

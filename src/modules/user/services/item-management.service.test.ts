@@ -275,9 +275,7 @@ describe('changeItemPrice', () => {
     txItemFindUniqueMock.mockImplementation(() =>
       Promise.resolve({ id: 42, sellerId: 1, status: 'reserved' }),
     );
-    txOrderFindFirstMock.mockImplementation(() =>
-      Promise.resolve({ id: 77 }),
-    );
+    txOrderFindFirstMock.mockImplementation(() => Promise.resolve({ id: 77 }));
 
     const result = await changeItemPrice(actor, itemId, '150.00');
 

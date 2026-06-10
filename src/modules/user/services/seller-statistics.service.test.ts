@@ -42,7 +42,7 @@ describe('getSellerStatistics', () => {
         on_sale_count: 0,
         off_shelf_count: 0,
         completed_order_count: 0,
-        total_gmv: "0.00",
+        total_gmv: '0.00',
         in_progress_order_count: 0,
       });
     }

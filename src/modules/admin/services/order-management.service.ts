@@ -304,10 +304,7 @@ export async function resolveDispute(
       }
 
       // 执行资金操作
-      if (
-        escrow !== null &&
-        (escrowStatus === 'refunded' || escrowStatus === 'released')
-      ) {
+      if (escrow !== null && (escrowStatus === 'refunded' || escrowStatus === 'released')) {
         if (escrowStatus === 'refunded') {
           // 退款给买家
           const buyerWallet = await tx.wallet.findUnique({
@@ -401,8 +398,7 @@ export async function resolveDispute(
           price: serializeAmount(order.item.price),
           created_at: Math.floor(Date.now() / 1000),
           end_reason: input.admin_note ?? null,
-          closed_by_admin_id:
-            input.dispute_result === 'platform_closed' ? actor.adminId : null,
+          closed_by_admin_id: input.dispute_result === 'platform_closed' ? actor.adminId : null,
         },
       } as const;
     });

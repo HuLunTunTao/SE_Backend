@@ -57,9 +57,7 @@ beforeEach(() => {
   orderFindUniqueMock.mockImplementation(() => Promise.resolve(null));
   txOrderUpdateMock.mockImplementation(() => Promise.resolve({}));
   txEscrowUpdateManyMock.mockImplementation(() => Promise.resolve({ count: 1 }));
-  ensureUserCanWriteMock.mockImplementation(() =>
-    Promise.resolve({ ok: true, value: undefined }),
-  );
+  ensureUserCanWriteMock.mockImplementation(() => Promise.resolve({ ok: true, value: undefined }));
 });
 
 describe('createDispute', () => {

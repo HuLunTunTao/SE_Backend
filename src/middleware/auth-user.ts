@@ -9,7 +9,14 @@ import {
 } from '../config/env';
 import { prisma } from '../database/db-client';
 import type { UserId } from '../utils/ids';
-import { AuthJwt, authJwtPlugin, hashPassword, verifyPassword, type AuthJwtAdapter, type AuthJwtPayload } from './auth-shared';
+import {
+  AuthJwt,
+  authJwtPlugin,
+  hashPassword,
+  verifyPassword,
+  type AuthJwtAdapter,
+  type AuthJwtPayload,
+} from './auth-shared';
 import { buildErrorResponse } from '../utils/api-response';
 import { logger } from '../utils/logger';
 import type { Result } from '../utils/result';
@@ -349,8 +356,8 @@ async function loginDevUserByPassword(
       // 自动创建新用户（测试便利）
       const passwordHash = await hashPassword(password);
       const created = await prisma.$transaction(async (tx) => {
-        // 用 "dev_" + username 做 openId 保证唯一
-        const devOpenId = `dev_${username}_${Date.now()}`;
+        // 用 "dev_" + username + timestamp + random 做 openId 保证唯一
+        const devOpenId = `dev_${username}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         const newUser = await tx.user.create({
           data: {
             openId: devOpenId,
@@ -396,7 +403,10 @@ async function loginDevUserByPassword(
           where: { id: user.id },
           data: { passwordHash },
         });
-        logger.info({ userId: user.id, username }, 'Dev login — set password for existing WeChat user');
+        logger.info(
+          { userId: user.id, username },
+          'Dev login — set password for existing WeChat user',
+        );
       } else {
         const valid = await verifyPassword(user.passwordHash, password);
         if (!valid) {

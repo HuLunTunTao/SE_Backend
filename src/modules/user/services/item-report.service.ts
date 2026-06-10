@@ -15,11 +15,7 @@ import type { Result } from '../../../utils/result';
 import type { ItemId } from '../../../utils/ids';
 import type { ReportSubmittedDto } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
-import {
-  buildPagination,
-  normalizePageQuery,
-  toPrismaPagination,
-} from '../../../utils/pagination';
+import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 
 export type SubmitReportError =
   | 'invalid_params'

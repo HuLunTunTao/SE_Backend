@@ -213,9 +213,7 @@ describe('reconcileEscrow', () => {
   });
 
   test('both issues combined with semicolon', async () => {
-    escrowFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ amount: 100, status: 'held' }),
-    );
+    escrowFindUniqueMock.mockImplementation(() => Promise.resolve({ amount: 100, status: 'held' }));
     orderFindUniqueMock.mockImplementation(() =>
       Promise.resolve({ status: 'escrowed', priceAtOrder: 5000 }),
     );
