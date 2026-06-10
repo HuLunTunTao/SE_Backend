@@ -1,0 +1,80 @@
+import { Elysia, status, t } from 'elysia';
+
+import { browseItems, getItemDetailForBuyer } from '../services/item-browse.service';
+import { buildErrorResponse } from '../../../utils/api-response';
+import { respond } from '../../../utils/respond';
+import { toPageQuery } from '../../../utils/page-query';
+import { logger } from '../../../utils/logger';
+import type { ItemId } from '../../../utils/ids';
+import type { ItemTradeLocation } from '../dto';
+
+const itemBrowseSortSchema = t.Union([
+  t.Literal('newest'),
+  t.Literal('price_asc'),
+  t.Literal('price_desc'),
+]);
+
+const itemTradeLocationValues = [
+  'east_campus',
+  'west_campus',
+  'online',
+  'peili',
+  'yantai',
+  'sanya',
+  'other',
+] as const;
+
+function parseTradeLocations(value: string | undefined): ItemTradeLocation[] | undefined {
+  if (value === undefined) return undefined;
+  const locations = value
+    .split(',')
+    .map((e) => e.trim())
+    .filter((e): e is ItemTradeLocation =>
+      itemTradeLocationValues.includes(e as ItemTradeLocation),
+    );
+  return locations.length === 0 ? undefined : locations;
+}
+
+export const userPublicRoutes = new Elysia()
+  .get(
+    '/items',
+    async ({ query }) => {
+      const tradeLocations = parseTradeLocations((query as any).trade_location);
+      const result = await browseItems({
+        ...toPageQuery(query),
+        ...(query.category === undefined ? {} : { category: query.category }),
+        ...(query.min_price === undefined ? {} : { minPrice: query.min_price }),
+        ...(query.max_price === undefined ? {} : { maxPrice: query.max_price }),
+        ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
+        ...(query.sort === undefined ? {} : { sort: query.sort }),
+        ...(tradeLocations === undefined ? {} : { tradeLocations }),
+      });
+      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      logger.info('Public browse items endpoint hit');
+      return respond(result);
+    },
+    {
+      query: t.Object({
+        category: t.Optional(t.String()),
+        min_price: t.Optional(t.Number({ minimum: 0 })),
+        max_price: t.Optional(t.Number({ minimum: 0 })),
+        keyword: t.Optional(t.String()),
+        sort: t.Optional(itemBrowseSortSchema),
+        trade_location: t.Optional(t.String()),
+        page: t.Optional(t.Number()),
+        pageSize: t.Optional(t.Number()),
+        page_size: t.Optional(t.Number()),
+      }),
+    },
+  )
+  .get(
+    '/items/:item_id',
+    async ({ params }) => {
+      const itemId = params.item_id as ItemId;
+      const result = await getItemDetailForBuyer(itemId);
+      if (!result.ok) return respond(result);
+      logger.info({ itemId }, 'Public get item detail endpoint hit');
+      return respond(result);
+    },
+    { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
+  );
