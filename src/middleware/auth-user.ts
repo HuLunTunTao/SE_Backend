@@ -9,7 +9,14 @@ import {
 } from '../config/env';
 import { prisma } from '../database/db-client';
 import type { UserId } from '../utils/ids';
-import { AuthJwt, authJwtPlugin, type AuthJwtAdapter, type AuthJwtPayload } from './auth-shared';
+import {
+  AuthJwt,
+  authJwtPlugin,
+  hashPassword,
+  verifyPassword,
+  type AuthJwtAdapter,
+  type AuthJwtPayload,
+} from './auth-shared';
 import { buildErrorResponse } from '../utils/api-response';
 import { logger } from '../utils/logger';
 import type { Result } from '../utils/result';
@@ -34,7 +41,9 @@ export const userLoginDataSchema = t.Object({
 });
 
 export const devLoginBodySchema = t.Object({
-  user_id: t.Integer({ minimum: 1 }),
+  user_id: t.Optional(t.Integer({ minimum: 1 })),
+  username: t.Optional(t.String({ minLength: 1 })),
+  password: t.Optional(t.String({ minLength: 1 })),
 });
 
 export type UserLoginBody = typeof userLoginBodySchema.static;
@@ -53,6 +62,7 @@ export type DevLoginError =
   | 'dev_login_disabled'
   | 'user_not_found'
   | 'user_banned'
+  | 'invalid_credentials'
   | 'internal_error';
 
 export type UserAuthorizationError = 'unauthorized' | 'forbidden';
@@ -245,14 +255,37 @@ export function createUserLoginPayload(issued: UserLoginIssued): UserLoginData {
  *  - 不创建新用户、不创建钱包、不更新 lastLoginAt
  *  - JWT 中增加 auth_method: 'dev_login' 用于审计区分
  */
+export interface DevLoginInput {
+  user_id?: number;
+  username?: string;
+  password?: string;
+}
+
 export async function loginDevUserAndIssueToken(
-  userId: number,
+  input: DevLoginInput,
   adapter: AuthJwtAdapter,
 ): Promise<Result<UserLoginIssued, DevLoginError>> {
   if (APP_ENV === 'production' || !DEV_AUTH_CONFIG.enabled) {
     return { ok: false, error: 'dev_login_disabled' };
   }
 
+  // user_id 模式：直接按 ID 查找（保持兼容）
+  if (input.user_id !== undefined) {
+    return loginDevUserById(input.user_id, adapter);
+  }
+
+  // username + password 模式：按 nickname 查找 + argon2 校验
+  if (input.username !== undefined && input.password !== undefined) {
+    return loginDevUserByPassword(input.username, input.password, adapter);
+  }
+
+  return { ok: false, error: 'user_not_found' };
+}
+
+async function loginDevUserById(
+  userId: number,
+  adapter: AuthJwtAdapter,
+): Promise<Result<UserLoginIssued, DevLoginError>> {
   try {
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -274,8 +307,6 @@ export async function loginDevUserAndIssueToken(
       return { ok: false, error: 'user_banned' };
     }
 
-    // Backfill wallet for existing users that may lack one (e.g. created via
-    // migration or admin insert). Best-effort: failure does not block login.
     await backfillExistingUserWalletBestEffort(user.id as UserId);
 
     const issuedRole: UserTier = user.emailVerifiedAt !== null ? 'user' : 'guest';
@@ -287,20 +318,129 @@ export async function loginDevUserAndIssueToken(
 
     logger.info(
       { userId: user.id, role: issuedRole },
-      'Dev login — identity accessed via dev-login endpoint',
+      'Dev login — identity accessed via dev-login endpoint (user_id mode)',
     );
 
     return {
       ok: true,
-      value: {
-        jwt,
-        userId: user.id as UserId,
-        isNewUser: false,
-        role: issuedRole,
-      },
+      value: { jwt, userId: user.id as UserId, isNewUser: false, role: issuedRole },
     };
   } catch (err) {
     logger.error({ err, userId }, 'Dev login failed with internal error');
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+async function loginDevUserByPassword(
+  username: string,
+  password: string,
+  adapter: AuthJwtAdapter,
+): Promise<Result<UserLoginIssued, DevLoginError>> {
+  try {
+    // 按 nickname 查找用户
+    let user = await prisma.user.findFirst({
+      where: { nickname: username },
+      select: {
+        id: true,
+        nickname: true,
+        status: true,
+        bannedUntil: true,
+        emailVerifiedAt: true,
+        passwordHash: true,
+      },
+    });
+
+    let isNewUser = false;
+
+    if (user === null) {
+      // 自动创建新用户（测试便利）
+      const passwordHash = await hashPassword(password);
+      const created = await prisma.$transaction(async (tx) => {
+        // 用 "dev_" + username + timestamp + random 做 openId 保证唯一
+        const devOpenId = `dev_${username}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const newUser = await tx.user.create({
+          data: {
+            openId: devOpenId,
+            nickname: username,
+            passwordHash,
+          },
+          select: { id: true },
+        });
+        await tx.wallet.create({
+          data: {
+            userId: newUser.id,
+            availableBalance: DEMO_WALLET_INITIAL_BALANCE,
+          },
+        });
+        return newUser;
+      });
+
+      // 重新查询完整信息
+      user = await prisma.user.findUnique({
+        where: { id: created.id },
+        select: {
+          id: true,
+          nickname: true,
+          status: true,
+          bannedUntil: true,
+          emailVerifiedAt: true,
+          passwordHash: true,
+        },
+      });
+
+      if (user === null) {
+        return { ok: false, error: 'internal_error' };
+      }
+
+      isNewUser = true;
+      logger.info({ userId: user.id, username }, 'Dev login — auto-created user via password mode');
+    } else {
+      // 已有用户：校验密码
+      if (user.passwordHash === null) {
+        // 该用户是微信注册的，没有密码 → 设置为提供的密码
+        const passwordHash = await hashPassword(password);
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { passwordHash },
+        });
+        logger.info(
+          { userId: user.id, username },
+          'Dev login — set password for existing WeChat user',
+        );
+      } else {
+        const valid = await verifyPassword(user.passwordHash, password);
+        if (!valid) {
+          return { ok: false, error: 'invalid_credentials' };
+        }
+      }
+    }
+
+    const now = new Date();
+    if (isUserBanActive(user.status, user.bannedUntil, now)) {
+      return { ok: false, error: 'user_banned' };
+    }
+
+    await backfillExistingUserWalletBestEffort(user.id as UserId);
+
+    // dev 密码登录直接给 user 角色（跳过 email 验证）
+    const issuedRole: UserTier = 'user';
+    const jwt = await issueUserAccessToken(
+      adapter,
+      { userId: user.id as UserId, nickname: user.nickname, role: issuedRole },
+      'dev_login',
+    );
+
+    logger.info(
+      { userId: user.id, role: issuedRole, isNewUser },
+      'Dev login — password mode successful',
+    );
+
+    return {
+      ok: true,
+      value: { jwt, userId: user.id as UserId, isNewUser, role: issuedRole },
+    };
+  } catch (err) {
+    logger.error({ err, username }, 'Dev password login failed with internal error');
     return { ok: false, error: 'internal_error' };
   }
 }

@@ -122,6 +122,7 @@ model User {
   contact            String?
   email              String?             @unique
   emailVerifiedAt    DateTime?
+  passwordHash       String?
   status             UserStatus          @default(active)
   bannedReason       String? // NOTE: when it is unbanned, this field should be cleared
   bannedUntil        DateTime?
