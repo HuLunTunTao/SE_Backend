@@ -43,9 +43,9 @@ export interface UserDetailDto {
   banned_reason: string | null;
   banned_until: number | null;
   created_at: number;
-  on_sale_amount: number;
-  sold_amount: number;
-  total_sales: number;
+  on_sale_amount: number; // item count
+  sold_amount: number; // item count
+  total_sales: string; // "18.50" 格式
   last_login_at: number | null;
   updated_at: number | null;
 }
@@ -83,7 +83,7 @@ export interface ItemListItemDto {
   item_id: number;
   name: string;
   status: ItemStatus;
-  price: number;
+  price: string; // "18.50" 格式
   created_at: number;
 }
 
@@ -115,7 +115,7 @@ export interface UserOrderListItemDto {
   item_name: string;
   role: OrderRole;
   status: OrderStatus;
-  price: number;
+  price: string; // "18.50" 格式
   created_at: number;
 }
 
@@ -126,7 +126,7 @@ export interface OrderListItemDto {
   buyer_id: number;
   seller_id: number;
   status: OrderStatus;
-  price: number;
+  price: string; // "18.50" 格式
   created_at: number;
 }
 
@@ -141,7 +141,7 @@ export interface OverviewStatsDto {
   new_users: number;
   new_items: number;
   completed_orders: number;
-  gmv: number;
+  gmv: string; // "18.50" 格式
 }
 
 export interface TrendPointDto {
@@ -152,7 +152,7 @@ export interface TrendPointDto {
 export interface CategoryStatDto {
   category: string;
   item_count: number;
-  gmv: number;
+  gmv: string; // "18.50" 格式
 }
 
 // ─── Operation logs ──────────────────────────────────────────────────

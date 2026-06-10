@@ -104,7 +104,7 @@ export interface BuyerItemListItemDto {
   name: string;
   category: string;
   condition: ItemCondition;
-  price: number;
+  price: string; // "18.50" 格式
   trade_locations: ItemTradeLocation[];
   cover_image: string | null;
   status: 'on_sale';
@@ -126,7 +126,7 @@ export interface BuyerItemDetailDto {
   name: string;
   category: string;
   condition: ItemCondition;
-  price: number;
+  price: string; // "18.50" 格式
   description: string;
   trade_locations: ItemTradeLocation[];
   images: string[];
@@ -142,20 +142,24 @@ export interface PublishItemInput {
   name: string;
   category: string;
   condition: ItemCondition;
-  price: number;
+  price: string; // "18.50" 格式
   description: string;
   image_ids: number[];
   trade_locations: ItemTradeLocation[];
+  template_fields?: Record<string, unknown> | null;
+  custom_fields?: Record<string, unknown> | null;
 }
 
 export interface EditItemInput {
   name?: string;
   category?: string;
   condition?: ItemCondition;
-  price?: number;
+  price?: string; // "18.50" 格式
   description?: string;
   image_ids?: number[];
   trade_locations?: ItemTradeLocation[];
+  template_fields?: Record<string, unknown> | null;
+  custom_fields?: Record<string, unknown> | null;
 }
 
 export interface MyItemListItemDto {
@@ -163,7 +167,7 @@ export interface MyItemListItemDto {
   name: string;
   category: string;
   condition: ItemCondition;
-  price: number;
+  price: string; // "18.50" 格式
   cover_image: string | null;
   status: ItemStatus;
   created_at: number;
@@ -175,14 +179,17 @@ export interface MyItemDetailDto {
   name: string;
   category: string;
   condition: ItemCondition;
-  price: number;
+  price: string; // "18.50" 格式
   description: string;
   images: string[];
   image_ids: number[];
   trade_locations: ItemTradeLocation[];
   status: ItemStatus;
   off_shelf_reason: string | null;
+  off_shelf_previous_status: ItemStatus | null;
   reviewed_by_admin_id: number | null;
+  template_fields: Record<string, unknown> | null;
+  custom_fields: Record<string, unknown> | null;
   created_at: number;
   updated_at: number;
 }
@@ -211,7 +218,7 @@ export interface MyOrderListItemDto {
   item_id: number;
   item_name: string;
   item_cover: string | null;
-  price: number;
+  price: string; // "18.50" 格式
   role: 'buyer' | 'seller';
   counterparty: OrderCounterpartyDto;
   status: OrderStatus;
@@ -227,7 +234,7 @@ export interface MyOrderDetailDto extends MyOrderListItemDto {
   refunded_at: number | null;
   // Spec 订单详情字段
   quantity: number;
-  proposed_price: number | null;
+  proposed_price: string | null; // "18.50" 格式
   bargain_note: string | null;
   handover_method: string | null;
   handover_location: string | null;
@@ -237,9 +244,14 @@ export interface MyOrderDetailDto extends MyOrderListItemDto {
   shipping_method: string | null;
   shipping_location: string | null;
   shipping_note: string | null;
+  shipping_evidence_image_ids: number[];
   dispute_reason: string | null;
   dispute_description: string | null;
+  dispute_evidence_image_ids: number[];
   dispute_result: string | null;
+  // 托管
+  escrow_amount: string | null; // "18.50" 格式
+  escrow_status: string | null;
 }
 
 export interface OrderCreatedDto {
@@ -248,7 +260,7 @@ export interface OrderCreatedDto {
   buyer_id: number;
   seller_id: number;
   status: 'pending_payment';
-  price_at_order: number;
+  price_at_order: string; // "18.50" 格式
   created_at: number;
 }
 
@@ -267,8 +279,8 @@ export interface OrderPaymentDto {
   status: OrderStatus;
   paid_at: number;
   payment_txn_id: string;
-  wallet_balance: number;
-  escrow_amount: number;
+  wallet_balance: string; // "18.50" 格式
+  escrow_amount: string; // "18.50" 格式
 }
 
 // ─── 商品举报 ────────────────────────────────────────────────────────
@@ -284,8 +296,8 @@ export interface ReportSubmittedDto {
 // ─── 钱包 ────────────────────────────────────────────────────────
 
 export interface WalletBalanceDto {
-  available_balance: number;
-  frozen_balance: number;
+  available_balance: string; // "18.50" 格式
+  frozen_balance: string; // "18.50" 格式
   status: WalletStatus;
 }
 
@@ -295,7 +307,7 @@ export interface SellerStatsDto {
   on_sale_count: number;
   off_shelf_count: number;
   completed_order_count: number;
-  total_gmv: number;
+  total_gmv: string; // "18.50" 格式
   /** pending + trading 之和，给卖家做工作流提醒。 */
   in_progress_order_count: number;
 }

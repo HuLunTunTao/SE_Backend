@@ -19,7 +19,7 @@ export interface ChatPeerDto {
 export interface ChatItemContextDto {
   item_id: number;
   name: string;
-  price: number;
+  price: string; // "18.50" 格式
   cover_image: string | null;
 }
 
