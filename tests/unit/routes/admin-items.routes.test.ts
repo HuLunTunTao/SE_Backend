@@ -39,11 +39,19 @@ const reviewItemMock = mock(() => Promise.resolve({ ok: true, value: undefined }
 const offShelfItemMock = mock(() => Promise.resolve({ ok: true, value: undefined }));
 const restoreItemMock = mock(() => Promise.resolve({ ok: true, value: undefined }));
 const listItemsForAdminMock = mock(() =>
-  Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } }));
+  Promise.resolve({
+    ok: true,
+    value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+  }),
+);
 const getItemDetailForAdminMock = mock(() => Promise.resolve({ ok: true, value: {} }));
 const closeOrderMock = mock(() => Promise.resolve({ ok: true, value: undefined }));
 const listOrdersForAdminMock = mock(() =>
-  Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } }));
+  Promise.resolve({
+    ok: true,
+    value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+  }),
+);
 
 await mock.module('../../../src/modules/admin/services/item-moderation.service', () => ({
   reviewItem: reviewItemMock,
@@ -61,35 +69,63 @@ await mock.module('../../../src/modules/admin/services/order-management.service'
 
 await mock.module('../../../src/modules/admin/services/user-management.service', () => ({
   listUsers: mock(() =>
-    Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   getUserDetail: mock(() => Promise.resolve({ ok: true, value: {} })),
   banUser: mock(() => Promise.resolve({ ok: true, value: {} })),
   unbanUser: mock(() => Promise.resolve({ ok: true, value: {} })),
   listUserPunishments: mock(() =>
-    Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   listUserItems: mock(() =>
-    Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   listUserOrders: mock(() =>
-    Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/modules/admin/services/report-management.service', () => ({
   listReports: mock(() =>
-    Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   getReportDetail: mock(() => Promise.resolve({ ok: true, value: {} })),
   handleReport: mock(() => Promise.resolve({ ok: true, value: undefined })),
 }));
 
 await mock.module('../../../src/modules/admin/services/appeal-management.service', () => ({
   listAppeals: mock(() =>
-    Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   getAppealDetail: mock(() => Promise.resolve({ ok: true, value: {} })),
   handleAppeal: mock(() => Promise.resolve({ ok: true, value: undefined })),
 }));
 
 await mock.module('../../../src/modules/admin/services/operation-log.service', () => ({
   listOperationLogs: mock(() =>
-    Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/modules/admin/services/statistics.service', () => ({
@@ -113,18 +149,22 @@ await mock.module('../../../src/utils/logger', () => ({
 }));
 
 await mock.module('../../../src/middleware/request-id', () => ({
-  requestIdPlugin: new Elysia().derive(() => ({})).onResponse(({ set }) => {
-    set.headers['x-request-id'] = 'req_test';
-  }),
+  requestIdPlugin: new Elysia()
+    .derive(() => ({}))
+    .onResponse(({ set }) => {
+      set.headers['x-request-id'] = 'req_test';
+    }),
 }));
 
 // ── Build app ───────────────────────────────────────────────────────────
 
 const adminApp = (await import('../../../src/modules/admin/admin-index')).default;
-const app = new Elysia({ prefix: '/api/v1' })
-  .use(adminApp);
+const app = new Elysia({ prefix: '/api/v1' }).use(adminApp);
 
-type CallResult = { status: number; body: { code: number; message: string; data: unknown; request_id: string } };
+type CallResult = {
+  status: number;
+  body: { code: number; message: string; data: unknown; request_id: string };
+};
 
 async function call(method: 'GET' | 'POST', path: string, body?: unknown): Promise<CallResult> {
   const headers = new Headers({ 'Content-Type': 'application/json' });
@@ -144,19 +184,34 @@ async function call(method: 'GET' | 'POST', path: string, body?: unknown): Promi
 // ── Tests ───────────────────────────────────────────────────────────────
 
 beforeEach(() => {
-  for (const m of [reviewItemMock, offShelfItemMock, restoreItemMock,
-    listItemsForAdminMock, getItemDetailForAdminMock, closeOrderMock, listOrdersForAdminMock]) {
+  for (const m of [
+    reviewItemMock,
+    offShelfItemMock,
+    restoreItemMock,
+    listItemsForAdminMock,
+    getItemDetailForAdminMock,
+    closeOrderMock,
+    listOrdersForAdminMock,
+  ]) {
     m.mockReset();
   }
   reviewItemMock.mockImplementation(() => Promise.resolve({ ok: true, value: undefined }));
   offShelfItemMock.mockImplementation(() => Promise.resolve({ ok: true, value: undefined }));
   restoreItemMock.mockImplementation(() => Promise.resolve({ ok: true, value: undefined }));
   listItemsForAdminMock.mockImplementation(() =>
-    Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } }));
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  );
   getItemDetailForAdminMock.mockImplementation(() => Promise.resolve({ ok: true, value: {} }));
   closeOrderMock.mockImplementation(() => Promise.resolve({ ok: true, value: undefined }));
   listOrdersForAdminMock.mockImplementation(() =>
-    Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } }));
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  );
 });
 
 describe('GET /admin/items', () => {
@@ -167,7 +222,9 @@ describe('GET /admin/items', () => {
   });
 
   test('service error → 500', async () => {
-    listItemsForAdminMock.mockImplementation(() => Promise.resolve({ ok: false, error: 'internal_error' }));
+    listItemsForAdminMock.mockImplementation(() =>
+      Promise.resolve({ ok: false, error: 'internal_error' }),
+    );
     const result = await call('GET', '/admin/items');
     expect(result.status).toBe(500);
   });
@@ -175,7 +232,9 @@ describe('GET /admin/items', () => {
 
 describe('GET /admin/items/:item_id', () => {
   test('not_found → 404', async () => {
-    getItemDetailForAdminMock.mockImplementation(() => Promise.resolve({ ok: false, error: 'not_found' }));
+    getItemDetailForAdminMock.mockImplementation(() =>
+      Promise.resolve({ ok: false, error: 'not_found' }),
+    );
     const result = await call('GET', '/admin/items/1');
     expect(result.status).toBe(404);
     expect(result.body.message).toBe('not_found');
@@ -183,7 +242,8 @@ describe('GET /admin/items/:item_id', () => {
 
   test('success → 200', async () => {
     getItemDetailForAdminMock.mockImplementation(() =>
-      Promise.resolve({ ok: true, value: { item_id: 1, status: 'on_sale' } }));
+      Promise.resolve({ ok: true, value: { item_id: 1, status: 'on_sale' } }),
+    );
     const result = await call('GET', '/admin/items/1');
     expect(result.status).toBe(200);
   });
@@ -196,7 +256,10 @@ describe('POST /admin/items/:item_id/review', () => {
   });
 
   test('reject → 200', async () => {
-    const result = await call('POST', '/admin/items/1/review', { action: 'reject', reason: 'nope' });
+    const result = await call('POST', '/admin/items/1/review', {
+      action: 'reject',
+      reason: 'nope',
+    });
     expect(result.status).toBe(200);
   });
 
@@ -270,7 +333,9 @@ describe('POST /admin/orders/:order_id/close', () => {
   });
 
   test('invalid_params → 400', async () => {
-    closeOrderMock.mockImplementation(() => Promise.resolve({ ok: false, error: 'invalid_params' }));
+    closeOrderMock.mockImplementation(() =>
+      Promise.resolve({ ok: false, error: 'invalid_params' }),
+    );
     const result = await call('POST', '/admin/orders/1/close', { reason: 'x' });
     expect(result.status).toBe(400);
   });

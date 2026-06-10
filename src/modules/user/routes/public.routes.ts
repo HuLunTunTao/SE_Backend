@@ -56,8 +56,8 @@ export const userPublicRoutes = new Elysia()
     {
       query: t.Object({
         category: t.Optional(t.String()),
-        min_price: t.Optional(t.Number({ minimum: 0 })),
-        max_price: t.Optional(t.Number({ minimum: 0 })),
+        min_price: t.Optional(t.String()),
+        max_price: t.Optional(t.String()),
         keyword: t.Optional(t.String()),
         sort: t.Optional(itemBrowseSortSchema),
         trade_location: t.Optional(t.String()),

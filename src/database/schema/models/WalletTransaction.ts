@@ -30,16 +30,16 @@ export type WalletTransactionAvgAggregateOutputType = {
   id: number | null
   walletUserId: number | null
   orderId: number | null
-  amount: runtime.Decimal | null
-  balanceAfter: runtime.Decimal | null
+  amount: number | null
+  balanceAfter: number | null
 }
 
 export type WalletTransactionSumAggregateOutputType = {
   id: number | null
   walletUserId: number | null
   orderId: number | null
-  amount: runtime.Decimal | null
-  balanceAfter: runtime.Decimal | null
+  amount: number | null
+  balanceAfter: number | null
 }
 
 export type WalletTransactionMinAggregateOutputType = {
@@ -47,8 +47,8 @@ export type WalletTransactionMinAggregateOutputType = {
   walletUserId: number | null
   orderId: number | null
   type: $Enums.WalletTransactionType | null
-  amount: runtime.Decimal | null
-  balanceAfter: runtime.Decimal | null
+  amount: number | null
+  balanceAfter: number | null
   reason: string | null
   createdAt: Date | null
 }
@@ -58,8 +58,8 @@ export type WalletTransactionMaxAggregateOutputType = {
   walletUserId: number | null
   orderId: number | null
   type: $Enums.WalletTransactionType | null
-  amount: runtime.Decimal | null
-  balanceAfter: runtime.Decimal | null
+  amount: number | null
+  balanceAfter: number | null
   reason: string | null
   createdAt: Date | null
 }
@@ -218,8 +218,8 @@ export type WalletTransactionGroupByOutputType = {
   walletUserId: number
   orderId: number | null
   type: $Enums.WalletTransactionType
-  amount: runtime.Decimal
-  balanceAfter: runtime.Decimal
+  amount: number
+  balanceAfter: number
   reason: string | null
   createdAt: Date
   _count: WalletTransactionCountAggregateOutputType | null
@@ -252,8 +252,8 @@ export type WalletTransactionWhereInput = {
   walletUserId?: Prisma.IntFilter<"WalletTransaction"> | number
   orderId?: Prisma.IntNullableFilter<"WalletTransaction"> | number | null
   type?: Prisma.EnumWalletTransactionTypeFilter<"WalletTransaction"> | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFilter<"WalletTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFilter<"WalletTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFilter<"WalletTransaction"> | number
+  balanceAfter?: Prisma.IntFilter<"WalletTransaction"> | number
   reason?: Prisma.StringNullableFilter<"WalletTransaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WalletTransaction"> | Date | string
   wallet?: Prisma.XOR<Prisma.WalletScalarRelationFilter, Prisma.WalletWhereInput>
@@ -281,8 +281,8 @@ export type WalletTransactionWhereUniqueInput = Prisma.AtLeast<{
   walletUserId?: Prisma.IntFilter<"WalletTransaction"> | number
   orderId?: Prisma.IntNullableFilter<"WalletTransaction"> | number | null
   type?: Prisma.EnumWalletTransactionTypeFilter<"WalletTransaction"> | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFilter<"WalletTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFilter<"WalletTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFilter<"WalletTransaction"> | number
+  balanceAfter?: Prisma.IntFilter<"WalletTransaction"> | number
   reason?: Prisma.StringNullableFilter<"WalletTransaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WalletTransaction"> | Date | string
   wallet?: Prisma.XOR<Prisma.WalletScalarRelationFilter, Prisma.WalletWhereInput>
@@ -313,16 +313,16 @@ export type WalletTransactionScalarWhereWithAggregatesInput = {
   walletUserId?: Prisma.IntWithAggregatesFilter<"WalletTransaction"> | number
   orderId?: Prisma.IntNullableWithAggregatesFilter<"WalletTransaction"> | number | null
   type?: Prisma.EnumWalletTransactionTypeWithAggregatesFilter<"WalletTransaction"> | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalWithAggregatesFilter<"WalletTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalWithAggregatesFilter<"WalletTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntWithAggregatesFilter<"WalletTransaction"> | number
+  balanceAfter?: Prisma.IntWithAggregatesFilter<"WalletTransaction"> | number
   reason?: Prisma.StringNullableWithAggregatesFilter<"WalletTransaction"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WalletTransaction"> | Date | string
 }
 
 export type WalletTransactionCreateInput = {
   type: $Enums.WalletTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
+  balanceAfter: number
   reason?: string | null
   createdAt?: Date | string
   wallet: Prisma.WalletCreateNestedOneWithoutTransactionsInput
@@ -334,16 +334,16 @@ export type WalletTransactionUncheckedCreateInput = {
   walletUserId: number
   orderId?: number | null
   type: $Enums.WalletTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
+  balanceAfter: number
   reason?: string | null
   createdAt?: Date | string
 }
 
 export type WalletTransactionUpdateInput = {
   type?: Prisma.EnumWalletTransactionTypeFieldUpdateOperationsInput | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wallet?: Prisma.WalletUpdateOneRequiredWithoutTransactionsNestedInput
@@ -355,8 +355,8 @@ export type WalletTransactionUncheckedUpdateInput = {
   walletUserId?: Prisma.IntFieldUpdateOperationsInput | number
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   type?: Prisma.EnumWalletTransactionTypeFieldUpdateOperationsInput | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -366,16 +366,16 @@ export type WalletTransactionCreateManyInput = {
   walletUserId: number
   orderId?: number | null
   type: $Enums.WalletTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
+  balanceAfter: number
   reason?: string | null
   createdAt?: Date | string
 }
 
 export type WalletTransactionUpdateManyMutationInput = {
   type?: Prisma.EnumWalletTransactionTypeFieldUpdateOperationsInput | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -385,8 +385,8 @@ export type WalletTransactionUncheckedUpdateManyInput = {
   walletUserId?: Prisma.IntFieldUpdateOperationsInput | number
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   type?: Prisma.EnumWalletTransactionTypeFieldUpdateOperationsInput | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -540,8 +540,8 @@ export type EnumWalletTransactionTypeFieldUpdateOperationsInput = {
 
 export type WalletTransactionCreateWithoutOrderInput = {
   type: $Enums.WalletTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
+  balanceAfter: number
   reason?: string | null
   createdAt?: Date | string
   wallet: Prisma.WalletCreateNestedOneWithoutTransactionsInput
@@ -551,8 +551,8 @@ export type WalletTransactionUncheckedCreateWithoutOrderInput = {
   id?: number
   walletUserId: number
   type: $Enums.WalletTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
+  balanceAfter: number
   reason?: string | null
   createdAt?: Date | string
 }
@@ -591,16 +591,16 @@ export type WalletTransactionScalarWhereInput = {
   walletUserId?: Prisma.IntFilter<"WalletTransaction"> | number
   orderId?: Prisma.IntNullableFilter<"WalletTransaction"> | number | null
   type?: Prisma.EnumWalletTransactionTypeFilter<"WalletTransaction"> | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFilter<"WalletTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFilter<"WalletTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFilter<"WalletTransaction"> | number
+  balanceAfter?: Prisma.IntFilter<"WalletTransaction"> | number
   reason?: Prisma.StringNullableFilter<"WalletTransaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WalletTransaction"> | Date | string
 }
 
 export type WalletTransactionCreateWithoutWalletInput = {
   type: $Enums.WalletTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
+  balanceAfter: number
   reason?: string | null
   createdAt?: Date | string
   order?: Prisma.OrderCreateNestedOneWithoutWalletTransactionsInput
@@ -610,8 +610,8 @@ export type WalletTransactionUncheckedCreateWithoutWalletInput = {
   id?: number
   orderId?: number | null
   type: $Enums.WalletTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
+  balanceAfter: number
   reason?: string | null
   createdAt?: Date | string
 }
@@ -646,16 +646,16 @@ export type WalletTransactionCreateManyOrderInput = {
   id?: number
   walletUserId: number
   type: $Enums.WalletTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
+  balanceAfter: number
   reason?: string | null
   createdAt?: Date | string
 }
 
 export type WalletTransactionUpdateWithoutOrderInput = {
   type?: Prisma.EnumWalletTransactionTypeFieldUpdateOperationsInput | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wallet?: Prisma.WalletUpdateOneRequiredWithoutTransactionsNestedInput
@@ -665,8 +665,8 @@ export type WalletTransactionUncheckedUpdateWithoutOrderInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   walletUserId?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumWalletTransactionTypeFieldUpdateOperationsInput | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -675,8 +675,8 @@ export type WalletTransactionUncheckedUpdateManyWithoutOrderInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   walletUserId?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumWalletTransactionTypeFieldUpdateOperationsInput | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -685,16 +685,16 @@ export type WalletTransactionCreateManyWalletInput = {
   id?: number
   orderId?: number | null
   type: $Enums.WalletTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
+  balanceAfter: number
   reason?: string | null
   createdAt?: Date | string
 }
 
 export type WalletTransactionUpdateWithoutWalletInput = {
   type?: Prisma.EnumWalletTransactionTypeFieldUpdateOperationsInput | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneWithoutWalletTransactionsNestedInput
@@ -704,8 +704,8 @@ export type WalletTransactionUncheckedUpdateWithoutWalletInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   type?: Prisma.EnumWalletTransactionTypeFieldUpdateOperationsInput | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -714,8 +714,8 @@ export type WalletTransactionUncheckedUpdateManyWithoutWalletInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   orderId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   type?: Prisma.EnumWalletTransactionTypeFieldUpdateOperationsInput | $Enums.WalletTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  balanceAfter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -797,8 +797,8 @@ export type $WalletTransactionPayload<ExtArgs extends runtime.Types.Extensions.I
     walletUserId: number
     orderId: number | null
     type: $Enums.WalletTransactionType
-    amount: runtime.Decimal
-    balanceAfter: runtime.Decimal
+    amount: number
+    balanceAfter: number
     reason: string | null
     createdAt: Date
   }, ExtArgs["result"]["walletTransaction"]>
@@ -1230,8 +1230,8 @@ export interface WalletTransactionFieldRefs {
   readonly walletUserId: Prisma.FieldRef<"WalletTransaction", 'Int'>
   readonly orderId: Prisma.FieldRef<"WalletTransaction", 'Int'>
   readonly type: Prisma.FieldRef<"WalletTransaction", 'WalletTransactionType'>
-  readonly amount: Prisma.FieldRef<"WalletTransaction", 'Decimal'>
-  readonly balanceAfter: Prisma.FieldRef<"WalletTransaction", 'Decimal'>
+  readonly amount: Prisma.FieldRef<"WalletTransaction", 'Int'>
+  readonly balanceAfter: Prisma.FieldRef<"WalletTransaction", 'Int'>
   readonly reason: Prisma.FieldRef<"WalletTransaction", 'String'>
   readonly createdAt: Prisma.FieldRef<"WalletTransaction", 'DateTime'>
 }

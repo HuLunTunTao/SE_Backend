@@ -50,7 +50,7 @@ const publishItemBodySchema = t.Object({
   name: t.String({ minLength: 1, maxLength: 80 }),
   category: t.String({ minLength: 1, maxLength: 32 }),
   condition: itemConditionSchema,
-  price: t.Number({ minimum: 0 }),
+  price: t.String({ minLength: 1, maxLength: 10 }),
   description: t.String({ minLength: 1, maxLength: 2000 }),
   image_ids: t.Array(t.Number({ minimum: 1 }), { minItems: 1, maxItems: 9 }),
   trade_locations: t.Array(tradeLocationSchema, { minItems: 1 }),
@@ -60,7 +60,7 @@ const editItemBodySchema = t.Object({
   name: t.Optional(t.String({ minLength: 1, maxLength: 80 })),
   category: t.Optional(t.String({ minLength: 1, maxLength: 32 })),
   condition: t.Optional(itemConditionSchema),
-  price: t.Optional(t.Number({ minimum: 0 })),
+  price: t.Optional(t.String({ minLength: 1, maxLength: 10 })),
   description: t.Optional(t.String({ minLength: 1, maxLength: 2000 })),
   image_ids: t.Optional(t.Array(t.Number({ minimum: 1 }), { minItems: 1, maxItems: 9 })),
   trade_locations: t.Optional(t.Array(tradeLocationSchema, { minItems: 1 })),
@@ -234,7 +234,7 @@ export const userItemsRoutes = new Elysia()
     },
     {
       params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }),
-      body: t.Object({ price: t.Number({ minimum: 0.01 }) }),
+      body: t.Object({ price: t.String({ minLength: 1, maxLength: 10 }) }),
     },
   )
   .post(

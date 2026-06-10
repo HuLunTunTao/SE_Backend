@@ -191,18 +191,15 @@ export const userOrdersRoutes = new Elysia()
       }),
     },
   )
-  .get(
-    '/my/reviews',
-    async ({ authenticatedUser }) => {
-      if (authenticatedUser === undefined) {
-        return status(401, buildErrorResponse('unauthorized'));
-      }
-      const result = await listMyReviews(authenticatedUser);
-      if (!result.ok) return respond(result);
-      logger.info({ userId: authenticatedUser.userId }, 'User list my reviews endpoint hit');
-      return respond(result);
-    },
-  )
+  .get('/my/reviews', async ({ authenticatedUser }) => {
+    if (authenticatedUser === undefined) {
+      return status(401, buildErrorResponse('unauthorized'));
+    }
+    const result = await listMyReviews(authenticatedUser);
+    if (!result.ok) return respond(result);
+    logger.info({ userId: authenticatedUser.userId }, 'User list my reviews endpoint hit');
+    return respond(result);
+  })
   .post(
     '/orders/:order_id/dispute',
     async ({ authenticatedUser, params, body }) => {

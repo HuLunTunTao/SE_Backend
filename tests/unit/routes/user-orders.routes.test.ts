@@ -20,8 +20,14 @@ await mock.module('../../../src/middleware/auth-user', () => ({
   createUserLoginPayload: (v: unknown) => v,
   userLoginBodySchema: t.Object({ code: t.String() }),
   devLoginBodySchema: t.Object({ user_id: t.Number() }),
-  loginUserAndIssueToken: async () => ({ ok: true, value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' } }),
-  loginDevUserAndIssueToken: async () => ({ ok: true, value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' } }),
+  loginUserAndIssueToken: async () => ({
+    ok: true,
+    value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' },
+  }),
+  loginDevUserAndIssueToken: async () => ({
+    ok: true,
+    value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' },
+  }),
   logoutUser: () => ({ userId: 1 }),
 }));
 
@@ -39,13 +45,58 @@ await mock.module('../../../src/utils/logger', () => ({
 
 // ── Mock services ───────────────────────────────────────────────────────
 
-const createOrderMock = mock(() => Promise.resolve({ ok: true, value: { order_id: 1, item_id: 100, buyer_id: 1, seller_id: 2, status: 'pending_payment', price_at_order: 99, created_at: 1_700_000_000 } }));
-const payOrderMock = mock(() => Promise.resolve({ ok: true, value: { order_id: 1, status: 'escrowed', paid_at: 1, payment_txn_id: 'MOCK-PAY-xxx', wallet_balance: 901, escrow_amount: 99 } }));
-const listMyOrdersMock = mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } }));
+const createOrderMock = mock(() =>
+  Promise.resolve({
+    ok: true,
+    value: {
+      order_id: 1,
+      item_id: 100,
+      buyer_id: 1,
+      seller_id: 2,
+      status: 'pending_payment',
+      price_at_order: 99,
+      created_at: 1_700_000_000,
+    },
+  }),
+);
+const payOrderMock = mock(() =>
+  Promise.resolve({
+    ok: true,
+    value: {
+      order_id: 1,
+      status: 'escrowed',
+      paid_at: 1,
+      payment_txn_id: 'MOCK-PAY-xxx',
+      wallet_balance: 901,
+      escrow_amount: 99,
+    },
+  }),
+);
+const listMyOrdersMock = mock(() =>
+  Promise.resolve({
+    ok: true,
+    value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+  }),
+);
 const getMyOrderDetailMock = mock(() => Promise.resolve({ ok: true, value: {} }));
-const confirmOrderBySellerMock = mock(() => Promise.resolve({ ok: true, value: { order_id: 1, status: 'shipped', item_id: 100, item_status: 'trading' } }));
-const cancelOrderMock = mock(() => Promise.resolve({ ok: true, value: { order_id: 1, status: 'cancelled', item_id: 100, item_status: 'on_sale' } }));
-const completeOrderByBuyerMock = mock(() => Promise.resolve({ ok: true, value: { order_id: 1, status: 'completed', item_id: 100, item_status: 'sold' } }));
+const confirmOrderBySellerMock = mock(() =>
+  Promise.resolve({
+    ok: true,
+    value: { order_id: 1, status: 'shipped', item_id: 100, item_status: 'trading' },
+  }),
+);
+const cancelOrderMock = mock(() =>
+  Promise.resolve({
+    ok: true,
+    value: { order_id: 1, status: 'cancelled', item_id: 100, item_status: 'on_sale' },
+  }),
+);
+const completeOrderByBuyerMock = mock(() =>
+  Promise.resolve({
+    ok: true,
+    value: { order_id: 1, status: 'completed', item_id: 100, item_status: 'sold' },
+  }),
+);
 
 await mock.module('../../../src/modules/user/services/order.service', () => ({
   createOrder: createOrderMock,
@@ -68,13 +119,25 @@ await mock.module('../../../src/modules/user/services/user-account.service', () 
 }));
 
 await mock.module('../../../src/modules/user/services/item-browse.service', () => ({
-  browseItems: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+  browseItems: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   getItemDetailForBuyer: mock(() => Promise.resolve({ ok: true, value: {} })),
 }));
 
 await mock.module('../../../src/modules/user/services/item-management.service', () => ({
-  publishItem: mock(() => Promise.resolve({ ok: true, value: { item_id: 1, status: 'pending_review', created_at: 1 } })),
-  listMyItems: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+  publishItem: mock(() =>
+    Promise.resolve({ ok: true, value: { item_id: 1, status: 'pending_review', created_at: 1 } }),
+  ),
+  listMyItems: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   getMyItemDetail: mock(() => Promise.resolve({ ok: true, value: {} })),
   editItem: mock(() => Promise.resolve({ ok: true, value: {} })),
   offShelfMyItem: mock(() => Promise.resolve({ ok: true, value: {} })),
@@ -82,24 +145,64 @@ await mock.module('../../../src/modules/user/services/item-management.service', 
 }));
 
 await mock.module('../../../src/modules/user/services/item-report.service', () => ({
-  submitItemReport: mock(() => Promise.resolve({ ok: true, value: { report_id: 1, item_id: 1, status: 'pending', created_at: 1 } })),
+  submitItemReport: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { report_id: 1, item_id: 1, status: 'pending', created_at: 1 },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/modules/user/services/wallet.service', () => ({
-  getWalletBalance: mock(() => Promise.resolve({ ok: true, value: { available_balance: 1000, frozen_balance: 0, status: 'normal' } })),
+  getWalletBalance: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { available_balance: 1000, frozen_balance: 0, status: 'normal' },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/modules/user/services/seller-statistics.service', () => ({
-  getSellerStatistics: mock(() => Promise.resolve({ ok: true, value: { on_sale_count: 0, off_shelf_count: 0, completed_order_count: 0, total_gmv: 0, in_progress_order_count: 0 } })),
+  getSellerStatistics: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: {
+        on_sale_count: 0,
+        off_shelf_count: 0,
+        completed_order_count: 0,
+        total_gmv: 0,
+        in_progress_order_count: 0,
+      },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/modules/user/services/email-verification.service', () => ({
-  sendVerificationCode: mock(() => Promise.resolve({ ok: true, value: { email: 'a@cau.edu.cn', cooldown_seconds: 60, expires_in: 600 } })),
-  verifyEmailCode: mock(() => Promise.resolve({ ok: true, value: { jwt: 'x', expires_in: 7200, user_id: 1, role: 'user', email: 'a@cau.edu.cn', email_verified_at: 1 } })),
+  sendVerificationCode: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { email: 'a@cau.edu.cn', cooldown_seconds: 60, expires_in: 600 },
+    }),
+  ),
+  verifyEmailCode: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: {
+        jwt: 'x',
+        expires_in: 7200,
+        user_id: 1,
+        role: 'user',
+        email: 'a@cau.edu.cn',
+        email_verified_at: 1,
+      },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/modules/user/services/verification-appeal.service', () => ({
-  submitVerificationAppeal: mock(() => Promise.resolve({ ok: true, value: { appeal_id: 1, status: 'pending', created_at: 1 } })),
+  submitVerificationAppeal: mock(() =>
+    Promise.resolve({ ok: true, value: { appeal_id: 1, status: 'pending', created_at: 1 } }),
+  ),
   getLatestVerificationAppeal: mock(() => Promise.resolve({ ok: true, value: {} })),
   getMyVerificationAppeal: mock(() => Promise.resolve({ ok: true, value: {} })),
   claimApprovedVerificationAppeal: mock(() => Promise.resolve({ ok: true, value: {} })),
@@ -107,14 +210,24 @@ await mock.module('../../../src/modules/user/services/verification-appeal.servic
 
 await mock.module('../../../src/modules/user/services/chat/conversation.service', () => ({
   startConversation: mock(() => Promise.resolve({ ok: true, value: {} })),
-  listConversations: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+  listConversations: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   getConversation: mock(() => Promise.resolve({ ok: true, value: {} })),
   markRead: mock(() => Promise.resolve({ ok: true, value: {} })),
 }));
 
 await mock.module('../../../src/modules/user/services/chat/message.service', () => ({
   sendMessage: mock(() => Promise.resolve({ ok: true, value: {} })),
-  listMessages: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+  listMessages: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/config/env', () => ({
@@ -129,7 +242,10 @@ await mock.module('../../../src/config/env', () => ({
 const userApp = (await import('../../../src/modules/user/user-index')).default;
 const app = new Elysia({ prefix: '/api/v1' }).use(userApp);
 
-type CallResult = { status: number; body: { code: number; message: string; data: unknown; request_id: string } };
+type CallResult = {
+  status: number;
+  body: { code: number; message: string; data: unknown; request_id: string };
+};
 
 async function call(method: 'GET' | 'POST', path: string, body?: unknown): Promise<CallResult> {
   const headers = new Headers({ 'Content-Type': 'application/json' });
@@ -138,24 +254,80 @@ async function call(method: 'GET' | 'POST', path: string, body?: unknown): Promi
   const resp = await app.handle(new Request(`http://localhost/api/v1${path}`, init));
   const text = await resp.text();
   let parsed: CallResult['body'];
-  try { parsed = JSON.parse(text) as CallResult['body']; } catch { parsed = { code: resp.status, message: text, data: {}, request_id: 'req_unknown' }; }
+  try {
+    parsed = JSON.parse(text) as CallResult['body'];
+  } catch {
+    parsed = { code: resp.status, message: text, data: {}, request_id: 'req_unknown' };
+  }
   return { status: resp.status, body: parsed };
 }
 
 // ── Tests ───────────────────────────────────────────────────────────────
 
 beforeEach(() => {
-  for (const m of [createOrderMock, payOrderMock, listMyOrdersMock, getMyOrderDetailMock,
-    confirmOrderBySellerMock, cancelOrderMock, completeOrderByBuyerMock]) {
+  for (const m of [
+    createOrderMock,
+    payOrderMock,
+    listMyOrdersMock,
+    getMyOrderDetailMock,
+    confirmOrderBySellerMock,
+    cancelOrderMock,
+    completeOrderByBuyerMock,
+  ]) {
     m.mockReset();
   }
-  createOrderMock.mockImplementation(() => Promise.resolve({ ok: true, value: { order_id: 1, item_id: 100, buyer_id: 1, seller_id: 2, status: 'pending_payment', price_at_order: 99, created_at: 1 } }));
-  payOrderMock.mockImplementation(() => Promise.resolve({ ok: true, value: { order_id: 1, status: 'escrowed', paid_at: 1, payment_txn_id: 'MOCK-PAY-xxx', wallet_balance: 901, escrow_amount: 99 } }));
-  listMyOrdersMock.mockImplementation(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } }));
+  createOrderMock.mockImplementation(() =>
+    Promise.resolve({
+      ok: true,
+      value: {
+        order_id: 1,
+        item_id: 100,
+        buyer_id: 1,
+        seller_id: 2,
+        status: 'pending_payment',
+        price_at_order: 99,
+        created_at: 1,
+      },
+    }),
+  );
+  payOrderMock.mockImplementation(() =>
+    Promise.resolve({
+      ok: true,
+      value: {
+        order_id: 1,
+        status: 'escrowed',
+        paid_at: 1,
+        payment_txn_id: 'MOCK-PAY-xxx',
+        wallet_balance: 901,
+        escrow_amount: 99,
+      },
+    }),
+  );
+  listMyOrdersMock.mockImplementation(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  );
   getMyOrderDetailMock.mockImplementation(() => Promise.resolve({ ok: true, value: {} }));
-  confirmOrderBySellerMock.mockImplementation(() => Promise.resolve({ ok: true, value: { order_id: 1, status: 'shipped', item_id: 100, item_status: 'trading' } }));
-  cancelOrderMock.mockImplementation(() => Promise.resolve({ ok: true, value: { order_id: 1, status: 'cancelled', item_id: 100, item_status: 'on_sale' } }));
-  completeOrderByBuyerMock.mockImplementation(() => Promise.resolve({ ok: true, value: { order_id: 1, status: 'completed', item_id: 100, item_status: 'sold' } }));
+  confirmOrderBySellerMock.mockImplementation(() =>
+    Promise.resolve({
+      ok: true,
+      value: { order_id: 1, status: 'shipped', item_id: 100, item_status: 'trading' },
+    }),
+  );
+  cancelOrderMock.mockImplementation(() =>
+    Promise.resolve({
+      ok: true,
+      value: { order_id: 1, status: 'cancelled', item_id: 100, item_status: 'on_sale' },
+    }),
+  );
+  completeOrderByBuyerMock.mockImplementation(() =>
+    Promise.resolve({
+      ok: true,
+      value: { order_id: 1, status: 'completed', item_id: 100, item_status: 'sold' },
+    }),
+  );
 });
 
 describe('POST /user/orders/create', () => {
@@ -183,7 +355,9 @@ describe('POST /user/orders/create', () => {
   });
 
   test('invalid_params → 400', async () => {
-    createOrderMock.mockImplementation(() => Promise.resolve({ ok: false, error: 'invalid_params' }));
+    createOrderMock.mockImplementation(() =>
+      Promise.resolve({ ok: false, error: 'invalid_params' }),
+    );
     const result = await call('POST', '/user/orders/create', { item_id: 100 });
     expect(result.status).toBe(400);
   });
@@ -202,7 +376,9 @@ describe('POST /user/orders/:order_id/pay', () => {
   });
 
   test('insufficient balance → 409', async () => {
-    payOrderMock.mockImplementation(() => Promise.resolve({ ok: false, error: 'insufficient_balance' }));
+    payOrderMock.mockImplementation(() =>
+      Promise.resolve({ ok: false, error: 'insufficient_balance' }),
+    );
     const result = await call('POST', '/user/orders/1/pay');
     expect(result.status).toBe(409);
   });
@@ -240,13 +416,17 @@ describe('POST /user/orders/:order_id/confirm_receipt', () => {
   });
 
   test('forbidden → 403', async () => {
-    completeOrderByBuyerMock.mockImplementation(() => Promise.resolve({ ok: false, error: 'forbidden' }));
+    completeOrderByBuyerMock.mockImplementation(() =>
+      Promise.resolve({ ok: false, error: 'forbidden' }),
+    );
     const result = await call('POST', '/user/orders/1/confirm_receipt');
     expect(result.status).toBe(403);
   });
 
   test('conflict → 409', async () => {
-    completeOrderByBuyerMock.mockImplementation(() => Promise.resolve({ ok: false, error: 'conflict' }));
+    completeOrderByBuyerMock.mockImplementation(() =>
+      Promise.resolve({ ok: false, error: 'conflict' }),
+    );
     const result = await call('POST', '/user/orders/1/confirm_receipt');
     expect(result.status).toBe(409);
   });

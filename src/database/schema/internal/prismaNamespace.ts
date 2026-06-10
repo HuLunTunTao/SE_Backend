@@ -1844,9 +1844,12 @@ export const ItemScalarFieldEnum = {
   description: 'description',
   tradeLocations: 'tradeLocations',
   imageIds: 'imageIds',
+  templateFields: 'templateFields',
+  customFields: 'customFields',
   reviewedByAdminId: 'reviewedByAdminId',
   status: 'status',
   offShelfReason: 'offShelfReason',
+  offShelfPreviousStatus: 'offShelfPreviousStatus',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2138,20 +2141,6 @@ export type EnumItemConditionFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'ItemCondition[]'
  */
 export type ListEnumItemConditionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ItemCondition[]'>
-    
-
-
-/**
- * Reference to a field of type 'Decimal'
- */
-export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
-    
-
-
-/**
- * Reference to a field of type 'Decimal[]'
- */
-export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
     
 
 

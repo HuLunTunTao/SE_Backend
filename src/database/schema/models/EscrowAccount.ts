@@ -31,7 +31,7 @@ export type EscrowAccountAvgAggregateOutputType = {
   orderId: number | null
   buyerId: number | null
   sellerId: number | null
-  amount: runtime.Decimal | null
+  amount: number | null
 }
 
 export type EscrowAccountSumAggregateOutputType = {
@@ -39,7 +39,7 @@ export type EscrowAccountSumAggregateOutputType = {
   orderId: number | null
   buyerId: number | null
   sellerId: number | null
-  amount: runtime.Decimal | null
+  amount: number | null
 }
 
 export type EscrowAccountMinAggregateOutputType = {
@@ -47,7 +47,7 @@ export type EscrowAccountMinAggregateOutputType = {
   orderId: number | null
   buyerId: number | null
   sellerId: number | null
-  amount: runtime.Decimal | null
+  amount: number | null
   status: $Enums.EscrowStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -58,7 +58,7 @@ export type EscrowAccountMaxAggregateOutputType = {
   orderId: number | null
   buyerId: number | null
   sellerId: number | null
-  amount: runtime.Decimal | null
+  amount: number | null
   status: $Enums.EscrowStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -218,7 +218,7 @@ export type EscrowAccountGroupByOutputType = {
   orderId: number
   buyerId: number
   sellerId: number
-  amount: runtime.Decimal
+  amount: number
   status: $Enums.EscrowStatus
   createdAt: Date
   updatedAt: Date
@@ -252,7 +252,7 @@ export type EscrowAccountWhereInput = {
   orderId?: Prisma.IntFilter<"EscrowAccount"> | number
   buyerId?: Prisma.IntFilter<"EscrowAccount"> | number
   sellerId?: Prisma.IntFilter<"EscrowAccount"> | number
-  amount?: Prisma.DecimalFilter<"EscrowAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFilter<"EscrowAccount"> | number
   status?: Prisma.EnumEscrowStatusFilter<"EscrowAccount"> | $Enums.EscrowStatus
   createdAt?: Prisma.DateTimeFilter<"EscrowAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EscrowAccount"> | Date | string
@@ -279,7 +279,7 @@ export type EscrowAccountWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.EscrowAccountWhereInput | Prisma.EscrowAccountWhereInput[]
   buyerId?: Prisma.IntFilter<"EscrowAccount"> | number
   sellerId?: Prisma.IntFilter<"EscrowAccount"> | number
-  amount?: Prisma.DecimalFilter<"EscrowAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFilter<"EscrowAccount"> | number
   status?: Prisma.EnumEscrowStatusFilter<"EscrowAccount"> | $Enums.EscrowStatus
   createdAt?: Prisma.DateTimeFilter<"EscrowAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EscrowAccount"> | Date | string
@@ -310,7 +310,7 @@ export type EscrowAccountScalarWhereWithAggregatesInput = {
   orderId?: Prisma.IntWithAggregatesFilter<"EscrowAccount"> | number
   buyerId?: Prisma.IntWithAggregatesFilter<"EscrowAccount"> | number
   sellerId?: Prisma.IntWithAggregatesFilter<"EscrowAccount"> | number
-  amount?: Prisma.DecimalWithAggregatesFilter<"EscrowAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntWithAggregatesFilter<"EscrowAccount"> | number
   status?: Prisma.EnumEscrowStatusWithAggregatesFilter<"EscrowAccount"> | $Enums.EscrowStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EscrowAccount"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EscrowAccount"> | Date | string
@@ -319,7 +319,7 @@ export type EscrowAccountScalarWhereWithAggregatesInput = {
 export type EscrowAccountCreateInput = {
   buyerId: number
   sellerId: number
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
   status?: $Enums.EscrowStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -331,7 +331,7 @@ export type EscrowAccountUncheckedCreateInput = {
   orderId: number
   buyerId: number
   sellerId: number
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
   status?: $Enums.EscrowStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -340,7 +340,7 @@ export type EscrowAccountUncheckedCreateInput = {
 export type EscrowAccountUpdateInput = {
   buyerId?: Prisma.IntFieldUpdateOperationsInput | number
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumEscrowStatusFieldUpdateOperationsInput | $Enums.EscrowStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -352,7 +352,7 @@ export type EscrowAccountUncheckedUpdateInput = {
   orderId?: Prisma.IntFieldUpdateOperationsInput | number
   buyerId?: Prisma.IntFieldUpdateOperationsInput | number
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumEscrowStatusFieldUpdateOperationsInput | $Enums.EscrowStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -363,7 +363,7 @@ export type EscrowAccountCreateManyInput = {
   orderId: number
   buyerId: number
   sellerId: number
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
   status?: $Enums.EscrowStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -372,7 +372,7 @@ export type EscrowAccountCreateManyInput = {
 export type EscrowAccountUpdateManyMutationInput = {
   buyerId?: Prisma.IntFieldUpdateOperationsInput | number
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumEscrowStatusFieldUpdateOperationsInput | $Enums.EscrowStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -383,7 +383,7 @@ export type EscrowAccountUncheckedUpdateManyInput = {
   orderId?: Prisma.IntFieldUpdateOperationsInput | number
   buyerId?: Prisma.IntFieldUpdateOperationsInput | number
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumEscrowStatusFieldUpdateOperationsInput | $Enums.EscrowStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -482,7 +482,7 @@ export type EnumEscrowStatusFieldUpdateOperationsInput = {
 export type EscrowAccountCreateWithoutOrderInput = {
   buyerId: number
   sellerId: number
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
   status?: $Enums.EscrowStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -492,7 +492,7 @@ export type EscrowAccountUncheckedCreateWithoutOrderInput = {
   id?: number
   buyerId: number
   sellerId: number
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: number
   status?: $Enums.EscrowStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -517,7 +517,7 @@ export type EscrowAccountUpdateToOneWithWhereWithoutOrderInput = {
 export type EscrowAccountUpdateWithoutOrderInput = {
   buyerId?: Prisma.IntFieldUpdateOperationsInput | number
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumEscrowStatusFieldUpdateOperationsInput | $Enums.EscrowStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -527,7 +527,7 @@ export type EscrowAccountUncheckedUpdateWithoutOrderInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   buyerId?: Prisma.IntFieldUpdateOperationsInput | number
   sellerId?: Prisma.IntFieldUpdateOperationsInput | number
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumEscrowStatusFieldUpdateOperationsInput | $Enums.EscrowStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -603,7 +603,7 @@ export type $EscrowAccountPayload<ExtArgs extends runtime.Types.Extensions.Inter
     orderId: number
     buyerId: number
     sellerId: number
-    amount: runtime.Decimal
+    amount: number
     status: $Enums.EscrowStatus
     createdAt: Date
     updatedAt: Date
@@ -1035,7 +1035,7 @@ export interface EscrowAccountFieldRefs {
   readonly orderId: Prisma.FieldRef<"EscrowAccount", 'Int'>
   readonly buyerId: Prisma.FieldRef<"EscrowAccount", 'Int'>
   readonly sellerId: Prisma.FieldRef<"EscrowAccount", 'Int'>
-  readonly amount: Prisma.FieldRef<"EscrowAccount", 'Decimal'>
+  readonly amount: Prisma.FieldRef<"EscrowAccount", 'Int'>
   readonly status: Prisma.FieldRef<"EscrowAccount", 'EscrowStatus'>
   readonly createdAt: Prisma.FieldRef<"EscrowAccount", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EscrowAccount", 'DateTime'>
