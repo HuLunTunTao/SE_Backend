@@ -29,7 +29,10 @@ describe('normalizePageQuery', () => {
   });
 
   test('handles undefined and NaN gracefully', () => {
-    expect(normalizePageQuery({ page: undefined, pageSize: NaN })).toEqual({ page: 1, pageSize: 20 });
+    expect(normalizePageQuery({ page: undefined, pageSize: NaN })).toEqual({
+      page: 1,
+      pageSize: 20,
+    });
   });
 });
 
@@ -46,19 +49,28 @@ describe('toPrismaPagination', () => {
 describe('buildPagination', () => {
   test('0 total → total_pages 0', () => {
     expect(buildPagination({ page: 1, pageSize: 20 }, 0)).toEqual({
-      page: 1, page_size: 20, total: 0, total_pages: 0,
+      page: 1,
+      page_size: 20,
+      total: 0,
+      total_pages: 0,
     });
   });
 
   test('exactly one page', () => {
     expect(buildPagination({ page: 1, pageSize: 20 }, 15)).toEqual({
-      page: 1, page_size: 20, total: 15, total_pages: 1,
+      page: 1,
+      page_size: 20,
+      total: 15,
+      total_pages: 1,
     });
   });
 
   test('partial last page', () => {
     expect(buildPagination({ page: 1, pageSize: 20 }, 55)).toEqual({
-      page: 1, page_size: 20, total: 55, total_pages: 3,
+      page: 1,
+      page_size: 20,
+      total: 55,
+      total_pages: 3,
     });
   });
 

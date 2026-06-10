@@ -61,7 +61,12 @@ describe('buildErrorResponse', () => {
 
   test('consistency: message maps to correct code for all defined errors', () => {
     const messages = [
-      'invalid_params', 'unauthorized', 'forbidden', 'not_found', 'conflict', 'internal_error',
+      'invalid_params',
+      'unauthorized',
+      'forbidden',
+      'not_found',
+      'conflict',
+      'internal_error',
     ] as const;
     const expectedCodes = [400, 401, 403, 404, 409, 500];
     for (let i = 0; i < messages.length; i++) {
@@ -93,10 +98,12 @@ describe('buildServiceErrorResponse', () => {
 
 describe('buildPaginatedResponse', () => {
   test('wraps list + pagination', () => {
-    const resp = buildPaginatedResponse(
-      [{ id: 1 }, { id: 2 }],
-      { page: 1, page_size: 10, total: 2, total_pages: 1 },
-    );
+    const resp = buildPaginatedResponse([{ id: 1 }, { id: 2 }], {
+      page: 1,
+      page_size: 10,
+      total: 2,
+      total_pages: 1,
+    });
     expect(resp.code).toBe(200);
     expect(resp.data.list).toHaveLength(2);
     expect(resp.data.pagination.total).toBe(2);

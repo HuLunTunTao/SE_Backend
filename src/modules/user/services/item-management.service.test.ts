@@ -78,7 +78,7 @@ const validPublishInput: PublishItemInput = {
   name: '九成新自行车',
   category: '运动',
   condition: 'brand_new',
-  price: 399,
+  price: '399.00',
   description: '代步用，无暗病。',
   image_ids: [1],
   trade_locations: ['east_campus'],
@@ -169,7 +169,7 @@ describe('editItem', () => {
   });
 
   test('does not run prohibited check on fields that were not provided (e.g. price-only edit)', async () => {
-    const input: EditItemInput = { price: 199 };
+    const input: EditItemInput = { price: '199.00' };
     const result = await editItem(actor, itemId, input);
 
     expect(result.ok).toBe(true);

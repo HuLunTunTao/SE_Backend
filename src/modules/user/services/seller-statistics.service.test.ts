@@ -42,7 +42,7 @@ describe('getSellerStatistics', () => {
         on_sale_count: 0,
         off_shelf_count: 0,
         completed_order_count: 0,
-        total_gmv: 0,
+        total_gmv: "0.00",
         in_progress_order_count: 0,
       });
     }
@@ -87,12 +87,12 @@ describe('getSellerStatistics', () => {
     expect(inProgressArgs?.where?.status).toEqual({ in: ['pending_payment', 'escrowed'] });
   });
 
-  test('sums GMV across completed orders, converting Decimal to number', async () => {
+  test('sums GMV across completed orders (int cents → string)', async () => {
     orderFindManyMock.mockImplementation(() =>
       Promise.resolve([
-        { item: { price: '199.99' } },
-        { item: { price: 50 } },
-        { item: { price: '0.01' } },
+        { item: { price: 19999 } },
+        { item: { price: 5000 } },
+        { item: { price: 1 } },
       ]),
     );
 
@@ -100,7 +100,7 @@ describe('getSellerStatistics', () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.total_gmv).toBeCloseTo(250, 5);
+      expect(result.value.total_gmv).toBe('250.00');
     }
   });
 

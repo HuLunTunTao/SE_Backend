@@ -47,7 +47,7 @@ const txOrderCreate = mock(
       buyerId: 3,
       sellerId: 5,
       status: 'pending_payment',
-      priceAtOrder: 99.5,
+      priceAtOrder: 9950,
       createdAt: new Date('2026-01-01T00:00:00Z'),
     }),
 );
@@ -198,7 +198,7 @@ beforeEach(() => {
       buyerId: 3,
       sellerId: 5,
       status: 'pending_payment',
-      priceAtOrder: 99.5,
+      priceAtOrder: 9950,
       createdAt: new Date('2026-01-01T00:00:00Z'),
     }),
   );

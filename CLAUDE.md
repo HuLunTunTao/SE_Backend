@@ -37,12 +37,12 @@ bun run test:all        # unit + integration
 Unit tests live next to source files (`src/**/*.test.ts`). They use **Bun `mock.module`** to
 replace the Prisma client (and other services) with mock functions. See these files as templates:
 
-| Reference | Pattern demonstrated |
-|-----------|---------------------|
-| `src/utils/prohibited-words.test.ts` | Pure function, no mock needed |
-| `src/modules/user/services/wallet.service.test.ts` | Simple Prisma mock |
-| `src/modules/user/services/order.service.test.ts` | Complex mock with $transaction + dependencies |
-| `src/modules/user/services/payment.service.test.ts` | Decimal mock + $transaction + service deps |
+| Reference                                           | Pattern demonstrated                          |
+| --------------------------------------------------- | --------------------------------------------- |
+| `src/utils/prohibited-words.test.ts`                | Pure function, no mock needed                 |
+| `src/modules/user/services/wallet.service.test.ts`  | Simple Prisma mock                            |
+| `src/modules/user/services/order.service.test.ts`   | Complex mock with $transaction + dependencies |
+| `src/modules/user/services/payment.service.test.ts` | Decimal mock + $transaction + service deps    |
 
 Core mock pattern:
 

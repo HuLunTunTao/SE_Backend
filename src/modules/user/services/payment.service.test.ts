@@ -3,31 +3,7 @@ import { beforeEach, describe, expect, mock, test } from 'bun:test';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { OrderId, UserId } from '../../../utils/ids';
 
-// ── Decimal-like helper ────────────────────────────────────────────────
-
-function dec(value: number) {
-  const toNum = (v: number | { valueOf(): number }) => (typeof v === 'number' ? v : v.valueOf());
-  return {
-    lessThan(other: number | { valueOf(): number }): boolean {
-      return value < toNum(other);
-    },
-    minus(other: number | { valueOf(): number }) {
-      return dec(value - toNum(other));
-    },
-    plus(other: number | { valueOf(): number }) {
-      return dec(value + toNum(other));
-    },
-    toString(): string {
-      return String(value);
-    },
-    valueOf(): number {
-      return value;
-    },
-    [Symbol.toPrimitive](): number {
-      return value;
-    },
-  };
-}
+// ── Int helpers (cents, replacing old Decimal mocks) ─────────────────────
 
 // ── Transaction mocks ──────────────────────────────────────────────────
 
@@ -35,7 +11,7 @@ const txOrderFindUnique = mock((): Promise<unknown> => Promise.resolve(null));
 const txItemFindUnique = mock((): Promise<unknown> => Promise.resolve(null));
 const txWalletFindUnique = mock(
   (): Promise<unknown> =>
-    Promise.resolve({ userId: 3, availableBalance: dec(1000), status: 'normal' }),
+    Promise.resolve({ userId: 3, availableBalance: 100000, status: 'normal' }),
 );
 const txWalletUpdate = mock((): Promise<unknown> => Promise.resolve({}));
 const txWalletTransactionCreate = mock((): Promise<unknown> => Promise.resolve({}));
@@ -73,13 +49,13 @@ const TX = {
 
 const transactionMock = mock(<T>(fn: (tx: typeof TX) => Promise<T>): Promise<T> => fn(TX));
 
-// ── Out-of-transaction mocks (for compatibility with order.service.mock) ──
+// ── Out-of-transaction mocks ────────────────────────────────────────────
 
 const orderFindUniqueMock = mock((): Promise<unknown> => Promise.resolve(null));
 const orderFindManyMock = mock((): Promise<unknown[]> => Promise.resolve([]));
 const orderCountMock = mock((): Promise<number> => Promise.resolve(0));
 
-// ── Prisma mock (SUPERSET: includes order.* for cross-test compatibility) ──
+// ── Prisma mock ─────────────────────────────────────────────────────────
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {
@@ -129,36 +105,22 @@ const guestActor: AuthenticatedUser = {
 const orderId = 42 as OrderId;
 
 const ALL_PAYMENT_MOCKS = [
-  txOrderFindUnique,
-  txItemFindUnique,
-  txWalletFindUnique,
-  txWalletUpdate,
-  txWalletTransactionCreate,
-  txEscrowFindUnique,
-  txEscrowCreate,
-  txEscrowUpdate,
-  txOrderUpdate,
-  txItemUpdate,
-  txUserFindUnique,
-  txItemUpdateMany,
-  txOrderCount,
-  txOrderCreate,
-  transactionMock,
-  orderFindUniqueMock,
-  orderFindManyMock,
-  orderCountMock,
-  ensureUserCanWriteMock,
+  txOrderFindUnique, txItemFindUnique, txWalletFindUnique, txWalletUpdate,
+  txWalletTransactionCreate, txEscrowFindUnique, txEscrowCreate, txEscrowUpdate,
+  txOrderUpdate, txItemUpdate, txUserFindUnique, txItemUpdateMany,
+  txOrderCount, txOrderCreate, transactionMock,
+  orderFindUniqueMock, orderFindManyMock, orderCountMock, ensureUserCanWriteMock,
 ];
 
 beforeEach(() => {
   for (const m of ALL_PAYMENT_MOCKS) m.mockReset();
 
-  // Defaults
+  // Defaults (all amounts in cents)
   txOrderFindUnique.mockImplementation(() => Promise.resolve(null));
   txItemFindUnique.mockImplementation(() => Promise.resolve(null));
   txEscrowFindUnique.mockImplementation(() => Promise.resolve(null));
   txWalletFindUnique.mockImplementation(() =>
-    Promise.resolve({ userId: 3, availableBalance: dec(1000), status: 'normal' }),
+    Promise.resolve({ userId: 3, availableBalance: 100000, status: 'normal' }),
   );
   txWalletUpdate.mockImplementation(() => Promise.resolve({}));
   txWalletTransactionCreate.mockImplementation(() => Promise.resolve({}));
@@ -167,21 +129,14 @@ beforeEach(() => {
   txItemUpdate.mockImplementation(() => Promise.resolve({}));
   txOrderUpdate.mockImplementation(() =>
     Promise.resolve({
-      id: 42,
-      status: 'escrowed',
-      paidAt: new Date('2026-01-01'),
-      paymentTxnId: 'MOCK-PAY-xxx',
+      id: 42, status: 'escrowed',
+      paidAt: new Date('2026-01-01'), paymentTxnId: 'MOCK-PAY-xxx',
     }),
   );
   txOrderCreate.mockImplementation(() =>
     Promise.resolve({
-      id: 42,
-      itemId: 100,
-      buyerId: 3,
-      sellerId: 5,
-      status: 'pending_payment',
-      priceAtOrder: 99,
-      createdAt: new Date('2026-01-01'),
+      id: 42, itemId: 100, buyerId: 3, sellerId: 5,
+      status: 'pending_payment', priceAtOrder: 9900, createdAt: new Date('2026-01-01'),
     }),
   );
   txUserFindUnique.mockImplementation(() => Promise.resolve(null));
@@ -210,81 +165,54 @@ describe('payOrder', () => {
 
   test('actor is not the buyer → forbidden', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({
-        id: 42,
-        buyerId: 999,
-        sellerId: 5,
-        itemId: 100,
-        status: 'pending_payment',
-        paidAt: null,
-        priceAtOrder: 99,
-      }),
+      Promise.resolve({ id: 42, buyerId: 999, sellerId: 5, itemId: 100, status: 'pending_payment', paidAt: null, priceAtOrder: 9900 }),
     );
     expect(await payOrder(actor, orderId)).toEqual({ ok: false, error: 'forbidden' });
   });
 
   test('order not pending_payment → conflict', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({
-        id: 42,
-        buyerId: 3,
-        sellerId: 5,
-        itemId: 100,
-        status: 'escrowed',
-        paidAt: new Date(),
-        priceAtOrder: 99,
-      }),
+      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100, status: 'escrowed', paidAt: new Date(), priceAtOrder: 9900 }),
     );
     expect(await payOrder(actor, orderId)).toEqual({ ok: false, error: 'conflict' });
   });
 
-  test('order already paid → conflict', async () => {
+  test('order already paid + escrow exists → idempotent 200', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({
-        id: 42,
-        buyerId: 3,
-        sellerId: 5,
-        itemId: 100,
-        status: 'pending_payment',
-        paidAt: new Date(),
-        priceAtOrder: 99,
-      }),
+      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100, status: 'pending_payment', paidAt: new Date(), paymentTxnId: 'MOCK-PAY-existing', priceAtOrder: 9900 }),
     );
-    expect(await payOrder(actor, orderId)).toEqual({ ok: false, error: 'conflict' });
+    txEscrowFindUnique.mockImplementation(() =>
+      Promise.resolve({ id: 1, amount: 9900 }),
+    );
+    txWalletFindUnique.mockImplementation(() =>
+      Promise.resolve({ userId: 3, availableBalance: 90100, status: 'normal' }),
+    );
+    const result = await payOrder(actor, orderId);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.status).toBe('escrowed');
+      expect(result.value.wallet_balance).toBe('901.00');
+      expect(result.value.escrow_amount).toBe('99.00');
+      expect(result.value.payment_txn_id).toBe('MOCK-PAY-existing');
+    }
   });
 
   test('item not reserved → conflict', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({
-        id: 42,
-        buyerId: 3,
-        sellerId: 5,
-        itemId: 100,
-        status: 'pending_payment',
-        paidAt: null,
-        priceAtOrder: 99,
-      }),
+      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100, status: 'pending_payment', paidAt: null, priceAtOrder: 9900 }),
     );
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'on_sale', price: 99 }),
+      Promise.resolve({ id: 100, status: 'on_sale', price: 9900 }),
     );
     expect(await payOrder(actor, orderId)).toEqual({ ok: false, error: 'conflict' });
   });
 
   test('wallet not found → wallet_not_found', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({
-        id: 42,
-        buyerId: 3,
-        sellerId: 5,
-        itemId: 100,
-        status: 'pending_payment',
-        paidAt: null,
-        priceAtOrder: 99,
-      }),
+      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100, status: 'pending_payment', paidAt: null, priceAtOrder: 9900 }),
     );
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'reserved', price: 99 }),
+      Promise.resolve({ id: 100, status: 'reserved', price: 9900 }),
     );
     txWalletFindUnique.mockImplementation(() => Promise.resolve(null));
     expect(await payOrder(actor, orderId)).toEqual({ ok: false, error: 'wallet_not_found' });
@@ -292,89 +220,57 @@ describe('payOrder', () => {
 
   test('wallet frozen → wallet_unavailable', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({
-        id: 42,
-        buyerId: 3,
-        sellerId: 5,
-        itemId: 100,
-        status: 'pending_payment',
-        paidAt: null,
-        priceAtOrder: 99,
-      }),
+      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100, status: 'pending_payment', paidAt: null, priceAtOrder: 9900 }),
     );
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'reserved', price: 99 }),
+      Promise.resolve({ id: 100, status: 'reserved', price: 9900 }),
     );
     txWalletFindUnique.mockImplementation(() =>
-      Promise.resolve({ userId: 3, availableBalance: dec(1000), status: 'frozen' }),
+      Promise.resolve({ userId: 3, availableBalance: 100000, status: 'frozen' }),
     );
     expect(await payOrder(actor, orderId)).toEqual({ ok: false, error: 'wallet_unavailable' });
   });
 
   test('insufficient balance → insufficient_balance', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({
-        id: 42,
-        buyerId: 3,
-        sellerId: 5,
-        itemId: 100,
-        status: 'pending_payment',
-        paidAt: null,
-        priceAtOrder: 500,
-      }),
+      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100, status: 'pending_payment', paidAt: null, priceAtOrder: 50000 }),
     );
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'reserved', price: 500 }),
+      Promise.resolve({ id: 100, status: 'reserved', price: 50000 }),
     );
     txWalletFindUnique.mockImplementation(() =>
-      Promise.resolve({ userId: 3, availableBalance: dec(100), status: 'normal' }),
+      Promise.resolve({ userId: 3, availableBalance: 10000, status: 'normal' }),
     );
     expect(await payOrder(actor, orderId)).toEqual({ ok: false, error: 'insufficient_balance' });
   });
 
-  test('existing escrow → conflict', async () => {
+  test('existing escrow (without paidAt) → conflict', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({
-        id: 42,
-        buyerId: 3,
-        sellerId: 5,
-        itemId: 100,
-        status: 'pending_payment',
-        paidAt: null,
-        priceAtOrder: 99,
-      }),
+      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100, status: 'pending_payment', paidAt: null, priceAtOrder: 9900 }),
     );
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'reserved', price: 99 }),
+      Promise.resolve({ id: 100, status: 'reserved', price: 9900 }),
     );
     txEscrowFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 1, buyerId: 3, sellerId: 5, amount: dec(99), status: 'held' }),
+      Promise.resolve({ id: 1 }),
     );
     expect(await payOrder(actor, orderId)).toEqual({ ok: false, error: 'conflict' });
   });
 
   test('success → debits wallet, creates escrow, transitions order + item', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({
-        id: 42,
-        buyerId: 3,
-        sellerId: 5,
-        itemId: 100,
-        status: 'pending_payment',
-        paidAt: null,
-        priceAtOrder: 99,
-      }),
+      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100, status: 'pending_payment', paidAt: null, priceAtOrder: 9900 }),
     );
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'reserved', price: 99 }),
+      Promise.resolve({ id: 100, status: 'reserved', price: 9900 }),
     );
 
     const result = await payOrder(actor, orderId);
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.status).toBe('escrowed');
-      expect(result.value.wallet_balance).toBe(901);
-      expect(result.value.escrow_amount).toBe(99);
+      expect(result.value.wallet_balance).toBe('901.00');
+      expect(result.value.escrow_amount).toBe('99.00');
       expect(result.value.payment_txn_id).toMatch(/^MOCK-PAY-/);
     }
     expect(txWalletUpdate).toHaveBeenCalledTimes(1);
@@ -389,7 +285,7 @@ describe('payOrder', () => {
 describe('settleEscrowToSellerInTx', () => {
   test('escrow not held → conflict', async () => {
     txEscrowFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 1, sellerId: 5, amount: dec(99), status: 'refunded' }),
+      Promise.resolve({ id: 1, sellerId: 5, amount: 9900, status: 'refunded' }),
     );
     const result = await settleEscrowToSellerInTx(TX, orderId);
     expect(result).toEqual({ ok: false, error: 'conflict' });
@@ -397,7 +293,7 @@ describe('settleEscrowToSellerInTx', () => {
 
   test('seller wallet not found → wallet_not_found', async () => {
     txEscrowFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 1, sellerId: 5, amount: dec(99), status: 'held' }),
+      Promise.resolve({ id: 1, sellerId: 5, amount: 9900, status: 'held' }),
     );
     txWalletFindUnique.mockImplementation(() => Promise.resolve(null));
     const result = await settleEscrowToSellerInTx(TX, orderId);
@@ -406,10 +302,10 @@ describe('settleEscrowToSellerInTx', () => {
 
   test('seller wallet frozen → wallet_unavailable', async () => {
     txEscrowFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 1, sellerId: 5, amount: dec(99), status: 'held' }),
+      Promise.resolve({ id: 1, sellerId: 5, amount: 9900, status: 'held' }),
     );
     txWalletFindUnique.mockImplementation(() =>
-      Promise.resolve({ userId: 5, availableBalance: dec(200), status: 'frozen' }),
+      Promise.resolve({ userId: 5, availableBalance: 20000, status: 'frozen' }),
     );
     const result = await settleEscrowToSellerInTx(TX, orderId);
     expect(result).toEqual({ ok: false, error: 'wallet_unavailable' });
@@ -417,10 +313,10 @@ describe('settleEscrowToSellerInTx', () => {
 
   test('success → releases escrow, credits seller wallet', async () => {
     txEscrowFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 1, sellerId: 5, amount: dec(99), status: 'held' }),
+      Promise.resolve({ id: 1, sellerId: 5, amount: 9900, status: 'held' }),
     );
     txWalletFindUnique.mockImplementation(() =>
-      Promise.resolve({ userId: 5, availableBalance: dec(200), status: 'normal' }),
+      Promise.resolve({ userId: 5, availableBalance: 20000, status: 'normal' }),
     );
     const result = await settleEscrowToSellerInTx(TX, orderId);
     expect(result).toEqual({ ok: true, value: undefined });
@@ -438,10 +334,10 @@ describe('settleEscrowToSellerInTx', () => {
 describe('refundPaidOrderInTx', () => {
   test('escrow held → restores buyer balance, writes refund tx, frees escrow', async () => {
     txEscrowFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 1, buyerId: 3, amount: dec(99), status: 'held' }),
+      Promise.resolve({ id: 1, buyerId: 3, amount: 9900, status: 'held' }),
     );
     txWalletFindUnique.mockImplementation(() =>
-      Promise.resolve({ userId: 3, availableBalance: dec(100), status: 'normal' }),
+      Promise.resolve({ userId: 3, availableBalance: 10000, status: 'normal' }),
     );
     await refundPaidOrderInTx(TX, orderId);
     expect(txWalletUpdate).toHaveBeenCalledTimes(1);
@@ -462,7 +358,7 @@ describe('refundPaidOrderInTx', () => {
 
   test('escrow not held → skips refund', async () => {
     txEscrowFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 1, buyerId: 3, amount: dec(99), status: 'refunded' }),
+      Promise.resolve({ id: 1, buyerId: 3, amount: 9900, status: 'refunded' }),
     );
     await refundPaidOrderInTx(TX, orderId);
     expect(txWalletTransactionCreate).not.toHaveBeenCalled();
@@ -471,7 +367,7 @@ describe('refundPaidOrderInTx', () => {
 
   test('buyer wallet missing → skips balance restore, still frees escrow', async () => {
     txEscrowFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 1, buyerId: 3, amount: dec(99), status: 'held' }),
+      Promise.resolve({ id: 1, buyerId: 3, amount: 9900, status: 'held' }),
     );
     txWalletFindUnique.mockImplementation(() => Promise.resolve(null));
     await refundPaidOrderInTx(TX, orderId);

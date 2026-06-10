@@ -114,7 +114,7 @@ describe('browseItems', () => {
           name: '自行车',
           category: '运动',
           condition: 'brand_new',
-          price: 399,
+          price: 39900,
           tradeLocations: ['east_campus'],
           imageIds: [],
           sellerId: 2,
@@ -128,7 +128,7 @@ describe('browseItems', () => {
     if (result.ok) {
       expect(result.value.list).toHaveLength(1);
       expect(result.value.list[0]?.name).toBe('自行车');
-      expect(result.value.list[0]?.price).toBe(399);
+      expect(result.value.list[0]?.price).toBe('399.00');
       expect(result.value.list[0]?.seller_nickname).toBe('卖家');
     }
   });
@@ -157,7 +157,7 @@ describe('getItemDetailForBuyer', () => {
         name: 'bike',
         category: 'sport',
         condition: 'brand_new',
-        price: 299,
+        price: 29900,
         description: 'good',
         tradeLocations: [],
         imageIds: [],
@@ -183,7 +183,7 @@ describe('getItemDetailForBuyer', () => {
         name: 'bike',
         category: 'sport',
         condition: 'brand_new',
-        price: 299,
+        price: 29900,
         description: 'good',
         tradeLocations: [],
         imageIds: [],

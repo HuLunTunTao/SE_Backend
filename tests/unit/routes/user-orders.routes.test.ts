@@ -54,7 +54,7 @@ const createOrderMock = mock(() =>
       buyer_id: 1,
       seller_id: 2,
       status: 'pending_payment',
-      price_at_order: 99,
+      price_at_order: '99.00',
       created_at: 1_700_000_000,
     },
   }),
@@ -67,8 +67,8 @@ const payOrderMock = mock(() =>
       status: 'escrowed',
       paid_at: 1,
       payment_txn_id: 'MOCK-PAY-xxx',
-      wallet_balance: 901,
-      escrow_amount: 99,
+      wallet_balance: '9.01',
+      escrow_amount: '0.99',
     },
   }),
 );
@@ -142,6 +142,12 @@ await mock.module('../../../src/modules/user/services/item-management.service', 
   editItem: mock(() => Promise.resolve({ ok: true, value: {} })),
   offShelfMyItem: mock(() => Promise.resolve({ ok: true, value: {} })),
   restoreMyItem: mock(() => Promise.resolve({ ok: true, value: {} })),
+  changeItemPrice: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { item_id: 1, item_price: '99.00', order_id: null, order_price: null },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/modules/user/services/item-report.service', () => ({
@@ -149,6 +155,12 @@ await mock.module('../../../src/modules/user/services/item-report.service', () =
     Promise.resolve({
       ok: true,
       value: { report_id: 1, item_id: 1, status: 'pending', created_at: 1 },
+    }),
+  ),
+  listMyReports: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
     }),
   ),
 }));
@@ -285,7 +297,7 @@ beforeEach(() => {
         buyer_id: 1,
         seller_id: 2,
         status: 'pending_payment',
-        price_at_order: 99,
+        price_at_order: '99.00',
         created_at: 1,
       },
     }),

@@ -3,29 +3,16 @@ import { beforeEach, describe, expect, mock, test } from 'bun:test';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { UserId } from '../../../utils/ids';
 
-// Prisma Decimal mock for balance values
-const decimalMock = (value: number) => ({
-  availableBalance: {
-    // Prisma Decimal → Number() conversion
-    toString: () => String(value),
-    valueOf: () => value,
-    [Symbol.toPrimitive]: () => value,
-  },
-  frozenBalance: {
-    toString: () => '0',
-    valueOf: () => 0,
-    [Symbol.toPrimitive]: () => 0,
-  },
-});
-
+// Wallet now uses Int cents — mock returns plain numbers, not Decimal objects
 const walletFindUniqueMock = mock(
   (): Promise<{
-    availableBalance: { toString(): string };
-    frozenBalance: { toString(): string };
+    availableBalance: number;
+    frozenBalance: number;
     status: string;
   } | null> =>
     Promise.resolve({
-      ...decimalMock(100),
+      availableBalance: 10000,
+      frozenBalance: 0,
       status: 'normal',
     }),
 );
@@ -49,7 +36,8 @@ beforeEach(() => {
   walletFindUniqueMock.mockClear();
   walletFindUniqueMock.mockImplementation(() =>
     Promise.resolve({
-      ...decimalMock(100),
+      availableBalance: 10000,
+      frozenBalance: 0,
       status: 'normal',
     }),
   );
@@ -62,8 +50,8 @@ describe('getWalletBalance', () => {
     expect(result).toEqual({
       ok: true,
       value: {
-        available_balance: 100,
-        frozen_balance: 0,
+        available_balance: '100.00',
+        frozen_balance: '0.00',
         status: 'normal',
       },
     });
@@ -85,7 +73,8 @@ describe('getWalletBalance', () => {
   test('frozen wallet → returns status frozen', async () => {
     walletFindUniqueMock.mockImplementation(() =>
       Promise.resolve({
-        ...decimalMock(50),
+        availableBalance: 5000,
+        frozenBalance: 0,
         status: 'frozen',
       }),
     );
@@ -94,7 +83,7 @@ describe('getWalletBalance', () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.available_balance).toBe(50);
+      expect(result.value.available_balance).toBe('50.00');
       expect(result.value.status).toBe('frozen');
     }
   });

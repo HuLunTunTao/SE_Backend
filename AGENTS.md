@@ -41,6 +41,7 @@ the Prisma client and other service dependencies with mock functions. They do NO
 PostgreSQL and complete in under 3 seconds total.
 
 When adding a new service or changing business logic:
+
 1. Add or update the corresponding `.test.ts` file alongside the service.
 2. Mock `prisma` via `await mock.module('...database/db-client', () => ({ prisma: { ... } }))`.
 3. For services that use `$transaction`, mock it as a function that passes a fake tx client
