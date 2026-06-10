@@ -268,7 +268,7 @@ describe('email verification — guest-only gate', () => {
 
     const otherEmail = `another${String(Date.now())}@cau.edu.cn`;
     const result = await sendCode(userJwt, otherEmail);
-    expect(result.status).toBe(403);
+    expect(result.status).toBe(409);
   });
 
   test('already-verified user cannot call verify', async () => {
@@ -281,7 +281,7 @@ describe('email verification — guest-only gate', () => {
     const userJwt = verifyResult.body.data.jwt;
 
     const result = await verify(userJwt, guest.email, '123456');
-    expect(result.status).toBe(403);
+    expect(result.status).toBe(409);
   });
 });
 
