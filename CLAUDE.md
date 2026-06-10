@@ -21,7 +21,70 @@ bun run format:check # prettier --check .
 bun run check        # typecheck + lint + format:check — MUST pass before any commit/PR
 ```
 
-`bun run test` is wired to the integration test suite under `tests/`. It resets the configured PostgreSQL database through Prisma migrations, so do not run it unless the local test database is intentionally available and reset is acceptable. Prisma commands must be run through Bun: `bun --bun run prisma <command>` (see `prisma.config.ts`).
+### Testing
+
+Three test tiers:
+
+```bash
+bun run check           # static: typecheck + lint + format:check — MUST pass before commit
+bun run test:unit       # 140 unit tests, no DB, < 3 s — fast regression check
+bun run test            # integration tests, requires PostgreSQL swe_test, destructive reset
+bun run test:all        # unit + integration
+```
+
+#### Unit test patterns
+
+Unit tests live next to source files (`src/**/*.test.ts`). They use **Bun `mock.module`** to
+replace the Prisma client (and other services) with mock functions. See these files as templates:
+
+| Reference | Pattern demonstrated |
+|-----------|---------------------|
+| `src/utils/prohibited-words.test.ts` | Pure function, no mock needed |
+| `src/modules/user/services/wallet.service.test.ts` | Simple Prisma mock |
+| `src/modules/user/services/order.service.test.ts` | Complex mock with $transaction + dependencies |
+| `src/modules/user/services/payment.service.test.ts` | Decimal mock + $transaction + service deps |
+
+Core mock pattern:
+
+```typescript
+import { beforeEach, describe, expect, mock, test } from 'bun:test';
+
+// 1. Create mock functions
+const findUniqueMock = mock((): Promise<...> => Promise.resolve(...));
+
+// 2. Replace module BEFORE import
+await mock.module('../../../database/db-client', () => ({
+  prisma: { tableName: { findUnique: findUniqueMock } },
+}));
+
+// 3. Dynamic import service under test
+const { functionUnderTest } = await import('./some.service');
+
+// 4. Reset in beforeEach
+beforeEach(() => { findUniqueMock.mockReset(); /* reset defaults */ });
+
+// 5. Test verifies return value AND mock call parameters
+test('...', async () => {
+  const result = await functionUnderTest(actor, input);
+  expect(result).toEqual({ ok: true, value: ... });
+  expect(findUniqueMock).toHaveBeenCalledWith({ where: ... });
+});
+```
+
+#### Bun mock.module caveat
+
+Bun `mock.module` is **not fully isolated across files**. Two test files mocking the same
+module path will conflict — the last-loaded mock wins. `order.service.test.ts` and
+`payment.service.test.ts` both mock `db-client` and must run in separate processes.
+Always use `bun run test:unit` instead of `bun test src/`.
+
+#### Integration tests
+
+`bun run test` is wired to the integration test suite under `tests/`. It resets the configured
+PostgreSQL database through Prisma migrations, so do not run it unless the local test database
+is intentionally available and reset is acceptable.
+
+Prisma commands must be run through Bun: `bun --bun run prisma <command>` (see `prisma.config.ts`).
 
 ## Branch And Trust Baseline
 

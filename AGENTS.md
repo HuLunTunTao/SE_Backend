@@ -21,7 +21,46 @@ bun run format:check # prettier --check .
 bun run check        # typecheck + lint + format:check — MUST pass before any commit/PR
 ```
 
-`bun run test` is wired to the integration test suite under `tests/`. It resets the configured PostgreSQL database through Prisma migrations, so do not run it unless the local test database is intentionally available and reset is acceptable. Prisma commands must be run through Bun: `bun --bun run prisma <command>` (see `prisma.config.ts`).
+Prisma commands must be run through Bun: `bun --bun run prisma <command>` (see `prisma.config.ts`).
+
+### Testing
+
+Three test tiers — use the fastest one that covers your change:
+
+```bash
+bun run check           # static: typecheck + lint + format:check — MUST pass before commit
+bun run test:unit       # 140 unit tests, no DB, < 3 s — fast regression check after every change
+bun run test            # integration tests, requires PostgreSQL swe_test, destructive DB reset
+bun run test:all        # unit + integration (use before pushing to develop)
+```
+
+#### Unit test methodology
+
+Unit tests live next to source (`src/**/*.test.ts`), use **Bun `mock.module`** to replace
+the Prisma client and other service dependencies with mock functions. They do NOT require
+PostgreSQL and complete in under 3 seconds total.
+
+When adding a new service or changing business logic:
+1. Add or update the corresponding `.test.ts` file alongside the service.
+2. Mock `prisma` via `await mock.module('...database/db-client', () => ({ prisma: { ... } }))`.
+3. For services that use `$transaction`, mock it as a function that passes a fake tx client
+   to the callback — see `order.service.test.ts` or `message.service.test.ts` for the pattern.
+4. Verify both the return value (`result.ok`, `result.value`) AND mock call arguments
+   (`expect(mockFn).toHaveBeenCalledWith(...)`) to catch parameter drift.
+5. Each exported function should have at minimum: 1 happy path + 2 error paths.
+
+**Bun mock.module caveat:** `mock.module` is not fully isolated across test files.
+When two test files mock the same module path, the last-loaded mock wins for both.
+`order.service.test.ts` and `payment.service.test.ts` both mock `db-client` and must
+run in separate Bun processes. The `bun run test:unit` script handles this automatically.
+Do NOT use `bun test src/` directly — use `bun run test:unit` instead.
+
+#### Integration test methodology
+
+`bun run test` runs the integration test suite under `tests/`. Each test file calls
+`resetDatabaseSync()` at load time, which runs `prisma migrate reset --force`.
+Requirements: `APP_ENV=test`, `ALLOW_TEST_DB_RESET=true`, and the config must point
+to a database named `swe_test` (or `*_test` / `test_*`).
 
 ## Branch And Trust Baseline
 

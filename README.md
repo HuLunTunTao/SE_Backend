@@ -84,14 +84,50 @@ The server listens on `http://localhost:3000` and exposes APIs under `/api/v1`.
 
 ## Checks And Tests
 
-Static checks:
+### Static checks (no database, no runtime)
 
 ```bash
-bun run typecheck
-bun run check
+bun run typecheck       # tsc --noEmit
+bun run lint            # eslint .
+bun run format:check    # prettier --check .
+bun run check           # typecheck + lint + format:check — MUST pass before commit/PR
 ```
 
-Integration tests reset the configured PostgreSQL database. `resetDatabaseSync()` refuses to run unless all of these are true:
+### Unit tests (no database)
+
+```bash
+bun run test:unit
+```
+
+Unit tests live next to source files (`*.service.test.ts`, `*.test.ts` under `src/`).
+They use **Bun `mock.module`** to replace the Prisma client with mock functions,
+so they run without PostgreSQL in this command:
+
+```bash
+bun run test:unit
+```
+
+Tests currently total **140 unit tests**. All are fast (< 3 seconds total).
+
+#### Bun mock.module limitation
+
+Bun's `mock.module` is **not fully isolated across test files** — when two test files mock
+the same module path (e.g. both mock `db-client`), the last-loaded mock wins for both.
+`order.service.test.ts` and `payment.service.test.ts` both mock `'../../../database/db-client'`
+and must run in **separate processes**. `bun run test:unit` handles this automatically.
+
+When writing new unit tests that mock `db-client`:
+
+1. Use the existing patterns in `chat/conversation.service.test.ts` or `wallet.service.test.ts`
+   as templates.
+2. If your test mocks `db-client` and conflicts with another test, isolate it by adding your own
+   script line or using `--path-ignore-patterns`.
+3. Do **not** run `bun test src/` directly — use `bun run test:unit` instead.
+
+### Integration tests (require PostgreSQL `swe_test` database)
+
+Integration tests reset the configured PostgreSQL database. `resetDatabaseSync()` refuses to
+run unless all of these are true:
 
 - `APP_ENV=test`
 - `ALLOW_TEST_DB_RESET=true`
@@ -109,11 +145,17 @@ Run destructive integration tests only after confirming `config/config.test.yaml
 bun run test:integration
 ```
 
+### All tests
+
+```bash
+bun run test:all         # unit tests + integration tests (requires DB)
+```
+
 Focused examples:
 
 ```bash
+bun test src/modules/user/services/order.service.test.ts
 APP_ENV=test ALLOW_TEST_DB_RESET=true bun test tests/email-verification.integration.test.ts
-APP_ENV=test ALLOW_TEST_DB_RESET=true bun test tests/image.integration.test.ts
 ```
 
 ## E2E Smoke Scripts
