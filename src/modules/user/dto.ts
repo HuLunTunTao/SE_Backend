@@ -145,6 +145,7 @@ export interface PublishItemInput {
   price: number;
   description: string;
   image_ids: number[];
+  trade_locations: ItemTradeLocation[];
 }
 
 export interface EditItemInput {
@@ -154,6 +155,7 @@ export interface EditItemInput {
   price?: number;
   description?: string;
   image_ids?: number[];
+  trade_locations?: ItemTradeLocation[];
 }
 
 export interface MyItemListItemDto {
@@ -177,7 +179,9 @@ export interface MyItemDetailDto {
   description: string;
   images: string[];
   image_ids: number[];
+  trade_locations: ItemTradeLocation[];
   status: ItemStatus;
+  off_shelf_reason: string | null;
   reviewed_by_admin_id: number | null;
   created_at: number;
   updated_at: number;

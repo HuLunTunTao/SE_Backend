@@ -25,6 +25,7 @@ import type {
   MyItemStatusFilter,
   ItemCondition,
   ItemStatus,
+  ItemTradeLocation,
 } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
 import { findProhibitedWords } from '../../../utils/prohibited-words';
@@ -89,6 +90,7 @@ export async function publishItem(
         price: normalizedInput.price,
         description: normalizedInput.description,
         imageIds: normalizedInput.imageIds,
+        tradeLocations: normalizedInput.tradeLocations,
         sellerId: actor.userId,
         status: 'pending_review',
       },
@@ -212,8 +214,10 @@ export async function getMyItemDetail(
         condition: true,
         price: true,
         description: true,
+        tradeLocations: true,
         imageIds: true,
         status: true,
+        offShelfReason: true,
         reviewedByAdminId: true,
         createdAt: true,
         updatedAt: true,
@@ -235,7 +239,9 @@ export async function getMyItemDetail(
         description: item.description,
         images: await getImageUrls(item.imageIds),
         image_ids: item.imageIds,
+        trade_locations: item.tradeLocations as ItemTradeLocation[],
         status: item.status,
+        off_shelf_reason: item.offShelfReason,
         reviewed_by_admin_id: item.reviewedByAdminId,
         created_at: toUnixSeconds(item.createdAt),
         updated_at: toUnixSeconds(item.updatedAt),
@@ -371,17 +377,16 @@ export async function offShelfMyItem(
 > {
   return await transitionOwnItemStatus(actor, itemId, 'on_sale', 'off_shelf', {
     rejectPendingOrders: true,
+    offShelfReason: 'seller_manual',
   });
 }
 
 /**
- * 卖家重新上架自己的商品（off_shelf → pending_review）。
+ * 卖家重新上架自己的商品。
  *
- * 实现：
- *  1) findUnique；不存在 → 'not_found'
- *  2) sellerId 校验 → 'forbidden'
- *  3) status !== 'off_shelf' → 'conflict'
- *  4) update status = 'pending_review'，等待管理员重新审核
+ * 目标状态由 offShelfReason 决定：
+ *  - seller_manual → on_sale（卖家主动下架可直接恢复）
+ *  - admin_violation / report_accepted / system_risk / null → pending_review（需重新审核）
  */
 export async function restoreMyItem(
   actor: AuthenticatedUser,
@@ -389,12 +394,16 @@ export async function restoreMyItem(
 ): Promise<
   Result<ItemStatusChangedDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
 > {
-  return await transitionOwnItemStatus(actor, itemId, 'off_shelf', 'pending_review');
+  return await restoreOwnItemStatus(actor, itemId);
 }
 
-type NormalizedPublishItemInput = Omit<PublishItemInput, 'condition' | 'image_ids'> & {
+type NormalizedPublishItemInput = Omit<
+  PublishItemInput,
+  'condition' | 'image_ids' | 'trade_locations'
+> & {
   condition: ItemCondition;
   imageIds: number[];
+  tradeLocations: ItemTradeLocation[];
 };
 
 function normalizePublishItemInput(input: PublishItemInput): NormalizedPublishItemInput | null {
@@ -405,6 +414,7 @@ function normalizePublishItemInput(input: PublishItemInput): NormalizedPublishIt
     price: input.price,
     description: input.description.trim(),
     imageIds: input.image_ids,
+    tradeLocations: input.trade_locations,
   };
 
   if (
@@ -416,7 +426,9 @@ function normalizePublishItemInput(input: PublishItemInput): NormalizedPublishIt
     normalizedInput.price <= 0 ||
     normalizedInput.imageIds.length < 1 ||
     normalizedInput.imageIds.length > 9 ||
-    normalizedInput.imageIds.some((imageId) => !Number.isSafeInteger(imageId) || imageId <= 0)
+    normalizedInput.imageIds.some((imageId) => !Number.isSafeInteger(imageId) || imageId <= 0) ||
+    normalizedInput.tradeLocations.length === 0 ||
+    !normalizedInput.tradeLocations.every(isValidTradeLocation)
   ) {
     return null;
   }
@@ -477,6 +489,14 @@ function normalizeEditItemInput(input: EditItemInput): Prisma.ItemUpdateInput | 
     data.imageIds = imageIds;
   }
 
+  if (input.trade_locations !== undefined) {
+    const tradeLocations = input.trade_locations;
+    if (tradeLocations.length === 0 || !tradeLocations.every(isValidTradeLocation)) {
+      return null;
+    }
+    data.tradeLocations = tradeLocations;
+  }
+
   return data;
 }
 
@@ -497,6 +517,18 @@ function detectProhibitedInItemFields(fields: {
     }
   }
   return null;
+}
+
+function isValidTradeLocation(location: string): boolean {
+  return (
+    location === 'east_campus' ||
+    location === 'west_campus' ||
+    location === 'online' ||
+    location === 'peili' ||
+    location === 'yantai' ||
+    location === 'sanya' ||
+    location === 'other'
+  );
 }
 
 function isValidItemCondition(condition: string): condition is ItemCondition {
@@ -526,7 +558,7 @@ async function transitionOwnItemStatus(
   itemId: ItemId,
   fromStatus: ItemStatus,
   toStatus: ItemStatus,
-  options: { rejectPendingOrders?: boolean } = {},
+  options: { rejectPendingOrders?: boolean; offShelfReason?: string } = {},
 ): Promise<
   Result<ItemStatusChangedDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
 > {
@@ -543,7 +575,7 @@ async function transitionOwnItemStatus(
       async (tx) => {
         const item = await tx.item.findUnique({
           where: { id: itemId },
-          select: { id: true, sellerId: true, status: true },
+          select: { id: true, sellerId: true, status: true, offShelfReason: true },
         });
 
         if (item === null) {
@@ -567,9 +599,14 @@ async function transitionOwnItemStatus(
           }
         }
 
+        const updateData: Prisma.ItemUpdateInput = { status: toStatus };
+        if (options.offShelfReason !== undefined) {
+          updateData.offShelfReason = options.offShelfReason;
+        }
+
         const updatedItem = await tx.item.update({
           where: { id: itemId },
-          data: { status: toStatus },
+          data: updateData,
           select: { id: true, status: true },
         });
 
@@ -588,6 +625,71 @@ async function transitionOwnItemStatus(
       return { ok: false, error: 'conflict' };
     }
     logger.error({ err, itemId, userId: actor.userId }, 'Failed to transition seller item status');
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+/**
+ * 卖家恢复商品。根据 offShelfReason 决定目标状态：
+ *  - seller_manual → on_sale（卖家主动下架，可直接恢复在售）
+ *  - 其他原因 / null → pending_review（需重新审核）
+ */
+async function restoreOwnItemStatus(
+  actor: AuthenticatedUser,
+  itemId: ItemId,
+): Promise<
+  Result<ItemStatusChangedDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
+> {
+  try {
+    const writeGuardResult = await ensureUserCanWrite(actor);
+    if (!writeGuardResult.ok) {
+      return {
+        ok: false,
+        error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
+      };
+    }
+
+    return await prisma.$transaction(
+      async (tx) => {
+        const item = await tx.item.findUnique({
+          where: { id: itemId },
+          select: { id: true, sellerId: true, status: true, offShelfReason: true },
+        });
+
+        if (item === null) {
+          return { ok: false, error: 'not_found' } as const;
+        }
+        if (item.sellerId !== actor.userId) {
+          return { ok: false, error: 'forbidden' } as const;
+        }
+        if (item.status !== 'off_shelf') {
+          return { ok: false, error: 'conflict' } as const;
+        }
+
+        const targetStatus: ItemStatus =
+          item.offShelfReason === 'seller_manual' ? 'on_sale' : 'pending_review';
+
+        const updatedItem = await tx.item.update({
+          where: { id: itemId },
+          data: { status: targetStatus, offShelfReason: null },
+          select: { id: true, status: true },
+        });
+
+        return {
+          ok: true,
+          value: {
+            item_id: updatedItem.id,
+            status: updatedItem.status,
+          },
+        } as const;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2034') {
+      return { ok: false, error: 'conflict' };
+    }
+    logger.error({ err, itemId, userId: actor.userId }, 'Failed to restore seller item');
     return { ok: false, error: 'internal_error' };
   }
 }

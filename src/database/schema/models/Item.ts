@@ -52,6 +52,7 @@ export type ItemMinAggregateOutputType = {
   description: string | null
   reviewedByAdminId: number | null
   status: $Enums.ItemStatus | null
+  offShelfReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +67,7 @@ export type ItemMaxAggregateOutputType = {
   description: string | null
   reviewedByAdminId: number | null
   status: $Enums.ItemStatus | null
+  offShelfReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -82,6 +84,7 @@ export type ItemCountAggregateOutputType = {
   imageIds: number
   reviewedByAdminId: number
   status: number
+  offShelfReason: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -114,6 +117,7 @@ export type ItemMinAggregateInputType = {
   description?: true
   reviewedByAdminId?: true
   status?: true
+  offShelfReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -128,6 +132,7 @@ export type ItemMaxAggregateInputType = {
   description?: true
   reviewedByAdminId?: true
   status?: true
+  offShelfReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -144,6 +149,7 @@ export type ItemCountAggregateInputType = {
   imageIds?: true
   reviewedByAdminId?: true
   status?: true
+  offShelfReason?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -247,6 +253,7 @@ export type ItemGroupByOutputType = {
   imageIds: number[]
   reviewedByAdminId: number | null
   status: $Enums.ItemStatus
+  offShelfReason: string | null
   createdAt: Date
   updatedAt: Date
   _count: ItemCountAggregateOutputType | null
@@ -286,6 +293,7 @@ export type ItemWhereInput = {
   imageIds?: Prisma.IntNullableListFilter<"Item">
   reviewedByAdminId?: Prisma.IntNullableFilter<"Item"> | number | null
   status?: Prisma.EnumItemStatusFilter<"Item"> | $Enums.ItemStatus
+  offShelfReason?: Prisma.StringNullableFilter<"Item"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Item"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Item"> | Date | string
   seller?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -307,6 +315,7 @@ export type ItemOrderByWithRelationInput = {
   imageIds?: Prisma.SortOrder
   reviewedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  offShelfReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   seller?: Prisma.UserOrderByWithRelationInput
@@ -331,6 +340,7 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   imageIds?: Prisma.IntNullableListFilter<"Item">
   reviewedByAdminId?: Prisma.IntNullableFilter<"Item"> | number | null
   status?: Prisma.EnumItemStatusFilter<"Item"> | $Enums.ItemStatus
+  offShelfReason?: Prisma.StringNullableFilter<"Item"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Item"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Item"> | Date | string
   seller?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -352,6 +362,7 @@ export type ItemOrderByWithAggregationInput = {
   imageIds?: Prisma.SortOrder
   reviewedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  offShelfReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ItemCountOrderByAggregateInput
@@ -376,6 +387,7 @@ export type ItemScalarWhereWithAggregatesInput = {
   imageIds?: Prisma.IntNullableListFilter<"Item">
   reviewedByAdminId?: Prisma.IntNullableWithAggregatesFilter<"Item"> | number | null
   status?: Prisma.EnumItemStatusWithAggregatesFilter<"Item"> | $Enums.ItemStatus
+  offShelfReason?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Item"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Item"> | Date | string
 }
@@ -389,6 +401,7 @@ export type ItemCreateInput = {
   tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutItemsInput
@@ -410,6 +423,7 @@ export type ItemUncheckedCreateInput = {
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
@@ -426,6 +440,7 @@ export type ItemUpdateInput = {
   tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
@@ -447,6 +462,7 @@ export type ItemUncheckedUpdateInput = {
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
@@ -466,6 +482,7 @@ export type ItemCreateManyInput = {
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -479,6 +496,7 @@ export type ItemUpdateManyMutationInput = {
   tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -495,6 +513,7 @@ export type ItemUncheckedUpdateManyInput = {
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -529,6 +548,7 @@ export type ItemCountOrderByAggregateInput = {
   imageIds?: Prisma.SortOrder
   reviewedByAdminId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  offShelfReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -551,6 +571,7 @@ export type ItemMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   reviewedByAdminId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  offShelfReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -565,6 +586,7 @@ export type ItemMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   reviewedByAdminId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  offShelfReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -758,6 +780,7 @@ export type ItemCreateWithoutReviewedByAdminInput = {
   tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutItemsInput
@@ -777,6 +800,7 @@ export type ItemUncheckedCreateWithoutReviewedByAdminInput = {
   tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
@@ -825,6 +849,7 @@ export type ItemScalarWhereInput = {
   imageIds?: Prisma.IntNullableListFilter<"Item">
   reviewedByAdminId?: Prisma.IntNullableFilter<"Item"> | number | null
   status?: Prisma.EnumItemStatusFilter<"Item"> | $Enums.ItemStatus
+  offShelfReason?: Prisma.StringNullableFilter<"Item"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Item"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Item"> | Date | string
 }
@@ -838,6 +863,7 @@ export type ItemCreateWithoutSellerInput = {
   tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviewedByAdmin?: Prisma.AdminCreateNestedOneWithoutReviewedItemsInput
@@ -857,6 +883,7 @@ export type ItemUncheckedCreateWithoutSellerInput = {
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
@@ -899,6 +926,7 @@ export type ItemCreateWithoutOrdersInput = {
   tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutItemsInput
@@ -919,6 +947,7 @@ export type ItemUncheckedCreateWithoutOrdersInput = {
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reports?: Prisma.ReportUncheckedCreateNestedManyWithoutItemInput
@@ -950,6 +979,7 @@ export type ItemUpdateWithoutOrdersInput = {
   tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
@@ -970,6 +1000,7 @@ export type ItemUncheckedUpdateWithoutOrdersInput = {
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reports?: Prisma.ReportUncheckedUpdateManyWithoutItemNestedInput
@@ -985,6 +1016,7 @@ export type ItemCreateWithoutReportsInput = {
   tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutItemsInput
@@ -1005,6 +1037,7 @@ export type ItemUncheckedCreateWithoutReportsInput = {
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
@@ -1036,6 +1069,7 @@ export type ItemUpdateWithoutReportsInput = {
   tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
@@ -1056,6 +1090,7 @@ export type ItemUncheckedUpdateWithoutReportsInput = {
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
@@ -1071,6 +1106,7 @@ export type ItemCreateWithoutConversationsInput = {
   tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutItemsInput
@@ -1091,6 +1127,7 @@ export type ItemUncheckedCreateWithoutConversationsInput = {
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
@@ -1122,6 +1159,7 @@ export type ItemUpdateWithoutConversationsInput = {
   tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
@@ -1142,6 +1180,7 @@ export type ItemUncheckedUpdateWithoutConversationsInput = {
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
@@ -1159,6 +1198,7 @@ export type ItemCreateManyReviewedByAdminInput = {
   tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1172,6 +1212,7 @@ export type ItemUpdateWithoutReviewedByAdminInput = {
   tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
@@ -1191,6 +1232,7 @@ export type ItemUncheckedUpdateWithoutReviewedByAdminInput = {
   tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
@@ -1209,6 +1251,7 @@ export type ItemUncheckedUpdateManyWithoutReviewedByAdminInput = {
   tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1224,6 +1267,7 @@ export type ItemCreateManySellerInput = {
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
+  offShelfReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1237,6 +1281,7 @@ export type ItemUpdateWithoutSellerInput = {
   tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewedByAdmin?: Prisma.AdminUpdateOneWithoutReviewedItemsNestedInput
@@ -1256,6 +1301,7 @@ export type ItemUncheckedUpdateWithoutSellerInput = {
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
@@ -1274,6 +1320,7 @@ export type ItemUncheckedUpdateManyWithoutSellerInput = {
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1339,6 +1386,7 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   imageIds?: boolean
   reviewedByAdminId?: boolean
   status?: boolean
+  offShelfReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1361,6 +1409,7 @@ export type ItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   imageIds?: boolean
   reviewedByAdminId?: boolean
   status?: boolean
+  offShelfReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1379,6 +1428,7 @@ export type ItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   imageIds?: boolean
   reviewedByAdminId?: boolean
   status?: boolean
+  offShelfReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1397,11 +1447,12 @@ export type ItemSelectScalar = {
   imageIds?: boolean
   reviewedByAdminId?: boolean
   status?: boolean
+  offShelfReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sellerId" | "name" | "category" | "condition" | "price" | "description" | "tradeLocations" | "imageIds" | "reviewedByAdminId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["item"]>
+export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sellerId" | "name" | "category" | "condition" | "price" | "description" | "tradeLocations" | "imageIds" | "reviewedByAdminId" | "status" | "offShelfReason" | "createdAt" | "updatedAt", ExtArgs["result"]["item"]>
 export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   reviewedByAdmin?: boolean | Prisma.Item$reviewedByAdminArgs<ExtArgs>
@@ -1440,6 +1491,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     imageIds: number[]
     reviewedByAdminId: number | null
     status: $Enums.ItemStatus
+    offShelfReason: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["item"]>
@@ -1881,6 +1933,7 @@ export interface ItemFieldRefs {
   readonly imageIds: Prisma.FieldRef<"Item", 'Int[]'>
   readonly reviewedByAdminId: Prisma.FieldRef<"Item", 'Int'>
   readonly status: Prisma.FieldRef<"Item", 'ItemStatus'>
+  readonly offShelfReason: Prisma.FieldRef<"Item", 'String'>
   readonly createdAt: Prisma.FieldRef<"Item", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Item", 'DateTime'>
 }

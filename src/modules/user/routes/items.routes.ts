@@ -34,6 +34,16 @@ const myItemStatusSchema = t.Union([
   t.Literal('all'),
 ]);
 
+const tradeLocationSchema = t.Union([
+  t.Literal('east_campus'),
+  t.Literal('west_campus'),
+  t.Literal('online'),
+  t.Literal('peili'),
+  t.Literal('yantai'),
+  t.Literal('sanya'),
+  t.Literal('other'),
+]);
+
 const publishItemBodySchema = t.Object({
   name: t.String({ minLength: 1, maxLength: 80 }),
   category: t.String({ minLength: 1, maxLength: 32 }),
@@ -41,6 +51,7 @@ const publishItemBodySchema = t.Object({
   price: t.Number({ minimum: 0 }),
   description: t.String({ minLength: 1, maxLength: 2000 }),
   image_ids: t.Array(t.Number({ minimum: 1 }), { minItems: 1, maxItems: 9 }),
+  trade_locations: t.Array(tradeLocationSchema, { minItems: 1 }),
 });
 
 const editItemBodySchema = t.Object({
@@ -50,6 +61,7 @@ const editItemBodySchema = t.Object({
   price: t.Optional(t.Number({ minimum: 0 })),
   description: t.Optional(t.String({ minLength: 1, maxLength: 2000 })),
   image_ids: t.Optional(t.Array(t.Number({ minimum: 1 }), { minItems: 1, maxItems: 9 })),
+  trade_locations: t.Optional(t.Array(tradeLocationSchema, { minItems: 1 })),
 });
 
 export const userItemsRoutes = new Elysia()

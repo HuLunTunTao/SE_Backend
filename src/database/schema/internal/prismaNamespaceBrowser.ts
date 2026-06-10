@@ -214,6 +214,7 @@ export const ItemScalarFieldEnum = {
   imageIds: 'imageIds',
   reviewedByAdminId: 'reviewedByAdminId',
   status: 'status',
+  offShelfReason: 'offShelfReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

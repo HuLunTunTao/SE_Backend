@@ -234,6 +234,7 @@ model Item {
   reviewedByAdminId Int?
   reviewedByAdmin   Admin?         @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
   status            ItemStatus     @default(pending_review)
+  offShelfReason    String?        // 下架原因：seller_manual / admin_violation / report_accepted / system_risk；决定恢复时目标状态
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
   orders            Order[]

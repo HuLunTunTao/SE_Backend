@@ -81,6 +81,7 @@ const validPublishInput: PublishItemInput = {
   price: 399,
   description: '代步用，无暗病。',
   image_ids: [1],
+  trade_locations: ['east_campus'],
 };
 
 beforeEach(() => {
