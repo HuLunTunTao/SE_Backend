@@ -143,7 +143,7 @@ export async function browseItems(
  */
 export async function getItemDetailForBuyer(
   itemId: ItemId,
-  actor: AuthenticatedUser,
+  actor?: AuthenticatedUser,
 ): Promise<Result<BuyerItemDetailDto, 'not_found' | 'internal_error'>> {
   try {
     const item = await prisma.item.findUnique({
@@ -170,7 +170,7 @@ export async function getItemDetailForBuyer(
         },
         orders: {
           where: {
-            buyerId: actor.userId,
+            buyerId: actor?.userId ?? -1,
             status: { in: ['escrowed', 'shipped', 'completed'] },
           },
           select: { id: true },
@@ -183,7 +183,8 @@ export async function getItemDetailForBuyer(
       return { ok: false, error: 'not_found' };
     }
 
-    const canSeeSellerContact = item.status !== 'on_sale' && item.orders.length > 0;
+    const canSeeSellerContact =
+      actor !== undefined && item.status !== 'on_sale' && item.orders.length > 0;
 
     return {
       ok: true,

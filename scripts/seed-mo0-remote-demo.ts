@@ -72,7 +72,7 @@ const items: ItemSeed[] = [
     price: 28,
     description: '课程用书，内页完整，有少量划线，适合复习和作业参考。',
     tradeLocations: ['east_campus', 'online'],
-    imageKeyword: 'textbook',
+    imageKeyword: 'textbook book',
     sellerAccountId: 'mo0_seller01',
   },
   {
@@ -82,7 +82,7 @@ const items: ItemSeed[] = [
     price: 18,
     description: '题目较全，封面轻微磨损，适合期末刷题。',
     tradeLocations: ['west_campus', 'online'],
-    imageKeyword: 'math book',
+    imageKeyword: 'mathematics book',
     sellerAccountId: 'mo0_seller01',
   },
   {
@@ -92,7 +92,7 @@ const items: ItemSeed[] = [
     price: 25,
     description: '实验课和理论课都可用，书脊完整。',
     tradeLocations: ['east_campus'],
-    imageKeyword: 'computer book',
+    imageKeyword: 'computer networks',
     sellerAccountId: 'mo0_seller01',
   },
   {
@@ -122,7 +122,7 @@ const items: ItemSeed[] = [
     price: 199,
     description: '屏幕显示正常，外接线材需自备，适合双屏学习。',
     tradeLocations: ['east_campus', 'online'],
-    imageKeyword: 'portable monitor',
+    imageKeyword: 'portable display',
     sellerAccountId: 'mo0_seller02',
   },
   {
@@ -365,7 +365,7 @@ async function downloadCommonsImage(
     const url = new URL('https://commons.wikimedia.org/w/api.php');
     url.searchParams.set('action', 'query');
     url.searchParams.set('generator', 'search');
-    url.searchParams.set('gsrsearch', keyword);
+    url.searchParams.set('gsrsearch', `intitle:${keyword}`);
     url.searchParams.set('gsrnamespace', '6');
     url.searchParams.set('gsrlimit', '8');
     url.searchParams.set('prop', 'imageinfo');

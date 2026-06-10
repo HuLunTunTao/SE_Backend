@@ -403,72 +403,6 @@ const protectedUserApp = new Elysia()
     { params: t.Object({ appeal_id: t.Numeric({ minimum: 1 }) }) },
   )
 
-  // ─── 2.7.2 商品浏览 ────────────────────────────────────────────────
-  .get(
-    '/items',
-    async ({
-      query,
-    }: {
-      query: RoutePageQuery & {
-        category?: string;
-        min_price?: number;
-        max_price?: number;
-        keyword?: string;
-        sort?: ItemBrowseSort;
-        trade_location?: string;
-      };
-    }) => {
-      const tradeLocations = parseTradeLocations(query.trade_location);
-      const result = await browseItems({
-        ...toPageQuery(query),
-        ...(query.category === undefined ? {} : { category: query.category }),
-        ...(query.min_price === undefined ? {} : { minPrice: query.min_price }),
-        ...(query.max_price === undefined ? {} : { maxPrice: query.max_price }),
-        ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
-        ...(query.sort === undefined ? {} : { sort: query.sort }),
-        ...(tradeLocations === undefined ? {} : { tradeLocations }),
-      });
-      if (!result.ok) {
-        return status(500, buildErrorResponse('internal_error'));
-      }
-      logger.info('User browse items endpoint hit');
-      return buildApiResponse(result.value);
-    },
-    {
-      query: t.Object({
-        category: t.Optional(t.String()),
-        min_price: t.Optional(t.Number({ minimum: 0 })),
-        max_price: t.Optional(t.Number({ minimum: 0 })),
-        keyword: t.Optional(t.String()),
-        sort: t.Optional(itemBrowseSortSchema),
-        trade_location: t.Optional(t.String()),
-        page: t.Optional(t.Number()),
-        pageSize: t.Optional(t.Number()),
-        page_size: t.Optional(t.Number()),
-      }),
-    },
-  )
-  .get(
-    '/items/:item_id',
-    async ({ authenticatedUser, params }) => {
-      if (authenticatedUser === undefined) {
-        return status(401, buildErrorResponse('unauthorized'));
-      }
-      const itemId = params.item_id as ItemId;
-      const result = await getItemDetailForBuyer(itemId, authenticatedUser);
-      if (!result.ok) {
-        return buildServiceErrorResponse(result.error);
-      }
-      logger.info({ itemId }, 'User get item detail endpoint hit');
-      return buildApiResponse(result.value);
-    },
-    {
-      params: t.Object({
-        item_id: t.Numeric({ minimum: 1 }),
-      }),
-    },
-  )
-
   // ─── 2.7.3 商品发布与管理 ──────────────────────────────────────────
   .post(
     '/items/publish',
@@ -1040,7 +974,7 @@ const protectedUserApp = new Elysia()
     },
   );
 
-// ─── 公开路由（仅 /login）+ 鉴权 app ─────────────────────────────────
+// ─── 公开路由 + 鉴权 app ─────────────────────────────────────────────
 
 const userApp = new Elysia({ prefix: '/user' }).use(authJwtPlugin).post(
   '/login',
@@ -1067,6 +1001,69 @@ const userApp = new Elysia({ prefix: '/user' }).use(authJwtPlugin).post(
     body: userLoginBodySchema,
   },
 );
+
+userApp
+  .get(
+    '/items',
+    async ({
+      query,
+    }: {
+      query: RoutePageQuery & {
+        category?: string;
+        min_price?: number;
+        max_price?: number;
+        keyword?: string;
+        sort?: ItemBrowseSort;
+        trade_location?: string;
+      };
+    }) => {
+      const tradeLocations = parseTradeLocations(query.trade_location);
+      const result = await browseItems({
+        ...toPageQuery(query),
+        ...(query.category === undefined ? {} : { category: query.category }),
+        ...(query.min_price === undefined ? {} : { minPrice: query.min_price }),
+        ...(query.max_price === undefined ? {} : { maxPrice: query.max_price }),
+        ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
+        ...(query.sort === undefined ? {} : { sort: query.sort }),
+        ...(tradeLocations === undefined ? {} : { tradeLocations }),
+      });
+      if (!result.ok) {
+        return status(500, buildErrorResponse('internal_error'));
+      }
+      logger.info('Public browse items endpoint hit');
+      return buildApiResponse(result.value);
+    },
+    {
+      query: t.Object({
+        category: t.Optional(t.String()),
+        min_price: t.Optional(t.Number({ minimum: 0 })),
+        max_price: t.Optional(t.Number({ minimum: 0 })),
+        keyword: t.Optional(t.String()),
+        sort: t.Optional(itemBrowseSortSchema),
+        trade_location: t.Optional(t.String()),
+        page: t.Optional(t.Number()),
+        pageSize: t.Optional(t.Number()),
+        page_size: t.Optional(t.Number()),
+      }),
+    },
+  )
+  .get(
+    '/items/:item_id',
+    async ({ params }) => {
+      const itemId = params.item_id as ItemId;
+      const result = await getItemDetailForBuyer(itemId);
+      if (!result.ok) {
+        return buildServiceErrorResponse(result.error);
+      }
+      logger.info({ itemId }, 'Public get item detail endpoint hit');
+      return buildApiResponse(result.value);
+    },
+    {
+      params: t.Object({
+        item_id: t.Numeric({ minimum: 1 }),
+      }),
+    },
+  );
 
 if (APP_ENV !== 'production' && DEV_AUTH_CONFIG.enabled) {
   userApp.post(
