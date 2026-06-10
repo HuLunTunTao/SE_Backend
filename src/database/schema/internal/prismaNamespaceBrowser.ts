@@ -67,7 +67,10 @@ export const ModelName = {
   Message: 'Message',
   Wallet: 'Wallet',
   WalletTransaction: 'WalletTransaction',
-  EscrowAccount: 'EscrowAccount'
+  EscrowAccount: 'EscrowAccount',
+  BannedKeyword: 'BannedKeyword',
+  AiProvider: 'AiProvider',
+  Category: 'Category'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -321,6 +324,8 @@ export const MessageScalarFieldEnum = {
   kind: 'kind',
   content: 'content',
   imageId: 'imageId',
+  hiddenAt: 'hiddenAt',
+  hiddenByAdminId: 'hiddenByAdminId',
   createdAt: 'createdAt'
 } as const
 
@@ -366,6 +371,41 @@ export const EscrowAccountScalarFieldEnum = {
 } as const
 
 export type EscrowAccountScalarFieldEnum = (typeof EscrowAccountScalarFieldEnum)[keyof typeof EscrowAccountScalarFieldEnum]
+
+
+export const BannedKeywordScalarFieldEnum = {
+  id: 'id',
+  keyword: 'keyword',
+  createdAt: 'createdAt'
+} as const
+
+export type BannedKeywordScalarFieldEnum = (typeof BannedKeywordScalarFieldEnum)[keyof typeof BannedKeywordScalarFieldEnum]
+
+
+export const AiProviderScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  apiKey: 'apiKey',
+  baseUrl: 'baseUrl',
+  modelName: 'modelName',
+  hasVision: 'hasVision',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiProviderScalarFieldEnum = (typeof AiProviderScalarFieldEnum)[keyof typeof AiProviderScalarFieldEnum]
+
+
+export const CategoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  parentId: 'parentId',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
 
 
 export const SortOrder = {
