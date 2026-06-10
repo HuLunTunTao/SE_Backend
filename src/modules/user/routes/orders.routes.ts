@@ -10,6 +10,7 @@ import {
   completeOrderByBuyer,
 } from '../services/order.service';
 import { payOrder } from '../services/payment.service';
+import { submitReview, listMyReviews } from '../services/review.service';
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
@@ -161,4 +162,43 @@ export const userOrdersRoutes = new Elysia()
       return respond(result, '交易已完成');
     },
     { params: t.Object({ order_id: t.Numeric({ minimum: 1 }) }) },
+  )
+  .post(
+    '/orders/:order_id/review',
+    async ({ authenticatedUser, params, body }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const orderId = params.order_id as OrderId;
+      const result = await submitReview(authenticatedUser, orderId, body);
+      if (!result.ok) {
+        if (result.error === 'invalid_params')
+          return status(400, buildErrorResponse('invalid_params'));
+        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
+        return respond(result);
+      }
+      logger.info({ orderId, reviewId: result.value.review_id }, 'User submit review endpoint hit');
+      return respond(result, '评价已提交');
+    },
+    {
+      params: t.Object({ order_id: t.Numeric({ minimum: 1 }) }),
+      body: t.Object({
+        description_score: t.Number({ minimum: 1, maximum: 5 }),
+        communication_score: t.Number({ minimum: 1, maximum: 5 }),
+        fulfillment_score: t.Number({ minimum: 1, maximum: 5 }),
+        content: t.String({ minLength: 1, maxLength: 500 }),
+      }),
+    },
+  )
+  .get(
+    '/my/reviews',
+    async ({ authenticatedUser }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const result = await listMyReviews(authenticatedUser);
+      if (!result.ok) return respond(result);
+      logger.info({ userId: authenticatedUser.userId }, 'User list my reviews endpoint hit');
+      return respond(result);
+    },
   );

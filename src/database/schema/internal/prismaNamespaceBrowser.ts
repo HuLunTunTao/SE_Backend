@@ -62,6 +62,7 @@ export const ModelName = {
   Item: 'Item',
   Order: 'Order',
   Report: 'Report',
+  Review: 'Review',
   Conversation: 'Conversation',
   Message: 'Message',
   Wallet: 'Wallet',
@@ -262,6 +263,8 @@ export const ReportScalarFieldEnum = {
   reporterId: 'reporterId',
   itemId: 'itemId',
   reason: 'reason',
+  reportType: 'reportType',
+  evidenceImageIds: 'evidenceImageIds',
   status: 'status',
   handledByAdminId: 'handledByAdminId',
   handledAt: 'handledAt',
@@ -271,6 +274,24 @@ export const ReportScalarFieldEnum = {
 } as const
 
 export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
+
+
+export const ReviewScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  buyerId: 'buyerId',
+  sellerId: 'sellerId',
+  descriptionScore: 'descriptionScore',
+  communicationScore: 'communicationScore',
+  fulfillmentScore: 'fulfillmentScore',
+  content: 'content',
+  hiddenAt: 'hiddenAt',
+  hiddenByAdminId: 'hiddenByAdminId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]
 
 
 export const ConversationScalarFieldEnum = {

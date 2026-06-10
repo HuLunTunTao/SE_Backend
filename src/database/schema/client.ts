@@ -97,6 +97,11 @@ export type Order = Prisma.OrderModel
  */
 export type Report = Prisma.ReportModel
 /**
+ * Model Review
+ * 
+ */
+export type Review = Prisma.ReviewModel
+/**
  * Model Conversation
  * 
  */

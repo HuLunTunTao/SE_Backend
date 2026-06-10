@@ -97,6 +97,7 @@ model Admin {
   operationLogs  AdminOperationLog[]
   handledReports Report[]
   handledAppeals VerificationAppeal[]
+  hiddenReviews  Review[]
 }
 
 model AdminOperationLog {
@@ -139,6 +140,8 @@ model User {
   conversationsAsB   Conversation[]      @relation("ConversationUserB")
   sentMessages       Message[]
   wallet             Wallet?
+  buyerReviews       Review[]            @relation("ReviewBuyer")
+  sellerReviews      Review[]            @relation("ReviewSeller")
 }
 
 model EmailVerification {
@@ -281,6 +284,7 @@ model Order {
   updatedAt          DateTime            @updatedAt
   escrowAccount      EscrowAccount?
   walletTransactions WalletTransaction[]
+  review             Review?
 }
 
 model Report {
@@ -290,6 +294,8 @@ model Report {
   itemId           Int
   item             Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
   reason           String
+  reportType       String?                                        // 举报类型：fraud/prohibited/counterfeit/inappropriate/other
+  evidenceImageIds Int[]                                          // 举报凭证图片 ID 列表
   status           ReportStatus @default(pending)
   handledByAdminId Int?
   handledByAdmin   Admin?       @relation(fields: [handledByAdminId], references: [id], onDelete: SetNull)
@@ -301,6 +307,29 @@ model Report {
   @@index([itemId])
   @@index([status])
   @@index([reporterId, itemId, status])
+}
+
+// 交易评价。订单完成后买家可评价。
+model Review {
+  id                  Int      @id @default(autoincrement())
+  orderId             Int      @unique
+  order               Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  buyerId             Int
+  buyer               User     @relation("ReviewBuyer", fields: [buyerId], references: [id])
+  sellerId            Int
+  seller              User     @relation("ReviewSeller", fields: [sellerId], references: [id])
+  descriptionScore    Int                                            // 描述符合度 1-5
+  communicationScore  Int                                            // 沟通情况 1-5
+  fulfillmentScore    Int                                            // 履约情况 1-5
+  content             String                                         // 文字评价
+  hiddenAt            DateTime?
+  hiddenByAdminId     Int?
+  hiddenByAdmin       Admin?    @relation(fields: [hiddenByAdminId], references: [id], onDelete: SetNull)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([buyerId])
+  @@index([sellerId])
 }
 
 // 站内私信会话。规范化键：写入时强制 userAId < userBId，

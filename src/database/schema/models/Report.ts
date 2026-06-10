@@ -30,6 +30,7 @@ export type ReportAvgAggregateOutputType = {
   id: number | null
   reporterId: number | null
   itemId: number | null
+  evidenceImageIds: number | null
   handledByAdminId: number | null
 }
 
@@ -37,6 +38,7 @@ export type ReportSumAggregateOutputType = {
   id: number | null
   reporterId: number | null
   itemId: number | null
+  evidenceImageIds: number[]
   handledByAdminId: number | null
 }
 
@@ -45,6 +47,7 @@ export type ReportMinAggregateOutputType = {
   reporterId: number | null
   itemId: number | null
   reason: string | null
+  reportType: string | null
   status: $Enums.ReportStatus | null
   handledByAdminId: number | null
   handledAt: Date | null
@@ -58,6 +61,7 @@ export type ReportMaxAggregateOutputType = {
   reporterId: number | null
   itemId: number | null
   reason: string | null
+  reportType: string | null
   status: $Enums.ReportStatus | null
   handledByAdminId: number | null
   handledAt: Date | null
@@ -71,6 +75,8 @@ export type ReportCountAggregateOutputType = {
   reporterId: number
   itemId: number
   reason: number
+  reportType: number
+  evidenceImageIds: number
   status: number
   handledByAdminId: number
   handledAt: number
@@ -85,6 +91,7 @@ export type ReportAvgAggregateInputType = {
   id?: true
   reporterId?: true
   itemId?: true
+  evidenceImageIds?: true
   handledByAdminId?: true
 }
 
@@ -92,6 +99,7 @@ export type ReportSumAggregateInputType = {
   id?: true
   reporterId?: true
   itemId?: true
+  evidenceImageIds?: true
   handledByAdminId?: true
 }
 
@@ -100,6 +108,7 @@ export type ReportMinAggregateInputType = {
   reporterId?: true
   itemId?: true
   reason?: true
+  reportType?: true
   status?: true
   handledByAdminId?: true
   handledAt?: true
@@ -113,6 +122,7 @@ export type ReportMaxAggregateInputType = {
   reporterId?: true
   itemId?: true
   reason?: true
+  reportType?: true
   status?: true
   handledByAdminId?: true
   handledAt?: true
@@ -126,6 +136,8 @@ export type ReportCountAggregateInputType = {
   reporterId?: true
   itemId?: true
   reason?: true
+  reportType?: true
+  evidenceImageIds?: true
   status?: true
   handledByAdminId?: true
   handledAt?: true
@@ -226,6 +238,8 @@ export type ReportGroupByOutputType = {
   reporterId: number
   itemId: number
   reason: string
+  reportType: string | null
+  evidenceImageIds: number[]
   status: $Enums.ReportStatus
   handledByAdminId: number | null
   handledAt: Date | null
@@ -262,6 +276,8 @@ export type ReportWhereInput = {
   reporterId?: Prisma.IntFilter<"Report"> | number
   itemId?: Prisma.IntFilter<"Report"> | number
   reason?: Prisma.StringFilter<"Report"> | string
+  reportType?: Prisma.StringNullableFilter<"Report"> | string | null
+  evidenceImageIds?: Prisma.IntNullableListFilter<"Report">
   status?: Prisma.EnumReportStatusFilter<"Report"> | $Enums.ReportStatus
   handledByAdminId?: Prisma.IntNullableFilter<"Report"> | number | null
   handledAt?: Prisma.DateTimeNullableFilter<"Report"> | Date | string | null
@@ -278,6 +294,8 @@ export type ReportOrderByWithRelationInput = {
   reporterId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   reason?: Prisma.SortOrder
+  reportType?: Prisma.SortOrderInput | Prisma.SortOrder
+  evidenceImageIds?: Prisma.SortOrder
   status?: Prisma.SortOrder
   handledByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   handledAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -297,6 +315,8 @@ export type ReportWhereUniqueInput = Prisma.AtLeast<{
   reporterId?: Prisma.IntFilter<"Report"> | number
   itemId?: Prisma.IntFilter<"Report"> | number
   reason?: Prisma.StringFilter<"Report"> | string
+  reportType?: Prisma.StringNullableFilter<"Report"> | string | null
+  evidenceImageIds?: Prisma.IntNullableListFilter<"Report">
   status?: Prisma.EnumReportStatusFilter<"Report"> | $Enums.ReportStatus
   handledByAdminId?: Prisma.IntNullableFilter<"Report"> | number | null
   handledAt?: Prisma.DateTimeNullableFilter<"Report"> | Date | string | null
@@ -313,6 +333,8 @@ export type ReportOrderByWithAggregationInput = {
   reporterId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   reason?: Prisma.SortOrder
+  reportType?: Prisma.SortOrderInput | Prisma.SortOrder
+  evidenceImageIds?: Prisma.SortOrder
   status?: Prisma.SortOrder
   handledByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   handledAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -334,6 +356,8 @@ export type ReportScalarWhereWithAggregatesInput = {
   reporterId?: Prisma.IntWithAggregatesFilter<"Report"> | number
   itemId?: Prisma.IntWithAggregatesFilter<"Report"> | number
   reason?: Prisma.StringWithAggregatesFilter<"Report"> | string
+  reportType?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
+  evidenceImageIds?: Prisma.IntNullableListFilter<"Report">
   status?: Prisma.EnumReportStatusWithAggregatesFilter<"Report"> | $Enums.ReportStatus
   handledByAdminId?: Prisma.IntNullableWithAggregatesFilter<"Report"> | number | null
   handledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Report"> | Date | string | null
@@ -344,6 +368,8 @@ export type ReportScalarWhereWithAggregatesInput = {
 
 export type ReportCreateInput = {
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledAt?: Date | string | null
   adminNote?: string | null
@@ -359,6 +385,8 @@ export type ReportUncheckedCreateInput = {
   reporterId: number
   itemId: number
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledByAdminId?: number | null
   handledAt?: Date | string | null
@@ -369,6 +397,8 @@ export type ReportUncheckedCreateInput = {
 
 export type ReportUpdateInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -384,6 +414,8 @@ export type ReportUncheckedUpdateInput = {
   reporterId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -397,6 +429,8 @@ export type ReportCreateManyInput = {
   reporterId: number
   itemId: number
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledByAdminId?: number | null
   handledAt?: Date | string | null
@@ -407,6 +441,8 @@ export type ReportCreateManyInput = {
 
 export type ReportUpdateManyMutationInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -419,6 +455,8 @@ export type ReportUncheckedUpdateManyInput = {
   reporterId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -442,6 +480,8 @@ export type ReportCountOrderByAggregateInput = {
   reporterId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   reason?: Prisma.SortOrder
+  reportType?: Prisma.SortOrder
+  evidenceImageIds?: Prisma.SortOrder
   status?: Prisma.SortOrder
   handledByAdminId?: Prisma.SortOrder
   handledAt?: Prisma.SortOrder
@@ -454,6 +494,7 @@ export type ReportAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reporterId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
+  evidenceImageIds?: Prisma.SortOrder
   handledByAdminId?: Prisma.SortOrder
 }
 
@@ -462,6 +503,7 @@ export type ReportMaxOrderByAggregateInput = {
   reporterId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   reason?: Prisma.SortOrder
+  reportType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   handledByAdminId?: Prisma.SortOrder
   handledAt?: Prisma.SortOrder
@@ -475,6 +517,7 @@ export type ReportMinOrderByAggregateInput = {
   reporterId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   reason?: Prisma.SortOrder
+  reportType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   handledByAdminId?: Prisma.SortOrder
   handledAt?: Prisma.SortOrder
@@ -487,6 +530,7 @@ export type ReportSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reporterId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
+  evidenceImageIds?: Prisma.SortOrder
   handledByAdminId?: Prisma.SortOrder
 }
 
@@ -616,12 +660,23 @@ export type ReportUncheckedUpdateManyWithoutItemNestedInput = {
   deleteMany?: Prisma.ReportScalarWhereInput | Prisma.ReportScalarWhereInput[]
 }
 
+export type ReportCreateevidenceImageIdsInput = {
+  set: number[]
+}
+
+export type ReportUpdateevidenceImageIdsInput = {
+  set?: number[]
+  push?: number | number[]
+}
+
 export type EnumReportStatusFieldUpdateOperationsInput = {
   set?: $Enums.ReportStatus
 }
 
 export type ReportCreateWithoutHandledByAdminInput = {
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledAt?: Date | string | null
   adminNote?: string | null
@@ -636,6 +691,8 @@ export type ReportUncheckedCreateWithoutHandledByAdminInput = {
   reporterId: number
   itemId: number
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledAt?: Date | string | null
   adminNote?: string | null
@@ -677,6 +734,8 @@ export type ReportScalarWhereInput = {
   reporterId?: Prisma.IntFilter<"Report"> | number
   itemId?: Prisma.IntFilter<"Report"> | number
   reason?: Prisma.StringFilter<"Report"> | string
+  reportType?: Prisma.StringNullableFilter<"Report"> | string | null
+  evidenceImageIds?: Prisma.IntNullableListFilter<"Report">
   status?: Prisma.EnumReportStatusFilter<"Report"> | $Enums.ReportStatus
   handledByAdminId?: Prisma.IntNullableFilter<"Report"> | number | null
   handledAt?: Prisma.DateTimeNullableFilter<"Report"> | Date | string | null
@@ -687,6 +746,8 @@ export type ReportScalarWhereInput = {
 
 export type ReportCreateWithoutReporterInput = {
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledAt?: Date | string | null
   adminNote?: string | null
@@ -700,6 +761,8 @@ export type ReportUncheckedCreateWithoutReporterInput = {
   id?: number
   itemId: number
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledByAdminId?: number | null
   handledAt?: Date | string | null
@@ -736,6 +799,8 @@ export type ReportUpdateManyWithWhereWithoutReporterInput = {
 
 export type ReportCreateWithoutItemInput = {
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledAt?: Date | string | null
   adminNote?: string | null
@@ -749,6 +814,8 @@ export type ReportUncheckedCreateWithoutItemInput = {
   id?: number
   reporterId: number
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledByAdminId?: number | null
   handledAt?: Date | string | null
@@ -788,6 +855,8 @@ export type ReportCreateManyHandledByAdminInput = {
   reporterId: number
   itemId: number
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledAt?: Date | string | null
   adminNote?: string | null
@@ -797,6 +866,8 @@ export type ReportCreateManyHandledByAdminInput = {
 
 export type ReportUpdateWithoutHandledByAdminInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -811,6 +882,8 @@ export type ReportUncheckedUpdateWithoutHandledByAdminInput = {
   reporterId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -823,6 +896,8 @@ export type ReportUncheckedUpdateManyWithoutHandledByAdminInput = {
   reporterId?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -834,6 +909,8 @@ export type ReportCreateManyReporterInput = {
   id?: number
   itemId: number
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledByAdminId?: number | null
   handledAt?: Date | string | null
@@ -844,6 +921,8 @@ export type ReportCreateManyReporterInput = {
 
 export type ReportUpdateWithoutReporterInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -857,6 +936,8 @@ export type ReportUncheckedUpdateWithoutReporterInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -869,6 +950,8 @@ export type ReportUncheckedUpdateManyWithoutReporterInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -881,6 +964,8 @@ export type ReportCreateManyItemInput = {
   id?: number
   reporterId: number
   reason: string
+  reportType?: string | null
+  evidenceImageIds?: Prisma.ReportCreateevidenceImageIdsInput | number[]
   status?: $Enums.ReportStatus
   handledByAdminId?: number | null
   handledAt?: Date | string | null
@@ -891,6 +976,8 @@ export type ReportCreateManyItemInput = {
 
 export type ReportUpdateWithoutItemInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   adminNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -904,6 +991,8 @@ export type ReportUncheckedUpdateWithoutItemInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   reporterId?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -916,6 +1005,8 @@ export type ReportUncheckedUpdateManyWithoutItemInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   reporterId?: Prisma.IntFieldUpdateOperationsInput | number
   reason?: Prisma.StringFieldUpdateOperationsInput | string
+  reportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceImageIds?: Prisma.ReportUpdateevidenceImageIdsInput | number[]
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   handledByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   handledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -931,6 +1022,8 @@ export type ReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   reporterId?: boolean
   itemId?: boolean
   reason?: boolean
+  reportType?: boolean
+  evidenceImageIds?: boolean
   status?: boolean
   handledByAdminId?: boolean
   handledAt?: boolean
@@ -947,6 +1040,8 @@ export type ReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   reporterId?: boolean
   itemId?: boolean
   reason?: boolean
+  reportType?: boolean
+  evidenceImageIds?: boolean
   status?: boolean
   handledByAdminId?: boolean
   handledAt?: boolean
@@ -963,6 +1058,8 @@ export type ReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   reporterId?: boolean
   itemId?: boolean
   reason?: boolean
+  reportType?: boolean
+  evidenceImageIds?: boolean
   status?: boolean
   handledByAdminId?: boolean
   handledAt?: boolean
@@ -979,6 +1076,8 @@ export type ReportSelectScalar = {
   reporterId?: boolean
   itemId?: boolean
   reason?: boolean
+  reportType?: boolean
+  evidenceImageIds?: boolean
   status?: boolean
   handledByAdminId?: boolean
   handledAt?: boolean
@@ -987,7 +1086,7 @@ export type ReportSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reporterId" | "itemId" | "reason" | "status" | "handledByAdminId" | "handledAt" | "adminNote" | "createdAt" | "updatedAt", ExtArgs["result"]["report"]>
+export type ReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reporterId" | "itemId" | "reason" | "reportType" | "evidenceImageIds" | "status" | "handledByAdminId" | "handledAt" | "adminNote" | "createdAt" | "updatedAt", ExtArgs["result"]["report"]>
 export type ReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reporter?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
@@ -1016,6 +1115,8 @@ export type $ReportPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     reporterId: number
     itemId: number
     reason: string
+    reportType: string | null
+    evidenceImageIds: number[]
     status: $Enums.ReportStatus
     handledByAdminId: number | null
     handledAt: Date | null
@@ -1452,6 +1553,8 @@ export interface ReportFieldRefs {
   readonly reporterId: Prisma.FieldRef<"Report", 'Int'>
   readonly itemId: Prisma.FieldRef<"Report", 'Int'>
   readonly reason: Prisma.FieldRef<"Report", 'String'>
+  readonly reportType: Prisma.FieldRef<"Report", 'String'>
+  readonly evidenceImageIds: Prisma.FieldRef<"Report", 'Int[]'>
   readonly status: Prisma.FieldRef<"Report", 'ReportStatus'>
   readonly handledByAdminId: Prisma.FieldRef<"Report", 'Int'>
   readonly handledAt: Prisma.FieldRef<"Report", 'DateTime'>

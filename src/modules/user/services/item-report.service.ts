@@ -25,6 +25,8 @@ export type SubmitReportError =
 
 export interface SubmitReportInput {
   reason: string;
+  report_type?: string;
+  evidence_image_ids?: number[];
 }
 
 const REASON_MIN_LENGTH = 1;
@@ -79,8 +81,10 @@ export async function submitItemReport(
         reporterId: actor.userId,
         itemId,
         reason,
+        reportType: input.report_type ?? null,
+        evidenceImageIds: input.evidence_image_ids ?? [],
       },
-      select: { id: true, itemId: true, status: true, createdAt: true },
+      select: { id: true, itemId: true, reportType: true, status: true, createdAt: true },
     });
 
     return {
@@ -88,6 +92,7 @@ export async function submitItemReport(
       value: {
         report_id: created.id,
         item_id: created.itemId,
+        report_type: created.reportType,
         status: 'pending',
         created_at: Math.floor(created.createdAt.getTime() / 1000),
       },

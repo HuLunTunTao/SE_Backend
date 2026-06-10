@@ -198,6 +198,18 @@ export const userItemsRoutes = new Elysia()
     },
     {
       params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }),
-      body: t.Object({ reason: t.String({ minLength: 1, maxLength: 500 }) }),
+      body: t.Object({
+        reason: t.String({ minLength: 1, maxLength: 500 }),
+        report_type: t.Optional(
+          t.Union([
+            t.Literal('fraud'),
+            t.Literal('prohibited'),
+            t.Literal('counterfeit'),
+            t.Literal('inappropriate'),
+            t.Literal('other'),
+          ]),
+        ),
+        evidence_image_ids: t.Optional(t.Array(t.Number({ minimum: 1 }))),
+      }),
     },
   );

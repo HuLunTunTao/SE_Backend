@@ -276,6 +276,7 @@ export interface OrderPaymentDto {
 export interface ReportSubmittedDto {
   report_id: number;
   item_id: number;
+  report_type: string | null;
   status: 'pending';
   created_at: number;
 }
