@@ -67,9 +67,7 @@ describe('closeOrder', () => {
   });
 
   test('disputed order → close success (admin intervention)', async () => {
-    orderFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 1, status: 'disputed' }),
-    );
+    orderFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 1, status: 'disputed' }));
     let updateArgs: unknown;
     orderUpdateMock.mockImplementation((args) => {
       updateArgs = args;
@@ -86,9 +84,7 @@ describe('closeOrder', () => {
   });
 
   test('escrowed order → conflict (only pending_payment allowed)', async () => {
-    orderFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 1, status: 'escrowed' }),
-    );
+    orderFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 1, status: 'escrowed' }));
 
     const result = await closeOrder(admin, orderId, { reason: 'x' });
 
@@ -98,9 +94,7 @@ describe('closeOrder', () => {
   });
 
   test('shipped order → conflict', async () => {
-    orderFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 1, status: 'shipped' }),
-    );
+    orderFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 1, status: 'shipped' }));
 
     const result = await closeOrder(admin, orderId, { reason: 'x' });
 
@@ -109,9 +103,7 @@ describe('closeOrder', () => {
   });
 
   test('completed order → conflict', async () => {
-    orderFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 1, status: 'completed' }),
-    );
+    orderFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 1, status: 'completed' }));
 
     const result = await closeOrder(admin, orderId, { reason: 'x' });
 
@@ -120,9 +112,7 @@ describe('closeOrder', () => {
   });
 
   test('cancelled order → conflict', async () => {
-    orderFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 1, status: 'cancelled' }),
-    );
+    orderFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 1, status: 'cancelled' }));
 
     const result = await closeOrder(admin, orderId, { reason: 'x' });
 
@@ -130,9 +120,7 @@ describe('closeOrder', () => {
   });
 
   test('closed order → conflict', async () => {
-    orderFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 1, status: 'closed' }),
-    );
+    orderFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 1, status: 'closed' }));
 
     const result = await closeOrder(admin, orderId, { reason: 'x' });
 

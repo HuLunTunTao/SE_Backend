@@ -10,10 +10,7 @@ import {
   listUsers,
   unbanUser,
 } from '../services/user-management.service';
-import {
-  adjustWallet,
-  listWalletTransactions,
-} from '../services/wallet-management.service';
+import { adjustWallet, listWalletTransactions } from '../services/wallet-management.service';
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';

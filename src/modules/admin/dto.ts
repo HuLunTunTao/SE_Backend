@@ -170,7 +170,8 @@ export type OperationTargetType =
   | 'message'
   | 'banned_keyword'
   | 'category'
-  | 'wallet';
+  | 'wallet'
+  | 'ai_provider';
 
 export interface OperationLogDto {
   log_id: number;

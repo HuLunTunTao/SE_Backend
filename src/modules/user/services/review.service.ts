@@ -15,11 +15,7 @@ import type { OrderId } from '../../../utils/ids';
 import type { Pagination } from '../../../utils/api-response';
 import { findProhibitedWords } from '../../../utils/prohibited-words';
 import { ensureUserCanWrite } from './user-write-guard.service';
-import {
-  buildPagination,
-  normalizePageQuery,
-  toPrismaPagination,
-} from '../../../utils/pagination';
+import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 
 export type SubmitReviewError =
   | 'invalid_params'
@@ -150,12 +146,7 @@ export interface ListMyReviewsQuery {
 export async function listMyReviews(
   actor: AuthenticatedUser,
   q: ListMyReviewsQuery,
-): Promise<
-  Result<
-    { list: ReviewDto[]; pagination: Pagination },
-    'internal_error'
-  >
-> {
+): Promise<Result<{ list: ReviewDto[]; pagination: Pagination }, 'internal_error'>> {
   const page = normalizePageQuery({ page: q.page, pageSize: q.pageSize ?? q.page_size });
   try {
     const where = { buyerId: actor.userId };

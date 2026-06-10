@@ -50,9 +50,7 @@ describe('offShelfItem', () => {
   const itemId = 100 as ItemId;
 
   test('writes admin_violation reason and offShelfPreviousStatus for on_sale item', async () => {
-    itemFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'on_sale' }),
-    );
+    itemFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 100, status: 'on_sale' }));
     let updateArgs: unknown;
     itemUpdateMock.mockImplementation((args) => {
       updateArgs = args;
@@ -72,9 +70,7 @@ describe('offShelfItem', () => {
   });
 
   test('writes offShelfPreviousStatus for trading item', async () => {
-    itemFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'trading' }),
-    );
+    itemFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 100, status: 'trading' }));
     let updateArgs: unknown;
     itemUpdateMock.mockImplementation((args) => {
       updateArgs = args;
@@ -91,9 +87,7 @@ describe('offShelfItem', () => {
   });
 
   test('passes reason to writeLog meta when provided', async () => {
-    itemFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'on_sale' }),
-    );
+    itemFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 100, status: 'on_sale' }));
 
     await offShelfItem(admin, itemId, { reason: '违规商品' });
 
@@ -110,9 +104,7 @@ describe('offShelfItem', () => {
   });
 
   test('already off_shelf → conflict', async () => {
-    itemFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'off_shelf' }),
-    );
+    itemFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 100, status: 'off_shelf' }));
 
     const result = await offShelfItem(admin, itemId, {});
 
@@ -131,9 +123,7 @@ describe('offShelfItem', () => {
   });
 
   test('sold item → conflict', async () => {
-    itemFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 100, status: 'sold' }),
-    );
+    itemFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 100, status: 'sold' }));
 
     const result = await offShelfItem(admin, itemId, {});
 

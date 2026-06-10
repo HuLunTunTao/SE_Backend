@@ -40,6 +40,9 @@ export type OperationAction =
   | 'category_delete'
   | 'banned_keyword_create'
   | 'banned_keyword_delete'
+  | 'ai_provider_create'
+  | 'ai_provider_update'
+  | 'ai_provider_delete'
   | 'logs_export';
 
 export interface WriteLogParams {

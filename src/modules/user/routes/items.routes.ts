@@ -243,10 +243,9 @@ export const userItemsRoutes = new Elysia()
       if (authenticatedUser === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
-      // Simple AI mock: generate description from input fields
-      const suggestion = generateAiSuggestion(body);
+      const result = await generateAiSuggestion(body);
       logger.info({ userId: authenticatedUser.userId }, 'AI suggest endpoint hit');
-      return respond({ ok: true, value: { suggestion } });
+      return respond({ ok: true, value: result });
     },
     {
       body: t.Object({
@@ -255,6 +254,7 @@ export const userItemsRoutes = new Elysia()
         condition: t.Optional(t.String()),
         price: t.Optional(t.String()),
         description: t.Optional(t.String()),
+        image_ids: t.Optional(t.Array(t.Integer({ minimum: 1 }))),
       }),
     },
   )

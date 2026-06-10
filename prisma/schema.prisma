@@ -437,6 +437,19 @@ model BannedKeyword {
   createdAt DateTime @default(now())
 }
 
+// ─── AI 提供商配置（管理员管理）──────────────────────────────────────────
+model AiProvider {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  apiKey     String
+  baseUrl    String
+  modelName  String
+  hasVision  Boolean  @default(false)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
 // ─── 商品分类表（管理员管理，独立于 Item.category 字符串字段）────────────
 model Category {
   id        Int        @id @default(autoincrement())

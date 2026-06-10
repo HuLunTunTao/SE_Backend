@@ -143,30 +143,60 @@ await mock.module('../../../src/modules/admin/services/admin-account.service', (
   bootstrapFirstAdmin: mock(() => Promise.resolve({ ok: true, value: {} })),
   registerAdmin: mock(() => Promise.resolve({ ok: true, value: {} })),
   deleteAdmin: mock(() => Promise.resolve({ ok: true, value: undefined })),
-  listAdmins: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+  listAdmins: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/modules/admin/services/wallet-management.service', () => ({
   adjustWallet: mock(() => Promise.resolve({ ok: true, value: {} })),
-  listWalletTransactions: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+  listWalletTransactions: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/modules/admin/services/conversation-management.service', () => ({
   getOrderForConversationAccess: mock(() => Promise.resolve(null)),
   hideMessage: mock(() => Promise.resolve({ ok: true, value: undefined })),
-  listConversationMessages: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
-  listOrderConversations: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+  listConversationMessages: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
+  listOrderConversations: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   verifyConversationBelongsToOrder: mock(() => Promise.resolve(false)),
 }));
 
 await mock.module('../../../src/modules/admin/services/review-management.service', () => ({
   hideReview: mock(() => Promise.resolve({ ok: true, value: undefined })),
-  listReviews: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+  listReviews: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   restoreReview: mock(() => Promise.resolve({ ok: true, value: undefined })),
 }));
 
 await mock.module('../../../src/modules/admin/services/image-management.service', () => ({
-  listImages: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+  listImages: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
   restoreImage: mock(() => Promise.resolve({ ok: true, value: undefined })),
   softDeleteImage: mock(() => Promise.resolve({ ok: true, value: undefined })),
 }));
@@ -181,7 +211,12 @@ await mock.module('../../../src/modules/admin/services/category-management.servi
 await mock.module('../../../src/modules/admin/services/banned-keyword-management.service', () => ({
   createBannedKeyword: mock(() => Promise.resolve({ ok: true, value: {} })),
   deleteBannedKeyword: mock(() => Promise.resolve({ ok: true, value: undefined })),
-  listBannedKeywords: mock(() => Promise.resolve({ ok: true, value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } } })),
+  listBannedKeywords: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
 }));
 
 await mock.module('../../../src/utils/logger', () => ({

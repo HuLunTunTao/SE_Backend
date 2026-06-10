@@ -31,6 +31,7 @@ export type MessageAvgAggregateOutputType = {
   conversationId: number | null
   senderId: number | null
   imageId: number | null
+  hiddenByAdminId: number | null
 }
 
 export type MessageSumAggregateOutputType = {
@@ -38,6 +39,7 @@ export type MessageSumAggregateOutputType = {
   conversationId: number | null
   senderId: number | null
   imageId: number | null
+  hiddenByAdminId: number | null
 }
 
 export type MessageMinAggregateOutputType = {
@@ -47,6 +49,8 @@ export type MessageMinAggregateOutputType = {
   kind: $Enums.MessageKind | null
   content: string | null
   imageId: number | null
+  hiddenAt: Date | null
+  hiddenByAdminId: number | null
   createdAt: Date | null
 }
 
@@ -57,6 +61,8 @@ export type MessageMaxAggregateOutputType = {
   kind: $Enums.MessageKind | null
   content: string | null
   imageId: number | null
+  hiddenAt: Date | null
+  hiddenByAdminId: number | null
   createdAt: Date | null
 }
 
@@ -67,6 +73,8 @@ export type MessageCountAggregateOutputType = {
   kind: number
   content: number
   imageId: number
+  hiddenAt: number
+  hiddenByAdminId: number
   createdAt: number
   _all: number
 }
@@ -77,6 +85,7 @@ export type MessageAvgAggregateInputType = {
   conversationId?: true
   senderId?: true
   imageId?: true
+  hiddenByAdminId?: true
 }
 
 export type MessageSumAggregateInputType = {
@@ -84,6 +93,7 @@ export type MessageSumAggregateInputType = {
   conversationId?: true
   senderId?: true
   imageId?: true
+  hiddenByAdminId?: true
 }
 
 export type MessageMinAggregateInputType = {
@@ -93,6 +103,8 @@ export type MessageMinAggregateInputType = {
   kind?: true
   content?: true
   imageId?: true
+  hiddenAt?: true
+  hiddenByAdminId?: true
   createdAt?: true
 }
 
@@ -103,6 +115,8 @@ export type MessageMaxAggregateInputType = {
   kind?: true
   content?: true
   imageId?: true
+  hiddenAt?: true
+  hiddenByAdminId?: true
   createdAt?: true
 }
 
@@ -113,6 +127,8 @@ export type MessageCountAggregateInputType = {
   kind?: true
   content?: true
   imageId?: true
+  hiddenAt?: true
+  hiddenByAdminId?: true
   createdAt?: true
   _all?: true
 }
@@ -210,6 +226,8 @@ export type MessageGroupByOutputType = {
   kind: $Enums.MessageKind
   content: string | null
   imageId: number | null
+  hiddenAt: Date | null
+  hiddenByAdminId: number | null
   createdAt: Date
   _count: MessageCountAggregateOutputType | null
   _avg: MessageAvgAggregateOutputType | null
@@ -243,10 +261,13 @@ export type MessageWhereInput = {
   kind?: Prisma.EnumMessageKindFilter<"Message"> | $Enums.MessageKind
   content?: Prisma.StringNullableFilter<"Message"> | string | null
   imageId?: Prisma.IntNullableFilter<"Message"> | number | null
+  hiddenAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  hiddenByAdminId?: Prisma.IntNullableFilter<"Message"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   sender?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   image?: Prisma.XOR<Prisma.ImageNullableScalarRelationFilter, Prisma.ImageWhereInput> | null
+  hiddenByAdmin?: Prisma.XOR<Prisma.AdminNullableScalarRelationFilter, Prisma.AdminWhereInput> | null
 }
 
 export type MessageOrderByWithRelationInput = {
@@ -256,10 +277,13 @@ export type MessageOrderByWithRelationInput = {
   kind?: Prisma.SortOrder
   content?: Prisma.SortOrderInput | Prisma.SortOrder
   imageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   conversation?: Prisma.ConversationOrderByWithRelationInput
   sender?: Prisma.UserOrderByWithRelationInput
   image?: Prisma.ImageOrderByWithRelationInput
+  hiddenByAdmin?: Prisma.AdminOrderByWithRelationInput
 }
 
 export type MessageWhereUniqueInput = Prisma.AtLeast<{
@@ -272,10 +296,13 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   kind?: Prisma.EnumMessageKindFilter<"Message"> | $Enums.MessageKind
   content?: Prisma.StringNullableFilter<"Message"> | string | null
   imageId?: Prisma.IntNullableFilter<"Message"> | number | null
+  hiddenAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  hiddenByAdminId?: Prisma.IntNullableFilter<"Message"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   sender?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   image?: Prisma.XOR<Prisma.ImageNullableScalarRelationFilter, Prisma.ImageWhereInput> | null
+  hiddenByAdmin?: Prisma.XOR<Prisma.AdminNullableScalarRelationFilter, Prisma.AdminWhereInput> | null
 }, "id">
 
 export type MessageOrderByWithAggregationInput = {
@@ -285,6 +312,8 @@ export type MessageOrderByWithAggregationInput = {
   kind?: Prisma.SortOrder
   content?: Prisma.SortOrderInput | Prisma.SortOrder
   imageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.MessageCountOrderByAggregateInput
   _avg?: Prisma.MessageAvgOrderByAggregateInput
@@ -303,16 +332,20 @@ export type MessageScalarWhereWithAggregatesInput = {
   kind?: Prisma.EnumMessageKindWithAggregatesFilter<"Message"> | $Enums.MessageKind
   content?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
   imageId?: Prisma.IntNullableWithAggregatesFilter<"Message"> | number | null
+  hiddenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Message"> | Date | string | null
+  hiddenByAdminId?: Prisma.IntNullableWithAggregatesFilter<"Message"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
 }
 
 export type MessageCreateInput = {
   kind: $Enums.MessageKind
   content?: string | null
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
   sender: Prisma.UserCreateNestedOneWithoutSentMessagesInput
   image?: Prisma.ImageCreateNestedOneWithoutMessagesInput
+  hiddenByAdmin?: Prisma.AdminCreateNestedOneWithoutHiddenMessagesInput
 }
 
 export type MessageUncheckedCreateInput = {
@@ -322,16 +355,20 @@ export type MessageUncheckedCreateInput = {
   kind: $Enums.MessageKind
   content?: string | null
   imageId?: number | null
+  hiddenAt?: Date | string | null
+  hiddenByAdminId?: number | null
   createdAt?: Date | string
 }
 
 export type MessageUpdateInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
   sender?: Prisma.UserUpdateOneRequiredWithoutSentMessagesNestedInput
   image?: Prisma.ImageUpdateOneWithoutMessagesNestedInput
+  hiddenByAdmin?: Prisma.AdminUpdateOneWithoutHiddenMessagesNestedInput
 }
 
 export type MessageUncheckedUpdateInput = {
@@ -341,6 +378,8 @@ export type MessageUncheckedUpdateInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -351,12 +390,15 @@ export type MessageCreateManyInput = {
   kind: $Enums.MessageKind
   content?: string | null
   imageId?: number | null
+  hiddenAt?: Date | string | null
+  hiddenByAdminId?: number | null
   createdAt?: Date | string
 }
 
 export type MessageUpdateManyMutationInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -367,6 +409,8 @@ export type MessageUncheckedUpdateManyInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -387,6 +431,8 @@ export type MessageCountOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   content?: Prisma.SortOrder
   imageId?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
+  hiddenByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -395,6 +441,7 @@ export type MessageAvgOrderByAggregateInput = {
   conversationId?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   imageId?: Prisma.SortOrder
+  hiddenByAdminId?: Prisma.SortOrder
 }
 
 export type MessageMaxOrderByAggregateInput = {
@@ -404,6 +451,8 @@ export type MessageMaxOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   content?: Prisma.SortOrder
   imageId?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
+  hiddenByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -414,6 +463,8 @@ export type MessageMinOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   content?: Prisma.SortOrder
   imageId?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
+  hiddenByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -422,6 +473,49 @@ export type MessageSumOrderByAggregateInput = {
   conversationId?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   imageId?: Prisma.SortOrder
+  hiddenByAdminId?: Prisma.SortOrder
+}
+
+export type MessageCreateNestedManyWithoutHiddenByAdminInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutHiddenByAdminInput, Prisma.MessageUncheckedCreateWithoutHiddenByAdminInput> | Prisma.MessageCreateWithoutHiddenByAdminInput[] | Prisma.MessageUncheckedCreateWithoutHiddenByAdminInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutHiddenByAdminInput | Prisma.MessageCreateOrConnectWithoutHiddenByAdminInput[]
+  createMany?: Prisma.MessageCreateManyHiddenByAdminInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUncheckedCreateNestedManyWithoutHiddenByAdminInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutHiddenByAdminInput, Prisma.MessageUncheckedCreateWithoutHiddenByAdminInput> | Prisma.MessageCreateWithoutHiddenByAdminInput[] | Prisma.MessageUncheckedCreateWithoutHiddenByAdminInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutHiddenByAdminInput | Prisma.MessageCreateOrConnectWithoutHiddenByAdminInput[]
+  createMany?: Prisma.MessageCreateManyHiddenByAdminInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUpdateManyWithoutHiddenByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutHiddenByAdminInput, Prisma.MessageUncheckedCreateWithoutHiddenByAdminInput> | Prisma.MessageCreateWithoutHiddenByAdminInput[] | Prisma.MessageUncheckedCreateWithoutHiddenByAdminInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutHiddenByAdminInput | Prisma.MessageCreateOrConnectWithoutHiddenByAdminInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutHiddenByAdminInput | Prisma.MessageUpsertWithWhereUniqueWithoutHiddenByAdminInput[]
+  createMany?: Prisma.MessageCreateManyHiddenByAdminInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutHiddenByAdminInput | Prisma.MessageUpdateWithWhereUniqueWithoutHiddenByAdminInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutHiddenByAdminInput | Prisma.MessageUpdateManyWithWhereWithoutHiddenByAdminInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type MessageUncheckedUpdateManyWithoutHiddenByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutHiddenByAdminInput, Prisma.MessageUncheckedCreateWithoutHiddenByAdminInput> | Prisma.MessageCreateWithoutHiddenByAdminInput[] | Prisma.MessageUncheckedCreateWithoutHiddenByAdminInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutHiddenByAdminInput | Prisma.MessageCreateOrConnectWithoutHiddenByAdminInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutHiddenByAdminInput | Prisma.MessageUpsertWithWhereUniqueWithoutHiddenByAdminInput[]
+  createMany?: Prisma.MessageCreateManyHiddenByAdminInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutHiddenByAdminInput | Prisma.MessageUpdateWithWhereUniqueWithoutHiddenByAdminInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutHiddenByAdminInput | Prisma.MessageUpdateManyWithWhereWithoutHiddenByAdminInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
 }
 
 export type MessageCreateNestedManyWithoutSenderInput = {
@@ -554,12 +648,76 @@ export type EnumMessageKindFieldUpdateOperationsInput = {
   set?: $Enums.MessageKind
 }
 
+export type MessageCreateWithoutHiddenByAdminInput = {
+  kind: $Enums.MessageKind
+  content?: string | null
+  hiddenAt?: Date | string | null
+  createdAt?: Date | string
+  conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
+  sender: Prisma.UserCreateNestedOneWithoutSentMessagesInput
+  image?: Prisma.ImageCreateNestedOneWithoutMessagesInput
+}
+
+export type MessageUncheckedCreateWithoutHiddenByAdminInput = {
+  id?: number
+  conversationId: number
+  senderId: number
+  kind: $Enums.MessageKind
+  content?: string | null
+  imageId?: number | null
+  hiddenAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type MessageCreateOrConnectWithoutHiddenByAdminInput = {
+  where: Prisma.MessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.MessageCreateWithoutHiddenByAdminInput, Prisma.MessageUncheckedCreateWithoutHiddenByAdminInput>
+}
+
+export type MessageCreateManyHiddenByAdminInputEnvelope = {
+  data: Prisma.MessageCreateManyHiddenByAdminInput | Prisma.MessageCreateManyHiddenByAdminInput[]
+  skipDuplicates?: boolean
+}
+
+export type MessageUpsertWithWhereUniqueWithoutHiddenByAdminInput = {
+  where: Prisma.MessageWhereUniqueInput
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutHiddenByAdminInput, Prisma.MessageUncheckedUpdateWithoutHiddenByAdminInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutHiddenByAdminInput, Prisma.MessageUncheckedCreateWithoutHiddenByAdminInput>
+}
+
+export type MessageUpdateWithWhereUniqueWithoutHiddenByAdminInput = {
+  where: Prisma.MessageWhereUniqueInput
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutHiddenByAdminInput, Prisma.MessageUncheckedUpdateWithoutHiddenByAdminInput>
+}
+
+export type MessageUpdateManyWithWhereWithoutHiddenByAdminInput = {
+  where: Prisma.MessageScalarWhereInput
+  data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutHiddenByAdminInput>
+}
+
+export type MessageScalarWhereInput = {
+  AND?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+  OR?: Prisma.MessageScalarWhereInput[]
+  NOT?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+  id?: Prisma.IntFilter<"Message"> | number
+  conversationId?: Prisma.IntFilter<"Message"> | number
+  senderId?: Prisma.IntFilter<"Message"> | number
+  kind?: Prisma.EnumMessageKindFilter<"Message"> | $Enums.MessageKind
+  content?: Prisma.StringNullableFilter<"Message"> | string | null
+  imageId?: Prisma.IntNullableFilter<"Message"> | number | null
+  hiddenAt?: Prisma.DateTimeNullableFilter<"Message"> | Date | string | null
+  hiddenByAdminId?: Prisma.IntNullableFilter<"Message"> | number | null
+  createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
+}
+
 export type MessageCreateWithoutSenderInput = {
   kind: $Enums.MessageKind
   content?: string | null
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
   image?: Prisma.ImageCreateNestedOneWithoutMessagesInput
+  hiddenByAdmin?: Prisma.AdminCreateNestedOneWithoutHiddenMessagesInput
 }
 
 export type MessageUncheckedCreateWithoutSenderInput = {
@@ -568,6 +726,8 @@ export type MessageUncheckedCreateWithoutSenderInput = {
   kind: $Enums.MessageKind
   content?: string | null
   imageId?: number | null
+  hiddenAt?: Date | string | null
+  hiddenByAdminId?: number | null
   createdAt?: Date | string
 }
 
@@ -597,25 +757,14 @@ export type MessageUpdateManyWithWhereWithoutSenderInput = {
   data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutSenderInput>
 }
 
-export type MessageScalarWhereInput = {
-  AND?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
-  OR?: Prisma.MessageScalarWhereInput[]
-  NOT?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
-  id?: Prisma.IntFilter<"Message"> | number
-  conversationId?: Prisma.IntFilter<"Message"> | number
-  senderId?: Prisma.IntFilter<"Message"> | number
-  kind?: Prisma.EnumMessageKindFilter<"Message"> | $Enums.MessageKind
-  content?: Prisma.StringNullableFilter<"Message"> | string | null
-  imageId?: Prisma.IntNullableFilter<"Message"> | number | null
-  createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
-}
-
 export type MessageCreateWithoutImageInput = {
   kind: $Enums.MessageKind
   content?: string | null
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
   sender: Prisma.UserCreateNestedOneWithoutSentMessagesInput
+  hiddenByAdmin?: Prisma.AdminCreateNestedOneWithoutHiddenMessagesInput
 }
 
 export type MessageUncheckedCreateWithoutImageInput = {
@@ -624,6 +773,8 @@ export type MessageUncheckedCreateWithoutImageInput = {
   senderId: number
   kind: $Enums.MessageKind
   content?: string | null
+  hiddenAt?: Date | string | null
+  hiddenByAdminId?: number | null
   createdAt?: Date | string
 }
 
@@ -656,9 +807,11 @@ export type MessageUpdateManyWithWhereWithoutImageInput = {
 export type MessageCreateWithoutConversationInput = {
   kind: $Enums.MessageKind
   content?: string | null
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   sender: Prisma.UserCreateNestedOneWithoutSentMessagesInput
   image?: Prisma.ImageCreateNestedOneWithoutMessagesInput
+  hiddenByAdmin?: Prisma.AdminCreateNestedOneWithoutHiddenMessagesInput
 }
 
 export type MessageUncheckedCreateWithoutConversationInput = {
@@ -667,6 +820,8 @@ export type MessageUncheckedCreateWithoutConversationInput = {
   kind: $Enums.MessageKind
   content?: string | null
   imageId?: number | null
+  hiddenAt?: Date | string | null
+  hiddenByAdminId?: number | null
   createdAt?: Date | string
 }
 
@@ -696,21 +851,68 @@ export type MessageUpdateManyWithWhereWithoutConversationInput = {
   data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutConversationInput>
 }
 
+export type MessageCreateManyHiddenByAdminInput = {
+  id?: number
+  conversationId: number
+  senderId: number
+  kind: $Enums.MessageKind
+  content?: string | null
+  imageId?: number | null
+  hiddenAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type MessageUpdateWithoutHiddenByAdminInput = {
+  kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
+  sender?: Prisma.UserUpdateOneRequiredWithoutSentMessagesNestedInput
+  image?: Prisma.ImageUpdateOneWithoutMessagesNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutHiddenByAdminInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  conversationId?: Prisma.IntFieldUpdateOperationsInput | number
+  senderId?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type MessageUncheckedUpdateManyWithoutHiddenByAdminInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  conversationId?: Prisma.IntFieldUpdateOperationsInput | number
+  senderId?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type MessageCreateManySenderInput = {
   id?: number
   conversationId: number
   kind: $Enums.MessageKind
   content?: string | null
   imageId?: number | null
+  hiddenAt?: Date | string | null
+  hiddenByAdminId?: number | null
   createdAt?: Date | string
 }
 
 export type MessageUpdateWithoutSenderInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
   image?: Prisma.ImageUpdateOneWithoutMessagesNestedInput
+  hiddenByAdmin?: Prisma.AdminUpdateOneWithoutHiddenMessagesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutSenderInput = {
@@ -719,6 +921,8 @@ export type MessageUncheckedUpdateWithoutSenderInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -728,6 +932,8 @@ export type MessageUncheckedUpdateManyWithoutSenderInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -737,15 +943,19 @@ export type MessageCreateManyImageInput = {
   senderId: number
   kind: $Enums.MessageKind
   content?: string | null
+  hiddenAt?: Date | string | null
+  hiddenByAdminId?: number | null
   createdAt?: Date | string
 }
 
 export type MessageUpdateWithoutImageInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
   sender?: Prisma.UserUpdateOneRequiredWithoutSentMessagesNestedInput
+  hiddenByAdmin?: Prisma.AdminUpdateOneWithoutHiddenMessagesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutImageInput = {
@@ -754,6 +964,8 @@ export type MessageUncheckedUpdateWithoutImageInput = {
   senderId?: Prisma.IntFieldUpdateOperationsInput | number
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -763,6 +975,8 @@ export type MessageUncheckedUpdateManyWithoutImageInput = {
   senderId?: Prisma.IntFieldUpdateOperationsInput | number
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -772,15 +986,19 @@ export type MessageCreateManyConversationInput = {
   kind: $Enums.MessageKind
   content?: string | null
   imageId?: number | null
+  hiddenAt?: Date | string | null
+  hiddenByAdminId?: number | null
   createdAt?: Date | string
 }
 
 export type MessageUpdateWithoutConversationInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sender?: Prisma.UserUpdateOneRequiredWithoutSentMessagesNestedInput
   image?: Prisma.ImageUpdateOneWithoutMessagesNestedInput
+  hiddenByAdmin?: Prisma.AdminUpdateOneWithoutHiddenMessagesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutConversationInput = {
@@ -789,6 +1007,8 @@ export type MessageUncheckedUpdateWithoutConversationInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -798,6 +1018,8 @@ export type MessageUncheckedUpdateManyWithoutConversationInput = {
   kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -810,10 +1032,13 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   kind?: boolean
   content?: boolean
   imageId?: boolean
+  hiddenAt?: boolean
+  hiddenByAdminId?: boolean
   createdAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   image?: boolean | Prisma.Message$imageArgs<ExtArgs>
+  hiddenByAdmin?: boolean | Prisma.Message$hiddenByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -823,10 +1048,13 @@ export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   kind?: boolean
   content?: boolean
   imageId?: boolean
+  hiddenAt?: boolean
+  hiddenByAdminId?: boolean
   createdAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   image?: boolean | Prisma.Message$imageArgs<ExtArgs>
+  hiddenByAdmin?: boolean | Prisma.Message$hiddenByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -836,10 +1064,13 @@ export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   kind?: boolean
   content?: boolean
   imageId?: boolean
+  hiddenAt?: boolean
+  hiddenByAdminId?: boolean
   createdAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   image?: boolean | Prisma.Message$imageArgs<ExtArgs>
+  hiddenByAdmin?: boolean | Prisma.Message$hiddenByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectScalar = {
@@ -849,24 +1080,29 @@ export type MessageSelectScalar = {
   kind?: boolean
   content?: boolean
   imageId?: boolean
+  hiddenAt?: boolean
+  hiddenByAdminId?: boolean
   createdAt?: boolean
 }
 
-export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "senderId" | "kind" | "content" | "imageId" | "createdAt", ExtArgs["result"]["message"]>
+export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "senderId" | "kind" | "content" | "imageId" | "hiddenAt" | "hiddenByAdminId" | "createdAt", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   image?: boolean | Prisma.Message$imageArgs<ExtArgs>
+  hiddenByAdmin?: boolean | Prisma.Message$hiddenByAdminArgs<ExtArgs>
 }
 export type MessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   image?: boolean | Prisma.Message$imageArgs<ExtArgs>
+  hiddenByAdmin?: boolean | Prisma.Message$hiddenByAdminArgs<ExtArgs>
 }
 export type MessageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   image?: boolean | Prisma.Message$imageArgs<ExtArgs>
+  hiddenByAdmin?: boolean | Prisma.Message$hiddenByAdminArgs<ExtArgs>
 }
 
 export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -875,6 +1111,7 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     conversation: Prisma.$ConversationPayload<ExtArgs>
     sender: Prisma.$UserPayload<ExtArgs>
     image: Prisma.$ImagePayload<ExtArgs> | null
+    hiddenByAdmin: Prisma.$AdminPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -883,6 +1120,8 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     kind: $Enums.MessageKind
     content: string | null
     imageId: number | null
+    hiddenAt: Date | null
+    hiddenByAdminId: number | null
     createdAt: Date
   }, ExtArgs["result"]["message"]>
   composites: {}
@@ -1281,6 +1520,7 @@ export interface Prisma__MessageClient<T, Null = never, ExtArgs extends runtime.
   conversation<T extends Prisma.ConversationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConversationDefaultArgs<ExtArgs>>): Prisma.Prisma__ConversationClient<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sender<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   image<T extends Prisma.Message$imageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$imageArgs<ExtArgs>>): Prisma.Prisma__ImageClient<runtime.Types.Result.GetResult<Prisma.$ImagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  hiddenByAdmin<T extends Prisma.Message$hiddenByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$hiddenByAdminArgs<ExtArgs>>): Prisma.Prisma__AdminClient<runtime.Types.Result.GetResult<Prisma.$AdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1316,6 +1556,8 @@ export interface MessageFieldRefs {
   readonly kind: Prisma.FieldRef<"Message", 'MessageKind'>
   readonly content: Prisma.FieldRef<"Message", 'String'>
   readonly imageId: Prisma.FieldRef<"Message", 'Int'>
+  readonly hiddenAt: Prisma.FieldRef<"Message", 'DateTime'>
+  readonly hiddenByAdminId: Prisma.FieldRef<"Message", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Message", 'DateTime'>
 }
     
@@ -1734,6 +1976,25 @@ export type Message$imageArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    */
   include?: Prisma.ImageInclude<ExtArgs> | null
   where?: Prisma.ImageWhereInput
+}
+
+/**
+ * Message.hiddenByAdmin
+ */
+export type Message$hiddenByAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Admin
+   */
+  select?: Prisma.AdminSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Admin
+   */
+  omit?: Prisma.AdminOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminInclude<ExtArgs> | null
+  where?: Prisma.AdminWhereInput
 }
 
 /**

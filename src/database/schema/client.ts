@@ -126,3 +126,18 @@ export type WalletTransaction = Prisma.WalletTransactionModel
  * 
  */
 export type EscrowAccount = Prisma.EscrowAccountModel
+/**
+ * Model BannedKeyword
+ * 
+ */
+export type BannedKeyword = Prisma.BannedKeywordModel
+/**
+ * Model AiProvider
+ * 
+ */
+export type AiProvider = Prisma.AiProviderModel
+/**
+ * Model Category
+ * 
+ */
+export type Category = Prisma.CategoryModel

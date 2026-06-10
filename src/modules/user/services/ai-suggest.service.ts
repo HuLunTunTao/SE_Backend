@@ -1,5 +1,7 @@
 // AI 辅助描述 service — 根据已填信息生成建议描述。
-// MVP 阶段使用简单模板，后续可接入真实 AI API。
+// 调用管理员配置的 OpenAI-compatible API；失败时降级到模板描述。
+import { prisma } from '../../../database/db-client';
+import { logger } from '../../../utils/logger';
 
 export interface AiSuggestInput {
   category?: string;
@@ -7,13 +9,159 @@ export interface AiSuggestInput {
   condition?: string;
   price?: string;
   description?: string;
+  image_ids?: number[];
 }
 
-export function generateAiSuggestion(input: AiSuggestInput): string {
+const SYSTEM_PROMPT =
+  '你是校园二手交易平台的商品描述助手。根据用户提供的商品信息，生成一段简洁、真实、友好的中文商品描述。不要夸大宣传，不要编造信息，控制在 150 字以内。';
+
+const MAX_IMAGE_BYTES = 5_000_000; // 单张图片最大 5MB
+const REQUEST_TIMEOUT_MS = 30_000;
+
+function buildFallback(input: AiSuggestInput): string {
   const name = input.name || '这件商品';
   const condition = input.condition || '成色良好';
   const price = input.price != null ? `¥${input.price}` : '';
   const priceText = price ? `，售价${price}` : '';
-
   return `${name}，${condition}${priceText}。适合校园内同学自用，支持当面交易，欢迎咨询细节。`;
+}
+
+function buildTextContent(input: AiSuggestInput): string {
+  const parts: string[] = [];
+  if (input.name) parts.push(`商品名：${input.name}`);
+  if (input.category) parts.push(`分类：${input.category}`);
+  if (input.condition) parts.push(`成色：${input.condition}`);
+  if (input.price != null) parts.push(`价格：¥${input.price}`);
+  if (input.description) parts.push(`补充信息：${input.description}`);
+  if (parts.length === 0) return '请为一件校园二手商品生成描述。';
+  return `请为以下商品生成描述。\n${parts.join('\n')}`;
+}
+
+async function fetchImageBase64(url: string): Promise<string | null> {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) return null;
+    const contentLength = response.headers.get('content-length');
+    if (contentLength && Number.parseInt(contentLength, 10) > MAX_IMAGE_BYTES) return null;
+
+    const buffer = await response.arrayBuffer();
+    if (buffer.byteLength > MAX_IMAGE_BYTES) return null;
+
+    const base64 = Buffer.from(buffer).toString('base64');
+    const contentType = response.headers.get('content-type') ?? 'image/jpeg';
+    return `data:${contentType};base64,${base64}`;
+  } catch {
+    return null;
+  }
+}
+
+export interface AiSuggestResult {
+  suggestion: string;
+}
+
+export async function generateAiSuggestion(input: AiSuggestInput): Promise<AiSuggestResult> {
+  // 1. 查找 active provider
+  let provider: {
+    id: number;
+    apiKey: string;
+    baseUrl: string;
+    modelName: string;
+    hasVision: boolean;
+  } | null = null;
+  try {
+    provider = await prisma.aiProvider.findFirst({
+      where: { isActive: true },
+      orderBy: { id: 'asc' },
+      select: { id: true, apiKey: true, baseUrl: true, modelName: true, hasVision: true },
+    });
+  } catch (err) {
+    logger.warn({ err }, 'Failed to query AI provider, using fallback');
+  }
+
+  if (provider === null) {
+    return { suggestion: buildFallback(input) };
+  }
+
+  // 2. 构建 messages
+  const messages: Array<Record<string, unknown>> = [{ role: 'system', content: SYSTEM_PROMPT }];
+
+  const hasImages =
+    provider.hasVision && input.image_ids !== undefined && input.image_ids.length > 0;
+
+  if (hasImages) {
+    const content: Array<Record<string, unknown>> = [
+      { type: 'text', text: buildTextContent(input) },
+    ];
+
+    for (const imageId of input.image_ids!) {
+      let image: { url: string } | null = null;
+      try {
+        image = await prisma.image.findUnique({
+          where: { id: imageId },
+          select: { url: true },
+        });
+      } catch {
+        // skip on DB error
+      }
+      if (image === null) continue;
+
+      const dataUri = await fetchImageBase64(image.url);
+      if (dataUri !== null) {
+        content.push({
+          type: 'image_url',
+          image_url: { url: dataUri },
+        });
+      }
+    }
+
+    messages.push({ role: 'user', content });
+  } else {
+    messages.push({ role: 'user', content: buildTextContent(input) });
+  }
+
+  // 3. 调用 AI API
+  try {
+    const baseUrl = provider.baseUrl.replace(/\/+$/, '');
+    const response = await fetch(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${provider.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: provider.modelName,
+        messages,
+        max_tokens: 300,
+        temperature: 0.7,
+      }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      logger.warn(
+        { providerId: provider.id, status: response.status },
+        'AI API returned error status, using fallback',
+      );
+      return { suggestion: buildFallback(input) };
+    }
+
+    const body = (await response.json()) as Record<string, unknown>;
+    const choices = body['choices'];
+    const firstChoice = Array.isArray(choices)
+      ? (choices[0] as Record<string, unknown> | undefined)
+      : undefined;
+    const message = firstChoice?.['message'] as Record<string, unknown> | undefined;
+    const content =
+      typeof message?.['content'] === 'string' ? (message['content'] as string).trim() : '';
+
+    if (content.length === 0) {
+      logger.warn({ providerId: provider.id }, 'AI returned empty content, using fallback');
+      return { suggestion: buildFallback(input) };
+    }
+
+    return { suggestion: content };
+  } catch (err) {
+    logger.warn({ err, providerId: provider.id }, 'AI API call failed, using fallback');
+    return { suggestion: buildFallback(input) };
+  }
 }

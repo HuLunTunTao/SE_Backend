@@ -5,11 +5,7 @@ import type { Result } from '../../../utils/result';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { WalletBalanceDto } from '../dto';
 import { serializeAmount } from '../../../utils/amount';
-import {
-  buildPagination,
-  normalizePageQuery,
-  toPrismaPagination,
-} from '../../../utils/pagination';
+import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 
 export type WalletError = 'not_found' | 'internal_error';
 
