@@ -169,7 +169,13 @@ await mock.module('../../../src/modules/user/services/wallet.service', () => ({
   getWalletBalance: mock(() =>
     Promise.resolve({
       ok: true,
-      value: { available_balance: 1000, frozen_balance: 0, status: 'normal' },
+      value: { available_balance: '1000.00', frozen_balance: '0.00', status: 'normal' },
+    }),
+  ),
+  listWalletTransactions: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
     }),
   ),
 }));
@@ -244,9 +250,16 @@ await mock.module('../../../src/modules/user/services/chat/message.service', () 
 
 await mock.module('../../../src/config/env', () => ({
   APP_ENV: 'test',
+  DATABASE_URL: 'postgresql://localhost:5432/swe_test',
   DEV_AUTH_CONFIG: { enabled: false },
   AUTH_JWT_CONFIG: { secret: 't', expiresIn: '2h', issuer: 'x', audience: 'x' },
   IMAGE_STORAGE_CONFIG: { cacheMaxAgeSeconds: 3600 },
+  WECHAT_MINI_PROGRAM_CONFIG: { appId: '', appSecret: '' },
+  EMAIL_SENDER_CONFIG: { host: 'localhost', port: 587, user: '', pass: '', from: 'test@test.com' },
+  EMAIL_VERIFICATION_CONFIG: { codeLength: 6, codeTTLSeconds: 600, sendCooldownSeconds: 60 },
+  APP_CONFIG: {},
+  FIRST_ADMIN: { username: 'admin', password: 'admin' },
+  LOGGER_CONFIG: { level: 'silent' },
 }));
 
 // ── Build app ───────────────────────────────────────────────────────────

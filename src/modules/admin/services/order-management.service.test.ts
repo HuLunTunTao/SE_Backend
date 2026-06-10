@@ -1,0 +1,129 @@
+// 管理员订单管理服务测试 —— closeOrder
+import { beforeEach, describe, expect, mock, test } from 'bun:test';
+import type { AuthenticatedAdmin } from '../../../middleware/auth-admin';
+import type { AdminId, OrderId } from '../../../utils/ids';
+
+const orderFindUniqueMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve(null));
+const orderUpdateMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve({}));
+
+await mock.module('../../../database/db-client', () => ({
+  prisma: {
+    order: {
+      findUnique: orderFindUniqueMock,
+      update: orderUpdateMock,
+      count: mock((): Promise<number> => Promise.resolve(0)),
+      findMany: mock((): Promise<unknown[]> => Promise.resolve([])),
+    },
+  },
+}));
+
+const writeLogMock = mock((): Promise<void> => Promise.resolve());
+
+await mock.module('./operation-log.service', () => ({
+  writeLog: writeLogMock,
+}));
+
+const { closeOrder } = await import('./order-management.service');
+
+const admin: AuthenticatedAdmin = {
+  adminId: 1 as AdminId,
+  username: 'admin',
+  jwt: 'tok',
+  token: { sub: '1', role: 'admin', username: 'admin' },
+};
+
+beforeEach(() => {
+  orderFindUniqueMock.mockReset();
+  orderUpdateMock.mockReset();
+  writeLogMock.mockReset();
+  orderFindUniqueMock.mockImplementation(() => Promise.resolve(null));
+  orderUpdateMock.mockImplementation(() => Promise.resolve({}));
+});
+
+// ─── closeOrder ───────────────────────────────────────────────────────
+
+describe('closeOrder', () => {
+  const orderId = 1 as OrderId;
+
+  test('pending_payment order → close success', async () => {
+    orderFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 1, status: 'pending_payment' }),
+    );
+    let updateArgs: unknown;
+    orderUpdateMock.mockImplementation((args) => {
+      updateArgs = args;
+      return Promise.resolve({});
+    });
+
+    const result = await closeOrder(admin, orderId, { reason: '违规订单' });
+
+    expect(result).toEqual({ ok: true, value: undefined });
+    expect(orderUpdateMock).toHaveBeenCalledTimes(1);
+    const args = updateArgs as { where?: { id?: number }; data?: Record<string, unknown> };
+    expect(args?.data?.['status']).toBe('closed');
+    expect(args?.data?.['endReason']).toBe('违规订单');
+    expect(args?.data?.['closedByAdminId']).toBe(admin.adminId);
+    expect(writeLogMock).toHaveBeenCalledTimes(1);
+  });
+
+  test('escrowed order → conflict (only pending_payment allowed)', async () => {
+    orderFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 1, status: 'escrowed' }),
+    );
+
+    const result = await closeOrder(admin, orderId, { reason: 'x' });
+
+    expect(result).toEqual({ ok: false, error: 'conflict' });
+    expect(orderUpdateMock).not.toHaveBeenCalled();
+    expect(writeLogMock).not.toHaveBeenCalled();
+  });
+
+  test('shipped order → conflict', async () => {
+    orderFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 1, status: 'shipped' }),
+    );
+
+    const result = await closeOrder(admin, orderId, { reason: 'x' });
+
+    expect(result).toEqual({ ok: false, error: 'conflict' });
+    expect(orderUpdateMock).not.toHaveBeenCalled();
+  });
+
+  test('completed order → conflict', async () => {
+    orderFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 1, status: 'completed' }),
+    );
+
+    const result = await closeOrder(admin, orderId, { reason: 'x' });
+
+    expect(result).toEqual({ ok: false, error: 'conflict' });
+    expect(orderUpdateMock).not.toHaveBeenCalled();
+  });
+
+  test('cancelled order → conflict', async () => {
+    orderFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 1, status: 'cancelled' }),
+    );
+
+    const result = await closeOrder(admin, orderId, { reason: 'x' });
+
+    expect(result).toEqual({ ok: false, error: 'conflict' });
+  });
+
+  test('closed order → conflict', async () => {
+    orderFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 1, status: 'closed' }),
+    );
+
+    const result = await closeOrder(admin, orderId, { reason: 'x' });
+
+    expect(result).toEqual({ ok: false, error: 'conflict' });
+  });
+
+  test('order not found → not_found', async () => {
+    const result = await closeOrder(admin, orderId, { reason: 'x' });
+
+    expect(result).toEqual({ ok: false, error: 'not_found' });
+    expect(orderUpdateMock).not.toHaveBeenCalled();
+  });
+});

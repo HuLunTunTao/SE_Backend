@@ -15,6 +15,7 @@ await mock.module('../../../database/db-client', () => ({
 await mock.module('./image.service', () => ({
   getImageUrlMap: (): Promise<Map<number, string>> => Promise.resolve(new Map()),
   getImageUrls: (): Promise<string[]> => Promise.resolve([]),
+  validateOwnedImageIds: (): Promise<boolean> => Promise.resolve(true),
 }));
 
 const { browseItems, getItemDetailForBuyer } = await import('./item-browse.service');
