@@ -4,6 +4,7 @@ import { prisma } from '../../../database/db-client';
 import type { Result } from '../../../utils/result';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { WalletBalanceDto } from '../dto';
+import { serializeAmount } from '../../../utils/amount';
 
 export type WalletError = 'not_found' | 'internal_error';
 
@@ -31,8 +32,8 @@ export async function getWalletBalance(
     return {
       ok: true,
       value: {
-        available_balance: Number(wallet.availableBalance),
-        frozen_balance: Number(wallet.frozenBalance),
+        available_balance: serializeAmount(wallet.availableBalance),
+        frozen_balance: serializeAmount(wallet.frozenBalance),
         status: wallet.status,
       },
     };
@@ -55,8 +56,8 @@ export interface WalletTransactionDto {
   wallet_user_id: number;
   order_id: number | null;
   type: string;
-  amount: number;
-  balance_after: number;
+  amount: string; // "18.50" 格式
+  balance_after: string; // "18.50" 格式
   reason: string | null;
   created_at: number;
 }
@@ -65,7 +66,13 @@ export async function listWalletTransactions(
   actor: AuthenticatedUser,
   q: ListWalletTransactionsQuery,
 ): Promise<
-  Result<{ list: WalletTransactionDto[]; pagination: { page: number; page_size: number; total: number; total_pages: number } }, 'internal_error'>
+  Result<
+    {
+      list: WalletTransactionDto[];
+      pagination: { page: number; page_size: number; total: number; total_pages: number };
+    },
+    'internal_error'
+  >
 > {
   const page = q.page ?? 1;
   const pageSize = q.pageSize ?? q.page_size ?? 20;
@@ -100,8 +107,8 @@ export async function listWalletTransactions(
           wallet_user_id: t.walletUserId,
           order_id: t.orderId,
           type: t.type,
-          amount: Number(t.amount),
-          balance_after: Number(t.balanceAfter),
+          amount: serializeAmount(t.amount),
+          balance_after: serializeAmount(t.balanceAfter),
           reason: t.reason,
           created_at: Math.floor(t.createdAt.getTime() / 1000),
         })),

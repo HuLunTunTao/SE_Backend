@@ -168,7 +168,14 @@ export async function handleReport(
         select: { id: true, status: true },
       });
       if (item !== null && (item.status === 'on_sale' || item.status === 'trading')) {
-        await tx.item.update({ where: { id: item.id }, data: { status: 'off_shelf' } });
+        await tx.item.update({
+          where: { id: item.id },
+          data: {
+            status: 'off_shelf',
+            offShelfReason: 'report_accepted',
+            offShelfPreviousStatus: item.status,
+          },
+        });
       }
     }
 

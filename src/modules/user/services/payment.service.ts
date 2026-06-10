@@ -4,6 +4,8 @@
 //   - 事务内完成：钱包扣款 + 钱包流水 + 托管创建 + 订单状态 + 商品状态
 //   - refundPaidOrderInTx：必须在调用方事务内执行，模拟退款恢复余额
 //   - settleEscrowToSellerInTx：必须在调用方事务内执行，模拟结算给卖家
+//
+// 金额全部使用整数分；API 层通过 amount.ts 工具与两位小数字符串互转。
 
 import { randomUUID } from 'node:crypto';
 
@@ -14,6 +16,7 @@ import type { OrderId } from '../../../utils/ids';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import { logger } from '../../../utils/logger';
 import { toUnixSeconds } from '../../../utils/time';
+import { serializeAmount } from '../../../utils/amount';
 import type { OrderPaymentDto } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
 
@@ -31,6 +34,7 @@ export type EscrowTransferError = 'conflict' | 'wallet_not_found' | 'wallet_unav
 /**
  * 买家对 pending_payment 未付订单发起模拟钱包付款。
  * 事务内完成：余额校验 → 扣减 → 写流水 → 创建托管 → 订单 escrowed → 商品 trading。
+ * 幂等：若已付款成功（paidAt !== null 且托管已存在），返回当前结果（200）。
  */
 export async function payOrder(
   actor: AuthenticatedUser,
@@ -57,6 +61,7 @@ export async function payOrder(
             itemId: true,
             status: true,
             paidAt: true,
+            paymentTxnId: true,
             priceAtOrder: true,
           },
         });
@@ -69,11 +74,37 @@ export async function payOrder(
         if (order.status !== 'pending_payment') {
           return { ok: false, error: 'conflict' } as const;
         }
+
+        // 2. 幂等检查：已付款且托管已存在 → 返回当前结果
+        if (order.paidAt !== null) {
+          const existingEscrow = await tx.escrowAccount.findUnique({
+            where: { orderId },
+            select: { id: true, amount: true },
+          });
+          if (existingEscrow !== null) {
+            const wallet = await tx.wallet.findUnique({
+              where: { userId: actor.userId },
+              select: { availableBalance: true },
+            });
+            return {
+              ok: true,
+              value: {
+                order_id: order.id,
+                status: 'escrowed' as const,
+                paid_at: toUnixSeconds(order.paidAt),
+                payment_txn_id: order.paymentTxnId ?? '',
+                wallet_balance: serializeAmount(wallet?.availableBalance ?? 0),
+                escrow_amount: serializeAmount(existingEscrow.amount),
+              },
+            } as const;
+          }
+        }
+
         if (order.paidAt !== null) {
           return { ok: false, error: 'conflict' } as const;
         }
 
-        // 2. 查商品状态
+        // 3. 查商品状态
         const item = await tx.item.findUnique({
           where: { id: order.itemId },
           select: { id: true, status: true, price: true },
@@ -82,7 +113,7 @@ export async function payOrder(
           return { ok: false, error: 'conflict' } as const;
         }
 
-        // 3. 查买家钱包
+        // 4. 查买家钱包
         const wallet = await tx.wallet.findUnique({
           where: { userId: actor.userId },
           select: { userId: true, availableBalance: true, status: true },
@@ -94,14 +125,14 @@ export async function payOrder(
           return { ok: false, error: 'wallet_unavailable' } as const;
         }
 
-        // 4. 计算订单金额（优先用价格快照）
-        const orderAmount = order.priceAtOrder ?? item.price;
-        const balance = wallet.availableBalance;
-        if (balance.lessThan(orderAmount)) {
+        // 5. 计算订单金额（优先用价格快照）
+        const orderAmount: number = order.priceAtOrder ?? item.price;
+        const balance: number = wallet.availableBalance;
+        if (balance < orderAmount) {
           return { ok: false, error: 'insufficient_balance' } as const;
         }
 
-        // 5. 幂等检查：是否已有托管记录
+        // 6. 幂等检查：是否已有托管记录（防并发）
         const existingEscrow = await tx.escrowAccount.findUnique({
           where: { orderId },
           select: { id: true },
@@ -110,14 +141,14 @@ export async function payOrder(
           return { ok: false, error: 'conflict' } as const;
         }
 
-        // 6. 扣减余额
-        const newBalance = balance.minus(orderAmount);
+        // 7. 扣减余额
+        const newBalance: number = balance - orderAmount;
         await tx.wallet.update({
           where: { userId: actor.userId },
           data: { availableBalance: newBalance },
         });
 
-        // 7. 写钱包流水
+        // 8. 写钱包流水
         const paymentTxnId = `MOCK-PAY-${randomUUID()}`;
         await tx.walletTransaction.create({
           data: {
@@ -130,7 +161,7 @@ export async function payOrder(
           },
         });
 
-        // 8. 创建托管记录
+        // 9. 创建托管记录
         await tx.escrowAccount.create({
           data: {
             orderId,
@@ -141,14 +172,14 @@ export async function payOrder(
           },
         });
 
-        // 9. 更新订单状态
+        // 10. 更新订单状态
         const updatedOrder = await tx.order.update({
           where: { id: orderId },
           data: { status: 'escrowed', paidAt: new Date(), paymentTxnId },
           select: { id: true, status: true, paidAt: true, paymentTxnId: true },
         });
 
-        // 10. 更新商品状态
+        // 11. 更新商品状态
         await tx.item.update({
           where: { id: order.itemId },
           data: { status: 'trading' },
@@ -167,8 +198,8 @@ export async function payOrder(
             status: updatedOrder.status,
             paid_at: toUnixSeconds(updatedOrder.paidAt),
             payment_txn_id: updatedOrder.paymentTxnId,
-            wallet_balance: Number(newBalance),
-            escrow_amount: Number(orderAmount),
+            wallet_balance: serializeAmount(newBalance),
+            escrow_amount: serializeAmount(orderAmount),
           },
         } as const;
       },
@@ -200,13 +231,13 @@ export async function refundPaidOrderInTx(
   });
 
   if (escrow !== null && escrow.status === 'held') {
-    // 恢复买家余额
+    // 恢复买家余额（不检查 wallet.status，退款允许绕过冻结）
     const wallet = await tx.wallet.findUnique({
       where: { userId: escrow.buyerId },
       select: { availableBalance: true },
     });
     if (wallet !== null) {
-      const restoredBalance = wallet.availableBalance.plus(escrow.amount);
+      const restoredBalance: number = wallet.availableBalance + escrow.amount;
       await tx.wallet.update({
         where: { userId: escrow.buyerId },
         data: { availableBalance: restoredBalance },
@@ -267,7 +298,7 @@ export async function settleEscrowToSellerInTx(
     return { ok: false, error: 'wallet_unavailable' };
   }
 
-  const settledBalance = sellerWallet.availableBalance.plus(escrow.amount);
+  const settledBalance: number = sellerWallet.availableBalance + escrow.amount;
   await tx.wallet.update({
     where: { userId: escrow.sellerId },
     data: { availableBalance: settledBalance },

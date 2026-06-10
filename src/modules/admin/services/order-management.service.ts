@@ -8,6 +8,7 @@ import { prisma } from '../../../database/db-client';
 import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 import type { Prisma } from '../../../database/schema/client';
 import { writeLog } from './operation-log.service';
+import { serializeAmount } from '../../../utils/amount';
 
 interface Paginated<T> {
   list: T[];
@@ -64,7 +65,7 @@ export async function listOrdersForAdmin(
         buyer_id: order.buyerId,
         seller_id: order.sellerId,
         status: order.status,
-        price: Number(order.item.price),
+        price: serializeAmount(order.item.price),
         created_at: Math.floor(order.createdAt.getTime() / 1000),
       })),
       pagination: buildPagination(page, total),
@@ -108,7 +109,7 @@ export async function getOrderDetailForAdmin(
       buyer_id: order.buyerId,
       seller_id: order.sellerId,
       status: order.status,
-      price: Number(order.item.price),
+      price: serializeAmount(order.item.price),
       created_at: Math.floor(order.createdAt.getTime() / 1000),
       end_reason: order.endReason,
       closed_by_admin_id: order.closedByAdminId,
@@ -132,7 +133,7 @@ export async function closeOrder(
   if (order === null) {
     return { ok: false, error: 'not_found' };
   }
-  if (order.status === 'completed' || order.status === 'cancelled' || order.status === 'closed') {
+  if (order.status !== 'pending_payment') {
     return { ok: false, error: 'conflict' };
   }
 

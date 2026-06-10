@@ -3,6 +3,7 @@ import type { Result } from '../../../utils/result';
 import type { SellerStatsDto } from '../dto';
 import { prisma } from '../../../database/db-client';
 import { logger } from '../../../utils/logger';
+import { serializeAmount } from '../../../utils/amount';
 
 // 注意：GMV 走 Order → Item.price（Order 表无 price 列）。
 // 若 Item.price 在售出后被编辑，历史 GMV 会随之变化；本期不做价格快照。
@@ -27,7 +28,7 @@ export async function getSellerStatistics(
         }),
       ]);
 
-    const totalGmv = completedOrders.reduce((sum, order) => sum + Number(order.item.price), 0);
+    const totalGmv = completedOrders.reduce((sum, order) => sum + order.item.price, 0);
 
     return {
       ok: true,
@@ -35,7 +36,7 @@ export async function getSellerStatistics(
         on_sale_count: onSaleCount,
         off_shelf_count: offShelfCount,
         completed_order_count: completedOrderCount,
-        total_gmv: totalGmv,
+        total_gmv: serializeAmount(totalGmv),
         in_progress_order_count: inProgressOrderCount,
       },
     };

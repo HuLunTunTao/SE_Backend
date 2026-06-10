@@ -17,6 +17,7 @@ import type { Pagination } from '../../../../utils/api-response';
 import type { Result } from '../../../../utils/result';
 import { toUnixSeconds } from '../../../../utils/time';
 import { getImageUrlMap } from '../image.service';
+import { serializeAmount } from '../../../../utils/amount';
 
 import { canonicalizePair, getParticipantSide } from './chat-validation';
 import type {
@@ -329,7 +330,7 @@ function mapRowToSummary(
         : {
             item_id: row.item.id,
             name: row.item.name,
-            price: Number(row.item.price),
+            price: serializeAmount(row.item.price as number),
             cover_image: getFirstImageUrl(row.item.imageIds, imageUrlMap),
           },
     last_message: lastMessage,

@@ -4,6 +4,7 @@ import { prisma } from '../../../database/db-client';
 import { Prisma } from '../../../database/schema/client';
 import { fromUnixSeconds, toUnixSeconds } from '../../../utils/time';
 import { logger } from '../../../utils/logger';
+import { serializeAmount } from '../../../utils/amount';
 
 // 注意：GMV 走 Order → Item.price（Order 表无 price 列）。
 // 若 Item.price 在售出后被编辑，历史 GMV 会随之变化；本期不做价格快照。
@@ -53,7 +54,7 @@ export async function getOverviewStats(
       }),
     ]);
 
-    const gmv = gmvOrders.reduce((sum, order) => sum + Number(order.item.price), 0);
+    const gmv = gmvOrders.reduce((sum, order) => sum + order.item.price, 0);
 
     return {
       ok: true,
@@ -61,7 +62,7 @@ export async function getOverviewStats(
         new_users: newUsers,
         new_items: newItems,
         completed_orders: completedOrders,
-        gmv,
+        gmv: serializeAmount(gmv),
       },
     };
   } catch (err) {
@@ -102,7 +103,7 @@ export async function getHotCategories(
 
   try {
     const rows = await prisma.$queryRaw<
-      { category: string; item_count: bigint; gmv: Prisma.Decimal | null }[]
+      { category: string; item_count: bigint; gmv: number | null }[]
     >(Prisma.sql`
       SELECT
         i."category" AS "category",
@@ -130,7 +131,7 @@ export async function getHotCategories(
       value: rows.map((row) => ({
         category: row.category,
         item_count: Number(row.item_count),
-        gmv: row.gmv === null ? 0 : Number(row.gmv),
+        gmv: serializeAmount(row.gmv ?? 0),
       })),
     };
   } catch (err) {
@@ -185,7 +186,7 @@ async function runTrendQuery(
   const unit = granularityToUnit(granularity);
 
   if (metric === 'gmv') {
-    const rows = await prisma.$queryRaw<{ bucket: Date; value: Prisma.Decimal | null }[]>(
+    const rows = await prisma.$queryRaw<{ bucket: Date; value: number | null }[]>(
       Prisma.sql`
         SELECT
           date_trunc(${unit}, o."createdAt") AS "bucket",

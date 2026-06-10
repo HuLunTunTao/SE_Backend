@@ -35,6 +35,7 @@ import type {
 import { ensureUserCanWrite } from './user-write-guard.service';
 import { refundPaidOrderInTx, settleEscrowToSellerInTx } from './payment.service';
 import { getImageUrlMap } from './image.service';
+import { serializeAmount } from '../../../utils/amount';
 
 interface Paginated<T> {
   list: T[];
@@ -144,7 +145,7 @@ export async function createOrder(
             buyer_id: order.buyerId,
             seller_id: order.sellerId,
             status: 'pending_payment',
-            price_at_order: Number(order.priceAtOrder ?? item.price),
+            price_at_order: serializeAmount(order.priceAtOrder ?? item.price),
             created_at: toUnixSeconds(order.createdAt),
           },
         } as const;
@@ -288,11 +289,16 @@ export async function getMyOrderDetail(
         shippingMethod: true,
         shippingLocation: true,
         shippingNote: true,
+        shippingEvidenceImageIds: true,
         disputeReason: true,
         disputeDescription: true,
+        disputeEvidenceImageIds: true,
         disputeResult: true,
         createdAt: true,
         updatedAt: true,
+        escrowAccount: {
+          select: { amount: true, status: true },
+        },
         item: {
           select: {
             name: true,
@@ -334,7 +340,7 @@ export async function getMyOrderDetail(
         payment_txn_id: order.paymentTxnId,
         refunded_at: order.refundedAt === null ? null : toUnixSeconds(order.refundedAt),
         quantity: order.quantity,
-        proposed_price: order.proposedPrice === null ? null : Number(order.proposedPrice),
+        proposed_price: order.proposedPrice === null ? null : serializeAmount(order.proposedPrice),
         bargain_note: order.bargainNote,
         handover_method: order.handoverMethod,
         handover_location: order.handoverLocation,
@@ -344,9 +350,16 @@ export async function getMyOrderDetail(
         shipping_method: order.shippingMethod,
         shipping_location: order.shippingLocation,
         shipping_note: order.shippingNote,
+        shipping_evidence_image_ids: order.shippingEvidenceImageIds,
         dispute_reason: order.disputeReason,
         dispute_description: order.disputeDescription,
+        dispute_evidence_image_ids: order.disputeEvidenceImageIds,
         dispute_result: order.disputeResult,
+        escrow_amount:
+          order.escrowAccount === null || order.escrowAccount === undefined
+            ? null
+            : serializeAmount(order.escrowAccount.amount),
+        escrow_status: order.escrowAccount?.status ?? null,
       },
     };
   } catch (err) {
@@ -662,7 +675,7 @@ function toOrderListItemDto(
     item_id: order.itemId,
     item_name: order.item.name,
     item_cover: getFirstImageUrl(order.item.imageIds, imageUrlMap),
-    price: Number(order.item.price),
+    price: serializeAmount(order.item.price as number),
     role,
     counterparty: toOrderCounterpartyDto(counterparty, order.status),
     status: order.status,
@@ -691,7 +704,14 @@ function toOrderCounterpartyDto(
 }
 
 function canSeeCounterpartyContact(orderStatus: OrderStatus): boolean {
-  return orderStatus === 'escrowed' || orderStatus === 'shipped' || orderStatus === 'completed';
+  return (
+    orderStatus === 'escrowed' ||
+    orderStatus === 'shipped' ||
+    orderStatus === 'disputed' ||
+    orderStatus === 'completed' ||
+    orderStatus === 'refunded' ||
+    orderStatus === 'closed'
+  );
 }
 
 function normalizeClosedReason(reason: string | undefined): string {

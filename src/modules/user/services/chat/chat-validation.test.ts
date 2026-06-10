@@ -2,13 +2,8 @@ import { describe, expect, test } from 'bun:test';
 
 import type { ConversationId, UserId } from '../../../../utils/ids';
 
-const {
-  canonicalizePair,
-  getParticipantSide,
-  getPeerId,
-  asConversationId,
-  MAX_TEXT_LENGTH,
-} = await import('./chat-validation');
+const { canonicalizePair, getParticipantSide, getPeerId, asConversationId, MAX_TEXT_LENGTH } =
+  await import('./chat-validation');
 
 describe('canonicalizePair', () => {
   test('a < b → a stays first', () => {

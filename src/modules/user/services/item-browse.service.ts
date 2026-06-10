@@ -22,6 +22,7 @@ import type {
   ItemTradeLocation,
 } from '../dto';
 import { getImageUrlMap, getImageUrls } from './image.service';
+import { parseAmount, serializeAmount } from '../../../utils/amount';
 
 interface Paginated<T> {
   list: T[];
@@ -30,9 +31,9 @@ interface Paginated<T> {
 
 export interface BrowseItemsQuery extends PageQuery {
   category?: string;
-  /** 单位：元，整数或小数皆可。 */
-  minPrice?: number;
-  maxPrice?: number;
+  /** 单位：元字符串，如 "18.50"。 */
+  minPrice?: string;
+  maxPrice?: string;
   keyword?: string;
   sort?: ItemBrowseSort;
   tradeLocations?: ItemTradeLocation[];
@@ -67,10 +68,20 @@ export async function browseItems(
       where.OR = [{ name: { contains: keyword } }, { description: { contains: keyword } }];
     }
     if (q.minPrice !== undefined || q.maxPrice !== undefined) {
-      where.price = {
-        ...(q.minPrice === undefined ? {} : { gte: q.minPrice }),
-        ...(q.maxPrice === undefined ? {} : { lte: q.maxPrice }),
-      };
+      const priceFilter: Record<string, number> = {};
+      if (q.minPrice !== undefined) {
+        const minResult = parseAmount(q.minPrice);
+        if (minResult.ok) {
+          priceFilter['gte'] = minResult.value;
+        }
+      }
+      if (q.maxPrice !== undefined) {
+        const maxResult = parseAmount(q.maxPrice);
+        if (maxResult.ok) {
+          priceFilter['lte'] = maxResult.value;
+        }
+      }
+      where.price = priceFilter;
     }
     if (q.tradeLocations !== undefined && q.tradeLocations.length > 0) {
       where.tradeLocations = { hasSome: q.tradeLocations };
@@ -111,7 +122,7 @@ export async function browseItems(
           name: item.name,
           category: item.category,
           condition: item.condition,
-          price: Number(item.price),
+          price: serializeAmount(item.price),
           trade_locations: toItemTradeLocations(item.tradeLocations),
           cover_image: getFirstImageUrl(item.imageIds, coverUrlMap),
           status: 'on_sale' as const,
@@ -193,7 +204,7 @@ export async function getItemDetailForBuyer(
         name: item.name,
         category: item.category,
         condition: item.condition,
-        price: Number(item.price),
+        price: serializeAmount(item.price),
         description: item.description,
         trade_locations: toItemTradeLocations(item.tradeLocations),
         images: await getImageUrls(item.imageIds),

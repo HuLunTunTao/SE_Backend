@@ -9,6 +9,7 @@ import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../.
 import type { Prisma } from '../../../database/schema/client';
 import { writeLog } from './operation-log.service';
 import { getImageUrls } from '../../user/services/image.service';
+import { serializeAmount } from '../../../utils/amount';
 
 interface Paginated<T> {
   list: T[];
@@ -61,7 +62,7 @@ export async function listItemsForAdmin(
         item_id: item.id,
         name: item.name,
         status: item.status,
-        price: Number(item.price),
+        price: serializeAmount(item.price),
         created_at: Math.floor(item.createdAt.getTime() / 1000),
       })),
       pagination: buildPagination(page, total),
@@ -104,7 +105,7 @@ export async function getItemDetailForAdmin(
       images: await getImageUrls(item.imageIds),
       condition: item.condition,
       status: item.status,
-      price: Number(item.price),
+      price: serializeAmount(item.price),
       reviewed_by_admin_id: item.reviewedByAdminId,
       created_at: Math.floor(item.createdAt.getTime() / 1000),
     },
@@ -179,7 +180,11 @@ export async function offShelfItem(
 
   await prisma.item.update({
     where: { id: itemId },
-    data: { status: 'off_shelf' },
+    data: {
+      status: 'off_shelf',
+      offShelfReason: 'admin_violation',
+      offShelfPreviousStatus: item.status,
+    },
   });
   await writeLog({
     adminId: actor.adminId,
@@ -198,7 +203,7 @@ export async function restoreItem(
 ): Promise<Result<void, 'not_found' | 'conflict' | 'internal_error'>> {
   const item = await prisma.item.findUnique({
     where: { id: itemId },
-    select: { id: true, status: true },
+    select: { id: true, status: true, offShelfPreviousStatus: true },
   });
   if (item === null) {
     return { ok: false, error: 'not_found' };
@@ -207,9 +212,12 @@ export async function restoreItem(
     return { ok: false, error: 'conflict' };
   }
 
+  // 原状态为 sold 的商品恢复后仍然为 sold
+  const targetStatus = item.offShelfPreviousStatus === 'sold' ? 'sold' : 'on_sale';
+
   await prisma.item.update({
     where: { id: itemId },
-    data: { status: 'on_sale' },
+    data: { status: targetStatus },
   });
   await writeLog({
     adminId: actor.adminId,

@@ -30,6 +30,7 @@ import type {
 import { ensureUserCanWrite } from './user-write-guard.service';
 import { findProhibitedWords } from '../../../utils/prohibited-words';
 import { getImageUrlMap, getImageUrls, validateOwnedImageIds } from './image.service';
+import { parseAmount, serializeAmount } from '../../../utils/amount';
 
 interface Paginated<T> {
   list: T[];
@@ -82,18 +83,31 @@ export async function publishItem(
       return { ok: false, error: 'invalid_params' };
     }
 
+    const priceCents = parseAmount(normalizedInput.price);
+    if (!priceCents.ok) {
+      return { ok: false, error: 'invalid_params' };
+    }
+
+    const createData: Prisma.ItemUncheckedCreateInput = {
+      name: normalizedInput.name,
+      category: normalizedInput.category,
+      condition: normalizedInput.condition,
+      price: priceCents.value,
+      description: normalizedInput.description,
+      imageIds: normalizedInput.imageIds,
+      tradeLocations: normalizedInput.tradeLocations,
+      sellerId: actor.userId,
+      status: 'pending_review',
+    };
+    if (normalizedInput.template_fields !== undefined) {
+      createData.templateFields = normalizedInput.template_fields as Prisma.InputJsonValue;
+    }
+    if (normalizedInput.custom_fields !== undefined) {
+      createData.customFields = normalizedInput.custom_fields as Prisma.InputJsonValue;
+    }
+
     const item = await prisma.item.create({
-      data: {
-        name: normalizedInput.name,
-        category: normalizedInput.category,
-        condition: normalizedInput.condition,
-        price: normalizedInput.price,
-        description: normalizedInput.description,
-        imageIds: normalizedInput.imageIds,
-        tradeLocations: normalizedInput.tradeLocations,
-        sellerId: actor.userId,
-        status: 'pending_review',
-      },
+      data: createData,
       select: {
         id: true,
         status: true,
@@ -176,7 +190,7 @@ export async function listMyItems(
           name: item.name,
           category: item.category,
           condition: item.condition,
-          price: Number(item.price),
+          price: serializeAmount(item.price),
           cover_image: getFirstImageUrl(item.imageIds, coverUrlMap),
           status: item.status,
           created_at: toUnixSeconds(item.createdAt),
@@ -218,6 +232,9 @@ export async function getMyItemDetail(
         imageIds: true,
         status: true,
         offShelfReason: true,
+        offShelfPreviousStatus: true,
+        templateFields: true,
+        customFields: true,
         reviewedByAdminId: true,
         createdAt: true,
         updatedAt: true,
@@ -235,14 +252,17 @@ export async function getMyItemDetail(
         name: item.name,
         category: item.category,
         condition: item.condition,
-        price: Number(item.price),
+        price: serializeAmount(item.price),
         description: item.description,
         images: await getImageUrls(item.imageIds),
         image_ids: item.imageIds,
         trade_locations: item.tradeLocations as ItemTradeLocation[],
         status: item.status,
         off_shelf_reason: item.offShelfReason,
+        off_shelf_previous_status: item.offShelfPreviousStatus as ItemStatus | null,
         reviewed_by_admin_id: item.reviewedByAdminId,
+        template_fields: item.templateFields as Record<string, unknown> | null,
+        custom_fields: item.customFields as Record<string, unknown> | null,
         created_at: toUnixSeconds(item.createdAt),
         updated_at: toUnixSeconds(item.updatedAt),
       },
@@ -328,7 +348,7 @@ export async function editItem(
       return { ok: false, error: 'conflict' };
     }
 
-    if (item.status === 'on_sale') {
+    if (item.status === 'on_sale' || item.status === 'rejected' || item.status === 'off_shelf') {
       data.status = 'pending_review';
     }
 
@@ -401,9 +421,9 @@ export async function restoreMyItem(
 
 export interface ChangePriceResult {
   item_id: number;
-  item_price: number;
+  item_price: string; // "18.50" 格式
   order_id: number | null;
-  order_price: number | null;
+  order_price: string | null; // "18.50" 格式
 }
 
 /**
@@ -413,13 +433,18 @@ export interface ChangePriceResult {
 export async function changeItemPrice(
   actor: AuthenticatedUser,
   itemId: ItemId,
-  newPrice: number,
+  newPrice: string,
 ): Promise<
-  Result<ChangePriceResult, 'invalid_params' | 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
+  Result<
+    ChangePriceResult,
+    'invalid_params' | 'not_found' | 'forbidden' | 'conflict' | 'internal_error'
+  >
 > {
-  if (!Number.isFinite(newPrice) || newPrice <= 0) {
+  const priceResult = parseAmount(newPrice);
+  if (!priceResult.ok) {
     return { ok: false, error: 'invalid_params' };
   }
+  const newPriceCents = priceResult.value;
 
   try {
     const writeGuardResult = await ensureUserCanWrite(actor);
@@ -447,7 +472,7 @@ export async function changeItemPrice(
       if (item.status === 'on_sale') {
         await tx.item.update({
           where: { id: itemId },
-          data: { price: newPrice },
+          data: { price: newPriceCents },
         });
         return {
           ok: true,
@@ -463,7 +488,7 @@ export async function changeItemPrice(
 
       if (pendingOrder === null) {
         // reserved but no pending_payment order — just update item
-        await tx.item.update({ where: { id: itemId }, data: { price: newPrice } });
+        await tx.item.update({ where: { id: itemId }, data: { price: newPriceCents } });
         return {
           ok: true,
           value: { item_id: itemId, item_price: newPrice, order_id: null, order_price: null },
@@ -471,10 +496,10 @@ export async function changeItemPrice(
       }
 
       await Promise.all([
-        tx.item.update({ where: { id: itemId }, data: { price: newPrice } }),
+        tx.item.update({ where: { id: itemId }, data: { price: newPriceCents } }),
         tx.order.update({
           where: { id: pendingOrder.id },
-          data: { priceAtOrder: newPrice },
+          data: { priceAtOrder: newPriceCents },
         }),
       ]);
 
@@ -495,11 +520,13 @@ export async function changeItemPrice(
 
 type NormalizedPublishItemInput = Omit<
   PublishItemInput,
-  'condition' | 'image_ids' | 'trade_locations'
+  'condition' | 'image_ids' | 'trade_locations' | 'template_fields' | 'custom_fields'
 > & {
   condition: ItemCondition;
   imageIds: number[];
   tradeLocations: ItemTradeLocation[];
+  template_fields?: Record<string, unknown> | undefined;
+  custom_fields?: Record<string, unknown> | undefined;
 };
 
 function normalizePublishItemInput(input: PublishItemInput): NormalizedPublishItemInput | null {
@@ -511,15 +538,20 @@ function normalizePublishItemInput(input: PublishItemInput): NormalizedPublishIt
     description: input.description.trim(),
     imageIds: input.image_ids,
     tradeLocations: input.trade_locations,
+    template_fields: input.template_fields ?? undefined,
+    custom_fields: input.custom_fields ?? undefined,
   };
+
+  const priceResult = parseAmount(normalizedInput.price);
+  if (!priceResult.ok) {
+    return null;
+  }
 
   if (
     normalizedInput.name.length === 0 ||
     normalizedInput.category.length === 0 ||
     normalizedInput.description.length === 0 ||
     !isValidItemCondition(normalizedInput.condition) ||
-    !Number.isFinite(normalizedInput.price) ||
-    normalizedInput.price <= 0 ||
     normalizedInput.imageIds.length < 1 ||
     normalizedInput.imageIds.length > 9 ||
     normalizedInput.imageIds.some((imageId) => !Number.isSafeInteger(imageId) || imageId <= 0) ||
@@ -559,10 +591,11 @@ function normalizeEditItemInput(input: EditItemInput): Prisma.ItemUpdateInput | 
   }
 
   if (input.price !== undefined) {
-    if (!Number.isFinite(input.price) || input.price <= 0) {
+    const priceResult = parseAmount(input.price);
+    if (!priceResult.ok) {
       return null;
     }
-    data.price = input.price;
+    data.price = priceResult.value;
   }
 
   if (input.description !== undefined) {
@@ -591,6 +624,14 @@ function normalizeEditItemInput(input: EditItemInput): Prisma.ItemUpdateInput | 
       return null;
     }
     data.tradeLocations = tradeLocations;
+  }
+
+  if (input.template_fields !== undefined && input.template_fields !== null) {
+    data.templateFields = input.template_fields as Prisma.InputJsonValue;
+  }
+
+  if (input.custom_fields !== undefined && input.custom_fields !== null) {
+    data.customFields = input.custom_fields as Prisma.InputJsonValue;
   }
 
   return data;
@@ -638,7 +679,12 @@ function isValidItemCondition(condition: string): condition is ItemCondition {
 }
 
 function canEditItemStatus(status: MyItemStatusFilter): boolean {
-  return status === 'pending_review' || status === 'on_sale' || status === 'off_shelf';
+  return (
+    status === 'pending_review' ||
+    status === 'on_sale' ||
+    status === 'off_shelf' ||
+    status === 'rejected'
+  );
 }
 
 function getFirstImageUrl(
@@ -698,6 +744,7 @@ async function transitionOwnItemStatus(
         const updateData: Prisma.ItemUpdateInput = { status: toStatus };
         if (options.offShelfReason !== undefined) {
           updateData.offShelfReason = options.offShelfReason;
+          updateData.offShelfPreviousStatus = item.status;
         }
 
         const updatedItem = await tx.item.update({
@@ -726,7 +773,8 @@ async function transitionOwnItemStatus(
 }
 
 /**
- * 卖家恢复商品。根据 offShelfReason 决定目标状态：
+ * 卖家恢复商品。根据 offShelfReason/offShelfPreviousStatus 决定目标状态：
+ *  - offShelfPreviousStatus === 'sold' → 'sold'（已售商品恢复后仍为已售）
  *  - seller_manual → on_sale（卖家主动下架，可直接恢复在售）
  *  - 其他原因 / null → pending_review（需重新审核）
  */
@@ -749,7 +797,13 @@ async function restoreOwnItemStatus(
       async (tx) => {
         const item = await tx.item.findUnique({
           where: { id: itemId },
-          select: { id: true, sellerId: true, status: true, offShelfReason: true },
+          select: {
+            id: true,
+            sellerId: true,
+            status: true,
+            offShelfReason: true,
+            offShelfPreviousStatus: true,
+          },
         });
 
         if (item === null) {
@@ -762,8 +816,15 @@ async function restoreOwnItemStatus(
           return { ok: false, error: 'conflict' } as const;
         }
 
-        const targetStatus: ItemStatus =
-          item.offShelfReason === 'seller_manual' ? 'on_sale' : 'pending_review';
+        // 原状态为 sold 的商品恢复后仍然为 sold
+        let targetStatus: ItemStatus;
+        if (item.offShelfPreviousStatus === 'sold') {
+          targetStatus = 'sold';
+        } else if (item.offShelfReason === 'seller_manual') {
+          targetStatus = 'on_sale';
+        } else {
+          targetStatus = 'pending_review';
+        }
 
         const updatedItem = await tx.item.update({
           where: { id: itemId },

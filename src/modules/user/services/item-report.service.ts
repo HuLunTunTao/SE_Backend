@@ -124,7 +124,13 @@ export async function listMyReports(
   actor: AuthenticatedUser,
   q: ListMyReportsQuery,
 ): Promise<
-  Result<{ list: MyReportDto[]; pagination: { page: number; page_size: number; total: number; total_pages: number } }, 'internal_error'>
+  Result<
+    {
+      list: MyReportDto[];
+      pagination: { page: number; page_size: number; total: number; total_pages: number };
+    },
+    'internal_error'
+  >
 > {
   const page = q.page ?? 1;
   const pageSize = q.pageSize ?? q.page_size ?? 20;
@@ -137,7 +143,14 @@ export async function listMyReports(
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * pageSize,
         take: pageSize,
-        select: { id: true, itemId: true, reason: true, reportType: true, status: true, createdAt: true },
+        select: {
+          id: true,
+          itemId: true,
+          reason: true,
+          reportType: true,
+          status: true,
+          createdAt: true,
+        },
       }),
     ]);
 

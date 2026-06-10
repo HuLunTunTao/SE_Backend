@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, mock, test } from 'bun:test';
 const userCountMock = mock((): Promise<number> => Promise.resolve(0));
 const itemCountMock = mock((): Promise<number> => Promise.resolve(0));
 const orderCountMock = mock((): Promise<number> => Promise.resolve(0));
-const orderFindManyMock = mock((): Promise<{ item: { price: unknown } }[]> => Promise.resolve([]));
+const orderFindManyMock = mock((): Promise<{ item: { price: number } }[]> => Promise.resolve([]));
 const queryRawMock = mock((): Promise<unknown[]> => Promise.resolve([]));
 
 await mock.module('../../../database/db-client', () => ({
@@ -37,11 +37,12 @@ describe('getOverviewStats', () => {
     userCountMock.mockImplementation(() => Promise.resolve(120));
     itemCountMock.mockImplementation(() => Promise.resolve(340));
     orderCountMock.mockImplementation(() => Promise.resolve(210));
+    // DB stores int cents: 100.50 → 10050, 200.00 → 20000, 50.00 → 5000
     orderFindManyMock.mockImplementation(() =>
       Promise.resolve([
-        { item: { price: '100.50' } },
-        { item: { price: 200 } },
-        { item: { price: '50.00' } },
+        { item: { price: 10050 } },
+        { item: { price: 20000 } },
+        { item: { price: 5000 } },
       ]),
     );
 
@@ -53,7 +54,7 @@ describe('getOverviewStats', () => {
         new_users: 120,
         new_items: 340,
         completed_orders: 210,
-        gmv: 350.5,
+        gmv: '350.50',
       });
     }
     expect(userCountMock).toHaveBeenCalledTimes(1);
@@ -103,7 +104,7 @@ describe('getOverviewStats', () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.gmv).toBe(0);
+      expect(result.value.gmv).toBe('0.00');
     }
   });
 });
@@ -140,11 +141,9 @@ describe('getTrends', () => {
     expect(queryRawMock).toHaveBeenCalledTimes(1);
   });
 
-  test('returns trend points for gmv (decimal metric)', async () => {
+  test('returns trend points for gmv (int metric)', async () => {
     const bucket = new Date('2026-01-02T00:00:00Z');
-    queryRawMock.mockImplementation(() =>
-      Promise.resolve([{ bucket, value: '123.45' }] as unknown[]),
-    );
+    queryRawMock.mockImplementation(() => Promise.resolve([{ bucket, value: 12345 }] as unknown[]));
 
     const result = await getTrends({
       metric: 'gmv',
@@ -154,7 +153,7 @@ describe('getTrends', () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value[0]?.value).toBe(123.45);
+      expect(result.value[0]?.value).toBe(12345);
     }
   });
 });
@@ -171,10 +170,10 @@ describe('getHotCategories', () => {
     expect(queryRawMock).not.toHaveBeenCalled();
   });
 
-  test('clamps limit and converts BigInt + Decimal in result', async () => {
+  test('clamps limit and converts BigInt + int in result', async () => {
     queryRawMock.mockImplementation(() =>
       Promise.resolve([
-        { category: '电子', item_count: 10n, gmv: '1234.50' },
+        { category: '电子', item_count: 10n, gmv: 123450 },
         { category: '图书', item_count: 4n, gmv: null },
       ] as unknown[]),
     );
@@ -184,8 +183,8 @@ describe('getHotCategories', () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value).toEqual([
-        { category: '电子', item_count: 10, gmv: 1234.5 },
-        { category: '图书', item_count: 4, gmv: 0 },
+        { category: '电子', item_count: 10, gmv: '1234.50' },
+        { category: '图书', item_count: 4, gmv: '0.00' },
       ]);
     }
   });

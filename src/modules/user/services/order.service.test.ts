@@ -14,23 +14,40 @@ const txItemFindUnique = mock(
     Promise.resolve(null),
 );
 const txItemUpdateMany = mock((): Promise<{ count: number }> => Promise.resolve({ count: 1 }));
-const txItemUpdate = mock((): Promise<{ status: string }> => Promise.resolve({ status: 'on_sale' }));
+const txItemUpdate = mock(
+  (): Promise<{ status: string }> => Promise.resolve({ status: 'on_sale' }),
+);
 const txOrderFindUnique = mock(
   (): Promise<{
-    id: number; buyerId: number; sellerId: number; itemId: number;
-    status: string; paidAt: Date | null; refundedAt: Date | null;
-    priceAtOrder: number | null; item: { status: string };
+    id: number;
+    buyerId: number;
+    sellerId: number;
+    itemId: number;
+    status: string;
+    paidAt: Date | null;
+    refundedAt: Date | null;
+    priceAtOrder: number | null;
+    item: { status: string };
   } | null> => Promise.resolve(null),
 );
 const txOrderCount = mock((): Promise<number> => Promise.resolve(0));
 const txOrderCreate = mock(
   (): Promise<{
-    id: number; itemId: number; buyerId: number; sellerId: number;
-    status: string; priceAtOrder: number; createdAt: Date;
+    id: number;
+    itemId: number;
+    buyerId: number;
+    sellerId: number;
+    status: string;
+    priceAtOrder: number;
+    createdAt: Date;
   }> =>
     Promise.resolve({
-      id: 42, itemId: 100, buyerId: 3, sellerId: 5,
-      status: 'pending_payment', priceAtOrder: 99.5,
+      id: 42,
+      itemId: 100,
+      buyerId: 3,
+      sellerId: 5,
+      status: 'pending_payment',
+      priceAtOrder: 99.5,
       createdAt: new Date('2026-01-01T00:00:00Z'),
     }),
 );
@@ -51,8 +68,10 @@ const TX = {
   user: { findUnique: txUserFindUnique },
   item: { findUnique: txItemFindUnique, updateMany: txItemUpdateMany, update: txItemUpdate },
   order: {
-    findUnique: txOrderFindUnique, count: txOrderCount,
-    create: txOrderCreate, update: txOrderUpdate,
+    findUnique: txOrderFindUnique,
+    count: txOrderCount,
+    create: txOrderCreate,
+    update: txOrderUpdate,
   },
   // Payment-compat (needed when payment.mock wins):
   wallet: { findUnique: txWalletFindUnique, update: txWalletUpdate },
@@ -60,9 +79,7 @@ const TX = {
   escrowAccount: { findUnique: txEscrowFindUnique, create: txEscrowCreate, update: txEscrowUpdate },
 };
 
-const transactionMock = mock(
-  <T>(fn: (tx: typeof TX) => Promise<T>): Promise<T> => fn(TX),
-);
+const transactionMock = mock(<T>(fn: (tx: typeof TX) => Promise<T>): Promise<T> => fn(TX));
 
 // ── Out-of-transaction mocks ──────────────────────────────────────────
 
@@ -107,34 +124,58 @@ await mock.module('./image.service', () => ({
 // ── Service under test ────────────────────────────────────────────────
 
 const {
-  createOrder, listMyOrders, getMyOrderDetail,
-  confirmOrderBySeller, cancelOrder, completeOrderByBuyer,
+  createOrder,
+  listMyOrders,
+  getMyOrderDetail,
+  confirmOrderBySeller,
+  cancelOrder,
+  completeOrderByBuyer,
 } = await import('./order.service');
 
 // ── Fixtures ──────────────────────────────────────────────────────────
 
 const guestActor: AuthenticatedUser = {
-  userId: 3 as UserId, nickname: 'guest', jwt: 'guest.jwt',
+  userId: 3 as UserId,
+  nickname: 'guest',
+  jwt: 'guest.jwt',
   token: { sub: '3', role: 'guest', username: 'guest' },
 };
 const userActor: AuthenticatedUser = {
-  userId: 3 as UserId, nickname: 'Alice', jwt: 'user.jwt',
+  userId: 3 as UserId,
+  nickname: 'Alice',
+  jwt: 'user.jwt',
   token: { sub: '3', role: 'user', username: 'Alice' },
 };
 const sellerActor: AuthenticatedUser = {
-  userId: 5 as UserId, nickname: 'Bob', jwt: 'seller.jwt',
+  userId: 5 as UserId,
+  nickname: 'Bob',
+  jwt: 'seller.jwt',
   token: { sub: '5', role: 'user', username: 'Bob' },
 };
 const itemId = 100 as ItemId;
 const orderId = 42 as OrderId;
 
 const ALL_ORDER_MOCKS = [
-  txUserFindUnique, txItemFindUnique, txItemUpdateMany, txItemUpdate,
-  txOrderFindUnique, txOrderCount, txOrderCreate, txOrderUpdate,
-  txWalletFindUnique, txWalletUpdate, txWalletTransactionCreate,
-  txEscrowFindUnique, txEscrowCreate, txEscrowUpdate,
-  orderFindUniqueMock, orderFindManyMock, orderCountMock,
-  ensureUserCanWriteMock, refundPaidOrderInTxMock, settleEscrowToSellerInTxMock,
+  txUserFindUnique,
+  txItemFindUnique,
+  txItemUpdateMany,
+  txItemUpdate,
+  txOrderFindUnique,
+  txOrderCount,
+  txOrderCreate,
+  txOrderUpdate,
+  txWalletFindUnique,
+  txWalletUpdate,
+  txWalletTransactionCreate,
+  txEscrowFindUnique,
+  txEscrowCreate,
+  txEscrowUpdate,
+  orderFindUniqueMock,
+  orderFindManyMock,
+  orderCountMock,
+  ensureUserCanWriteMock,
+  refundPaidOrderInTxMock,
+  settleEscrowToSellerInTxMock,
   transactionMock,
 ];
 
@@ -143,7 +184,8 @@ beforeEach(() => {
 
   // Defaults
   txUserFindUnique.mockImplementation(() =>
-    Promise.resolve({ status: 'active', bannedUntil: null }));
+    Promise.resolve({ status: 'active', bannedUntil: null }),
+  );
   txItemFindUnique.mockImplementation(() => Promise.resolve(null));
   txItemUpdateMany.mockImplementation(() => Promise.resolve({ count: 1 }));
   txItemUpdate.mockImplementation(() => Promise.resolve({ status: 'on_sale' }));
@@ -151,22 +193,27 @@ beforeEach(() => {
   txOrderCount.mockImplementation(() => Promise.resolve(0));
   txOrderCreate.mockImplementation(() =>
     Promise.resolve({
-      id: 42, itemId: 100, buyerId: 3, sellerId: 5,
-      status: 'pending_payment', priceAtOrder: 99.5,
+      id: 42,
+      itemId: 100,
+      buyerId: 3,
+      sellerId: 5,
+      status: 'pending_payment',
+      priceAtOrder: 99.5,
       createdAt: new Date('2026-01-01T00:00:00Z'),
-    }));
+    }),
+  );
   txOrderUpdate.mockImplementation(() =>
-    Promise.resolve({ id: 42, status: 'shipped', itemId: 100 }));
+    Promise.resolve({ id: 42, status: 'shipped', itemId: 100 }),
+  );
   orderFindUniqueMock.mockImplementation(() => Promise.resolve(null));
   orderFindManyMock.mockImplementation(() => Promise.resolve([]));
   orderCountMock.mockImplementation(() => Promise.resolve(0));
-  ensureUserCanWriteMock.mockImplementation(() =>
-    Promise.resolve({ ok: true, value: undefined }));
+  ensureUserCanWriteMock.mockImplementation(() => Promise.resolve({ ok: true, value: undefined }));
   refundPaidOrderInTxMock.mockImplementation(() => Promise.resolve());
   settleEscrowToSellerInTxMock.mockImplementation(() =>
-    Promise.resolve({ ok: true, value: undefined }));
-  transactionMock.mockImplementation(
-    <T>(fn: (tx: typeof TX) => Promise<T>): Promise<T> => fn(TX));
+    Promise.resolve({ ok: true, value: undefined }),
+  );
+  transactionMock.mockImplementation(<T>(fn: (tx: typeof TX) => Promise<T>): Promise<T> => fn(TX));
 });
 
 // ── createOrder ───────────────────────────────────────────────────────
@@ -185,30 +232,35 @@ describe('createOrder', () => {
 
   test('item not on_sale → conflict', async () => {
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 5, status: 'reserved', price: 50 }));
+      Promise.resolve({ id: 100, sellerId: 5, status: 'reserved', price: 5000 }),
+    );
     const result = await createOrder(userActor, itemId);
     expect(result).toEqual({ ok: false, error: 'conflict' });
   });
 
   test('self-purchase → invalid_params', async () => {
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 3, status: 'on_sale', price: 50 }));
+      Promise.resolve({ id: 100, sellerId: 3, status: 'on_sale', price: 5000 }),
+    );
     const result = await createOrder(userActor, itemId);
     expect(result).toEqual({ ok: false, error: 'invalid_params' });
   });
 
   test('buyer is banned → forbidden', async () => {
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 5, status: 'on_sale', price: 50 }));
+      Promise.resolve({ id: 100, sellerId: 5, status: 'on_sale', price: 5000 }),
+    );
     txUserFindUnique.mockImplementation(() =>
-      Promise.resolve({ status: 'banned', bannedUntil: new Date(Date.now() + 86_400_000) }));
+      Promise.resolve({ status: 'banned', bannedUntil: new Date(Date.now() + 86_400_000) }),
+    );
     const result = await createOrder(userActor, itemId);
     expect(result).toEqual({ ok: false, error: 'forbidden' });
   });
 
   test('buyer record not found → forbidden', async () => {
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 5, status: 'on_sale', price: 50 }));
+      Promise.resolve({ id: 100, sellerId: 5, status: 'on_sale', price: 5000 }),
+    );
     txUserFindUnique.mockImplementation(() => Promise.resolve(null));
     const result = await createOrder(userActor, itemId);
     expect(result).toEqual({ ok: false, error: 'forbidden' });
@@ -216,7 +268,8 @@ describe('createOrder', () => {
 
   test('active order already exists → conflict', async () => {
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 5, status: 'on_sale', price: 50 }));
+      Promise.resolve({ id: 100, sellerId: 5, status: 'on_sale', price: 5000 }),
+    );
     txOrderCount.mockImplementation(() => Promise.resolve(2));
     const result = await createOrder(userActor, itemId);
     expect(result).toEqual({ ok: false, error: 'conflict' });
@@ -224,7 +277,8 @@ describe('createOrder', () => {
 
   test('conditional item update fails (concurrent) → conflict', async () => {
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 5, status: 'on_sale', price: 50 }));
+      Promise.resolve({ id: 100, sellerId: 5, status: 'on_sale', price: 5000 }),
+    );
     txItemUpdateMany.mockImplementation(() => Promise.resolve({ count: 0 }));
     const result = await createOrder(userActor, itemId);
     expect(result).toEqual({ ok: false, error: 'conflict' });
@@ -232,19 +286,23 @@ describe('createOrder', () => {
 
   test('success → creates order, locks item, returns DTO', async () => {
     txItemFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 5, status: 'on_sale', price: 99.5 }));
+      Promise.resolve({ id: 100, sellerId: 5, status: 'on_sale', price: 9950 }),
+    );
     const result = await createOrder(userActor, itemId);
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.order_id).toBe(42);
       expect(result.value.status).toBe('pending_payment');
-      expect(result.value.price_at_order).toBe(99.5);
+      expect(result.value.price_at_order).toBe('99.50');
       expect(result.value.created_at).toBeGreaterThan(0);
     }
     expect(txItemUpdateMany).toHaveBeenCalledWith({
-      where: { id: 100, status: 'on_sale' }, data: { status: 'reserved' },
+      where: { id: 100, status: 'on_sale' },
+      data: { status: 'reserved' },
     });
-    const createArgs = txOrderCreate.mock.calls[0]?.[0] as { data?: { status?: string } } | undefined;
+    const createArgs = txOrderCreate.mock.calls[0]?.[0] as
+      | { data?: { status?: string } }
+      | undefined;
     expect(createArgs?.data?.status).toBe('pending_payment');
   });
 });
@@ -255,13 +313,21 @@ describe('listMyOrders', () => {
   test('returns paginated list', async () => {
     orderCountMock.mockImplementation(() => Promise.resolve(1));
     orderFindManyMock.mockImplementation(() =>
-      Promise.resolve([{
-        id: 42, itemId: 100, buyerId: 3, sellerId: 5, status: 'pending_payment',
-        createdAt: new Date('2026-01-01'), updatedAt: new Date('2026-01-01'),
-        item: { name: '自行车', price: 99.5, imageIds: [] },
-        buyer: { id: 3, nickname: 'Alice', contact: null },
-        seller: { id: 5, nickname: 'Bob', contact: null },
-      }]));
+      Promise.resolve([
+        {
+          id: 42,
+          itemId: 100,
+          buyerId: 3,
+          sellerId: 5,
+          status: 'pending_payment',
+          createdAt: new Date('2026-01-01'),
+          updatedAt: new Date('2026-01-01'),
+          item: { name: '自行车', price: 9950, imageIds: [] },
+          buyer: { id: 3, nickname: 'Alice', contact: null },
+          seller: { id: 5, nickname: 'Bob', contact: null },
+        },
+      ]),
+    );
     const result = await listMyOrders(userActor, { page: 1, pageSize: 20, role: 'buyer' });
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -273,7 +339,9 @@ describe('listMyOrders', () => {
 
   test('filters by status', async () => {
     await listMyOrders(userActor, { page: 1, pageSize: 20, status: 'completed' });
-    const args = orderFindManyMock.mock.calls[0]?.[0] as { where?: { status?: string } } | undefined;
+    const args = orderFindManyMock.mock.calls[0]?.[0] as
+      | { where?: { status?: string } }
+      | undefined;
     expect(args?.where?.status).toBe('completed');
   });
 
@@ -295,17 +363,37 @@ describe('getMyOrderDetail', () => {
   test('actor is neither buyer nor seller → not_found', async () => {
     orderFindUniqueMock.mockImplementation(() =>
       Promise.resolve({
-        id: 42, itemId: 100, buyerId: 99, sellerId: 88, status: 'pending_payment',
-        endReason: null, paidAt: null, paymentTxnId: null, refundedAt: null,
-        priceAtOrder: 50, quantity: 1, proposedPrice: null, bargainNote: null,
-        handoverMethod: null, handoverLocation: null, remark: null, sellerNote: null,
-        shippedAt: null, shippingMethod: null, shippingLocation: null, shippingNote: null,
-        disputeReason: null, disputeDescription: null, disputeResult: null,
-        createdAt: new Date('2026-01-01'), updatedAt: new Date('2026-01-01'),
-        item: { name: 'bike', price: 50, imageIds: [] },
+        id: 42,
+        itemId: 100,
+        buyerId: 99,
+        sellerId: 88,
+        status: 'pending_payment',
+        endReason: null,
+        paidAt: null,
+        paymentTxnId: null,
+        refundedAt: null,
+        priceAtOrder: 50,
+        quantity: 1,
+        proposedPrice: null,
+        bargainNote: null,
+        handoverMethod: null,
+        handoverLocation: null,
+        remark: null,
+        sellerNote: null,
+        shippedAt: null,
+        shippingMethod: null,
+        shippingLocation: null,
+        shippingNote: null,
+        disputeReason: null,
+        disputeDescription: null,
+        disputeResult: null,
+        createdAt: new Date('2026-01-01'),
+        updatedAt: new Date('2026-01-01'),
+        item: { name: 'bike', price: 5000, imageIds: [] },
         buyer: { id: 99, nickname: 'X', contact: null },
         seller: { id: 88, nickname: 'Y', contact: null },
-      }));
+      }),
+    );
     const result = await getMyOrderDetail(userActor, orderId);
     expect(result).toEqual({ ok: false, error: 'not_found' });
   });
@@ -313,18 +401,37 @@ describe('getMyOrderDetail', () => {
   test('returns detail when actor is buyer', async () => {
     orderFindUniqueMock.mockImplementation(() =>
       Promise.resolve({
-        id: 42, itemId: 100, buyerId: 3, sellerId: 5, status: 'escrowed',
-        endReason: null, paidAt: new Date('2026-01-01'),
-        paymentTxnId: 'MOCK-PAY-xxx', refundedAt: null,
-        priceAtOrder: 50, quantity: 1, proposedPrice: null, bargainNote: null,
-        handoverMethod: null, handoverLocation: null, remark: null, sellerNote: null,
-        shippedAt: null, shippingMethod: null, shippingLocation: null, shippingNote: null,
-        disputeReason: null, disputeDescription: null, disputeResult: null,
-        createdAt: new Date('2026-01-01'), updatedAt: new Date('2026-01-01'),
-        item: { name: 'bike', price: 50, imageIds: [] },
+        id: 42,
+        itemId: 100,
+        buyerId: 3,
+        sellerId: 5,
+        status: 'escrowed',
+        endReason: null,
+        paidAt: new Date('2026-01-01'),
+        paymentTxnId: 'MOCK-PAY-xxx',
+        refundedAt: null,
+        priceAtOrder: 50,
+        quantity: 1,
+        proposedPrice: null,
+        bargainNote: null,
+        handoverMethod: null,
+        handoverLocation: null,
+        remark: null,
+        sellerNote: null,
+        shippedAt: null,
+        shippingMethod: null,
+        shippingLocation: null,
+        shippingNote: null,
+        disputeReason: null,
+        disputeDescription: null,
+        disputeResult: null,
+        createdAt: new Date('2026-01-01'),
+        updatedAt: new Date('2026-01-01'),
+        item: { name: 'bike', price: 5000, imageIds: [] },
         buyer: { id: 3, nickname: 'Alice', contact: 'wechat:alice' },
         seller: { id: 5, nickname: 'Bob', contact: null },
-      }));
+      }),
+    );
     const result = await getMyOrderDetail(userActor, orderId);
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -344,24 +451,45 @@ describe('confirmOrderBySeller', () => {
 
   test('actor is not the seller → forbidden', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 42, sellerId: 999, itemId: 100, status: 'escrowed',
-        paidAt: new Date(), item: { status: 'trading' } }));
+      Promise.resolve({
+        id: 42,
+        sellerId: 999,
+        itemId: 100,
+        status: 'escrowed',
+        paidAt: new Date(),
+        item: { status: 'trading' },
+      }),
+    );
     const result = await confirmOrderBySeller(sellerActor, orderId);
     expect(result).toEqual({ ok: false, error: 'forbidden' });
   });
 
   test('order not in escrowed status → conflict', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 42, sellerId: 5, itemId: 100, status: 'pending_payment',
-        paidAt: new Date(), item: { status: 'reserved' } }));
+      Promise.resolve({
+        id: 42,
+        sellerId: 5,
+        itemId: 100,
+        status: 'pending_payment',
+        paidAt: new Date(),
+        item: { status: 'reserved' },
+      }),
+    );
     const result = await confirmOrderBySeller(sellerActor, orderId);
     expect(result).toEqual({ ok: false, error: 'conflict' });
   });
 
   test('success → shipped', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 42, sellerId: 5, itemId: 100, status: 'escrowed',
-        paidAt: new Date(), item: { status: 'trading' } }));
+      Promise.resolve({
+        id: 42,
+        sellerId: 5,
+        itemId: 100,
+        status: 'escrowed',
+        paidAt: new Date(),
+        item: { status: 'trading' },
+      }),
+    );
     txItemUpdate.mockImplementation(() => Promise.resolve({ status: 'trading' }));
     const result = await confirmOrderBySeller(sellerActor, orderId);
     expect(result.ok).toBe(true);
@@ -382,29 +510,54 @@ describe('cancelOrder', () => {
 
   test('actor is neither buyer nor seller → forbidden', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 42, buyerId: 99, sellerId: 88, itemId: 100,
-        status: 'pending_payment', paidAt: null, refundedAt: null,
-        item: { status: 'reserved' } }));
+      Promise.resolve({
+        id: 42,
+        buyerId: 99,
+        sellerId: 88,
+        itemId: 100,
+        status: 'pending_payment',
+        paidAt: null,
+        refundedAt: null,
+        item: { status: 'reserved' },
+      }),
+    );
     const result = await cancelOrder(userActor, orderId, {});
     expect(result).toEqual({ ok: false, error: 'forbidden' });
   });
 
   test('order not in cancellable state → conflict', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100,
-        status: 'completed', paidAt: null, refundedAt: null,
-        item: { status: 'sold' } }));
+      Promise.resolve({
+        id: 42,
+        buyerId: 3,
+        sellerId: 5,
+        itemId: 100,
+        status: 'completed',
+        paidAt: null,
+        refundedAt: null,
+        item: { status: 'sold' },
+      }),
+    );
     const result = await cancelOrder(userActor, orderId, {});
     expect(result).toEqual({ ok: false, error: 'conflict' });
   });
 
   test('cancel pending_payment → cancelled, item restored', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100,
-        status: 'pending_payment', paidAt: null, refundedAt: null,
-        item: { status: 'reserved' } }));
+      Promise.resolve({
+        id: 42,
+        buyerId: 3,
+        sellerId: 5,
+        itemId: 100,
+        status: 'pending_payment',
+        paidAt: null,
+        refundedAt: null,
+        item: { status: 'reserved' },
+      }),
+    );
     txOrderUpdate.mockImplementation(() =>
-      Promise.resolve({ id: 42, status: 'cancelled', itemId: 100 }));
+      Promise.resolve({ id: 42, status: 'cancelled', itemId: 100 }),
+    );
     const result = await cancelOrder(userActor, orderId, { reason: '不想要了' });
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -416,11 +569,20 @@ describe('cancelOrder', () => {
 
   test('cancel escrowed → refunded, refund called', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 42, buyerId: 3, sellerId: 5, itemId: 100,
-        status: 'escrowed', paidAt: new Date(), refundedAt: null,
-        item: { status: 'trading' } }));
+      Promise.resolve({
+        id: 42,
+        buyerId: 3,
+        sellerId: 5,
+        itemId: 100,
+        status: 'escrowed',
+        paidAt: new Date(),
+        refundedAt: null,
+        item: { status: 'trading' },
+      }),
+    );
     txOrderUpdate.mockImplementation(() =>
-      Promise.resolve({ id: 42, status: 'refunded', itemId: 100 }));
+      Promise.resolve({ id: 42, status: 'refunded', itemId: 100 }),
+    );
     const result = await cancelOrder(userActor, orderId, { reason: '协商取消' });
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -441,26 +603,45 @@ describe('completeOrderByBuyer', () => {
 
   test('actor is not the buyer → forbidden', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 42, buyerId: 999, itemId: 100, status: 'shipped',
-        item: { status: 'trading' } }));
+      Promise.resolve({
+        id: 42,
+        buyerId: 999,
+        itemId: 100,
+        status: 'shipped',
+        item: { status: 'trading' },
+      }),
+    );
     const result = await completeOrderByBuyer(userActor, orderId);
     expect(result).toEqual({ ok: false, error: 'forbidden' });
   });
 
   test('order not shipped → conflict', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 42, buyerId: 3, itemId: 100, status: 'escrowed',
-        item: { status: 'trading' } }));
+      Promise.resolve({
+        id: 42,
+        buyerId: 3,
+        itemId: 100,
+        status: 'escrowed',
+        item: { status: 'trading' },
+      }),
+    );
     const result = await completeOrderByBuyer(userActor, orderId);
     expect(result).toEqual({ ok: false, error: 'conflict' });
   });
 
   test('success → completed, item sold, settlement called', async () => {
     txOrderFindUnique.mockImplementation(() =>
-      Promise.resolve({ id: 42, buyerId: 3, itemId: 100, status: 'shipped',
-        item: { status: 'trading' } }));
+      Promise.resolve({
+        id: 42,
+        buyerId: 3,
+        itemId: 100,
+        status: 'shipped',
+        item: { status: 'trading' },
+      }),
+    );
     txOrderUpdate.mockImplementation(() =>
-      Promise.resolve({ id: 42, status: 'completed', itemId: 100 }));
+      Promise.resolve({ id: 42, status: 'completed', itemId: 100 }),
+    );
     txItemUpdate.mockImplementation(() => Promise.resolve({ status: 'sold' }));
     const result = await completeOrderByBuyer(userActor, orderId);
     expect(result.ok).toBe(true);

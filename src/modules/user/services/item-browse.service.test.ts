@@ -20,12 +20,14 @@ await mock.module('./image.service', () => ({
 const { browseItems, getItemDetailForBuyer } = await import('./item-browse.service');
 
 const actor: AuthenticatedUser = {
-  userId: 1 as UserId, nickname: 'buyer', jwt: 'tok',
+  userId: 1 as UserId,
+  nickname: 'buyer',
+  jwt: 'tok',
   token: { sub: '1', role: 'user', username: 'buyer' },
 };
 
 beforeEach(() => {
-  [itemCountMock, itemFindManyMock, itemFindUniqueMock].forEach(m => m.mockReset());
+  [itemCountMock, itemFindManyMock, itemFindUniqueMock].forEach((m) => m.mockReset());
   itemCountMock.mockImplementation(() => Promise.resolve(0));
   itemFindManyMock.mockImplementation(() => Promise.resolve([]));
   itemFindUniqueMock.mockImplementation(() => Promise.resolve(null));
@@ -43,45 +45,57 @@ describe('browseItems', () => {
 
   test('applies category filter', async () => {
     await browseItems({ page: 1, pageSize: 20, category: '电子' });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as { where?: { category?: string } } | undefined;
+    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+      | { where?: { category?: string } }
+      | undefined;
     expect(whereArg?.where?.category).toBe('电子');
   });
 
   test('applies keyword filter with OR', async () => {
     await browseItems({ page: 1, pageSize: 20, keyword: '自行车' });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as {
-      where?: { OR?: Array<{ name?: { contains: string } }> };
-    } | undefined;
+    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+      | {
+          where?: { OR?: Array<{ name?: { contains: string } }> };
+        }
+      | undefined;
     expect(whereArg?.where?.OR).toBeDefined();
     expect(whereArg?.where?.OR).toHaveLength(2);
   });
 
-  test('applies price range', async () => {
-    await browseItems({ page: 1, pageSize: 20, minPrice: 10, maxPrice: 100 });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as {
-      where?: { price?: { gte?: number; lte?: number } };
-    } | undefined;
-    expect(whereArg?.where?.price?.gte).toBe(10);
-    expect(whereArg?.where?.price?.lte).toBe(100);
+  test('applies price range (string input → cents int filter)', async () => {
+    await browseItems({ page: 1, pageSize: 20, minPrice: '10.00', maxPrice: '100.00' });
+    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+      | {
+          where?: { price?: { gte?: number; lte?: number } };
+        }
+      | undefined;
+    expect(whereArg?.where?.price?.gte).toBe(1000);
+    expect(whereArg?.where?.price?.lte).toBe(10000);
   });
 
   test('applies sort newest (default)', async () => {
     await browseItems({ page: 1, pageSize: 20, sort: 'newest' });
-    const orderBy = itemFindManyMock.mock.calls[0]?.[0] as { orderBy?: { createdAt?: string } } | undefined;
+    const orderBy = itemFindManyMock.mock.calls[0]?.[0] as
+      | { orderBy?: { createdAt?: string } }
+      | undefined;
     expect(orderBy?.orderBy?.createdAt).toBe('desc');
   });
 
   test('applies sort price_asc', async () => {
     await browseItems({ page: 1, pageSize: 20, sort: 'price_asc' });
-    const orderBy = itemFindManyMock.mock.calls[0]?.[0] as { orderBy?: { price?: string } } | undefined;
+    const orderBy = itemFindManyMock.mock.calls[0]?.[0] as
+      | { orderBy?: { price?: string } }
+      | undefined;
     expect(orderBy?.orderBy?.price).toBe('asc');
   });
 
   test('applies trade locations filter', async () => {
     await browseItems({ page: 1, pageSize: 20, tradeLocations: ['east_campus', 'online'] });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as {
-      where?: { tradeLocations?: { hasSome?: string[] } };
-    } | undefined;
+    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+      | {
+          where?: { tradeLocations?: { hasSome?: string[] } };
+        }
+      | undefined;
     expect(whereArg?.where?.tradeLocations?.hasSome).toEqual(['east_campus', 'online']);
   });
 
@@ -94,11 +108,21 @@ describe('browseItems', () => {
   test('returns mapped list items', async () => {
     itemCountMock.mockImplementation(() => Promise.resolve(1));
     itemFindManyMock.mockImplementation(() =>
-      Promise.resolve([{
-        id: 1, name: '自行车', category: '运动', condition: 'brand_new', price: 399,
-        tradeLocations: ['east_campus'], imageIds: [], sellerId: 2,
-        createdAt: new Date('2026-01-01'), seller: { nickname: '卖家' },
-      }]));
+      Promise.resolve([
+        {
+          id: 1,
+          name: '自行车',
+          category: '运动',
+          condition: 'brand_new',
+          price: 399,
+          tradeLocations: ['east_campus'],
+          imageIds: [],
+          sellerId: 2,
+          createdAt: new Date('2026-01-01'),
+          seller: { nickname: '卖家' },
+        },
+      ]),
+    );
     const result = await browseItems({ page: 1, pageSize: 20 });
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -120,7 +144,8 @@ describe('getItemDetailForBuyer', () => {
 
   test('item with non-visible status → not_found', async () => {
     itemFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 1, status: 'pending_review' }));
+      Promise.resolve({ id: 1, status: 'pending_review' }),
+    );
     const result = await getItemDetailForBuyer(itemId);
     expect(result).toEqual({ ok: false, error: 'not_found' });
   });
@@ -128,12 +153,21 @@ describe('getItemDetailForBuyer', () => {
   test('on_sale item returns detail without seller contact', async () => {
     itemFindUniqueMock.mockImplementation(() =>
       Promise.resolve({
-        id: 1, name: 'bike', category: 'sport', condition: 'brand_new', price: 299,
-        description: 'good', tradeLocations: [], imageIds: [], status: 'on_sale',
-        createdAt: new Date('2026-01-01'), updatedAt: new Date('2026-01-01'),
+        id: 1,
+        name: 'bike',
+        category: 'sport',
+        condition: 'brand_new',
+        price: 299,
+        description: 'good',
+        tradeLocations: [],
+        imageIds: [],
+        status: 'on_sale',
+        createdAt: new Date('2026-01-01'),
+        updatedAt: new Date('2026-01-01'),
         seller: { id: 2, nickname: 'Bob', avatar: null, contact: 'wechat:bob' },
         orders: [],
-      }));
+      }),
+    );
     const result = await getItemDetailForBuyer(itemId);
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -145,12 +179,21 @@ describe('getItemDetailForBuyer', () => {
   test('trading item with buyer order shows contact', async () => {
     itemFindUniqueMock.mockImplementation(() =>
       Promise.resolve({
-        id: 1, name: 'bike', category: 'sport', condition: 'brand_new', price: 299,
-        description: 'good', tradeLocations: [], imageIds: [], status: 'trading',
-        createdAt: new Date('2026-01-01'), updatedAt: new Date('2026-01-01'),
+        id: 1,
+        name: 'bike',
+        category: 'sport',
+        condition: 'brand_new',
+        price: 299,
+        description: 'good',
+        tradeLocations: [],
+        imageIds: [],
+        status: 'trading',
+        createdAt: new Date('2026-01-01'),
+        updatedAt: new Date('2026-01-01'),
         seller: { id: 2, nickname: 'Bob', avatar: null, contact: 'wechat:bob' },
         orders: [{ id: 1 }],
-      }));
+      }),
+    );
     const result = await getItemDetailForBuyer(itemId, actor);
     expect(result.ok).toBe(true);
     if (result.ok) {

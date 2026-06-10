@@ -4,8 +4,10 @@ import type { ItemId, UserId } from '../../../utils/ids';
 
 const itemFindUniqueMock = mock((): Promise<unknown> => Promise.resolve(null));
 const reportFindFirstMock = mock((): Promise<unknown> => Promise.resolve(null));
-const reportCreateMock = mock((): Promise<{ id: number; itemId: number; status: string; createdAt: Date }> =>
-  Promise.resolve({ id: 1, itemId: 100, status: 'pending', createdAt: new Date('2026-01-01') }));
+const reportCreateMock = mock(
+  (): Promise<{ id: number; itemId: number; status: string; createdAt: Date }> =>
+    Promise.resolve({ id: 1, itemId: 100, status: 'pending', createdAt: new Date('2026-01-01') }),
+);
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {
@@ -26,31 +28,41 @@ await mock.module('./user-write-guard.service', () => ({
 const { submitItemReport } = await import('./item-report.service');
 
 const actor: AuthenticatedUser = {
-  userId: 1 as UserId, nickname: 'buyer', jwt: 'tok',
+  userId: 1 as UserId,
+  nickname: 'buyer',
+  jwt: 'tok',
   token: { sub: '1', role: 'user', username: 'buyer' },
 };
 const guestActor: AuthenticatedUser = {
-  userId: 1 as UserId, nickname: 'guest', jwt: 'tok',
+  userId: 1 as UserId,
+  nickname: 'guest',
+  jwt: 'tok',
   token: { sub: '1', role: 'guest', username: 'guest' },
 };
 const itemId = 100 as ItemId;
 
 beforeEach(() => {
-  for (const m of [itemFindUniqueMock, reportFindFirstMock, reportCreateMock, ensureUserCanWriteMock]) {
+  for (const m of [
+    itemFindUniqueMock,
+    reportFindFirstMock,
+    reportCreateMock,
+    ensureUserCanWriteMock,
+  ]) {
     m.mockReset();
   }
   itemFindUniqueMock.mockImplementation(() => Promise.resolve(null));
   reportFindFirstMock.mockImplementation(() => Promise.resolve(null));
   reportCreateMock.mockImplementation(() =>
-    Promise.resolve({ id: 1, itemId: 100, status: 'pending', createdAt: new Date('2026-01-01') }));
-  ensureUserCanWriteMock.mockImplementation(() =>
-    Promise.resolve({ ok: true, value: undefined }));
+    Promise.resolve({ id: 1, itemId: 100, status: 'pending', createdAt: new Date('2026-01-01') }),
+  );
+  ensureUserCanWriteMock.mockImplementation(() => Promise.resolve({ ok: true, value: undefined }));
 });
 
 describe('submitItemReport', () => {
   test('guest → forbidden', async () => {
     ensureUserCanWriteMock.mockImplementation(() =>
-      Promise.resolve({ ok: false, error: 'forbidden' }));
+      Promise.resolve({ ok: false, error: 'forbidden' }),
+    );
     const result = await submitItemReport(guestActor, itemId, { reason: '违规' });
     expect(result).toEqual({ ok: false, error: 'forbidden' });
   });
@@ -72,21 +84,24 @@ describe('submitItemReport', () => {
 
   test('item is pending_review → not_found (not buyer-visible)', async () => {
     itemFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 2, status: 'pending_review' }));
+      Promise.resolve({ id: 100, sellerId: 2, status: 'pending_review' }),
+    );
     const result = await submitItemReport(actor, itemId, { reason: '违规' });
     expect(result).toEqual({ ok: false, error: 'not_found' });
   });
 
   test('self-report → forbidden', async () => {
     itemFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 1, status: 'on_sale' }));
+      Promise.resolve({ id: 100, sellerId: 1, status: 'on_sale' }),
+    );
     const result = await submitItemReport(actor, itemId, { reason: '违规' });
     expect(result).toEqual({ ok: false, error: 'forbidden' });
   });
 
   test('duplicate pending report → conflict', async () => {
     itemFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 2, status: 'on_sale' }));
+      Promise.resolve({ id: 100, sellerId: 2, status: 'on_sale' }),
+    );
     reportFindFirstMock.mockImplementation(() => Promise.resolve({ id: 5 }));
     const result = await submitItemReport(actor, itemId, { reason: '再次举报' });
     expect(result).toEqual({ ok: false, error: 'conflict' });
@@ -94,7 +109,8 @@ describe('submitItemReport', () => {
 
   test('success → creates report, returns DTO', async () => {
     itemFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 100, sellerId: 2, status: 'on_sale' }));
+      Promise.resolve({ id: 100, sellerId: 2, status: 'on_sale' }),
+    );
     const result = await submitItemReport(actor, itemId, { reason: '描述不符' });
     expect(result.ok).toBe(true);
     if (result.ok) {

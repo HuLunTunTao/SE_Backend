@@ -21,6 +21,7 @@ import { unixSecondsFromNow } from '../../../utils/time';
 import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 import type { Prisma } from '../../../database/schema/client';
 import { writeLog } from './operation-log.service';
+import { serializeAmount } from '../../../utils/amount';
 
 interface Paginated<T> {
   list: T[];
@@ -99,7 +100,7 @@ export async function getUserDetail(
       select: { item: { select: { price: true } } },
     }),
   ]);
-  const totalSales = completedSalesOrders.reduce((sum, order) => sum + Number(order.item.price), 0);
+  const totalSales = completedSalesOrders.reduce((sum, order) => sum + order.item.price, 0);
   const {
     id,
     openId,
@@ -128,7 +129,7 @@ export async function getUserDetail(
       created_at: Math.floor(createdAt.getTime() / 1000),
       on_sale_amount: onSaleAmount,
       sold_amount: soldAmount,
-      total_sales: totalSales,
+      total_sales: serializeAmount(totalSales),
       last_login_at: lastLoginAt ? Math.floor(lastLoginAt.getTime() / 1000) : null,
       updated_at: updatedAt ? Math.floor(updatedAt.getTime() / 1000) : null,
     },
@@ -345,7 +346,7 @@ export async function listUserItems(
         item_id: item.id,
         name: item.name,
         status: item.status,
-        price: Number(item.price),
+        price: serializeAmount(item.price),
         created_at: Math.floor(item.createdAt.getTime() / 1000),
       })),
       pagination: buildPagination(page, total),
@@ -410,7 +411,7 @@ export async function listUserOrders(
         item_name: order.item.name,
         role: order.buyerId === userId ? 'buyer' : 'seller',
         status: order.status,
-        price: Number(order.item.price),
+        price: serializeAmount(order.item.price),
         created_at: Math.floor(order.createdAt.getTime() / 1000),
       })),
       pagination: buildPagination(page, total),
