@@ -66,6 +66,25 @@ describe('closeOrder', () => {
     expect(writeLogMock).toHaveBeenCalledTimes(1);
   });
 
+  test('disputed order → close success (admin intervention)', async () => {
+    orderFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 1, status: 'disputed' }),
+    );
+    let updateArgs: unknown;
+    orderUpdateMock.mockImplementation((args) => {
+      updateArgs = args;
+      return Promise.resolve({});
+    });
+
+    const result = await closeOrder(admin, orderId, { reason: '争议处理完毕' });
+
+    expect(result).toEqual({ ok: true, value: undefined });
+    expect(orderUpdateMock).toHaveBeenCalledTimes(1);
+    const args = updateArgs as { where?: { id?: number }; data?: Record<string, unknown> };
+    expect(args?.data?.['status']).toBe('closed');
+    expect(writeLogMock).toHaveBeenCalledTimes(1);
+  });
+
   test('escrowed order → conflict (only pending_payment allowed)', async () => {
     orderFindUniqueMock.mockImplementation(() =>
       Promise.resolve({ id: 1, status: 'escrowed' }),

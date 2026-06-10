@@ -12,8 +12,14 @@ import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import { logger } from '../../../utils/logger';
 import type { Result } from '../../../utils/result';
 import type { OrderId } from '../../../utils/ids';
+import type { Pagination } from '../../../utils/api-response';
 import { findProhibitedWords } from '../../../utils/prohibited-words';
 import { ensureUserCanWrite } from './user-write-guard.service';
+import {
+  buildPagination,
+  normalizePageQuery,
+  toPrismaPagination,
+} from '../../../utils/pagination';
 
 export type SubmitReviewError =
   | 'invalid_params'
@@ -143,39 +149,54 @@ export interface ListMyReviewsQuery {
 
 export async function listMyReviews(
   actor: AuthenticatedUser,
-): Promise<Result<ReviewDto[], 'internal_error'>> {
+  q: ListMyReviewsQuery,
+): Promise<
+  Result<
+    { list: ReviewDto[]; pagination: Pagination },
+    'internal_error'
+  >
+> {
+  const page = normalizePageQuery({ page: q.page, pageSize: q.pageSize ?? q.page_size });
   try {
-    const reviews = await prisma.review.findMany({
-      where: { buyerId: actor.userId },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        orderId: true,
-        buyerId: true,
-        sellerId: true,
-        descriptionScore: true,
-        communicationScore: true,
-        fulfillmentScore: true,
-        content: true,
-        hiddenAt: true,
-        createdAt: true,
-      },
-    });
+    const where = { buyerId: actor.userId };
+    const [total, reviews] = await Promise.all([
+      prisma.review.count({ where }),
+      prisma.review.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        ...toPrismaPagination(page),
+        select: {
+          id: true,
+          orderId: true,
+          buyerId: true,
+          sellerId: true,
+          descriptionScore: true,
+          communicationScore: true,
+          fulfillmentScore: true,
+          content: true,
+          hiddenAt: true,
+          createdAt: true,
+        },
+      }),
+    ]);
 
     return {
       ok: true,
-      value: reviews.map((r) => ({
-        review_id: r.id,
-        order_id: r.orderId,
-        buyer_id: r.buyerId,
-        seller_id: r.sellerId,
-        description_score: r.descriptionScore,
-        communication_score: r.communicationScore,
-        fulfillment_score: r.fulfillmentScore,
-        content: r.content,
-        hidden_at: r.hiddenAt === null ? null : Math.floor(r.hiddenAt.getTime() / 1000),
-        created_at: Math.floor(r.createdAt.getTime() / 1000),
-      })),
+      value: {
+        list: reviews.map((r) => ({
+          review_id: r.id,
+          order_id: r.orderId,
+          buyer_id: r.buyerId,
+          seller_id: r.sellerId,
+          description_score: r.descriptionScore,
+          communication_score: r.communicationScore,
+          fulfillment_score: r.fulfillmentScore,
+          content: r.content,
+          hidden_at: r.hiddenAt === null ? null : Math.floor(r.hiddenAt.getTime() / 1000),
+          created_at: Math.floor(r.createdAt.getTime() / 1000),
+        })),
+        pagination: buildPagination(page, total),
+      },
     };
   } catch (err) {
     logger.error({ err, userId: actor.userId }, 'Failed to list my reviews');

@@ -133,7 +133,7 @@ export async function closeOrder(
   if (order === null) {
     return { ok: false, error: 'not_found' };
   }
-  if (order.status !== 'pending_payment') {
+  if (order.status !== 'pending_payment' && order.status !== 'disputed') {
     return { ok: false, error: 'conflict' };
   }
 

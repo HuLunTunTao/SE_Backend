@@ -55,7 +55,21 @@ export interface BrowseItemsQuery extends PageQuery {
  */
 export async function browseItems(
   q: BrowseItemsQuery,
-): Promise<Result<Paginated<BuyerItemListItemDto>, 'internal_error'>> {
+): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'>> {
+  // 验证并解析价格参数
+  let minCents: number | undefined;
+  let maxCents: number | undefined;
+  if (q.minPrice !== undefined) {
+    const result = parseAmount(q.minPrice);
+    if (!result.ok) return { ok: false, error: 'invalid_params' };
+    minCents = result.value;
+  }
+  if (q.maxPrice !== undefined) {
+    const result = parseAmount(q.maxPrice);
+    if (!result.ok) return { ok: false, error: 'invalid_params' };
+    maxCents = result.value;
+  }
+
   try {
     const page = normalizePageQuery(q);
     const where: Prisma.ItemWhereInput = { status: 'on_sale' };
@@ -67,20 +81,10 @@ export async function browseItems(
       const keyword = q.keyword.trim();
       where.OR = [{ name: { contains: keyword } }, { description: { contains: keyword } }];
     }
-    if (q.minPrice !== undefined || q.maxPrice !== undefined) {
+    if (minCents !== undefined || maxCents !== undefined) {
       const priceFilter: Record<string, number> = {};
-      if (q.minPrice !== undefined) {
-        const minResult = parseAmount(q.minPrice);
-        if (minResult.ok) {
-          priceFilter['gte'] = minResult.value;
-        }
-      }
-      if (q.maxPrice !== undefined) {
-        const maxResult = parseAmount(q.maxPrice);
-        if (maxResult.ok) {
-          priceFilter['lte'] = maxResult.value;
-        }
-      }
+      if (minCents !== undefined) priceFilter['gte'] = minCents;
+      if (maxCents !== undefined) priceFilter['lte'] = maxCents;
       where.price = priceFilter;
     }
     if (q.tradeLocations !== undefined && q.tradeLocations.length > 0) {

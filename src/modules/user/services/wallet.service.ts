@@ -5,6 +5,11 @@ import type { Result } from '../../../utils/result';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { WalletBalanceDto } from '../dto';
 import { serializeAmount } from '../../../utils/amount';
+import {
+  buildPagination,
+  normalizePageQuery,
+  toPrismaPagination,
+} from '../../../utils/pagination';
 
 export type WalletError = 'not_found' | 'internal_error';
 
@@ -74,18 +79,19 @@ export async function listWalletTransactions(
     'internal_error'
   >
 > {
-  const page = q.page ?? 1;
-  const pageSize = q.pageSize ?? q.page_size ?? 20;
+  const page = normalizePageQuery({ page: q.page, pageSize: q.pageSize ?? q.page_size });
   try {
-    const where = { walletUserId: actor.userId };
+    const where: Record<string, unknown> = { walletUserId: actor.userId };
+    if (q.type !== undefined) {
+      where.type = q.type;
+    }
 
     const [total, transactions] = await Promise.all([
       prisma.walletTransaction.count({ where }),
       prisma.walletTransaction.findMany({
         where,
         orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * pageSize,
-        take: pageSize,
+        ...toPrismaPagination(page),
         select: {
           id: true,
           walletUserId: true,
@@ -112,12 +118,7 @@ export async function listWalletTransactions(
           reason: t.reason,
           created_at: Math.floor(t.createdAt.getTime() / 1000),
         })),
-        pagination: {
-          page,
-          page_size: pageSize,
-          total,
-          total_pages: Math.ceil(total / pageSize),
-        },
+        pagination: buildPagination(page, total),
       },
     };
   } catch (err) {

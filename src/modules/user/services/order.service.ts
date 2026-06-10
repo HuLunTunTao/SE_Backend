@@ -421,7 +421,7 @@ export async function confirmOrderBySeller(
       const [updatedOrder, updatedItem] = await Promise.all([
         tx.order.update({
           where: { id: orderId },
-          data: { status: 'shipped' },
+          data: { status: 'shipped', shippedAt: new Date() },
           select: { id: true, status: true, itemId: true },
         }),
         tx.item.update({

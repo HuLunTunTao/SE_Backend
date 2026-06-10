@@ -74,10 +74,13 @@ export async function createDispute(
         },
       });
 
-      await tx.escrowAccount.updateMany({
+      const escrowResult = await tx.escrowAccount.updateMany({
         where: { orderId, status: 'held' },
         data: { status: 'frozen' },
       });
+      if (escrowResult.count === 0) {
+        throw new Error('ESCROW_NOT_HELD');
+      }
     });
 
     return {

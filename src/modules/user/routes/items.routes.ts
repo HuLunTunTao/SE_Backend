@@ -253,7 +253,7 @@ export const userItemsRoutes = new Elysia()
         category: t.Optional(t.String()),
         name: t.Optional(t.String()),
         condition: t.Optional(t.String()),
-        price: t.Optional(t.Number()),
+        price: t.Optional(t.String()),
         description: t.Optional(t.String()),
       }),
     },

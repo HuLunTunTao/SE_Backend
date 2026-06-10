@@ -15,6 +15,11 @@ import type { Result } from '../../../utils/result';
 import type { ItemId } from '../../../utils/ids';
 import type { ReportSubmittedDto } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
+import {
+  buildPagination,
+  normalizePageQuery,
+  toPrismaPagination,
+} from '../../../utils/pagination';
 
 export type SubmitReportError =
   | 'invalid_params'
@@ -132,8 +137,7 @@ export async function listMyReports(
     'internal_error'
   >
 > {
-  const page = q.page ?? 1;
-  const pageSize = q.pageSize ?? q.page_size ?? 20;
+  const page = normalizePageQuery({ page: q.page, pageSize: q.pageSize ?? q.page_size });
   try {
     const where = { reporterId: actor.userId };
     const [total, reports] = await Promise.all([
@@ -141,8 +145,7 @@ export async function listMyReports(
       prisma.report.findMany({
         where,
         orderBy: { createdAt: 'desc' },
-        skip: (page - 1) * pageSize,
-        take: pageSize,
+        ...toPrismaPagination(page),
         select: {
           id: true,
           itemId: true,
@@ -165,7 +168,7 @@ export async function listMyReports(
           status: r.status,
           created_at: Math.floor(r.createdAt.getTime() / 1000),
         })),
-        pagination: { page, page_size: pageSize, total, total_pages: Math.ceil(total / pageSize) },
+        pagination: buildPagination(page, total),
       },
     };
   } catch (err) {

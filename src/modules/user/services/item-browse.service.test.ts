@@ -100,6 +100,16 @@ describe('browseItems', () => {
     expect(whereArg?.where?.tradeLocations?.hasSome).toEqual(['east_campus', 'online']);
   });
 
+  test('invalid minPrice → invalid_params', async () => {
+    const result = await browseItems({ page: 1, pageSize: 20, minPrice: 'abc' });
+    expect(result).toEqual({ ok: false, error: 'invalid_params' });
+  });
+
+  test('invalid maxPrice → invalid_params', async () => {
+    const result = await browseItems({ page: 1, pageSize: 20, maxPrice: 'not_a_price' });
+    expect(result).toEqual({ ok: false, error: 'invalid_params' });
+  });
+
   test('returns internal_error when Prisma throws', async () => {
     itemCountMock.mockImplementation(() => Promise.reject(new Error('db down')));
     const result = await browseItems({ page: 1, pageSize: 20 });

@@ -5,7 +5,7 @@ export interface AiSuggestInput {
   category?: string;
   name?: string;
   condition?: string;
-  price?: number;
+  price?: string;
   description?: string;
 }
 

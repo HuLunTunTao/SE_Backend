@@ -513,7 +513,11 @@ export async function changeItemPrice(
         },
       } as const;
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2034') {
+      return { ok: false, error: 'conflict' };
+    }
+    logger.error({ err, itemId, userId: actor.userId }, 'Failed to change item price');
     return { ok: false, error: 'internal_error' };
   }
 }
