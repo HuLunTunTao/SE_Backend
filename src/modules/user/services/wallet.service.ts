@@ -40,3 +40,80 @@ export async function getWalletBalance(
     return { ok: false, error: 'internal_error' };
   }
 }
+
+// ─── 钱包流水 ────────────────────────────────────────────────────────
+
+export interface ListWalletTransactionsQuery {
+  page?: number;
+  pageSize?: number;
+  page_size?: number;
+  type?: string;
+}
+
+export interface WalletTransactionDto {
+  id: number;
+  wallet_user_id: number;
+  order_id: number | null;
+  type: string;
+  amount: number;
+  balance_after: number;
+  reason: string | null;
+  created_at: number;
+}
+
+export async function listWalletTransactions(
+  actor: AuthenticatedUser,
+  q: ListWalletTransactionsQuery,
+): Promise<
+  Result<{ list: WalletTransactionDto[]; pagination: { page: number; page_size: number; total: number; total_pages: number } }, 'internal_error'>
+> {
+  const page = q.page ?? 1;
+  const pageSize = q.pageSize ?? q.page_size ?? 20;
+  try {
+    const where = { walletUserId: actor.userId };
+
+    const [total, transactions] = await Promise.all([
+      prisma.walletTransaction.count({ where }),
+      prisma.walletTransaction.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: {
+          id: true,
+          walletUserId: true,
+          orderId: true,
+          type: true,
+          amount: true,
+          balanceAfter: true,
+          reason: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    return {
+      ok: true,
+      value: {
+        list: transactions.map((t) => ({
+          id: t.id,
+          wallet_user_id: t.walletUserId,
+          order_id: t.orderId,
+          type: t.type,
+          amount: Number(t.amount),
+          balance_after: Number(t.balanceAfter),
+          reason: t.reason,
+          created_at: Math.floor(t.createdAt.getTime() / 1000),
+        })),
+        pagination: {
+          page,
+          page_size: pageSize,
+          total,
+          total_pages: Math.ceil(total / pageSize),
+        },
+      },
+    };
+  } catch (err) {
+    return { ok: false, error: 'internal_error' };
+  }
+}

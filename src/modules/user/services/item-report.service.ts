@@ -102,3 +102,61 @@ export async function submitItemReport(
     return { ok: false, error: 'internal_error' };
   }
 }
+
+// ─── 我的举报列表 ──────────────────────────────────────────────────────
+
+export interface ListMyReportsQuery {
+  page?: number;
+  pageSize?: number;
+  page_size?: number;
+}
+
+export interface MyReportDto {
+  report_id: number;
+  item_id: number;
+  reason: string;
+  report_type: string | null;
+  status: string;
+  created_at: number;
+}
+
+export async function listMyReports(
+  actor: AuthenticatedUser,
+  q: ListMyReportsQuery,
+): Promise<
+  Result<{ list: MyReportDto[]; pagination: { page: number; page_size: number; total: number; total_pages: number } }, 'internal_error'>
+> {
+  const page = q.page ?? 1;
+  const pageSize = q.pageSize ?? q.page_size ?? 20;
+  try {
+    const where = { reporterId: actor.userId };
+    const [total, reports] = await Promise.all([
+      prisma.report.count({ where }),
+      prisma.report.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: { id: true, itemId: true, reason: true, reportType: true, status: true, createdAt: true },
+      }),
+    ]);
+
+    return {
+      ok: true,
+      value: {
+        list: reports.map((r) => ({
+          report_id: r.id,
+          item_id: r.itemId,
+          reason: r.reason,
+          report_type: r.reportType,
+          status: r.status,
+          created_at: Math.floor(r.createdAt.getTime() / 1000),
+        })),
+        pagination: { page, page_size: pageSize, total, total_pages: Math.ceil(total / pageSize) },
+      },
+    };
+  } catch (err) {
+    logger.error({ err, userId: actor.userId }, 'Failed to list my reports');
+    return { ok: false, error: 'internal_error' };
+  }
+}

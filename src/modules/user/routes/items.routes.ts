@@ -8,8 +8,10 @@ import {
   editItem,
   offShelfMyItem,
   restoreMyItem,
+  changeItemPrice,
 } from '../services/item-management.service';
-import { submitItemReport } from '../services/item-report.service';
+import { submitItemReport, listMyReports } from '../services/item-report.service';
+import { generateAiSuggestion } from '../services/ai-suggest.service';
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
@@ -210,6 +212,68 @@ export const userItemsRoutes = new Elysia()
           ]),
         ),
         evidence_image_ids: t.Optional(t.Array(t.Number({ minimum: 1 }))),
+      }),
+    },
+  )
+  .post(
+    '/items/:item_id/price',
+    async ({ authenticatedUser, params, body }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const itemId = params.item_id as ItemId;
+      const result = await changeItemPrice(authenticatedUser, itemId, body.price);
+      if (!result.ok) {
+        if (result.error === 'invalid_params')
+          return status(400, buildErrorResponse('invalid_params'));
+        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
+        return respond(result);
+      }
+      logger.info({ itemId, newPrice: body.price }, 'User change item price endpoint hit');
+      return respond(result);
+    },
+    {
+      params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }),
+      body: t.Object({ price: t.Number({ minimum: 0.01 }) }),
+    },
+  )
+  .post(
+    '/items/ai-suggest',
+    async ({ authenticatedUser, body }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      // Simple AI mock: generate description from input fields
+      const suggestion = generateAiSuggestion(body);
+      logger.info({ userId: authenticatedUser.userId }, 'AI suggest endpoint hit');
+      return respond({ ok: true, value: { suggestion } });
+    },
+    {
+      body: t.Object({
+        category: t.Optional(t.String()),
+        name: t.Optional(t.String()),
+        condition: t.Optional(t.String()),
+        price: t.Optional(t.Number()),
+        description: t.Optional(t.String()),
+      }),
+    },
+  )
+  .get(
+    '/my/reports',
+    async ({ authenticatedUser, query }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const result = await listMyReports(authenticatedUser, toPageQuery(query));
+      if (!result.ok) return respond(result);
+      logger.info({ userId: authenticatedUser.userId }, 'User list my reports endpoint hit');
+      return respond(result);
+    },
+    {
+      query: t.Object({
+        page: t.Optional(t.Number()),
+        pageSize: t.Optional(t.Number()),
+        page_size: t.Optional(t.Number()),
       }),
     },
   );

@@ -397,6 +397,102 @@ export async function restoreMyItem(
   return await restoreOwnItemStatus(actor, itemId);
 }
 
+// ─── 卖家改价 ────────────────────────────────────────────────────────
+
+export interface ChangePriceResult {
+  item_id: number;
+  item_price: number;
+  order_id: number | null;
+  order_price: number | null;
+}
+
+/**
+ * 闲鱼式改价：商品 on_sale 无订单时只改 Item.price；
+ * reserved + pending_payment 时同步改 Item.price 和 Order.priceAtOrder。
+ */
+export async function changeItemPrice(
+  actor: AuthenticatedUser,
+  itemId: ItemId,
+  newPrice: number,
+): Promise<
+  Result<ChangePriceResult, 'invalid_params' | 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>
+> {
+  if (!Number.isFinite(newPrice) || newPrice <= 0) {
+    return { ok: false, error: 'invalid_params' };
+  }
+
+  try {
+    const writeGuardResult = await ensureUserCanWrite(actor);
+    if (!writeGuardResult.ok) {
+      return {
+        ok: false,
+        error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
+      };
+    }
+
+    return await prisma.$transaction(async (tx) => {
+      const item = await tx.item.findUnique({
+        where: { id: itemId },
+        select: { id: true, sellerId: true, status: true },
+      });
+
+      if (item === null) return { ok: false, error: 'not_found' } as const;
+      if (item.sellerId !== actor.userId) return { ok: false, error: 'forbidden' } as const;
+
+      const editableStatuses: ItemStatus[] = ['on_sale', 'reserved'];
+      if (!editableStatuses.includes(item.status)) {
+        return { ok: false, error: 'conflict' } as const;
+      }
+
+      if (item.status === 'on_sale') {
+        await tx.item.update({
+          where: { id: itemId },
+          data: { price: newPrice },
+        });
+        return {
+          ok: true,
+          value: { item_id: itemId, item_price: newPrice, order_id: null, order_price: null },
+        } as const;
+      }
+
+      // reserved: find pending_payment order and sync
+      const pendingOrder = await tx.order.findFirst({
+        where: { itemId, status: 'pending_payment' },
+        select: { id: true },
+      });
+
+      if (pendingOrder === null) {
+        // reserved but no pending_payment order — just update item
+        await tx.item.update({ where: { id: itemId }, data: { price: newPrice } });
+        return {
+          ok: true,
+          value: { item_id: itemId, item_price: newPrice, order_id: null, order_price: null },
+        } as const;
+      }
+
+      await Promise.all([
+        tx.item.update({ where: { id: itemId }, data: { price: newPrice } }),
+        tx.order.update({
+          where: { id: pendingOrder.id },
+          data: { priceAtOrder: newPrice },
+        }),
+      ]);
+
+      return {
+        ok: true,
+        value: {
+          item_id: itemId,
+          item_price: newPrice,
+          order_id: pendingOrder.id,
+          order_price: newPrice,
+        },
+      } as const;
+    });
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
 type NormalizedPublishItemInput = Omit<
   PublishItemInput,
   'condition' | 'image_ids' | 'trade_locations'

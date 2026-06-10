@@ -11,6 +11,7 @@ import {
 } from '../services/order.service';
 import { payOrder } from '../services/payment.service';
 import { submitReview, listMyReviews } from '../services/review.service';
+import { createDispute } from '../services/dispute.service';
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
@@ -200,5 +201,31 @@ export const userOrdersRoutes = new Elysia()
       if (!result.ok) return respond(result);
       logger.info({ userId: authenticatedUser.userId }, 'User list my reviews endpoint hit');
       return respond(result);
+    },
+  )
+  .post(
+    '/orders/:order_id/dispute',
+    async ({ authenticatedUser, params, body }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const orderId = params.order_id as OrderId;
+      const result = await createDispute(authenticatedUser, orderId, body);
+      if (!result.ok) {
+        if (result.error === 'invalid_params')
+          return status(400, buildErrorResponse('invalid_params'));
+        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
+        return respond(result);
+      }
+      logger.info({ orderId }, 'User create dispute endpoint hit');
+      return respond(result, '争议已提交');
+    },
+    {
+      params: t.Object({ order_id: t.Numeric({ minimum: 1 }) }),
+      body: t.Object({
+        dispute_reason: t.String({ minLength: 1, maxLength: 200 }),
+        description: t.Optional(t.String({ maxLength: 1000 })),
+        evidence_image_ids: t.Optional(t.Array(t.Number({ minimum: 1 }))),
+      }),
     },
   );
