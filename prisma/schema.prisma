@@ -230,14 +230,17 @@ model Item {
   name              String
   category          String
   condition         ItemCondition
-  price             Decimal        @db.Decimal(10, 2)
-  description       String
-  tradeLocations    String[]       @default([])
-  imageIds          Int[] // 图片 ID 列表；展示时解析为 URL
-  reviewedByAdminId Int?
-  reviewedByAdmin   Admin?         @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
-  status            ItemStatus     @default(pending_review)
-  offShelfReason    String?        // 下架原因：seller_manual / admin_violation / report_accepted / system_risk；决定恢复时目标状态
+  price                Int            @default(0) // 价格（分）
+  description          String
+  tradeLocations       String[]       @default([])
+  imageIds             Int[] // 图片 ID 列表；展示时解析为 URL
+  templateFields       Json?          // 结构化模板字段（Batch B）
+  customFields         Json?          // 用户自定义字段（Batch B）
+  reviewedByAdminId    Int?
+  reviewedByAdmin      Admin?         @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+  status               ItemStatus     @default(pending_review)
+  offShelfReason       String?        // 下架原因：seller_manual / admin_violation / report_accepted / system_risk；决定恢复时目标状态
+  offShelfPreviousStatus String?      // 下架前的商品状态（Batch B）；恢复时据此决定目标状态
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
   orders            Order[]
@@ -258,10 +261,10 @@ model Order {
   paidAt             DateTime?
   paymentTxnId       String?             @unique
   refundedAt         DateTime?
-  priceAtOrder       Decimal?            @db.Decimal(10, 2)
+  priceAtOrder       Int?                                  // 订单价格快照（分）
   // Spec 订单字段
   quantity           Int                 @default(1)       // 预留字段，本期始终为 1
-  proposedPrice      Decimal?            @db.Decimal(10, 2) // 买家报价参考
+  proposedPrice      Int?                                  // 买家报价参考（分）
   bargainNote        String?                                // 议价备注
   handoverMethod     String?                                // 交付方式：self_pickup/campus_delivery/online_transfer
   handoverLocation   String?                                // 具体约定交付地点
@@ -380,8 +383,8 @@ model Wallet {
   id               Int                 @id @default(autoincrement())
   userId           Int                 @unique
   user             User                @relation(fields: [userId], references: [id])
-  availableBalance Decimal             @default(0) @db.Decimal(10, 2)
-  frozenBalance    Decimal             @default(0) @db.Decimal(10, 2)
+  availableBalance Int                 @default(0) // 可用余额（分）
+  frozenBalance    Int                 @default(0) // 冻结余额（分）
   status           WalletStatus        @default(normal)
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
@@ -396,8 +399,8 @@ model WalletTransaction {
   orderId      Int?
   order        Order?                @relation(fields: [orderId], references: [id])
   type         WalletTransactionType
-  amount       Decimal               @db.Decimal(10, 2)
-  balanceAfter Decimal               @db.Decimal(10, 2)
+  amount       Int                   // 交易金额（分）
+  balanceAfter Int                   // 交易后余额（分）
   reason       String?
   createdAt    DateTime              @default(now())
 
@@ -412,7 +415,7 @@ model EscrowAccount {
   order     Order        @relation(fields: [orderId], references: [id])
   buyerId   Int
   sellerId  Int
-  amount    Decimal      @db.Decimal(10, 2)
+  amount    Int          // 托管金额（分）
   status    EscrowStatus @default(held)
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
