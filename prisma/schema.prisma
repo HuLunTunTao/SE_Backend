@@ -229,6 +229,7 @@ model Item {
   condition         ItemCondition
   price             Decimal        @db.Decimal(10, 2)
   description       String
+  tradeLocations    String[]       @default([])
   imageIds          Int[] // 图片 ID 列表；展示时解析为 URL
   reviewedByAdminId Int?
   reviewedByAdmin   Admin?         @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)

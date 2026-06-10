@@ -58,6 +58,7 @@ import {
 import { sendMessage, listMessages } from './services/chat/message.service';
 import type {
   ItemBrowseSort,
+  ItemTradeLocation,
   MyItemStatusFilter,
   MyOrderRoleFilter,
   MyOrderStatusFilter,
@@ -93,6 +94,29 @@ const itemBrowseSortSchema = t.Union([
   t.Literal('price_asc'),
   t.Literal('price_desc'),
 ]);
+
+const itemTradeLocationValues = [
+  'east_campus',
+  'west_campus',
+  'online',
+  'peili',
+  'yantai',
+  'sanya',
+  'other',
+] as const;
+
+const parseTradeLocations = (value: string | undefined): ItemTradeLocation[] | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+  const locations = value
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry): entry is ItemTradeLocation =>
+      itemTradeLocationValues.includes(entry as ItemTradeLocation),
+    );
+  return locations.length === 0 ? undefined : locations;
+};
 
 const myItemStatusSchema = t.Union([
   t.Literal('pending_review'),
@@ -391,8 +415,10 @@ const protectedUserApp = new Elysia()
         max_price?: number;
         keyword?: string;
         sort?: ItemBrowseSort;
+        trade_location?: string;
       };
     }) => {
+      const tradeLocations = parseTradeLocations(query.trade_location);
       const result = await browseItems({
         ...toPageQuery(query),
         ...(query.category === undefined ? {} : { category: query.category }),
@@ -400,6 +426,7 @@ const protectedUserApp = new Elysia()
         ...(query.max_price === undefined ? {} : { maxPrice: query.max_price }),
         ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
         ...(query.sort === undefined ? {} : { sort: query.sort }),
+        ...(tradeLocations === undefined ? {} : { tradeLocations }),
       });
       if (!result.ok) {
         return status(500, buildErrorResponse('internal_error'));
@@ -414,6 +441,7 @@ const protectedUserApp = new Elysia()
         max_price: t.Optional(t.Number({ minimum: 0 })),
         keyword: t.Optional(t.String()),
         sort: t.Optional(itemBrowseSortSchema),
+        trade_location: t.Optional(t.String()),
         page: t.Optional(t.Number()),
         pageSize: t.Optional(t.Number()),
         page_size: t.Optional(t.Number()),

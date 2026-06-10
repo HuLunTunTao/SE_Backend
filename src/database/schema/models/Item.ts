@@ -78,6 +78,7 @@ export type ItemCountAggregateOutputType = {
   condition: number
   price: number
   description: number
+  tradeLocations: number
   imageIds: number
   reviewedByAdminId: number
   status: number
@@ -139,6 +140,7 @@ export type ItemCountAggregateInputType = {
   condition?: true
   price?: true
   description?: true
+  tradeLocations?: true
   imageIds?: true
   reviewedByAdminId?: true
   status?: true
@@ -241,6 +243,7 @@ export type ItemGroupByOutputType = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal
   description: string
+  tradeLocations: string[]
   imageIds: number[]
   reviewedByAdminId: number | null
   status: $Enums.ItemStatus
@@ -279,6 +282,7 @@ export type ItemWhereInput = {
   condition?: Prisma.EnumItemConditionFilter<"Item"> | $Enums.ItemCondition
   price?: Prisma.DecimalFilter<"Item"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFilter<"Item"> | string
+  tradeLocations?: Prisma.StringNullableListFilter<"Item">
   imageIds?: Prisma.IntNullableListFilter<"Item">
   reviewedByAdminId?: Prisma.IntNullableFilter<"Item"> | number | null
   status?: Prisma.EnumItemStatusFilter<"Item"> | $Enums.ItemStatus
@@ -299,6 +303,7 @@ export type ItemOrderByWithRelationInput = {
   condition?: Prisma.SortOrder
   price?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  tradeLocations?: Prisma.SortOrder
   imageIds?: Prisma.SortOrder
   reviewedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -322,6 +327,7 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   condition?: Prisma.EnumItemConditionFilter<"Item"> | $Enums.ItemCondition
   price?: Prisma.DecimalFilter<"Item"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFilter<"Item"> | string
+  tradeLocations?: Prisma.StringNullableListFilter<"Item">
   imageIds?: Prisma.IntNullableListFilter<"Item">
   reviewedByAdminId?: Prisma.IntNullableFilter<"Item"> | number | null
   status?: Prisma.EnumItemStatusFilter<"Item"> | $Enums.ItemStatus
@@ -342,6 +348,7 @@ export type ItemOrderByWithAggregationInput = {
   condition?: Prisma.SortOrder
   price?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  tradeLocations?: Prisma.SortOrder
   imageIds?: Prisma.SortOrder
   reviewedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -365,6 +372,7 @@ export type ItemScalarWhereWithAggregatesInput = {
   condition?: Prisma.EnumItemConditionWithAggregatesFilter<"Item"> | $Enums.ItemCondition
   price?: Prisma.DecimalWithAggregatesFilter<"Item"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringWithAggregatesFilter<"Item"> | string
+  tradeLocations?: Prisma.StringNullableListFilter<"Item">
   imageIds?: Prisma.IntNullableListFilter<"Item">
   reviewedByAdminId?: Prisma.IntNullableWithAggregatesFilter<"Item"> | number | null
   status?: Prisma.EnumItemStatusWithAggregatesFilter<"Item"> | $Enums.ItemStatus
@@ -378,6 +386,7 @@ export type ItemCreateInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
   createdAt?: Date | string
@@ -397,6 +406,7 @@ export type ItemUncheckedCreateInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
@@ -413,6 +423,7 @@ export type ItemUpdateInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -432,6 +443,7 @@ export type ItemUncheckedUpdateInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
@@ -450,6 +462,7 @@ export type ItemCreateManyInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
@@ -463,6 +476,7 @@ export type ItemUpdateManyMutationInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -477,6 +491,7 @@ export type ItemUncheckedUpdateManyInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
@@ -494,6 +509,14 @@ export type ItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type ItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   sellerId?: Prisma.SortOrder
@@ -502,6 +525,7 @@ export type ItemCountOrderByAggregateInput = {
   condition?: Prisma.SortOrder
   price?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  tradeLocations?: Prisma.SortOrder
   imageIds?: Prisma.SortOrder
   reviewedByAdminId?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -647,6 +671,10 @@ export type ItemUncheckedUpdateManyWithoutSellerNestedInput = {
   deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
 }
 
+export type ItemCreatetradeLocationsInput = {
+  set: string[]
+}
+
 export type ItemCreateimageIdsInput = {
   set: number[]
 }
@@ -661,6 +689,11 @@ export type DecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type ItemUpdatetradeLocationsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type ItemUpdateimageIdsInput = {
@@ -722,6 +755,7 @@ export type ItemCreateWithoutReviewedByAdminInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
   createdAt?: Date | string
@@ -740,6 +774,7 @@ export type ItemUncheckedCreateWithoutReviewedByAdminInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
   createdAt?: Date | string
@@ -786,6 +821,7 @@ export type ItemScalarWhereInput = {
   condition?: Prisma.EnumItemConditionFilter<"Item"> | $Enums.ItemCondition
   price?: Prisma.DecimalFilter<"Item"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFilter<"Item"> | string
+  tradeLocations?: Prisma.StringNullableListFilter<"Item">
   imageIds?: Prisma.IntNullableListFilter<"Item">
   reviewedByAdminId?: Prisma.IntNullableFilter<"Item"> | number | null
   status?: Prisma.EnumItemStatusFilter<"Item"> | $Enums.ItemStatus
@@ -799,6 +835,7 @@ export type ItemCreateWithoutSellerInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
   createdAt?: Date | string
@@ -816,6 +853,7 @@ export type ItemUncheckedCreateWithoutSellerInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
@@ -858,6 +896,7 @@ export type ItemCreateWithoutOrdersInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
   createdAt?: Date | string
@@ -876,6 +915,7 @@ export type ItemUncheckedCreateWithoutOrdersInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
@@ -907,6 +947,7 @@ export type ItemUpdateWithoutOrdersInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -925,6 +966,7 @@ export type ItemUncheckedUpdateWithoutOrdersInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
@@ -940,6 +982,7 @@ export type ItemCreateWithoutReportsInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
   createdAt?: Date | string
@@ -958,6 +1001,7 @@ export type ItemUncheckedCreateWithoutReportsInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
@@ -989,6 +1033,7 @@ export type ItemUpdateWithoutReportsInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1007,6 +1052,7 @@ export type ItemUncheckedUpdateWithoutReportsInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
@@ -1022,6 +1068,7 @@ export type ItemCreateWithoutConversationsInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
   createdAt?: Date | string
@@ -1040,6 +1087,7 @@ export type ItemUncheckedCreateWithoutConversationsInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
@@ -1071,6 +1119,7 @@ export type ItemUpdateWithoutConversationsInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1089,6 +1138,7 @@ export type ItemUncheckedUpdateWithoutConversationsInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
@@ -1106,6 +1156,7 @@ export type ItemCreateManyReviewedByAdminInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   status?: $Enums.ItemStatus
   createdAt?: Date | string
@@ -1118,6 +1169,7 @@ export type ItemUpdateWithoutReviewedByAdminInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1136,6 +1188,7 @@ export type ItemUncheckedUpdateWithoutReviewedByAdminInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1153,6 +1206,7 @@ export type ItemUncheckedUpdateManyWithoutReviewedByAdminInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1166,6 +1220,7 @@ export type ItemCreateManySellerInput = {
   condition: $Enums.ItemCondition
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemCreateimageIdsInput | number[]
   reviewedByAdminId?: number | null
   status?: $Enums.ItemStatus
@@ -1179,6 +1234,7 @@ export type ItemUpdateWithoutSellerInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1196,6 +1252,7 @@ export type ItemUncheckedUpdateWithoutSellerInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
@@ -1213,6 +1270,7 @@ export type ItemUncheckedUpdateManyWithoutSellerInput = {
   condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
   imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
   reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
@@ -1277,6 +1335,7 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   condition?: boolean
   price?: boolean
   description?: boolean
+  tradeLocations?: boolean
   imageIds?: boolean
   reviewedByAdminId?: boolean
   status?: boolean
@@ -1298,6 +1357,7 @@ export type ItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   condition?: boolean
   price?: boolean
   description?: boolean
+  tradeLocations?: boolean
   imageIds?: boolean
   reviewedByAdminId?: boolean
   status?: boolean
@@ -1315,6 +1375,7 @@ export type ItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   condition?: boolean
   price?: boolean
   description?: boolean
+  tradeLocations?: boolean
   imageIds?: boolean
   reviewedByAdminId?: boolean
   status?: boolean
@@ -1332,6 +1393,7 @@ export type ItemSelectScalar = {
   condition?: boolean
   price?: boolean
   description?: boolean
+  tradeLocations?: boolean
   imageIds?: boolean
   reviewedByAdminId?: boolean
   status?: boolean
@@ -1339,7 +1401,7 @@ export type ItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sellerId" | "name" | "category" | "condition" | "price" | "description" | "imageIds" | "reviewedByAdminId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["item"]>
+export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sellerId" | "name" | "category" | "condition" | "price" | "description" | "tradeLocations" | "imageIds" | "reviewedByAdminId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["item"]>
 export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   reviewedByAdmin?: boolean | Prisma.Item$reviewedByAdminArgs<ExtArgs>
@@ -1374,6 +1436,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     condition: $Enums.ItemCondition
     price: runtime.Decimal
     description: string
+    tradeLocations: string[]
     imageIds: number[]
     reviewedByAdminId: number | null
     status: $Enums.ItemStatus
@@ -1814,6 +1877,7 @@ export interface ItemFieldRefs {
   readonly condition: Prisma.FieldRef<"Item", 'ItemCondition'>
   readonly price: Prisma.FieldRef<"Item", 'Decimal'>
   readonly description: Prisma.FieldRef<"Item", 'String'>
+  readonly tradeLocations: Prisma.FieldRef<"Item", 'String[]'>
   readonly imageIds: Prisma.FieldRef<"Item", 'Int[]'>
   readonly reviewedByAdminId: Prisma.FieldRef<"Item", 'Int'>
   readonly status: Prisma.FieldRef<"Item", 'ItemStatus'>

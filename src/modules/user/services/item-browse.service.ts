@@ -15,7 +15,12 @@ import {
 } from '../../../utils/pagination';
 import type { Pagination } from '../../../utils/api-response';
 import { toUnixSeconds } from '../../../utils/time';
-import type { BuyerItemListItemDto, BuyerItemDetailDto, ItemBrowseSort } from '../dto';
+import type {
+  BuyerItemListItemDto,
+  BuyerItemDetailDto,
+  ItemBrowseSort,
+  ItemTradeLocation,
+} from '../dto';
 import { getImageUrlMap, getImageUrls } from './image.service';
 
 interface Paginated<T> {
@@ -30,6 +35,7 @@ export interface BrowseItemsQuery extends PageQuery {
   maxPrice?: number;
   keyword?: string;
   sort?: ItemBrowseSort;
+  tradeLocations?: ItemTradeLocation[];
 }
 
 /**
@@ -37,7 +43,7 @@ export interface BrowseItemsQuery extends PageQuery {
  *
  * 实现：
  *  1) where 强制 status='on_sale'
- *  2) category / keyword（name OR description contains）/ price 范围按需追加
+ *  2) category / keyword（name OR description contains）/ price 范围 / trade_locations 按需追加
  *  3) sort:
  *     - newest    → orderBy createdAt desc
  *     - price_asc → orderBy price asc
@@ -66,6 +72,9 @@ export async function browseItems(
         ...(q.maxPrice === undefined ? {} : { lte: q.maxPrice }),
       };
     }
+    if (q.tradeLocations !== undefined && q.tradeLocations.length > 0) {
+      where.tradeLocations = { hasSome: q.tradeLocations };
+    }
 
     const [total, items] = await Promise.all([
       prisma.item.count({ where }),
@@ -79,6 +88,7 @@ export async function browseItems(
           category: true,
           condition: true,
           price: true,
+          tradeLocations: true,
           imageIds: true,
           sellerId: true,
           createdAt: true,
@@ -102,6 +112,7 @@ export async function browseItems(
           category: item.category,
           condition: item.condition,
           price: Number(item.price),
+          trade_locations: toItemTradeLocations(item.tradeLocations),
           cover_image: getFirstImageUrl(item.imageIds, coverUrlMap),
           status: 'on_sale' as const,
           seller_id: item.sellerId,
@@ -144,6 +155,7 @@ export async function getItemDetailForBuyer(
         condition: true,
         price: true,
         description: true,
+        tradeLocations: true,
         imageIds: true,
         status: true,
         createdAt: true,
@@ -182,6 +194,7 @@ export async function getItemDetailForBuyer(
         condition: item.condition,
         price: Number(item.price),
         description: item.description,
+        trade_locations: toItemTradeLocations(item.tradeLocations),
         images: await getImageUrls(item.imageIds),
         status: item.status,
         seller: {
@@ -214,6 +227,22 @@ function toItemBrowseOrder(sort: ItemBrowseSort | undefined): Prisma.ItemOrderBy
 
 function isBuyerVisibleItemStatus(status: string): status is BuyerItemDetailDto['status'] {
   return status === 'on_sale' || status === 'reserved' || status === 'trading' || status === 'sold';
+}
+
+function toItemTradeLocations(values: readonly string[]): ItemTradeLocation[] {
+  return values.filter((value): value is ItemTradeLocation => isItemTradeLocation(value));
+}
+
+function isItemTradeLocation(value: string): value is ItemTradeLocation {
+  return (
+    value === 'east_campus' ||
+    value === 'west_campus' ||
+    value === 'online' ||
+    value === 'peili' ||
+    value === 'yantai' ||
+    value === 'sanya' ||
+    value === 'other'
+  );
 }
 
 function getFirstImageUrl(

@@ -1,0 +1,1 @@
+ALTER TABLE "Item" ADD COLUMN "tradeLocations" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

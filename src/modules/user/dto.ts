@@ -16,6 +16,14 @@ export type ItemCondition =
 export type WalletStatus = 'normal' | 'frozen';
 
 export type ItemBrowseSort = 'newest' | 'price_asc' | 'price_desc';
+export type ItemTradeLocation =
+  | 'east_campus'
+  | 'west_campus'
+  | 'online'
+  | 'peili'
+  | 'yantai'
+  | 'sanya'
+  | 'other';
 
 export type MyItemStatusFilter = ItemStatus | 'all';
 export type MyOrderRoleFilter = 'buyer' | 'seller' | 'all';
@@ -97,6 +105,7 @@ export interface BuyerItemListItemDto {
   category: string;
   condition: ItemCondition;
   price: number;
+  trade_locations: ItemTradeLocation[];
   cover_image: string | null;
   status: 'on_sale';
   seller_id: number;
@@ -119,6 +128,7 @@ export interface BuyerItemDetailDto {
   condition: ItemCondition;
   price: number;
   description: string;
+  trade_locations: ItemTradeLocation[];
   images: string[];
   status: Extract<ItemStatus, 'on_sale' | 'reserved' | 'trading' | 'sold'>;
   seller: BuyerItemSellerDto;
