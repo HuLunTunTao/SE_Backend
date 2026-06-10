@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
+import { Prisma } from '../../../database/schema/client';
 
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { ItemId, UserId } from '../../../utils/ids';
@@ -30,6 +31,27 @@ const itemUpdateMock = mock(
     Promise.resolve({ id: 42, status: 'pending_review' }),
 );
 
+// 事务内 mock（供 changeItemPrice 使用）
+const txItemFindUniqueMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve(null));
+const txItemUpdateMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve({}));
+const txOrderFindFirstMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve(null));
+const txOrderUpdateMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve({}));
+
+const txClient = {
+  item: {
+    findUnique: txItemFindUniqueMock,
+    update: txItemUpdateMock,
+  },
+  order: {
+    findFirst: txOrderFindFirstMock,
+    update: txOrderUpdateMock,
+  },
+};
+
+const transactionMock = mock(
+  <T>(fn: (tx: typeof txClient) => Promise<T>): Promise<T> => fn(txClient),
+);
+
 await mock.module('../../../database/db-client', () => ({
   prisma: {
     item: {
@@ -37,6 +59,7 @@ await mock.module('../../../database/db-client', () => ({
       findUnique: itemFindUniqueMock,
       update: itemUpdateMock,
     },
+    $transaction: transactionMock,
   },
 }));
 
@@ -61,7 +84,7 @@ await mock.module('./image.service', () => ({
   validateOwnedImageIds: validateOwnedImageIdsMock,
 }));
 
-const { publishItem, editItem } = await import('./item-management.service');
+const { publishItem, editItem, changeItemPrice } = await import('./item-management.service');
 
 const actor: AuthenticatedUser = {
   userId: 1 as UserId,
@@ -91,6 +114,15 @@ beforeEach(() => {
   ensureUserCanWriteMock.mockClear();
   validateOwnedImageIdsMock.mockClear();
   validateOwnedImageIdsMock.mockImplementation(() => Promise.resolve(true));
+  txItemFindUniqueMock.mockReset();
+  txItemUpdateMock.mockReset();
+  txOrderFindFirstMock.mockReset();
+  txOrderUpdateMock.mockReset();
+  transactionMock.mockClear();
+  txItemFindUniqueMock.mockImplementation(() => Promise.resolve(null));
+  txItemUpdateMock.mockImplementation(() => Promise.resolve({}));
+  txOrderFindFirstMock.mockImplementation(() => Promise.resolve(null));
+  txOrderUpdateMock.mockImplementation(() => Promise.resolve({}));
 });
 
 describe('publishItem', () => {
@@ -183,5 +215,122 @@ describe('editItem', () => {
 
     expect(result).toEqual({ ok: false, error: 'invalid_params' });
     expect(itemUpdateMock).not.toHaveBeenCalled();
+  });
+});
+
+// ─── changeItemPrice ──────────────────────────────────────────────────
+
+describe('changeItemPrice', () => {
+  const itemId = 42 as ItemId;
+
+  test('item not found → not_found', async () => {
+    const result = await changeItemPrice(actor, itemId, '199.00');
+
+    expect(result).toEqual({ ok: false, error: 'not_found' });
+  });
+
+  test('actor not seller → forbidden', async () => {
+    txItemFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 42, sellerId: 999, status: 'on_sale' }),
+    );
+
+    const result = await changeItemPrice(actor, itemId, '199.00');
+
+    expect(result).toEqual({ ok: false, error: 'forbidden' });
+  });
+
+  test('item not in editable status → conflict', async () => {
+    txItemFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 42, sellerId: 1, status: 'trading' }),
+    );
+
+    const result = await changeItemPrice(actor, itemId, '199.00');
+
+    expect(result).toEqual({ ok: false, error: 'conflict' });
+  });
+
+  test('on_sale item → price updated, order fields null', async () => {
+    txItemFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 42, sellerId: 1, status: 'on_sale' }),
+    );
+    let updateArgs: unknown;
+    txItemUpdateMock.mockImplementation((args) => {
+      updateArgs = args;
+      return Promise.resolve({});
+    });
+
+    const result = await changeItemPrice(actor, itemId, '199.00');
+
+    expect(result).toEqual({
+      ok: true,
+      value: { item_id: 42, item_price: '199.00', order_id: null, order_price: null },
+    });
+    const args = updateArgs as { where?: { id?: number }; data?: Record<string, unknown> };
+    expect(args?.data?.['price']).toBe(19900);
+    // on_sale 不会查 order
+    expect(txOrderFindFirstMock).not.toHaveBeenCalled();
+  });
+
+  test('reserved item with pending_payment order → syncs order price', async () => {
+    txItemFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 42, sellerId: 1, status: 'reserved' }),
+    );
+    txOrderFindFirstMock.mockImplementation(() =>
+      Promise.resolve({ id: 77 }),
+    );
+
+    const result = await changeItemPrice(actor, itemId, '150.00');
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.item_price).toBe('150.00');
+      expect(result.value.order_id).toBe(77);
+      expect(result.value.order_price).toBe('150.00');
+    }
+    expect(txOrderUpdateMock).toHaveBeenCalledTimes(1);
+  });
+
+  test('reserved item without pending_payment order → only item updated', async () => {
+    txItemFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 42, sellerId: 1, status: 'reserved' }),
+    );
+
+    const result = await changeItemPrice(actor, itemId, '99.00');
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.order_id).toBeNull();
+      expect(result.value.order_price).toBeNull();
+    }
+    expect(txOrderFindFirstMock).toHaveBeenCalledTimes(1);
+    expect(txOrderUpdateMock).not.toHaveBeenCalled();
+  });
+
+  test('P2034 serialization failure → conflict', async () => {
+    txItemFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 42, sellerId: 1, status: 'on_sale' }),
+    );
+    // 模拟事务抛出 P2034 错误
+    const p2034Error = new Prisma.PrismaClientKnownRequestError('P2034', {
+      code: 'P2034',
+      clientVersion: '7.8.0',
+    });
+    transactionMock.mockImplementation(() => Promise.reject(p2034Error));
+
+    const result = await changeItemPrice(actor, itemId, '199.00');
+
+    expect(result).toEqual({ ok: false, error: 'conflict' });
+  });
+
+  test('other Prisma error → internal_error', async () => {
+    txItemFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 42, sellerId: 1, status: 'on_sale' }),
+    );
+    // 模拟事务抛出非 P2034 错误
+    transactionMock.mockImplementation(() => Promise.reject(new Error('db down')));
+
+    const result = await changeItemPrice(actor, itemId, '199.00');
+
+    expect(result).toEqual({ ok: false, error: 'internal_error' });
   });
 });

@@ -497,6 +497,14 @@ describe('confirmOrderBySeller', () => {
       expect(result.value.status).toBe('shipped');
       expect(result.value.item_status).toBe('trading');
     }
+    // 验证调用参数：shippedAt 必须在 data 中
+    expect(txOrderUpdate).toHaveBeenCalledTimes(1);
+    const callArgs = txOrderUpdate.mock.calls[0]?.[0] as {
+      where?: { id?: number };
+      data?: { status?: string; shippedAt?: Date };
+    };
+    expect(callArgs?.data?.status).toBe('shipped');
+    expect(callArgs?.data?.shippedAt).toBeInstanceOf(Date);
   });
 });
 
