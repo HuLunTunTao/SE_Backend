@@ -21,11 +21,26 @@ export type OperationAction =
   | 'item_off_shelf'
   | 'item_restore'
   | 'order_close'
+  | 'order_mark_disputed'
+  | 'order_resolve_dispute'
   | 'admin_register'
   | 'admin_delete'
   | 'admin_password_change'
   | 'report_handle'
-  | 'appeal_handle';
+  | 'appeal_handle'
+  | 'wallet_adjust'
+  | 'conversation_view'
+  | 'conversation_message_hide'
+  | 'review_hide'
+  | 'review_restore'
+  | 'image_soft_delete'
+  | 'image_restore'
+  | 'category_create'
+  | 'category_update'
+  | 'category_delete'
+  | 'banned_keyword_create'
+  | 'banned_keyword_delete'
+  | 'logs_export';
 
 export interface WriteLogParams {
   adminId: AdminId;

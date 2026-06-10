@@ -98,6 +98,7 @@ model Admin {
   handledReports Report[]
   handledAppeals VerificationAppeal[]
   hiddenReviews  Review[]
+  hiddenMessages Message[]
 }
 
 model AdminOperationLog {
@@ -109,6 +110,8 @@ model AdminOperationLog {
   targetId   Int
   meta       Json?
   createdAt  DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model User {
@@ -372,6 +375,9 @@ model Message {
   content        String?
   imageId        Int?
   image          Image?       @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  hiddenAt        DateTime?
+  hiddenByAdminId Int?
+  hiddenByAdmin   Admin?       @relation(fields: [hiddenByAdminId], references: [id], onDelete: SetNull)
   createdAt      DateTime     @default(now())
 
   @@index([conversationId, createdAt(sort: Desc)])
@@ -422,4 +428,22 @@ model EscrowAccount {
 
   @@index([buyerId])
   @@index([sellerId])
+}
+
+// ─── 违禁词表（管理员运行时管理，独立于编译时常量）───────────────────────
+model BannedKeyword {
+  id        Int      @id @default(autoincrement())
+  keyword   String   @unique
+  createdAt DateTime @default(now())
+}
+
+// ─── 商品分类表（管理员管理，独立于 Item.category 字符串字段）────────────
+model Category {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  parentId  Int?
+  parent    Category?  @relation("CategoryParent", fields: [parentId], references: [id])
+  children  Category[] @relation("CategoryParent")
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
 }

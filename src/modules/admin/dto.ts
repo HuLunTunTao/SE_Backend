@@ -157,7 +157,20 @@ export interface CategoryStatDto {
 
 // ─── Operation logs ──────────────────────────────────────────────────
 
-export type OperationTargetType = 'admin' | 'user' | 'item' | 'order' | 'report' | 'appeal';
+export type OperationTargetType =
+  | 'admin'
+  | 'user'
+  | 'item'
+  | 'order'
+  | 'report'
+  | 'appeal'
+  | 'review'
+  | 'image'
+  | 'conversation'
+  | 'message'
+  | 'banned_keyword'
+  | 'category'
+  | 'wallet';
 
 export interface OperationLogDto {
   log_id: number;
@@ -213,3 +226,115 @@ export interface AppealDetailDto extends AppealListItemDto {
   admin_note: string | null;
   updated_at: number;
 }
+
+// ─── Wallet management ──────────────────────────────────────────────
+
+export type WalletTransactionType = 'payment_hold' | 'settlement' | 'refund' | 'admin_adjust';
+
+export interface WalletAdjustResultDto {
+  previous_balance: string;
+  new_balance: string;
+  adjust_amount: string;
+}
+
+export interface WalletTransactionDto {
+  transaction_id: number;
+  type: WalletTransactionType;
+  amount: string;
+  balance_after: string;
+  reason: string | null;
+  order_id: number | null;
+  created_at: number;
+}
+
+// ─── Conversations ─────────────────────────────────────────────────
+
+export interface ConversationListItemDto {
+  conversation_id: number;
+  order_id: number;
+  buyer_id: number;
+  seller_id: number;
+  message_count: number;
+  status: string;
+  created_at: number;
+}
+
+export interface ConversationMessageDto {
+  message_id: number;
+  sender_type: 'buyer' | 'seller';
+  sender_id: number;
+  content: string | null;
+  hidden: boolean;
+  created_at: number;
+}
+
+// ─── Reviews ───────────────────────────────────────────────────────
+
+export interface ReviewListItemDto {
+  review_id: number;
+  order_id: number;
+  item_id: number;
+  item_name: string;
+  reviewer_id: number;
+  reviewer_nickname: string;
+  description_score: number;
+  communication_score: number;
+  fulfillment_score: number;
+  content: string;
+  hidden: boolean;
+  hidden_by_admin_id: number | null;
+  created_at: number;
+}
+
+// ─── Images ────────────────────────────────────────────────────────
+
+export type ImageStatusWire = 'normal' | 'deleted';
+
+export interface ImageListItemDto {
+  image_id: number;
+  filename: string;
+  mime_type: string;
+  size: number;
+  uploader_id: number;
+  status: ImageStatusWire;
+  ref_count: number;
+  created_at: number;
+}
+
+// ─── Admins ────────────────────────────────────────────────────────
+
+export interface AdminListItemDto {
+  admin_id: number;
+  username: string;
+  created_at: number;
+  last_login_at: number | null;
+}
+
+// ─── Categories ────────────────────────────────────────────────────
+
+export interface CategoryDto {
+  category_id: number;
+  name: string;
+  parent_id: number | null;
+  sort_order: number;
+}
+
+// ─── Banned keywords ───────────────────────────────────────────────
+
+export interface BannedKeywordDto {
+  keyword_id: number;
+  keyword: string;
+  created_at: number;
+}
+
+// ─── Roles (placeholder) ───────────────────────────────────────────
+
+export interface RoleDto {
+  role_id: number;
+  name: string;
+  permissions: string[];
+}
+
+// ─── Log export ────────────────────────────────────────────────────
+
+export type ExportFormat = 'csv' | 'json';
