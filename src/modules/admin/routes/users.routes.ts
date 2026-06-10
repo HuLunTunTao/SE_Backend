@@ -10,6 +10,10 @@ import {
   listUsers,
   unbanUser,
 } from '../services/user-management.service';
+import {
+  adjustWallet,
+  listWalletTransactions,
+} from '../services/wallet-management.service';
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
@@ -155,6 +159,62 @@ export const adminUsersRoutes = new Elysia()
       params: t.Object({ user_id: t.Numeric({ minimum: 1 }) }),
       query: t.Object({
         role: t.Optional(orderRoleSchema),
+        page: t.Optional(t.Number()),
+        pageSize: t.Optional(t.Number()),
+        page_size: t.Optional(t.Number()),
+      }),
+    },
+  )
+  .post(
+    '/users/:user_id/wallet/adjust',
+    async ({ authenticatedAdmin, params, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const userId = params.user_id as UserId;
+      const result = await adjustWallet(authenticatedAdmin, userId, body);
+      if (!result.ok) return respond(result);
+      logger.info({ userId }, 'Admin adjust wallet endpoint hit');
+      return respond(result);
+    },
+    {
+      params: t.Object({ user_id: t.Numeric({ minimum: 1 }) }),
+      body: t.Object({
+        amount: t.String({ minLength: 1 }),
+        reason: t.String({ minLength: 1 }),
+      }),
+    },
+  )
+  .get(
+    '/users/:user_id/wallet/transactions',
+    async ({ params, query }) => {
+      const userId = params.user_id as UserId;
+      const pageQuery = toPageQuery(query);
+      const q: {
+        page: number;
+        pageSize: number;
+        type?: string;
+        order_id?: number;
+      } = { ...pageQuery };
+      if (query.type !== undefined) q.type = query.type;
+      if (query.order_id !== undefined) q.order_id = query.order_id;
+      const result = await listWalletTransactions(userId, q);
+      if (!result.ok) return respond(result);
+      logger.info({ userId }, 'Admin list wallet transactions endpoint hit');
+      return respond(result);
+    },
+    {
+      params: t.Object({ user_id: t.Numeric({ minimum: 1 }) }),
+      query: t.Object({
+        type: t.Optional(
+          t.Union([
+            t.Literal('payment_hold'),
+            t.Literal('settlement'),
+            t.Literal('refund'),
+            t.Literal('admin_adjust'),
+          ]),
+        ),
+        order_id: t.Optional(t.Numeric({ minimum: 1 })),
         page: t.Optional(t.Number()),
         pageSize: t.Optional(t.Number()),
         page_size: t.Optional(t.Number()),

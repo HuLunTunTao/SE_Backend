@@ -5,6 +5,8 @@ import {
   closeOrder,
   getOrderDetailForAdmin,
   listOrdersForAdmin,
+  markDisputed,
+  resolveDispute,
 } from '../services/order-management.service';
 import { buildEmptyApiResponse, buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
@@ -74,5 +76,50 @@ export const adminOrdersRoutes = new Elysia()
     {
       params: t.Object({ order_id: t.Numeric({ minimum: 1 }) }),
       body: t.Object({ reason: t.String({ minLength: 1 }) }),
+    },
+  )
+  .post(
+    '/orders/:order_id/mark_disputed',
+    async ({ authenticatedAdmin, params, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const orderId = params.order_id as OrderId;
+      const result = await markDisputed(authenticatedAdmin, orderId, body);
+      if (!result.ok) return respond(result);
+      logger.info({ orderId }, 'Admin mark disputed endpoint hit');
+      return respond(result);
+    },
+    {
+      params: t.Object({ order_id: t.Numeric({ minimum: 1 }) }),
+      body: t.Object({ reason: t.String({ minLength: 1 }) }),
+    },
+  )
+  .post(
+    '/orders/:order_id/resolve_dispute',
+    async ({ authenticatedAdmin, params, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const orderId = params.order_id as OrderId;
+      const result = await resolveDispute(authenticatedAdmin, orderId, body);
+      if (!result.ok) return respond(result);
+      logger.info({ orderId }, 'Admin resolve dispute endpoint hit');
+      return respond(result);
+    },
+    {
+      params: t.Object({ order_id: t.Numeric({ minimum: 1 }) }),
+      body: t.Object({
+        dispute_result: t.Union([
+          t.Literal('rejected_continue'),
+          t.Literal('complete_order'),
+          t.Literal('refund_buyer'),
+          t.Literal('platform_closed'),
+        ]),
+        admin_note: t.Optional(t.String()),
+        fund_action: t.Optional(
+          t.Union([t.Literal('refund_buyer'), t.Literal('complete_order')]),
+        ),
+      }),
     },
   );
