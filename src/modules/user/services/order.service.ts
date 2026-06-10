@@ -272,10 +272,25 @@ export async function getMyOrderDetail(
         buyerId: true,
         sellerId: true,
         status: true,
-        closedReason: true,
+        endReason: true,
         paidAt: true,
         paymentTxnId: true,
         refundedAt: true,
+        priceAtOrder: true,
+        quantity: true,
+        proposedPrice: true,
+        bargainNote: true,
+        handoverMethod: true,
+        handoverLocation: true,
+        remark: true,
+        sellerNote: true,
+        shippedAt: true,
+        shippingMethod: true,
+        shippingLocation: true,
+        shippingNote: true,
+        disputeReason: true,
+        disputeDescription: true,
+        disputeResult: true,
         createdAt: true,
         updatedAt: true,
         item: {
@@ -314,10 +329,24 @@ export async function getMyOrderDetail(
           actor.userId,
           await getImageUrlMap(order.item.imageIds.slice(0, 1)),
         ),
-        closed_reason: order.status === 'closed' ? order.closedReason : null,
+        end_reason: order.status === 'closed' ? order.endReason : null,
         paid_at: order.paidAt === null ? null : toUnixSeconds(order.paidAt),
         payment_txn_id: order.paymentTxnId,
         refunded_at: order.refundedAt === null ? null : toUnixSeconds(order.refundedAt),
+        quantity: order.quantity,
+        proposed_price: order.proposedPrice === null ? null : Number(order.proposedPrice),
+        bargain_note: order.bargainNote,
+        handover_method: order.handoverMethod,
+        handover_location: order.handoverLocation,
+        remark: order.remark,
+        seller_note: order.sellerNote,
+        shipped_at: order.shippedAt === null ? null : toUnixSeconds(order.shippedAt),
+        shipping_method: order.shippingMethod,
+        shipping_location: order.shippingLocation,
+        shipping_note: order.shippingNote,
+        dispute_reason: order.disputeReason,
+        dispute_description: order.disputeDescription,
+        dispute_result: order.disputeResult,
       },
     };
   } catch (err) {
@@ -454,13 +483,13 @@ export async function cancelOrder(
         return { ok: false, error: 'conflict' } as const;
       }
 
-      const closedReason = normalizeClosedReason(input.reason);
+      const endReason = normalizeClosedReason(input.reason);
       const nextOrderStatus: OrderStatus = order.status === 'escrowed' ? 'refunded' : 'cancelled';
       const updatedOrder = await tx.order.update({
         where: { id: orderId },
         data: {
           status: nextOrderStatus,
-          closedReason,
+          endReason,
         },
         select: { id: true, status: true, itemId: true },
       });

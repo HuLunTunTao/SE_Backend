@@ -83,7 +83,7 @@ export async function getOrderDetailForAdmin(
       buyerId: true,
       sellerId: true,
       status: true,
-      closedReason: true,
+      endReason: true,
       closedByAdminId: true,
       createdAt: true,
       item: {
@@ -110,7 +110,7 @@ export async function getOrderDetailForAdmin(
       status: order.status,
       price: Number(order.item.price),
       created_at: Math.floor(order.createdAt.getTime() / 1000),
-      closed_reason: order.closedReason,
+      end_reason: order.endReason,
       closed_by_admin_id: order.closedByAdminId,
     },
   };
@@ -140,7 +140,7 @@ export async function closeOrder(
     where: { id: orderId },
     data: {
       status: 'closed',
-      closedReason: input.reason,
+      endReason: input.reason,
       closedByAdminId: actor.adminId,
     },
   });

@@ -131,7 +131,7 @@ export interface OrderListItemDto {
 }
 
 export interface OrderDetailDto extends OrderListItemDto {
-  closed_reason: string | null;
+  end_reason: string | null;
   closed_by_admin_id: number | null;
 }
 

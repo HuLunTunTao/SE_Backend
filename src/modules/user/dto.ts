@@ -220,11 +220,26 @@ export interface MyOrderListItemDto {
 }
 
 export interface MyOrderDetailDto extends MyOrderListItemDto {
-  closed_reason: string | null;
+  end_reason: string | null;
   // 模拟支付字段：仅订单本人（买家或卖家）可见。
   paid_at: number | null;
   payment_txn_id: string | null;
   refunded_at: number | null;
+  // Spec 订单详情字段
+  quantity: number;
+  proposed_price: number | null;
+  bargain_note: string | null;
+  handover_method: string | null;
+  handover_location: string | null;
+  remark: string | null;
+  seller_note: string | null;
+  shipped_at: number | null;
+  shipping_method: string | null;
+  shipping_location: string | null;
+  shipping_note: string | null;
+  dispute_reason: string | null;
+  dispute_description: string | null;
+  dispute_result: string | null;
 }
 
 export interface OrderCreatedDto {

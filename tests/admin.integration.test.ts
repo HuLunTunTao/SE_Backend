@@ -60,7 +60,7 @@ interface ItemDetailData {
 interface OrderDetailForAdmin {
   order_id: number;
   status: string;
-  closed_reason: string | null;
+  end_reason: string | null;
   closed_by_admin_id: number | null;
 }
 
@@ -369,7 +369,7 @@ describe('admin order management', () => {
     });
     expect(detail.status).toBe(200);
     expect(detail.body.data.status).toBe('closed');
-    expect(detail.body.data.closed_reason).toBe('违规交易');
+    expect(detail.body.data.end_reason).toBe('违规交易');
     expect(detail.body.data.closed_by_admin_id).toBeGreaterThan(0);
   });
 

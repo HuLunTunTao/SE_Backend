@@ -233,21 +233,21 @@ describe('POST /user/orders/:order_id/cancel', () => {
   });
 });
 
-describe('POST /user/orders/:order_id/complete', () => {
+describe('POST /user/orders/:order_id/confirm_receipt', () => {
   test('success → 200', async () => {
-    const result = await call('POST', '/user/orders/1/complete');
+    const result = await call('POST', '/user/orders/1/confirm_receipt');
     expect(result.status).toBe(200);
   });
 
   test('forbidden → 403', async () => {
     completeOrderByBuyerMock.mockImplementation(() => Promise.resolve({ ok: false, error: 'forbidden' }));
-    const result = await call('POST', '/user/orders/1/complete');
+    const result = await call('POST', '/user/orders/1/confirm_receipt');
     expect(result.status).toBe(403);
   });
 
   test('conflict → 409', async () => {
     completeOrderByBuyerMock.mockImplementation(() => Promise.resolve({ ok: false, error: 'conflict' }));
-    const result = await call('POST', '/user/orders/1/complete');
+    const result = await call('POST', '/user/orders/1/confirm_receipt');
     expect(result.status).toBe(409);
   });
 });

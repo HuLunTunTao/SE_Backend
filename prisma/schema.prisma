@@ -252,12 +252,29 @@ model Order {
   item               Item                @relation(fields: [itemId], references: [id])
   status             OrderStatus         @default(pending_payment)
   // 模拟支付字段：不接入真实 SDK，仅用于在 pending 状态内部区分"未付/已付"。
-  // paidAt=null 表示未付款；paymentTxnId 形如 "MOCK-PAY-xxxxxx"；refundedAt 在 cancel 已付款订单时由后端写入。
   paidAt             DateTime?
   paymentTxnId       String?             @unique
   refundedAt         DateTime?
   priceAtOrder       Decimal?            @db.Decimal(10, 2)
-  closedReason       String?
+  // Spec 订单字段
+  quantity           Int                 @default(1)       // 预留字段，本期始终为 1
+  proposedPrice      Decimal?            @db.Decimal(10, 2) // 买家报价参考
+  bargainNote        String?                                // 议价备注
+  handoverMethod     String?                                // 交付方式：self_pickup/campus_delivery/online_transfer
+  handoverLocation   String?                                // 具体约定交付地点
+  remark             String?                                // 买家备注
+  sellerNote         String?                                // 卖家备注
+  shippedAt          DateTime?                              // 发货/交付时间
+  shippingMethod     String?                                // 发货方式：offline_handover/express/virtual_delivery
+  shippingLocation   String?                                // 发货/交付地点
+  shippingNote       String?                                // 发货说明
+  shippingEvidenceImageIds Int[]                            // 发货凭证图片 ID 列表
+  // 结束 / 争议
+  endReason          String?                                // 订单结束原因（原 closedReason）
+  disputeReason      String?                                // 争议理由
+  disputeDescription String?                                // 争议描述
+  disputeEvidenceImageIds Int[]                             // 争议凭证图片 ID 列表
+  disputeResult      String?                                // 争议处理结果：rejected_continue/complete_order/refund_buyer/platform_closed
   closedByAdminId    Int?
   closedByAdmin      Admin?              @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
   createdAt          DateTime            @default(now())

@@ -109,7 +109,7 @@ export const userOrdersRoutes = new Elysia()
     { params: t.Object({ order_id: t.Numeric({ minimum: 1 }) }) },
   )
   .post(
-    '/orders/:order_id/confirm',
+    '/orders/:order_id/ship',
     async ({ authenticatedUser, params }) => {
       if (authenticatedUser === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
@@ -120,8 +120,8 @@ export const userOrdersRoutes = new Elysia()
         if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
         return respond(result);
       }
-      logger.info({ orderId }, 'Seller confirm order endpoint hit');
-      return respond(result, '已确认接单');
+      logger.info({ orderId }, 'Seller ship order endpoint hit');
+      return respond(result, '已发货');
     },
     { params: t.Object({ order_id: t.Numeric({ minimum: 1 }) }) },
   )
@@ -146,7 +146,7 @@ export const userOrdersRoutes = new Elysia()
     },
   )
   .post(
-    '/orders/:order_id/complete',
+    '/orders/:order_id/confirm_receipt',
     async ({ authenticatedUser, params }) => {
       if (authenticatedUser === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
@@ -157,7 +157,7 @@ export const userOrdersRoutes = new Elysia()
         if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
         return respond(result);
       }
-      logger.info({ orderId }, 'Buyer complete order endpoint hit');
+      logger.info({ orderId }, 'Buyer confirm receipt endpoint hit');
       return respond(result, '交易已完成');
     },
     { params: t.Object({ order_id: t.Numeric({ minimum: 1 }) }) },

@@ -32,6 +32,10 @@ export type OrderAvgAggregateOutputType = {
   sellerId: number | null
   itemId: number | null
   priceAtOrder: runtime.Decimal | null
+  quantity: number | null
+  proposedPrice: runtime.Decimal | null
+  shippingEvidenceImageIds: number | null
+  disputeEvidenceImageIds: number | null
   closedByAdminId: number | null
 }
 
@@ -41,6 +45,10 @@ export type OrderSumAggregateOutputType = {
   sellerId: number | null
   itemId: number | null
   priceAtOrder: runtime.Decimal | null
+  quantity: number | null
+  proposedPrice: runtime.Decimal | null
+  shippingEvidenceImageIds: number[]
+  disputeEvidenceImageIds: number[]
   closedByAdminId: number | null
 }
 
@@ -54,7 +62,21 @@ export type OrderMinAggregateOutputType = {
   paymentTxnId: string | null
   refundedAt: Date | null
   priceAtOrder: runtime.Decimal | null
-  closedReason: string | null
+  quantity: number | null
+  proposedPrice: runtime.Decimal | null
+  bargainNote: string | null
+  handoverMethod: string | null
+  handoverLocation: string | null
+  remark: string | null
+  sellerNote: string | null
+  shippedAt: Date | null
+  shippingMethod: string | null
+  shippingLocation: string | null
+  shippingNote: string | null
+  endReason: string | null
+  disputeReason: string | null
+  disputeDescription: string | null
+  disputeResult: string | null
   closedByAdminId: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -70,7 +92,21 @@ export type OrderMaxAggregateOutputType = {
   paymentTxnId: string | null
   refundedAt: Date | null
   priceAtOrder: runtime.Decimal | null
-  closedReason: string | null
+  quantity: number | null
+  proposedPrice: runtime.Decimal | null
+  bargainNote: string | null
+  handoverMethod: string | null
+  handoverLocation: string | null
+  remark: string | null
+  sellerNote: string | null
+  shippedAt: Date | null
+  shippingMethod: string | null
+  shippingLocation: string | null
+  shippingNote: string | null
+  endReason: string | null
+  disputeReason: string | null
+  disputeDescription: string | null
+  disputeResult: string | null
   closedByAdminId: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -86,7 +122,23 @@ export type OrderCountAggregateOutputType = {
   paymentTxnId: number
   refundedAt: number
   priceAtOrder: number
-  closedReason: number
+  quantity: number
+  proposedPrice: number
+  bargainNote: number
+  handoverMethod: number
+  handoverLocation: number
+  remark: number
+  sellerNote: number
+  shippedAt: number
+  shippingMethod: number
+  shippingLocation: number
+  shippingNote: number
+  shippingEvidenceImageIds: number
+  endReason: number
+  disputeReason: number
+  disputeDescription: number
+  disputeEvidenceImageIds: number
+  disputeResult: number
   closedByAdminId: number
   createdAt: number
   updatedAt: number
@@ -100,6 +152,10 @@ export type OrderAvgAggregateInputType = {
   sellerId?: true
   itemId?: true
   priceAtOrder?: true
+  quantity?: true
+  proposedPrice?: true
+  shippingEvidenceImageIds?: true
+  disputeEvidenceImageIds?: true
   closedByAdminId?: true
 }
 
@@ -109,6 +165,10 @@ export type OrderSumAggregateInputType = {
   sellerId?: true
   itemId?: true
   priceAtOrder?: true
+  quantity?: true
+  proposedPrice?: true
+  shippingEvidenceImageIds?: true
+  disputeEvidenceImageIds?: true
   closedByAdminId?: true
 }
 
@@ -122,7 +182,21 @@ export type OrderMinAggregateInputType = {
   paymentTxnId?: true
   refundedAt?: true
   priceAtOrder?: true
-  closedReason?: true
+  quantity?: true
+  proposedPrice?: true
+  bargainNote?: true
+  handoverMethod?: true
+  handoverLocation?: true
+  remark?: true
+  sellerNote?: true
+  shippedAt?: true
+  shippingMethod?: true
+  shippingLocation?: true
+  shippingNote?: true
+  endReason?: true
+  disputeReason?: true
+  disputeDescription?: true
+  disputeResult?: true
   closedByAdminId?: true
   createdAt?: true
   updatedAt?: true
@@ -138,7 +212,21 @@ export type OrderMaxAggregateInputType = {
   paymentTxnId?: true
   refundedAt?: true
   priceAtOrder?: true
-  closedReason?: true
+  quantity?: true
+  proposedPrice?: true
+  bargainNote?: true
+  handoverMethod?: true
+  handoverLocation?: true
+  remark?: true
+  sellerNote?: true
+  shippedAt?: true
+  shippingMethod?: true
+  shippingLocation?: true
+  shippingNote?: true
+  endReason?: true
+  disputeReason?: true
+  disputeDescription?: true
+  disputeResult?: true
   closedByAdminId?: true
   createdAt?: true
   updatedAt?: true
@@ -154,7 +242,23 @@ export type OrderCountAggregateInputType = {
   paymentTxnId?: true
   refundedAt?: true
   priceAtOrder?: true
-  closedReason?: true
+  quantity?: true
+  proposedPrice?: true
+  bargainNote?: true
+  handoverMethod?: true
+  handoverLocation?: true
+  remark?: true
+  sellerNote?: true
+  shippedAt?: true
+  shippingMethod?: true
+  shippingLocation?: true
+  shippingNote?: true
+  shippingEvidenceImageIds?: true
+  endReason?: true
+  disputeReason?: true
+  disputeDescription?: true
+  disputeEvidenceImageIds?: true
+  disputeResult?: true
   closedByAdminId?: true
   createdAt?: true
   updatedAt?: true
@@ -257,7 +361,23 @@ export type OrderGroupByOutputType = {
   paymentTxnId: string | null
   refundedAt: Date | null
   priceAtOrder: runtime.Decimal | null
-  closedReason: string | null
+  quantity: number
+  proposedPrice: runtime.Decimal | null
+  bargainNote: string | null
+  handoverMethod: string | null
+  handoverLocation: string | null
+  remark: string | null
+  sellerNote: string | null
+  shippedAt: Date | null
+  shippingMethod: string | null
+  shippingLocation: string | null
+  shippingNote: string | null
+  shippingEvidenceImageIds: number[]
+  endReason: string | null
+  disputeReason: string | null
+  disputeDescription: string | null
+  disputeEvidenceImageIds: number[]
+  disputeResult: string | null
   closedByAdminId: number | null
   createdAt: Date
   updatedAt: Date
@@ -296,7 +416,23 @@ export type OrderWhereInput = {
   paymentTxnId?: Prisma.StringNullableFilter<"Order"> | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   priceAtOrder?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  quantity?: Prisma.IntFilter<"Order"> | number
+  proposedPrice?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  handoverMethod?: Prisma.StringNullableFilter<"Order"> | string | null
+  handoverLocation?: Prisma.StringNullableFilter<"Order"> | string | null
+  remark?: Prisma.StringNullableFilter<"Order"> | string | null
+  sellerNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  shippingMethod?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingLocation?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingEvidenceImageIds?: Prisma.IntNullableListFilter<"Order">
+  endReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  disputeReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  disputeDescription?: Prisma.StringNullableFilter<"Order"> | string | null
+  disputeEvidenceImageIds?: Prisma.IntNullableListFilter<"Order">
+  disputeResult?: Prisma.StringNullableFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -318,7 +454,23 @@ export type OrderOrderByWithRelationInput = {
   paymentTxnId?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrderInput | Prisma.SortOrder
-  closedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  quantity?: Prisma.SortOrder
+  proposedPrice?: Prisma.SortOrderInput | Prisma.SortOrder
+  bargainNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  handoverMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  handoverLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingEvidenceImageIds?: Prisma.SortOrder
+  endReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  disputeReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  disputeDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  disputeEvidenceImageIds?: Prisma.SortOrder
+  disputeResult?: Prisma.SortOrderInput | Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -343,7 +495,23 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   priceAtOrder?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  quantity?: Prisma.IntFilter<"Order"> | number
+  proposedPrice?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  handoverMethod?: Prisma.StringNullableFilter<"Order"> | string | null
+  handoverLocation?: Prisma.StringNullableFilter<"Order"> | string | null
+  remark?: Prisma.StringNullableFilter<"Order"> | string | null
+  sellerNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  shippingMethod?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingLocation?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingEvidenceImageIds?: Prisma.IntNullableListFilter<"Order">
+  endReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  disputeReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  disputeDescription?: Prisma.StringNullableFilter<"Order"> | string | null
+  disputeEvidenceImageIds?: Prisma.IntNullableListFilter<"Order">
+  disputeResult?: Prisma.StringNullableFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -365,7 +533,23 @@ export type OrderOrderByWithAggregationInput = {
   paymentTxnId?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrderInput | Prisma.SortOrder
-  closedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  quantity?: Prisma.SortOrder
+  proposedPrice?: Prisma.SortOrderInput | Prisma.SortOrder
+  bargainNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  handoverMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  handoverLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellerNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingEvidenceImageIds?: Prisma.SortOrder
+  endReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  disputeReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  disputeDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  disputeEvidenceImageIds?: Prisma.SortOrder
+  disputeResult?: Prisma.SortOrderInput | Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -389,7 +573,23 @@ export type OrderScalarWhereWithAggregatesInput = {
   paymentTxnId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   refundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   priceAtOrder?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  quantity?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  proposedPrice?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  handoverMethod?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  handoverLocation?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  remark?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  sellerNote?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  shippedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  shippingMethod?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  shippingLocation?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  shippingNote?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  shippingEvidenceImageIds?: Prisma.IntNullableListFilter<"Order">
+  endReason?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  disputeReason?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  disputeDescription?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  disputeEvidenceImageIds?: Prisma.IntNullableListFilter<"Order">
+  disputeResult?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
@@ -401,7 +601,23 @@ export type OrderCreateInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
@@ -422,7 +638,23 @@ export type OrderUncheckedCreateInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -436,7 +668,23 @@ export type OrderUpdateInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
@@ -457,7 +705,23 @@ export type OrderUncheckedUpdateInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -475,7 +739,23 @@ export type OrderCreateManyInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -487,7 +767,23 @@ export type OrderUpdateManyMutationInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -502,7 +798,23 @@ export type OrderUncheckedUpdateManyInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -528,7 +840,23 @@ export type OrderCountOrderByAggregateInput = {
   paymentTxnId?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrder
-  closedReason?: Prisma.SortOrder
+  quantity?: Prisma.SortOrder
+  proposedPrice?: Prisma.SortOrder
+  bargainNote?: Prisma.SortOrder
+  handoverMethod?: Prisma.SortOrder
+  handoverLocation?: Prisma.SortOrder
+  remark?: Prisma.SortOrder
+  sellerNote?: Prisma.SortOrder
+  shippedAt?: Prisma.SortOrder
+  shippingMethod?: Prisma.SortOrder
+  shippingLocation?: Prisma.SortOrder
+  shippingNote?: Prisma.SortOrder
+  shippingEvidenceImageIds?: Prisma.SortOrder
+  endReason?: Prisma.SortOrder
+  disputeReason?: Prisma.SortOrder
+  disputeDescription?: Prisma.SortOrder
+  disputeEvidenceImageIds?: Prisma.SortOrder
+  disputeResult?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -540,6 +868,10 @@ export type OrderAvgOrderByAggregateInput = {
   sellerId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrder
+  quantity?: Prisma.SortOrder
+  proposedPrice?: Prisma.SortOrder
+  shippingEvidenceImageIds?: Prisma.SortOrder
+  disputeEvidenceImageIds?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
 }
 
@@ -553,7 +885,21 @@ export type OrderMaxOrderByAggregateInput = {
   paymentTxnId?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrder
-  closedReason?: Prisma.SortOrder
+  quantity?: Prisma.SortOrder
+  proposedPrice?: Prisma.SortOrder
+  bargainNote?: Prisma.SortOrder
+  handoverMethod?: Prisma.SortOrder
+  handoverLocation?: Prisma.SortOrder
+  remark?: Prisma.SortOrder
+  sellerNote?: Prisma.SortOrder
+  shippedAt?: Prisma.SortOrder
+  shippingMethod?: Prisma.SortOrder
+  shippingLocation?: Prisma.SortOrder
+  shippingNote?: Prisma.SortOrder
+  endReason?: Prisma.SortOrder
+  disputeReason?: Prisma.SortOrder
+  disputeDescription?: Prisma.SortOrder
+  disputeResult?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -569,7 +915,21 @@ export type OrderMinOrderByAggregateInput = {
   paymentTxnId?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrder
-  closedReason?: Prisma.SortOrder
+  quantity?: Prisma.SortOrder
+  proposedPrice?: Prisma.SortOrder
+  bargainNote?: Prisma.SortOrder
+  handoverMethod?: Prisma.SortOrder
+  handoverLocation?: Prisma.SortOrder
+  remark?: Prisma.SortOrder
+  sellerNote?: Prisma.SortOrder
+  shippedAt?: Prisma.SortOrder
+  shippingMethod?: Prisma.SortOrder
+  shippingLocation?: Prisma.SortOrder
+  shippingNote?: Prisma.SortOrder
+  endReason?: Prisma.SortOrder
+  disputeReason?: Prisma.SortOrder
+  disputeDescription?: Prisma.SortOrder
+  disputeResult?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -581,6 +941,10 @@ export type OrderSumOrderByAggregateInput = {
   sellerId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrder
+  quantity?: Prisma.SortOrder
+  proposedPrice?: Prisma.SortOrder
+  shippingEvidenceImageIds?: Prisma.SortOrder
+  disputeEvidenceImageIds?: Prisma.SortOrder
   closedByAdminId?: Prisma.SortOrder
 }
 
@@ -762,6 +1126,14 @@ export type OrderUncheckedUpdateManyWithoutItemNestedInput = {
   deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
 }
 
+export type OrderCreateshippingEvidenceImageIdsInput = {
+  set: number[]
+}
+
+export type OrderCreatedisputeEvidenceImageIdsInput = {
+  set: number[]
+}
+
 export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
 }
@@ -772,6 +1144,16 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type OrderUpdateshippingEvidenceImageIdsInput = {
+  set?: number[]
+  push?: number | number[]
+}
+
+export type OrderUpdatedisputeEvidenceImageIdsInput = {
+  set?: number[]
+  push?: number | number[]
 }
 
 export type OrderCreateNestedOneWithoutWalletTransactionsInput = {
@@ -810,7 +1192,23 @@ export type OrderCreateWithoutClosedByAdminInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
@@ -830,7 +1228,23 @@ export type OrderUncheckedCreateWithoutClosedByAdminInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   escrowAccount?: Prisma.EscrowAccountUncheckedCreateNestedOneWithoutOrderInput
@@ -876,7 +1290,23 @@ export type OrderScalarWhereInput = {
   paymentTxnId?: Prisma.StringNullableFilter<"Order"> | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   priceAtOrder?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  quantity?: Prisma.IntFilter<"Order"> | number
+  proposedPrice?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  handoverMethod?: Prisma.StringNullableFilter<"Order"> | string | null
+  handoverLocation?: Prisma.StringNullableFilter<"Order"> | string | null
+  remark?: Prisma.StringNullableFilter<"Order"> | string | null
+  sellerNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  shippingMethod?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingLocation?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  shippingEvidenceImageIds?: Prisma.IntNullableListFilter<"Order">
+  endReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  disputeReason?: Prisma.StringNullableFilter<"Order"> | string | null
+  disputeDescription?: Prisma.StringNullableFilter<"Order"> | string | null
+  disputeEvidenceImageIds?: Prisma.IntNullableListFilter<"Order">
+  disputeResult?: Prisma.StringNullableFilter<"Order"> | string | null
   closedByAdminId?: Prisma.IntNullableFilter<"Order"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -888,7 +1318,23 @@ export type OrderCreateWithoutBuyerInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutSoldOrdersInput
@@ -907,7 +1353,23 @@ export type OrderUncheckedCreateWithoutBuyerInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -931,7 +1393,23 @@ export type OrderCreateWithoutSellerInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
@@ -950,7 +1428,23 @@ export type OrderUncheckedCreateWithoutSellerInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1006,7 +1500,23 @@ export type OrderCreateWithoutItemInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
@@ -1025,7 +1535,23 @@ export type OrderUncheckedCreateWithoutItemInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1065,7 +1591,23 @@ export type OrderCreateWithoutWalletTransactionsInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
@@ -1085,7 +1627,23 @@ export type OrderUncheckedCreateWithoutWalletTransactionsInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1114,7 +1672,23 @@ export type OrderUpdateWithoutWalletTransactionsInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
@@ -1134,7 +1708,23 @@ export type OrderUncheckedUpdateWithoutWalletTransactionsInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1147,7 +1737,23 @@ export type OrderCreateWithoutEscrowAccountInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buyer: Prisma.UserCreateNestedOneWithoutBoughtOrdersInput
@@ -1167,7 +1773,23 @@ export type OrderUncheckedCreateWithoutEscrowAccountInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1196,7 +1818,23 @@ export type OrderUpdateWithoutEscrowAccountInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
@@ -1216,7 +1854,23 @@ export type OrderUncheckedUpdateWithoutEscrowAccountInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1233,7 +1887,23 @@ export type OrderCreateManyClosedByAdminInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1244,7 +1914,23 @@ export type OrderUpdateWithoutClosedByAdminInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
@@ -1264,7 +1950,23 @@ export type OrderUncheckedUpdateWithoutClosedByAdminInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   escrowAccount?: Prisma.EscrowAccountUncheckedUpdateOneWithoutOrderNestedInput
@@ -1281,7 +1983,23 @@ export type OrderUncheckedUpdateManyWithoutClosedByAdminInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1295,7 +2013,23 @@ export type OrderCreateManyBuyerInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1310,7 +2044,23 @@ export type OrderCreateManySellerInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1322,7 +2072,23 @@ export type OrderUpdateWithoutBuyerInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutSoldOrdersNestedInput
@@ -1341,7 +2107,23 @@ export type OrderUncheckedUpdateWithoutBuyerInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1358,7 +2140,23 @@ export type OrderUncheckedUpdateManyWithoutBuyerInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1370,7 +2168,23 @@ export type OrderUpdateWithoutSellerInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
@@ -1389,7 +2203,23 @@ export type OrderUncheckedUpdateWithoutSellerInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1406,7 +2236,23 @@ export type OrderUncheckedUpdateManyWithoutSellerInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1421,7 +2267,23 @@ export type OrderCreateManyItemInput = {
   paymentTxnId?: string | null
   refundedAt?: Date | string | null
   priceAtOrder?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: string | null
+  quantity?: number
+  proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: string | null
+  handoverMethod?: string | null
+  handoverLocation?: string | null
+  remark?: string | null
+  sellerNote?: string | null
+  shippedAt?: Date | string | null
+  shippingMethod?: string | null
+  shippingLocation?: string | null
+  shippingNote?: string | null
+  shippingEvidenceImageIds?: Prisma.OrderCreateshippingEvidenceImageIdsInput | number[]
+  endReason?: string | null
+  disputeReason?: string | null
+  disputeDescription?: string | null
+  disputeEvidenceImageIds?: Prisma.OrderCreatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: string | null
   closedByAdminId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1433,7 +2295,23 @@ export type OrderUpdateWithoutItemInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyer?: Prisma.UserUpdateOneRequiredWithoutBoughtOrdersNestedInput
@@ -1452,7 +2330,23 @@ export type OrderUncheckedUpdateWithoutItemInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1469,7 +2363,23 @@ export type OrderUncheckedUpdateManyWithoutItemInput = {
   paymentTxnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   priceAtOrder?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  closedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  bargainNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoverLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sellerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingEvidenceImageIds?: Prisma.OrderUpdateshippingEvidenceImageIdsInput | number[]
+  endReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disputeEvidenceImageIds?: Prisma.OrderUpdatedisputeEvidenceImageIdsInput | number[]
+  disputeResult?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1516,7 +2426,23 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   paymentTxnId?: boolean
   refundedAt?: boolean
   priceAtOrder?: boolean
-  closedReason?: boolean
+  quantity?: boolean
+  proposedPrice?: boolean
+  bargainNote?: boolean
+  handoverMethod?: boolean
+  handoverLocation?: boolean
+  remark?: boolean
+  sellerNote?: boolean
+  shippedAt?: boolean
+  shippingMethod?: boolean
+  shippingLocation?: boolean
+  shippingNote?: boolean
+  shippingEvidenceImageIds?: boolean
+  endReason?: boolean
+  disputeReason?: boolean
+  disputeDescription?: boolean
+  disputeEvidenceImageIds?: boolean
+  disputeResult?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1539,7 +2465,23 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   paymentTxnId?: boolean
   refundedAt?: boolean
   priceAtOrder?: boolean
-  closedReason?: boolean
+  quantity?: boolean
+  proposedPrice?: boolean
+  bargainNote?: boolean
+  handoverMethod?: boolean
+  handoverLocation?: boolean
+  remark?: boolean
+  sellerNote?: boolean
+  shippedAt?: boolean
+  shippingMethod?: boolean
+  shippingLocation?: boolean
+  shippingNote?: boolean
+  shippingEvidenceImageIds?: boolean
+  endReason?: boolean
+  disputeReason?: boolean
+  disputeDescription?: boolean
+  disputeEvidenceImageIds?: boolean
+  disputeResult?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1559,7 +2501,23 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   paymentTxnId?: boolean
   refundedAt?: boolean
   priceAtOrder?: boolean
-  closedReason?: boolean
+  quantity?: boolean
+  proposedPrice?: boolean
+  bargainNote?: boolean
+  handoverMethod?: boolean
+  handoverLocation?: boolean
+  remark?: boolean
+  sellerNote?: boolean
+  shippedAt?: boolean
+  shippingMethod?: boolean
+  shippingLocation?: boolean
+  shippingNote?: boolean
+  shippingEvidenceImageIds?: boolean
+  endReason?: boolean
+  disputeReason?: boolean
+  disputeDescription?: boolean
+  disputeEvidenceImageIds?: boolean
+  disputeResult?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1579,13 +2537,29 @@ export type OrderSelectScalar = {
   paymentTxnId?: boolean
   refundedAt?: boolean
   priceAtOrder?: boolean
-  closedReason?: boolean
+  quantity?: boolean
+  proposedPrice?: boolean
+  bargainNote?: boolean
+  handoverMethod?: boolean
+  handoverLocation?: boolean
+  remark?: boolean
+  sellerNote?: boolean
+  shippedAt?: boolean
+  shippingMethod?: boolean
+  shippingLocation?: boolean
+  shippingNote?: boolean
+  shippingEvidenceImageIds?: boolean
+  endReason?: boolean
+  disputeReason?: boolean
+  disputeDescription?: boolean
+  disputeEvidenceImageIds?: boolean
+  disputeResult?: boolean
   closedByAdminId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "buyerId" | "sellerId" | "itemId" | "status" | "paidAt" | "paymentTxnId" | "refundedAt" | "priceAtOrder" | "closedReason" | "closedByAdminId" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "buyerId" | "sellerId" | "itemId" | "status" | "paidAt" | "paymentTxnId" | "refundedAt" | "priceAtOrder" | "quantity" | "proposedPrice" | "bargainNote" | "handoverMethod" | "handoverLocation" | "remark" | "sellerNote" | "shippedAt" | "shippingMethod" | "shippingLocation" | "shippingNote" | "shippingEvidenceImageIds" | "endReason" | "disputeReason" | "disputeDescription" | "disputeEvidenceImageIds" | "disputeResult" | "closedByAdminId" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   buyer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1628,7 +2602,23 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     paymentTxnId: string | null
     refundedAt: Date | null
     priceAtOrder: runtime.Decimal | null
-    closedReason: string | null
+    quantity: number
+    proposedPrice: runtime.Decimal | null
+    bargainNote: string | null
+    handoverMethod: string | null
+    handoverLocation: string | null
+    remark: string | null
+    sellerNote: string | null
+    shippedAt: Date | null
+    shippingMethod: string | null
+    shippingLocation: string | null
+    shippingNote: string | null
+    shippingEvidenceImageIds: number[]
+    endReason: string | null
+    disputeReason: string | null
+    disputeDescription: string | null
+    disputeEvidenceImageIds: number[]
+    disputeResult: string | null
     closedByAdminId: number | null
     createdAt: Date
     updatedAt: Date
@@ -2070,7 +3060,23 @@ export interface OrderFieldRefs {
   readonly paymentTxnId: Prisma.FieldRef<"Order", 'String'>
   readonly refundedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly priceAtOrder: Prisma.FieldRef<"Order", 'Decimal'>
-  readonly closedReason: Prisma.FieldRef<"Order", 'String'>
+  readonly quantity: Prisma.FieldRef<"Order", 'Int'>
+  readonly proposedPrice: Prisma.FieldRef<"Order", 'Decimal'>
+  readonly bargainNote: Prisma.FieldRef<"Order", 'String'>
+  readonly handoverMethod: Prisma.FieldRef<"Order", 'String'>
+  readonly handoverLocation: Prisma.FieldRef<"Order", 'String'>
+  readonly remark: Prisma.FieldRef<"Order", 'String'>
+  readonly sellerNote: Prisma.FieldRef<"Order", 'String'>
+  readonly shippedAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly shippingMethod: Prisma.FieldRef<"Order", 'String'>
+  readonly shippingLocation: Prisma.FieldRef<"Order", 'String'>
+  readonly shippingNote: Prisma.FieldRef<"Order", 'String'>
+  readonly shippingEvidenceImageIds: Prisma.FieldRef<"Order", 'Int[]'>
+  readonly endReason: Prisma.FieldRef<"Order", 'String'>
+  readonly disputeReason: Prisma.FieldRef<"Order", 'String'>
+  readonly disputeDescription: Prisma.FieldRef<"Order", 'String'>
+  readonly disputeEvidenceImageIds: Prisma.FieldRef<"Order", 'Int[]'>
+  readonly disputeResult: Prisma.FieldRef<"Order", 'String'>
   readonly closedByAdminId: Prisma.FieldRef<"Order", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>

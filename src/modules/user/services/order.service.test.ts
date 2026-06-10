@@ -296,7 +296,11 @@ describe('getMyOrderDetail', () => {
     orderFindUniqueMock.mockImplementation(() =>
       Promise.resolve({
         id: 42, itemId: 100, buyerId: 99, sellerId: 88, status: 'pending_payment',
-        closedReason: null, paidAt: null, paymentTxnId: null, refundedAt: null,
+        endReason: null, paidAt: null, paymentTxnId: null, refundedAt: null,
+        priceAtOrder: 50, quantity: 1, proposedPrice: null, bargainNote: null,
+        handoverMethod: null, handoverLocation: null, remark: null, sellerNote: null,
+        shippedAt: null, shippingMethod: null, shippingLocation: null, shippingNote: null,
+        disputeReason: null, disputeDescription: null, disputeResult: null,
         createdAt: new Date('2026-01-01'), updatedAt: new Date('2026-01-01'),
         item: { name: 'bike', price: 50, imageIds: [] },
         buyer: { id: 99, nickname: 'X', contact: null },
@@ -310,8 +314,12 @@ describe('getMyOrderDetail', () => {
     orderFindUniqueMock.mockImplementation(() =>
       Promise.resolve({
         id: 42, itemId: 100, buyerId: 3, sellerId: 5, status: 'escrowed',
-        closedReason: null, paidAt: new Date('2026-01-01'),
+        endReason: null, paidAt: new Date('2026-01-01'),
         paymentTxnId: 'MOCK-PAY-xxx', refundedAt: null,
+        priceAtOrder: 50, quantity: 1, proposedPrice: null, bargainNote: null,
+        handoverMethod: null, handoverLocation: null, remark: null, sellerNote: null,
+        shippedAt: null, shippingMethod: null, shippingLocation: null, shippingNote: null,
+        disputeReason: null, disputeDescription: null, disputeResult: null,
         createdAt: new Date('2026-01-01'), updatedAt: new Date('2026-01-01'),
         item: { name: 'bike', price: 50, imageIds: [] },
         buyer: { id: 3, nickname: 'Alice', contact: 'wechat:alice' },
