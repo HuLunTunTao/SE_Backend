@@ -136,6 +136,19 @@ export interface BuyerItemDetailDto {
   updated_at: number;
 }
 
+export type FavoriteStatusFilter = 'all' | 'on_sale' | 'trading' | 'sold' | 'off_shelf';
+
+export interface FavoriteItemDto {
+  item_id: number;
+  name: string;
+  price: string;
+  cover_image: string | null;
+  status: ItemStatus;
+  seller_id: number;
+  seller_nickname: string;
+  favorited_at: number;
+}
+
 // ─── 商品发布与管理（卖家视角）───────────────────────────────────────
 
 export interface PublishItemInput {

@@ -393,6 +393,7 @@ export const ModelName = {
   ImageUploadGrant: 'ImageUploadGrant',
   Punishment: 'Punishment',
   Item: 'Item',
+  ItemFavorite: 'ItemFavorite',
   Order: 'Order',
   Report: 'Report',
   Review: 'Review',
@@ -419,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "admin" | "adminOperationLog" | "user" | "emailVerification" | "verificationAppeal" | "image" | "imageUploadGrant" | "punishment" | "item" | "order" | "report" | "review" | "conversation" | "message" | "wallet" | "walletTransaction" | "escrowAccount" | "bannedKeyword" | "aiProvider" | "category"
+    modelProps: "admin" | "adminOperationLog" | "user" | "emailVerification" | "verificationAppeal" | "image" | "imageUploadGrant" | "punishment" | "item" | "itemFavorite" | "order" | "report" | "review" | "conversation" | "message" | "wallet" | "walletTransaction" | "escrowAccount" | "bannedKeyword" | "aiProvider" | "category"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1086,6 +1087,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ItemCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    ItemFavorite: {
+      payload: Prisma.$ItemFavoritePayload<ExtArgs>
+      fields: Prisma.ItemFavoriteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ItemFavoriteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ItemFavoriteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload>
+        }
+        findFirst: {
+          args: Prisma.ItemFavoriteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ItemFavoriteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload>
+        }
+        findMany: {
+          args: Prisma.ItemFavoriteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload>[]
+        }
+        create: {
+          args: Prisma.ItemFavoriteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload>
+        }
+        createMany: {
+          args: Prisma.ItemFavoriteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ItemFavoriteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload>[]
+        }
+        delete: {
+          args: Prisma.ItemFavoriteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload>
+        }
+        update: {
+          args: Prisma.ItemFavoriteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload>
+        }
+        deleteMany: {
+          args: Prisma.ItemFavoriteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ItemFavoriteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ItemFavoriteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload>[]
+        }
+        upsert: {
+          args: Prisma.ItemFavoriteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ItemFavoritePayload>
+        }
+        aggregate: {
+          args: Prisma.ItemFavoriteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateItemFavorite>
+        }
+        groupBy: {
+          args: Prisma.ItemFavoriteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ItemFavoriteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ItemFavoriteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ItemFavoriteCountAggregateOutputType> | number
         }
       }
     }
@@ -2083,6 +2158,16 @@ export const ItemScalarFieldEnum = {
 export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
 
 
+export const ItemFavoriteScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  itemId: 'itemId',
+  createdAt: 'createdAt'
+} as const
+
+export type ItemFavoriteScalarFieldEnum = (typeof ItemFavoriteScalarFieldEnum)[keyof typeof ItemFavoriteScalarFieldEnum]
+
+
 export const OrderScalarFieldEnum = {
   id: 'id',
   buyerId: 'buyerId',
@@ -2646,6 +2731,7 @@ export type GlobalOmitConfig = {
   imageUploadGrant?: Prisma.ImageUploadGrantOmit
   punishment?: Prisma.PunishmentOmit
   item?: Prisma.ItemOmit
+  itemFavorite?: Prisma.ItemFavoriteOmit
   order?: Prisma.OrderOmit
   report?: Prisma.ReportOmit
   review?: Prisma.ReviewOmit

@@ -147,6 +147,7 @@ model User {
   wallet             Wallet?
   buyerReviews       Review[]            @relation("ReviewBuyer")
   sellerReviews      Review[]            @relation("ReviewSeller")
+  itemFavorites      ItemFavorite[]
 }
 
 model EmailVerification {
@@ -251,6 +252,20 @@ model Item {
   orders            Order[]
   reports           Report[]
   conversations     Conversation[]
+  favorites         ItemFavorite[]
+}
+
+model ItemFavorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemId    Int
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, itemId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([itemId])
 }
 
 model Order {

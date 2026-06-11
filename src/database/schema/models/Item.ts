@@ -317,6 +317,7 @@ export type ItemWhereInput = {
   orders?: Prisma.OrderListRelationFilter
   reports?: Prisma.ReportListRelationFilter
   conversations?: Prisma.ConversationListRelationFilter
+  favorites?: Prisma.ItemFavoriteListRelationFilter
 }
 
 export type ItemOrderByWithRelationInput = {
@@ -342,6 +343,7 @@ export type ItemOrderByWithRelationInput = {
   orders?: Prisma.OrderOrderByRelationAggregateInput
   reports?: Prisma.ReportOrderByRelationAggregateInput
   conversations?: Prisma.ConversationOrderByRelationAggregateInput
+  favorites?: Prisma.ItemFavoriteOrderByRelationAggregateInput
 }
 
 export type ItemWhereUniqueInput = Prisma.AtLeast<{
@@ -370,6 +372,7 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   orders?: Prisma.OrderListRelationFilter
   reports?: Prisma.ReportListRelationFilter
   conversations?: Prisma.ConversationListRelationFilter
+  favorites?: Prisma.ItemFavoriteListRelationFilter
 }, "id">
 
 export type ItemOrderByWithAggregationInput = {
@@ -440,6 +443,7 @@ export type ItemCreateInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutItemInput
   reports?: Prisma.ReportCreateNestedManyWithoutItemInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateInput = {
@@ -463,6 +467,7 @@ export type ItemUncheckedCreateInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
   reports?: Prisma.ReportUncheckedCreateNestedManyWithoutItemInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemUpdateInput = {
@@ -485,6 +490,7 @@ export type ItemUpdateInput = {
   orders?: Prisma.OrderUpdateManyWithoutItemNestedInput
   reports?: Prisma.ReportUpdateManyWithoutItemNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateInput = {
@@ -508,6 +514,7 @@ export type ItemUncheckedUpdateInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
   reports?: Prisma.ReportUncheckedUpdateManyWithoutItemNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyInput = {
@@ -773,6 +780,20 @@ export type EnumItemStatusFieldUpdateOperationsInput = {
   set?: $Enums.ItemStatus
 }
 
+export type ItemCreateNestedOneWithoutFavoritesInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutFavoritesInput, Prisma.ItemUncheckedCreateWithoutFavoritesInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutFavoritesInput
+  connect?: Prisma.ItemWhereUniqueInput
+}
+
+export type ItemUpdateOneRequiredWithoutFavoritesNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutFavoritesInput, Prisma.ItemUncheckedCreateWithoutFavoritesInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutFavoritesInput
+  upsert?: Prisma.ItemUpsertWithoutFavoritesInput
+  connect?: Prisma.ItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutFavoritesInput, Prisma.ItemUpdateWithoutFavoritesInput>, Prisma.ItemUncheckedUpdateWithoutFavoritesInput>
+}
+
 export type ItemCreateNestedOneWithoutOrdersInput = {
   create?: Prisma.XOR<Prisma.ItemCreateWithoutOrdersInput, Prisma.ItemUncheckedCreateWithoutOrdersInput>
   connectOrCreate?: Prisma.ItemCreateOrConnectWithoutOrdersInput
@@ -836,6 +857,7 @@ export type ItemCreateWithoutReviewedByAdminInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutItemInput
   reports?: Prisma.ReportCreateNestedManyWithoutItemInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutReviewedByAdminInput = {
@@ -858,6 +880,7 @@ export type ItemUncheckedCreateWithoutReviewedByAdminInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
   reports?: Prisma.ReportUncheckedCreateNestedManyWithoutItemInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutReviewedByAdminInput = {
@@ -928,6 +951,7 @@ export type ItemCreateWithoutSellerInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutItemInput
   reports?: Prisma.ReportCreateNestedManyWithoutItemInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutSellerInput = {
@@ -950,6 +974,7 @@ export type ItemUncheckedCreateWithoutSellerInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
   reports?: Prisma.ReportUncheckedCreateNestedManyWithoutItemInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutSellerInput = {
@@ -978,6 +1003,112 @@ export type ItemUpdateManyWithWhereWithoutSellerInput = {
   data: Prisma.XOR<Prisma.ItemUpdateManyMutationInput, Prisma.ItemUncheckedUpdateManyWithoutSellerInput>
 }
 
+export type ItemCreateWithoutFavoritesInput = {
+  name: string
+  category: string
+  condition: $Enums.ItemCondition
+  price?: number
+  description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
+  imageIds?: Prisma.ItemCreateimageIdsInput | number[]
+  templateFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.ItemStatus
+  offShelfReason?: string | null
+  offShelfPreviousStatus?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  seller: Prisma.UserCreateNestedOneWithoutItemsInput
+  reviewedByAdmin?: Prisma.AdminCreateNestedOneWithoutReviewedItemsInput
+  orders?: Prisma.OrderCreateNestedManyWithoutItemInput
+  reports?: Prisma.ReportCreateNestedManyWithoutItemInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutFavoritesInput = {
+  id?: number
+  sellerId: number
+  name: string
+  category: string
+  condition: $Enums.ItemCondition
+  price?: number
+  description: string
+  tradeLocations?: Prisma.ItemCreatetradeLocationsInput | string[]
+  imageIds?: Prisma.ItemCreateimageIdsInput | number[]
+  templateFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  reviewedByAdminId?: number | null
+  status?: $Enums.ItemStatus
+  offShelfReason?: string | null
+  offShelfPreviousStatus?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
+  reports?: Prisma.ReportUncheckedCreateNestedManyWithoutItemInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutFavoritesInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutFavoritesInput, Prisma.ItemUncheckedCreateWithoutFavoritesInput>
+}
+
+export type ItemUpsertWithoutFavoritesInput = {
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutFavoritesInput, Prisma.ItemUncheckedUpdateWithoutFavoritesInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutFavoritesInput, Prisma.ItemUncheckedCreateWithoutFavoritesInput>
+  where?: Prisma.ItemWhereInput
+}
+
+export type ItemUpdateToOneWithWhereWithoutFavoritesInput = {
+  where?: Prisma.ItemWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutFavoritesInput, Prisma.ItemUncheckedUpdateWithoutFavoritesInput>
+}
+
+export type ItemUpdateWithoutFavoritesInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
+  imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
+  templateFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offShelfPreviousStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  seller?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
+  reviewedByAdmin?: Prisma.AdminUpdateOneWithoutReviewedItemsNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutItemNestedInput
+  reports?: Prisma.ReportUpdateManyWithoutItemNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutFavoritesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  condition?: Prisma.EnumItemConditionFieldUpdateOperationsInput | $Enums.ItemCondition
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  tradeLocations?: Prisma.ItemUpdatetradeLocationsInput | string[]
+  imageIds?: Prisma.ItemUpdateimageIdsInput | number[]
+  templateFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  reviewedByAdminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.EnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus
+  offShelfReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offShelfPreviousStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
+  reports?: Prisma.ReportUncheckedUpdateManyWithoutItemNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutItemNestedInput
+}
+
 export type ItemCreateWithoutOrdersInput = {
   name: string
   category: string
@@ -997,6 +1128,7 @@ export type ItemCreateWithoutOrdersInput = {
   reviewedByAdmin?: Prisma.AdminCreateNestedOneWithoutReviewedItemsInput
   reports?: Prisma.ReportCreateNestedManyWithoutItemInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutOrdersInput = {
@@ -1019,6 +1151,7 @@ export type ItemUncheckedCreateWithoutOrdersInput = {
   updatedAt?: Date | string
   reports?: Prisma.ReportUncheckedCreateNestedManyWithoutItemInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutOrdersInput = {
@@ -1056,6 +1189,7 @@ export type ItemUpdateWithoutOrdersInput = {
   reviewedByAdmin?: Prisma.AdminUpdateOneWithoutReviewedItemsNestedInput
   reports?: Prisma.ReportUpdateManyWithoutItemNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutOrdersInput = {
@@ -1078,6 +1212,7 @@ export type ItemUncheckedUpdateWithoutOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reports?: Prisma.ReportUncheckedUpdateManyWithoutItemNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateWithoutReportsInput = {
@@ -1099,6 +1234,7 @@ export type ItemCreateWithoutReportsInput = {
   reviewedByAdmin?: Prisma.AdminCreateNestedOneWithoutReviewedItemsInput
   orders?: Prisma.OrderCreateNestedManyWithoutItemInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutReportsInput = {
@@ -1121,6 +1257,7 @@ export type ItemUncheckedCreateWithoutReportsInput = {
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutReportsInput = {
@@ -1158,6 +1295,7 @@ export type ItemUpdateWithoutReportsInput = {
   reviewedByAdmin?: Prisma.AdminUpdateOneWithoutReviewedItemsNestedInput
   orders?: Prisma.OrderUpdateManyWithoutItemNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutReportsInput = {
@@ -1180,6 +1318,7 @@ export type ItemUncheckedUpdateWithoutReportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateWithoutConversationsInput = {
@@ -1201,6 +1340,7 @@ export type ItemCreateWithoutConversationsInput = {
   reviewedByAdmin?: Prisma.AdminCreateNestedOneWithoutReviewedItemsInput
   orders?: Prisma.OrderCreateNestedManyWithoutItemInput
   reports?: Prisma.ReportCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutConversationsInput = {
@@ -1223,6 +1363,7 @@ export type ItemUncheckedCreateWithoutConversationsInput = {
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutItemInput
   reports?: Prisma.ReportUncheckedCreateNestedManyWithoutItemInput
+  favorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutConversationsInput = {
@@ -1260,6 +1401,7 @@ export type ItemUpdateWithoutConversationsInput = {
   reviewedByAdmin?: Prisma.AdminUpdateOneWithoutReviewedItemsNestedInput
   orders?: Prisma.OrderUpdateManyWithoutItemNestedInput
   reports?: Prisma.ReportUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutConversationsInput = {
@@ -1282,6 +1424,7 @@ export type ItemUncheckedUpdateWithoutConversationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
   reports?: Prisma.ReportUncheckedUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyReviewedByAdminInput = {
@@ -1322,6 +1465,7 @@ export type ItemUpdateWithoutReviewedByAdminInput = {
   orders?: Prisma.OrderUpdateManyWithoutItemNestedInput
   reports?: Prisma.ReportUpdateManyWithoutItemNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutReviewedByAdminInput = {
@@ -1344,6 +1488,7 @@ export type ItemUncheckedUpdateWithoutReviewedByAdminInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
   reports?: Prisma.ReportUncheckedUpdateManyWithoutItemNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutReviewedByAdminInput = {
@@ -1403,6 +1548,7 @@ export type ItemUpdateWithoutSellerInput = {
   orders?: Prisma.OrderUpdateManyWithoutItemNestedInput
   reports?: Prisma.ReportUpdateManyWithoutItemNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutSellerInput = {
@@ -1425,6 +1571,7 @@ export type ItemUncheckedUpdateWithoutSellerInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutItemNestedInput
   reports?: Prisma.ReportUncheckedUpdateManyWithoutItemNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutItemNestedInput
+  favorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutSellerInput = {
@@ -1455,12 +1602,14 @@ export type ItemCountOutputType = {
   orders: number
   reports: number
   conversations: number
+  favorites: number
 }
 
 export type ItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orders?: boolean | ItemCountOutputTypeCountOrdersArgs
   reports?: boolean | ItemCountOutputTypeCountReportsArgs
   conversations?: boolean | ItemCountOutputTypeCountConversationsArgs
+  favorites?: boolean | ItemCountOutputTypeCountFavoritesArgs
 }
 
 /**
@@ -1494,6 +1643,13 @@ export type ItemCountOutputTypeCountConversationsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.ConversationWhereInput
 }
 
+/**
+ * ItemCountOutputType without action
+ */
+export type ItemCountOutputTypeCountFavoritesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ItemFavoriteWhereInput
+}
+
 
 export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1518,6 +1674,7 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   orders?: boolean | Prisma.Item$ordersArgs<ExtArgs>
   reports?: boolean | Prisma.Item$reportsArgs<ExtArgs>
   conversations?: boolean | Prisma.Item$conversationsArgs<ExtArgs>
+  favorites?: boolean | Prisma.Item$favoritesArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["item"]>
 
@@ -1592,6 +1749,7 @@ export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   orders?: boolean | Prisma.Item$ordersArgs<ExtArgs>
   reports?: boolean | Prisma.Item$reportsArgs<ExtArgs>
   conversations?: boolean | Prisma.Item$conversationsArgs<ExtArgs>
+  favorites?: boolean | Prisma.Item$favoritesArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1611,6 +1769,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     orders: Prisma.$OrderPayload<ExtArgs>[]
     reports: Prisma.$ReportPayload<ExtArgs>[]
     conversations: Prisma.$ConversationPayload<ExtArgs>[]
+    favorites: Prisma.$ItemFavoritePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -2029,6 +2188,7 @@ export interface Prisma__ItemClient<T, Null = never, ExtArgs extends runtime.Typ
   orders<T extends Prisma.Item$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reports<T extends Prisma.Item$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conversations<T extends Prisma.Item$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  favorites<T extends Prisma.Item$favoritesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$favoritesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemFavoritePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2564,6 +2724,30 @@ export type Item$conversationsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ConversationScalarFieldEnum | Prisma.ConversationScalarFieldEnum[]
+}
+
+/**
+ * Item.favorites
+ */
+export type Item$favoritesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ItemFavorite
+   */
+  select?: Prisma.ItemFavoriteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ItemFavorite
+   */
+  omit?: Prisma.ItemFavoriteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ItemFavoriteInclude<ExtArgs> | null
+  where?: Prisma.ItemFavoriteWhereInput
+  orderBy?: Prisma.ItemFavoriteOrderByWithRelationInput | Prisma.ItemFavoriteOrderByWithRelationInput[]
+  cursor?: Prisma.ItemFavoriteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ItemFavoriteScalarFieldEnum | Prisma.ItemFavoriteScalarFieldEnum[]
 }
 
 /**

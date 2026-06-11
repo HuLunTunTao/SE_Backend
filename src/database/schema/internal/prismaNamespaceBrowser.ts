@@ -60,6 +60,7 @@ export const ModelName = {
   ImageUploadGrant: 'ImageUploadGrant',
   Punishment: 'Punishment',
   Item: 'Item',
+  ItemFavorite: 'ItemFavorite',
   Order: 'Order',
   Report: 'Report',
   Review: 'Review',
@@ -228,6 +229,16 @@ export const ItemScalarFieldEnum = {
 } as const
 
 export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
+
+
+export const ItemFavoriteScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  itemId: 'itemId',
+  createdAt: 'createdAt'
+} as const
+
+export type ItemFavoriteScalarFieldEnum = (typeof ItemFavoriteScalarFieldEnum)[keyof typeof ItemFavoriteScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {
