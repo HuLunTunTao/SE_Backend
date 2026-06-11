@@ -75,6 +75,9 @@ const peerSummaryRow = {
       kind: 'text' as const,
       content: '你好',
       imageId: null,
+      image: null,
+      systemEvent: null,
+      orderId: null,
       senderId: 9,
       createdAt: new Date('2026-05-01T00:00:00Z'),
     },
@@ -217,6 +220,39 @@ describe('listConversations', () => {
       expect(result.value.list[0]?.unread_count).toBe(2);
       expect(result.value.list[0]?.last_message?.content).toBe('你好');
       expect(result.value.pagination.total).toBe(1);
+    }
+  });
+
+  test('returns the full COS URL for the latest image message', async () => {
+    conversationFindManyMock.mockImplementation(() =>
+      Promise.resolve([
+        {
+          ...peerSummaryRow,
+          messages: [
+            {
+              id: 556,
+              kind: 'image',
+              content: null,
+              imageId: 50,
+              image: { url: 'https://cos.example.com/chat-50.jpg', deletedAt: null },
+              systemEvent: null,
+              orderId: null,
+              senderId: 9,
+              createdAt: new Date('2026-05-01T00:00:00Z'),
+            },
+          ],
+        },
+      ]),
+    );
+    conversationCountMock.mockImplementation(() => Promise.resolve(1));
+
+    const result = await listConversations(actor, { page: 1, pageSize: 20 });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.list[0]?.last_message?.image_url).toBe(
+        'https://cos.example.com/chat-50.jpg',
+      );
     }
   });
 

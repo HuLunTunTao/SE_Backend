@@ -46,6 +46,9 @@ const messageCreateTxMock = mock(
       kind: 'text',
       content: 'hi',
       imageId: null,
+      image: null,
+      systemEvent: null,
+      orderId: null,
       createdAt: new Date('2026-05-08T00:00:00Z'),
     }),
 );
@@ -117,6 +120,9 @@ beforeEach(() => {
       kind: 'text',
       content: 'hi',
       imageId: null,
+      image: null,
+      systemEvent: null,
+      orderId: null,
       createdAt: new Date('2026-05-08T00:00:00Z'),
     }),
   );
@@ -263,6 +269,9 @@ describe('sendMessage', () => {
         kind: 'image',
         content: null,
         imageId: 50,
+        image: { url: 'https://cos.example.com/chat-50.jpg', deletedAt: null },
+        systemEvent: null,
+        orderId: null,
         createdAt: new Date('2026-05-08T00:00:00Z'),
       }),
     );
@@ -281,7 +290,7 @@ describe('sendMessage', () => {
     if (result.ok) {
       expect(result.value.kind).toBe('image');
       expect(result.value.content).toBeNull();
-      expect(result.value.image_url).toBe('/api/v1/image/50');
+      expect(result.value.image_url).toBe('https://cos.example.com/chat-50.jpg');
     }
     expect(updateArgs?.data.unreadCountA).toEqual({ increment: 1 });
   });
@@ -323,6 +332,9 @@ describe('listMessages', () => {
           kind: 'image',
           content: null,
           imageId: 50,
+          image: { url: 'https://cos.example.com/chat-50.jpg', deletedAt: null },
+          systemEvent: null,
+          orderId: null,
           createdAt: new Date('2026-05-08T01:00:00Z'),
         },
         {
@@ -332,6 +344,9 @@ describe('listMessages', () => {
           kind: 'text',
           content: '你好',
           imageId: null,
+          image: null,
+          systemEvent: null,
+          orderId: null,
           createdAt: new Date('2026-05-08T00:00:00Z'),
         },
       ]),
@@ -344,11 +359,41 @@ describe('listMessages', () => {
     if (result.ok) {
       expect(result.value.list).toHaveLength(2);
       expect(result.value.list[0]?.kind).toBe('image');
-      expect(result.value.list[0]?.image_url).toBe('/api/v1/image/50');
+      expect(result.value.list[0]?.image_url).toBe('https://cos.example.com/chat-50.jpg');
       expect(result.value.list[0]?.content).toBeNull();
       expect(result.value.list[1]?.kind).toBe('text');
       expect(result.value.list[1]?.content).toBe('你好');
       expect(result.value.pagination.total).toBe(2);
+    }
+  });
+
+  test('returns null URL for a soft-deleted image', async () => {
+    conversationFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 11, userAId: 7, userBId: 9 }),
+    );
+    messageFindManyMock.mockImplementation(() =>
+      Promise.resolve([
+        {
+          id: 2,
+          conversationId: 11,
+          senderId: 7,
+          kind: 'image',
+          content: null,
+          imageId: 50,
+          image: { url: 'https://cos.example.com/chat-50.jpg', deletedAt: new Date() },
+          systemEvent: null,
+          orderId: null,
+          createdAt: new Date('2026-05-08T01:00:00Z'),
+        },
+      ]),
+    );
+    messageCountMock.mockImplementation(() => Promise.resolve(1));
+
+    const result = await listMessages(actor, 11 as ConversationId, { page: 1, pageSize: 20 });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.list[0]?.image_url).toBeNull();
     }
   });
 });

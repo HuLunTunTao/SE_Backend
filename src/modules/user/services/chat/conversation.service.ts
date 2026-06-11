@@ -141,6 +141,7 @@ export async function listConversations(
               kind: true,
               content: true,
               imageId: true,
+              image: { select: { url: true, deletedAt: true } },
               systemEvent: true,
               orderId: true,
               senderId: true,
@@ -255,6 +256,7 @@ interface ConversationRow {
     kind: 'text' | 'image' | 'system';
     content: string | null;
     imageId: number | null;
+    image: { url: string; deletedAt: Date | null } | null;
     systemEvent: string | null;
     orderId: number | null;
     senderId: number;
@@ -280,6 +282,7 @@ async function loadConversationSummary(
           kind: true,
           content: true,
           imageId: true,
+          image: { select: { url: true, deletedAt: true } },
           systemEvent: true,
           orderId: true,
           senderId: true,
@@ -319,8 +322,10 @@ function mapRowToSummary(
               ? lastMessageRow.content
               : null,
           image_url:
-            lastMessageRow.kind === 'image' && lastMessageRow.imageId !== null
-              ? buildImageUrlForMessage(lastMessageRow.imageId)
+            lastMessageRow.kind === 'image' &&
+            lastMessageRow.imageId !== null &&
+            lastMessageRow.image?.deletedAt === null
+              ? lastMessageRow.image.url
               : null,
           sender_id: lastMessageRow.senderId,
           system_event: lastMessageRow.systemEvent ?? null,
@@ -348,10 +353,6 @@ function mapRowToSummary(
     unread_count: unreadCount,
     last_message_at: toUnixSeconds(row.lastMessageAt),
   };
-}
-
-function buildImageUrlForMessage(imageId: number): string {
-  return `/api/v1/image/${String(imageId)}`;
 }
 
 function getFirstImageUrl(

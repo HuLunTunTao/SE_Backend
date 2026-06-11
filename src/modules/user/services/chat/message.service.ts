@@ -84,6 +84,7 @@ export async function sendMessage(
           kind: true,
           content: true,
           imageId: true,
+          image: { select: { url: true, deletedAt: true } },
           systemEvent: true,
           orderId: true,
           createdAt: true,
@@ -146,6 +147,7 @@ export async function listMessages(
           kind: true,
           content: true,
           imageId: true,
+          image: { select: { url: true, deletedAt: true } },
           systemEvent: true,
           orderId: true,
           createdAt: true,
@@ -201,6 +203,7 @@ interface MessageRow {
   kind: 'text' | 'image' | 'system';
   content: string | null;
   imageId: number | null;
+  image: { url: string; deletedAt: Date | null } | null;
   systemEvent: string | null;
   orderId: number | null;
   createdAt: Date;
@@ -214,7 +217,9 @@ function messageRowToDto(row: MessageRow): MessageDto {
     kind: row.kind,
     content: row.kind === 'text' || row.kind === 'system' ? row.content : null,
     image_url:
-      row.kind === 'image' && row.imageId !== null ? `/api/v1/image/${String(row.imageId)}` : null,
+      row.kind === 'image' && row.imageId !== null && row.image?.deletedAt === null
+        ? row.image.url
+        : null,
     system_event: row.systemEvent,
     order_id: row.orderId,
     created_at: toUnixSeconds(row.createdAt),
