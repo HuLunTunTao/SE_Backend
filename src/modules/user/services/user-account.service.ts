@@ -8,8 +8,7 @@ import type { UserId } from '../../../utils/ids';
 import { toUnixSeconds } from '../../../utils/time';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { UserProfileDto, UserProfileUpdateInput, UserProfileUpdatedDto } from '../dto';
-import { ensureUserCanWrite } from './user-write-guard.service';
-import { getImageUrlMap, validateOwnedImageIds } from './image.service';
+import { getImageUrlMap, validateOwnedProfileAvatarImageId } from './image.service';
 
 // ─── 资料 ────────────────────────────────────────────────────────────
 
@@ -85,8 +84,6 @@ export async function updateUserProfile(
   Result<UserProfileUpdatedDto, 'invalid_params' | 'not_found' | 'forbidden' | 'internal_error'>
 > {
   const data: Prisma.UserUpdateInput = {};
-  const writesAvatarImage = input.avatar_image_id !== undefined && input.avatar_image_id !== null;
-
   if (input.nickname !== undefined) {
     const nickname = input.nickname.trim();
     if (nickname.length === 0) {
@@ -103,8 +100,8 @@ export async function updateUserProfile(
       return { ok: false, error: 'invalid_params' };
     } else {
       const avatarImageId = input.avatar_image_id;
-      const imageIdsValid = await validateOwnedImageIds(actor.userId, [avatarImageId]);
-      if (!imageIdsValid) {
+      const imageValid = await validateOwnedProfileAvatarImageId(actor.userId, avatarImageId);
+      if (!imageValid) {
         return { ok: false, error: 'invalid_params' };
       }
       const avatarUrl = (await getImageUrlMap([avatarImageId])).get(avatarImageId);
@@ -121,9 +118,7 @@ export async function updateUserProfile(
   }
 
   try {
-    const writeGuardResult = writesAvatarImage
-      ? await ensureUserCanWrite(actor)
-      : await ensureProfileCanBeUpdated(actor);
+    const writeGuardResult = await ensureProfileCanBeUpdated(actor);
     if (!writeGuardResult.ok) {
       return { ok: false, error: writeGuardResult.error };
     }

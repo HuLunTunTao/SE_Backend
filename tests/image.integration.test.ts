@@ -74,10 +74,11 @@ async function createPolicy(
   jwt: string | undefined,
   mime: string,
   size: number,
+  purpose?: 'default' | 'appeal_evidence' | 'profile_avatar',
 ): Promise<{ status: number; body: { code: number; data: UploadPolicyResponseData } }> {
   return await call<UploadPolicyResponseData>('POST', '/image/upload-policy', {
     ...(jwt === undefined ? {} : { token: jwt }),
-    body: { mime, size },
+    body: { mime, size, ...(purpose === undefined ? {} : { purpose }) },
   });
 }
 
@@ -87,8 +88,14 @@ async function createPolicyAndPutObject(input: {
   bytes: Uint8Array;
   objectMime?: string;
   etag?: string;
+  purpose?: 'default' | 'appeal_evidence' | 'profile_avatar';
 }): Promise<UploadPolicyResponseData> {
-  const policyResp = await createPolicy(input.jwt, input.mime, input.bytes.byteLength);
+  const policyResp = await createPolicy(
+    input.jwt,
+    input.mime,
+    input.bytes.byteLength,
+    input.purpose,
+  );
   expect(policyResp.status).toBe(200);
   putTestUploadedObject({
     storageKey: policyResp.body.data.storage_key,
@@ -103,12 +110,14 @@ async function confirmImage(
   jwt: string,
   storageKey: string,
   etag?: string,
+  purpose?: 'default' | 'appeal_evidence' | 'profile_avatar',
 ): Promise<{ status: number; body: { code: number; data: UploadResponseData } }> {
   return await call<UploadResponseData>('POST', '/image/confirm', {
     token: jwt,
     body: {
       storage_key: storageKey,
       ...(etag === undefined ? {} : { etag }),
+      ...(purpose === undefined ? {} : { purpose }),
     },
   });
 }
@@ -200,6 +209,49 @@ describe('image upload — validation', () => {
     const guest = await loginMockUser(call, `image_test_guest_${String(userCounter)}`);
     const resp = await createPolicy(guest.jwt, 'image/png', 3);
     expect(resp.status).toBe(403);
+  });
+
+  test('guest can upload, confirm and bind a profile avatar', async () => {
+    userCounter += 1;
+    const guest = await loginMockUser(call, `image_avatar_guest_${String(userCounter)}`);
+    const policy = await createPolicyAndPutObject({
+      jwt: guest.jwt,
+      mime: 'image/png',
+      bytes: new Uint8Array([1, 2, 3, 4]),
+      purpose: 'profile_avatar',
+    });
+
+    const confirmed = await confirmImage(
+      guest.jwt,
+      policy.storage_key,
+      undefined,
+      'profile_avatar',
+    );
+    expect(confirmed.status).toBe(200);
+
+    const update = await call<{ avatar: string | null }>('POST', '/user/profile/update', {
+      token: guest.jwt,
+      body: { avatar_image_id: confirmed.body.data.image_id },
+    });
+    expect(update.status).toBe(200);
+    expect(update.body.data.avatar).toBe(confirmed.body.data.url);
+  });
+
+  test('profile update rejects an image uploaded for the default purpose', async () => {
+    const user = await makeVerifiedUser();
+    const policy = await createPolicyAndPutObject({
+      jwt: user.jwt,
+      mime: 'image/png',
+      bytes: new Uint8Array([1, 2, 3, 4]),
+    });
+    const confirmed = await confirmImage(user.jwt, policy.storage_key);
+    expect(confirmed.status).toBe(200);
+
+    const update = await call('POST', '/user/profile/update', {
+      token: user.jwt,
+      body: { avatar_image_id: confirmed.body.data.image_id },
+    });
+    expect(update.status).toBe(400);
   });
 
   test('confirm rejects unsigned storage key', async () => {

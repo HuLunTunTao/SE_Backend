@@ -38,14 +38,14 @@ await mock.module('./user-write-guard.service', () => ({
   ensureUserCanWrite: ensureUserCanWriteMock,
 }));
 
-const validateOwnedImageIdsMock = mock((): Promise<boolean> => Promise.resolve(true));
+const validateOwnedProfileAvatarImageIdMock = mock((): Promise<boolean> => Promise.resolve(true));
 const getImageUrlMapMock = mock(
   (): Promise<Map<number, string>> =>
     Promise.resolve(new Map([[9, 'https://cos.example.com/avatar.png']])),
 );
 
 await mock.module('./image.service', () => ({
-  validateOwnedImageIds: validateOwnedImageIdsMock,
+  validateOwnedProfileAvatarImageId: validateOwnedProfileAvatarImageIdMock,
   getImageUrlMap: getImageUrlMapMock,
 }));
 
@@ -62,9 +62,9 @@ beforeEach(() => {
   userUpdateMock.mockClear();
   userFindUniqueMock.mockClear();
   ensureUserCanWriteMock.mockClear();
-  validateOwnedImageIdsMock.mockClear();
+  validateOwnedProfileAvatarImageIdMock.mockClear();
   getImageUrlMapMock.mockClear();
-  validateOwnedImageIdsMock.mockImplementation(() => Promise.resolve(true));
+  validateOwnedProfileAvatarImageIdMock.mockImplementation(() => Promise.resolve(true));
   getImageUrlMapMock.mockImplementation(() =>
     Promise.resolve(new Map([[9, 'https://cos.example.com/avatar.png']])),
   );
@@ -89,7 +89,7 @@ describe('updateUserProfile avatar image ownership', () => {
   });
 
   test('rejects avatar_image_id that is not owned by current user', async () => {
-    validateOwnedImageIdsMock.mockImplementation(() => Promise.resolve(false));
+    validateOwnedProfileAvatarImageIdMock.mockImplementation(() => Promise.resolve(false));
 
     const result = await updateUserProfile(actor, { avatar_image_id: 9 });
 
@@ -106,5 +106,18 @@ describe('updateUserProfile avatar image ownership', () => {
       | { data: { avatar?: string | null } }
       | undefined;
     expect(updateArgs?.data.avatar).toBe('https://cos.example.com/avatar.png');
+  });
+
+  test('allows guest to bind an owned profile avatar image', async () => {
+    const guestActor: AuthenticatedUser = {
+      ...actor,
+      token: { ...actor.token, role: 'guest' },
+    };
+
+    const result = await updateUserProfile(guestActor, { avatar_image_id: 9 });
+
+    expect(result.ok).toBe(true);
+    expect(ensureUserCanWriteMock).not.toHaveBeenCalled();
+    expect(userUpdateMock).toHaveBeenCalledTimes(1);
   });
 });

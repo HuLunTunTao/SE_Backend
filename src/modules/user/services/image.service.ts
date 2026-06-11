@@ -61,7 +61,7 @@ export interface ImageBlob {
   createdAt: Date;
 }
 
-export type ImageUploadPurpose = 'default' | 'appeal_evidence';
+export type ImageUploadPurpose = 'default' | 'appeal_evidence' | 'profile_avatar';
 
 const ALLOWED_MIMES = new Set<string>(IMAGE_STORAGE_CONFIG.allowedMimes);
 
@@ -73,7 +73,7 @@ export async function createImageUploadPolicy(
   input: { mime: string; size: number; purpose?: ImageUploadPurpose },
 ): Promise<Result<ImageUploadPolicyDto, UploadImageError>> {
   const purpose = input.purpose ?? 'default';
-  if (purpose !== 'default' && purpose !== 'appeal_evidence') {
+  if (purpose !== 'default' && purpose !== 'appeal_evidence' && purpose !== 'profile_avatar') {
     return { ok: false, error: 'invalid_params' };
   }
 
@@ -85,8 +85,15 @@ export async function createImageUploadPolicy(
         error: writeGuardResult.error === 'not_found' ? 'forbidden' : writeGuardResult.error,
       };
     }
-  } else if (actor.token.role !== 'guest') {
-    return { ok: false, error: 'forbidden' };
+  } else if (purpose === 'appeal_evidence') {
+    if (actor.token.role !== 'guest') {
+      return { ok: false, error: 'forbidden' };
+    }
+  } else {
+    const profileAvatarPermission = await canUploadProfileAvatar(actor);
+    if (!profileAvatarPermission.ok) {
+      return profileAvatarPermission;
+    }
   }
 
   const mime = input.mime.trim().toLowerCase();
@@ -142,7 +149,7 @@ export async function confirmUploadedImage(
   input: { storageKey: string; etag?: string; purpose?: ImageUploadPurpose },
 ): Promise<Result<UploadedImageDto, ConfirmImageError>> {
   const purpose = input.purpose ?? 'default';
-  if (purpose !== 'default' && purpose !== 'appeal_evidence') {
+  if (purpose !== 'default' && purpose !== 'appeal_evidence' && purpose !== 'profile_avatar') {
     return { ok: false, error: 'invalid_params' };
   }
 
@@ -248,6 +255,9 @@ async function canConfirmImage(
       ? { ok: true, value: undefined }
       : { ok: false, error: 'forbidden' };
   }
+  if (purpose === 'profile_avatar') {
+    return await canUploadProfileAvatar(actor);
+  }
 
   const writeGuardResult = await ensureUserCanWrite(actor);
   if (!writeGuardResult.ok) {
@@ -257,6 +267,27 @@ async function canConfirmImage(
     };
   }
   return { ok: true, value: undefined };
+}
+
+async function canUploadProfileAvatar(
+  actor: AuthenticatedUser,
+): Promise<Result<void, 'forbidden' | 'internal_error'>> {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: actor.userId },
+      select: { status: true, bannedUntil: true },
+    });
+    if (user === null) {
+      return { ok: false, error: 'forbidden' };
+    }
+    if (user.status === 'banned' && (user.bannedUntil === null || user.bannedUntil > new Date())) {
+      return { ok: false, error: 'forbidden' };
+    }
+    return { ok: true, value: undefined };
+  } catch (err) {
+    logger.error({ err, userId: actor.userId }, 'Failed to check profile avatar upload permission');
+    return { ok: false, error: 'internal_error' };
+  }
 }
 
 async function findConfirmedImageByStorageKey(
@@ -392,4 +423,22 @@ export async function validateOwnedImageIds(
     },
   });
   return count === uniqueIds.length;
+}
+
+export async function validateOwnedProfileAvatarImageId(
+  uploaderId: number,
+  imageId: number,
+): Promise<boolean> {
+  const image = await prisma.image.findFirst({
+    where: { id: imageId, uploaderId, deletedAt: null },
+    select: { storageKey: true },
+  });
+  if (image === null) {
+    return false;
+  }
+  const grant = await prisma.imageUploadGrant.findUnique({
+    where: { storageKey: image.storageKey },
+    select: { purpose: true, confirmedAt: true },
+  });
+  return grant?.purpose === 'profile_avatar' && grant.confirmedAt !== null;
 }
