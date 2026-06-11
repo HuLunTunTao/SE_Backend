@@ -75,7 +75,8 @@ export type VerificationAppealStatus = (typeof VerificationAppealStatus)[keyof t
 
 export const MessageKind = {
   text: 'text',
-  image: 'image'
+  image: 'image',
+  system: 'system'
 } as const
 
 export type MessageKind = (typeof MessageKind)[keyof typeof MessageKind]

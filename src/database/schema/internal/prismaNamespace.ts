@@ -1975,6 +1975,7 @@ export const UserScalarFieldEnum = {
   contact: 'contact',
   email: 'email',
   emailVerifiedAt: 'emailVerifiedAt',
+  passwordHash: 'passwordHash',
   status: 'status',
   bannedReason: 'bannedReason',
   bannedUntil: 'bannedUntil',
@@ -2177,6 +2178,8 @@ export const MessageScalarFieldEnum = {
   kind: 'kind',
   content: 'content',
   imageId: 'imageId',
+  systemEvent: 'systemEvent',
+  orderId: 'orderId',
   hiddenAt: 'hiddenAt',
   hiddenByAdminId: 'hiddenByAdminId',
   createdAt: 'createdAt'
