@@ -10,6 +10,10 @@ import type { Prisma } from '../../../database/schema/client';
 import { writeLog } from './operation-log.service';
 import { getImageUrls } from '../../user/services/image.service';
 import { serializeAmount } from '../../../utils/amount';
+import {
+  findOrCreateConversation,
+  sendSystemMessage,
+} from '../../user/services/chat/system-message.service';
 
 interface Paginated<T> {
   list: T[];
@@ -126,7 +130,7 @@ export async function reviewItem(
 ): Promise<Result<void, 'not_found' | 'conflict' | 'internal_error'>> {
   const item = await prisma.item.findUnique({
     where: { id: itemId },
-    select: { id: true, status: true },
+    select: { id: true, status: true, sellerId: true },
   });
   if (item === null) {
     return { ok: false, error: 'not_found' };
@@ -153,7 +157,29 @@ export async function reviewItem(
     },
   });
 
+  void sendItemEvent(
+    actor.adminId,
+    item.sellerId,
+    itemId,
+    input.action === 'approve' ? 'item_approved' : 'item_rejected',
+  );
+
   return { ok: true, value: undefined };
+}
+
+async function sendItemEvent(
+  adminId: number,
+  sellerId: number,
+  itemId: number,
+  event: 'item_approved' | 'item_rejected' | 'item_off_shelf',
+): Promise<void> {
+  try {
+    const convId = await findOrCreateConversation(adminId, sellerId, itemId);
+    if (convId === null) return;
+    void sendSystemMessage({ conversationId: convId, senderId: adminId, systemEvent: event });
+  } catch {
+    // silently ignore
+  }
 }
 
 // ─── 下架 / 恢复 ──────────────────────────────────────────────────────
@@ -169,7 +195,7 @@ export async function offShelfItem(
 ): Promise<Result<void, 'not_found' | 'conflict' | 'internal_error'>> {
   const item = await prisma.item.findUnique({
     where: { id: itemId },
-    select: { id: true, status: true },
+    select: { id: true, status: true, sellerId: true },
   });
   if (item === null) {
     return { ok: false, error: 'not_found' };
@@ -193,6 +219,8 @@ export async function offShelfItem(
     targetId: itemId,
     ...(input.reason === undefined ? {} : { meta: { reason: input.reason } }),
   });
+
+  void sendItemEvent(actor.adminId, item.sellerId, itemId, 'item_off_shelf');
 
   return { ok: true, value: undefined };
 }

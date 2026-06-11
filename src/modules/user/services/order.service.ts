@@ -36,10 +36,31 @@ import { ensureUserCanWrite } from './user-write-guard.service';
 import { refundPaidOrderInTx, settleEscrowToSellerInTx } from './payment.service';
 import { getImageUrlMap } from './image.service';
 import { serializeAmount } from '../../../utils/amount';
+import { sendSystemMessage, findOrCreateConversation } from './chat/system-message.service';
+import type { SystemEvent } from './chat/system-events';
 
 interface Paginated<T> {
   list: T[];
   pagination: Pagination;
+}
+
+export async function sendOrderEvent(
+  orderId: number,
+  senderId: number,
+  event: SystemEvent,
+): Promise<void> {
+  try {
+    const o = await prisma.order.findUnique({
+      where: { id: orderId },
+      select: { buyerId: true, sellerId: true, itemId: true },
+    });
+    if (o === null) return;
+    const convId = await findOrCreateConversation(o.buyerId, o.sellerId, o.itemId);
+    if (convId === null) return;
+    void sendSystemMessage({ conversationId: convId, senderId, systemEvent: event, orderId });
+  } catch {
+    // silently ignore system message failures
+  }
 }
 
 // ─── 下单 ────────────────────────────────────────────────────────────
@@ -152,6 +173,10 @@ export async function createOrder(
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
+
+    if (result.ok) {
+      void sendOrderEvent(result.value.order_id, result.value.buyer_id, 'order_created');
+    }
 
     return result;
   } catch (err) {
@@ -390,7 +415,7 @@ export async function confirmOrderBySeller(
       };
     }
 
-    return await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where: { id: orderId },
         select: {
@@ -441,6 +466,12 @@ export async function confirmOrderBySeller(
         ),
       } as const;
     });
+
+    if (result.ok) {
+      void sendOrderEvent(orderId, actor.userId, 'order_shipped');
+    }
+
+    return result;
   } catch (err) {
     logger.error({ err, orderId, userId: actor.userId }, 'Failed to confirm order');
     return { ok: false, error: 'internal_error' };
@@ -472,7 +503,7 @@ export async function cancelOrder(
   input: CancelOrderInput,
 ): Promise<Result<OrderTransitionDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>> {
   try {
-    return await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where: { id: orderId },
         select: {
@@ -533,6 +564,17 @@ export async function cancelOrder(
         ),
       } as const;
     });
+
+    if (result.ok) {
+      const status = result.value.status;
+      void sendOrderEvent(
+        orderId,
+        actor.userId,
+        status === 'refunded' ? 'order_refunded' : 'order_cancelled',
+      );
+    }
+
+    return result;
   } catch (err) {
     logger.error({ err, orderId, userId: actor.userId }, 'Failed to cancel order');
     return { ok: false, error: 'internal_error' };
@@ -564,7 +606,7 @@ export async function completeOrderByBuyer(
       };
     }
 
-    return await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where: { id: orderId },
         select: {
@@ -616,6 +658,12 @@ export async function completeOrderByBuyer(
         ),
       } as const;
     });
+
+    if (result.ok) {
+      void sendOrderEvent(orderId, actor.userId, 'order_completed');
+    }
+
+    return result;
   } catch (err) {
     logger.error({ err, orderId, userId: actor.userId }, 'Failed to complete order');
     return { ok: false, error: 'internal_error' };

@@ -19,6 +19,7 @@ import { toUnixSeconds } from '../../../utils/time';
 import { serializeAmount } from '../../../utils/amount';
 import type { OrderPaymentDto } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
+import { sendOrderEvent } from './order.service';
 
 export type PayOrderError =
   | 'not_found'
@@ -49,7 +50,7 @@ export async function payOrder(
   }
 
   try {
-    return await prisma.$transaction(
+    const result = await prisma.$transaction(
       async (tx) => {
         // 1. 查订单
         const order = await tx.order.findUnique({
@@ -205,6 +206,12 @@ export async function payOrder(
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
+
+    if (result.ok) {
+      void sendOrderEvent(orderId, actor.userId, 'order_paid');
+    }
+
+    return result;
   } catch (err) {
     if (isSerializableConflict(err)) {
       return { ok: false, error: 'conflict' };

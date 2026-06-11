@@ -6,7 +6,7 @@
 //   - 列表项 `unread_count` 站在请求者视角：始终是"我"作为接收方在该会话里的未读条数。
 //   - 时间字段统一 Unix 秒。
 
-export type MessageKindWire = 'text' | 'image';
+export type MessageKindWire = 'text' | 'image' | 'system';
 
 /** 当前用户在私信对端身份卡片，用于会话列表/详情顶栏。 */
 export interface ChatPeerDto {
@@ -32,6 +32,8 @@ export interface MessagePreviewDto {
   /** kind=image 时为图片可访问 URL；kind=text 时为 null。 */
   image_url: string | null;
   sender_id: number;
+  system_event: string | null;
+  order_id: number | null;
   created_at: number;
 }
 
@@ -52,6 +54,8 @@ export interface MessageDto {
   kind: MessageKindWire;
   content: string | null;
   image_url: string | null;
+  system_event: string | null;
+  order_id: number | null;
   created_at: number;
 }
 

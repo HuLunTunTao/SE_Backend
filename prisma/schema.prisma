@@ -61,6 +61,7 @@ enum VerificationAppealStatus {
 enum MessageKind {
   text
   image
+  system
 }
 
 enum WalletStatus {
@@ -292,6 +293,7 @@ model Order {
   escrowAccount      EscrowAccount?
   walletTransactions WalletTransaction[]
   review             Review?
+  systemMessages     Message[]           @relation("OrderSystemMessages")
 }
 
 model Report {
@@ -376,6 +378,9 @@ model Message {
   content        String?
   imageId        Int?
   image          Image?       @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  systemEvent    String?      // 仅 kind=system: 事件类型标识
+  orderId        Int?         // 仅 kind=system 且有订单关联时
+  order          Order?       @relation("OrderSystemMessages", fields: [orderId], references: [id], onDelete: SetNull)
   hiddenAt        DateTime?
   hiddenByAdminId Int?
   hiddenByAdmin   Admin?       @relation(fields: [hiddenByAdminId], references: [id], onDelete: SetNull)

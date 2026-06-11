@@ -12,6 +12,7 @@ import { logger } from '../../../utils/logger';
 import type { Result } from '../../../utils/result';
 import type { OrderId } from '../../../utils/ids';
 import { ensureUserCanWrite } from './user-write-guard.service';
+import { sendOrderEvent } from './order.service';
 
 export type DisputeError =
   | 'invalid_params'
@@ -82,6 +83,8 @@ export async function createDispute(
         throw new Error('ESCROW_NOT_HELD');
       }
     });
+
+    void sendOrderEvent(orderId, actor.userId, 'order_disputed');
 
     return {
       ok: true,

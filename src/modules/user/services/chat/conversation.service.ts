@@ -250,9 +250,11 @@ interface ConversationRow {
   item: { id: number; name: string; price: unknown; imageIds: number[] } | null;
   messages: {
     id: number;
-    kind: 'text' | 'image';
+    kind: 'text' | 'image' | 'system';
     content: string | null;
     imageId: number | null;
+    systemEvent: string | null;
+    orderId: number | null;
     senderId: number;
     createdAt: Date;
   }[];
@@ -276,6 +278,8 @@ async function loadConversationSummary(
           kind: true,
           content: true,
           imageId: true,
+          systemEvent: true,
+          orderId: true,
           senderId: true,
           createdAt: true,
         },
@@ -308,12 +312,17 @@ function mapRowToSummary(
       : {
           message_id: lastMessageRow.id,
           kind: lastMessageRow.kind,
-          content: lastMessageRow.kind === 'text' ? lastMessageRow.content : null,
+          content:
+            lastMessageRow.kind === 'text' || lastMessageRow.kind === 'system'
+              ? lastMessageRow.content
+              : null,
           image_url:
             lastMessageRow.kind === 'image' && lastMessageRow.imageId !== null
               ? buildImageUrlForMessage(lastMessageRow.imageId)
               : null,
           sender_id: lastMessageRow.senderId,
+          system_event: lastMessageRow.systemEvent ?? null,
+          order_id: lastMessageRow.orderId ?? null,
           created_at: toUnixSeconds(lastMessageRow.createdAt),
         };
 

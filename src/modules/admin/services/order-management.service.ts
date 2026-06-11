@@ -10,6 +10,7 @@ import type { Prisma } from '../../../database/schema/client';
 import { writeLog } from './operation-log.service';
 import { serializeAmount } from '../../../utils/amount';
 import { logger } from '../../../utils/logger';
+import { sendOrderEvent } from '../../user/services/order.service';
 
 interface Paginated<T> {
   list: T[];
@@ -153,6 +154,8 @@ export async function closeOrder(
     targetId: orderId,
     meta: { reason: input.reason },
   });
+
+  void sendOrderEvent(orderId, actor.adminId, 'order_closed');
 
   return { ok: true, value: undefined };
 }
@@ -415,6 +418,23 @@ export async function resolveDispute(
           admin_note: input.admin_note,
         },
       });
+
+      const eventMap: Record<string, string> = {
+        completed: 'dispute_resolved_complete',
+        refunded: 'dispute_resolved_refund',
+        closed: 'dispute_resolved_close',
+      };
+      const event = eventMap[result.value.status];
+      if (event) {
+        void sendOrderEvent(
+          orderId,
+          actor.adminId,
+          event as
+            | 'dispute_resolved_complete'
+            | 'dispute_resolved_refund'
+            | 'dispute_resolved_close',
+        );
+      }
     }
 
     return result;

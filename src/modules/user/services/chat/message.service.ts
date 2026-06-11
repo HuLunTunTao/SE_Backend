@@ -84,6 +84,8 @@ export async function sendMessage(
           kind: true,
           content: true,
           imageId: true,
+          systemEvent: true,
+          orderId: true,
           createdAt: true,
         },
       });
@@ -144,6 +146,8 @@ export async function listMessages(
           kind: true,
           content: true,
           imageId: true,
+          systemEvent: true,
+          orderId: true,
           createdAt: true,
         },
       }),
@@ -194,9 +198,11 @@ interface MessageRow {
   id: number;
   conversationId: number;
   senderId: number;
-  kind: 'text' | 'image';
+  kind: 'text' | 'image' | 'system';
   content: string | null;
   imageId: number | null;
+  systemEvent: string | null;
+  orderId: number | null;
   createdAt: Date;
 }
 
@@ -206,9 +212,11 @@ function messageRowToDto(row: MessageRow): MessageDto {
     conversation_id: row.conversationId,
     sender_id: row.senderId,
     kind: row.kind,
-    content: row.kind === 'text' ? row.content : null,
+    content: row.kind === 'text' || row.kind === 'system' ? row.content : null,
     image_url:
       row.kind === 'image' && row.imageId !== null ? `/api/v1/image/${String(row.imageId)}` : null,
+    system_event: row.systemEvent,
+    order_id: row.orderId,
     created_at: toUnixSeconds(row.createdAt),
   };
 }
