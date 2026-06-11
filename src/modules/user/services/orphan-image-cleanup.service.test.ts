@@ -18,6 +18,9 @@ const userCountMock = mock((args: { where: { avatarImageId: number } }) =>
 );
 const messageCountMock = mock(() => Promise.resolve(0));
 const itemCountMock = mock(() => Promise.resolve(0));
+const appealCountMock = mock(() => Promise.resolve(0));
+const reportCountMock = mock(() => Promise.resolve(0));
+const orderCountMock = mock(() => Promise.resolve(0));
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {
@@ -32,6 +35,9 @@ await mock.module('../../../database/db-client', () => ({
     user: { count: userCountMock },
     message: { count: messageCountMock },
     item: { count: itemCountMock },
+    verificationAppeal: { count: appealCountMock },
+    report: { count: reportCountMock },
+    order: { count: orderCountMock },
   },
 }));
 
@@ -53,6 +59,12 @@ beforeEach(() => {
   userCountMock.mockClear();
   messageCountMock.mockClear();
   itemCountMock.mockClear();
+  appealCountMock.mockReset();
+  reportCountMock.mockReset();
+  orderCountMock.mockReset();
+  appealCountMock.mockImplementation(() => Promise.resolve(0));
+  reportCountMock.mockImplementation(() => Promise.resolve(0));
+  orderCountMock.mockImplementation(() => Promise.resolve(0));
   deleteImageObjectsMock.mockClear();
 });
 
@@ -71,5 +83,22 @@ describe('cleanupOrphanImages', () => {
       | { where: { storageKey: { in: string[] } } }
       | undefined;
     expect(updateArgs?.where.storageKey.in).toEqual(['test/orphan.png']);
+  });
+
+  test.each([
+    ['appeal evidence', appealCountMock],
+    ['report evidence', reportCountMock],
+    ['shipping or dispute evidence', orderCountMock],
+  ])('keeps images referenced by %s', async (_label, referenceCountMock) => {
+    imageFindManyMock.mockImplementation(() =>
+      Promise.resolve([{ id: 2, storageKey: 'test/evidence.png' }]),
+    );
+    grantFindManyMock.mockImplementation(() => Promise.resolve([]));
+    referenceCountMock.mockImplementation(() => Promise.resolve(1));
+
+    const result = await cleanupOrphanImages();
+
+    expect(result).toEqual({ scanned: 1, deleted: 0, skipped: false });
+    expect(deleteImageObjectsMock).toHaveBeenCalledWith([]);
   });
 });

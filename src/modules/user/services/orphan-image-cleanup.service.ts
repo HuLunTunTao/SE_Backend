@@ -101,11 +101,29 @@ export function startOrphanImageCleanupScheduler(): void {
 }
 
 async function isImageReferenced(imageId: number): Promise<boolean> {
-  const [avatarUserCount, messageCount, itemCount] = await Promise.all([
-    prisma.user.count({ where: { avatarImageId: imageId } }),
-    prisma.message.count({ where: { imageId } }),
-    prisma.item.count({ where: { imageIds: { has: imageId } } }),
-  ]);
+  const [avatarUserCount, messageCount, itemCount, appealCount, reportCount, orderEvidenceCount] =
+    await Promise.all([
+      prisma.user.count({ where: { avatarImageId: imageId } }),
+      prisma.message.count({ where: { imageId } }),
+      prisma.item.count({ where: { imageIds: { has: imageId } } }),
+      prisma.verificationAppeal.count({ where: { evidenceImageIds: { has: imageId } } }),
+      prisma.report.count({ where: { evidenceImageIds: { has: imageId } } }),
+      prisma.order.count({
+        where: {
+          OR: [
+            { shippingEvidenceImageIds: { has: imageId } },
+            { disputeEvidenceImageIds: { has: imageId } },
+          ],
+        },
+      }),
+    ]);
 
-  return avatarUserCount > 0 || messageCount > 0 || itemCount > 0;
+  return (
+    avatarUserCount > 0 ||
+    messageCount > 0 ||
+    itemCount > 0 ||
+    appealCount > 0 ||
+    reportCount > 0 ||
+    orderEvidenceCount > 0
+  );
 }
