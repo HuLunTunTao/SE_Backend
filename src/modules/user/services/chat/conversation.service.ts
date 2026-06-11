@@ -141,6 +141,8 @@ export async function listConversations(
               kind: true,
               content: true,
               imageId: true,
+              systemEvent: true,
+              orderId: true,
               senderId: true,
               createdAt: true,
             },
