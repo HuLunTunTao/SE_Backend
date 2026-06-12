@@ -32,6 +32,8 @@ export interface UserProfileDto {
   nickname: string;
   avatar: string | null;
   contact: string | null;
+  email: string | null;
+  email_verified: boolean;
   status: UserStatus;
   banned_reason: string | null;
   banned_until: number | null;

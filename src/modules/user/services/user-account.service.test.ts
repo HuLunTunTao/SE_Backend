@@ -16,8 +16,18 @@ const userUpdateMock = mock((_args: unknown) =>
 );
 const userFindUniqueMock = mock((_args: unknown) =>
   Promise.resolve({
+    id: 1,
+    nickname: 'tester',
+    avatar: null,
+    avatarImage: null,
+    contact: null,
+    email: null,
+    emailVerifiedAt: null,
     status: 'active',
+    bannedReason: null,
     bannedUntil: null,
+    createdAt: new Date('2025-01-01'),
+    lastLoginAt: new Date('2025-06-01'),
   }),
 );
 
@@ -83,7 +93,8 @@ describe('updateUserProfile avatar image ownership', () => {
     });
 
     expect(result.ok).toBe(true);
-    expect(userFindUniqueMock).toHaveBeenCalledTimes(1);
+    // findUnique called twice: once by ensureProfileCanBeUpdated, once by getUserProfile
+    expect(userFindUniqueMock).toHaveBeenCalledTimes(2);
     expect(ensureUserCanWriteMock).not.toHaveBeenCalled();
     expect(userUpdateMock).toHaveBeenCalledTimes(1);
   });

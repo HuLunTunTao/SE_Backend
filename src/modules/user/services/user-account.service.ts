@@ -7,7 +7,7 @@ import type { Result } from '../../../utils/result';
 import type { UserId } from '../../../utils/ids';
 import { toUnixSeconds } from '../../../utils/time';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
-import type { UserProfileDto, UserProfileUpdateInput, UserProfileUpdatedDto } from '../dto';
+import type { UserProfileDto, UserProfileUpdateInput } from '../dto';
 import { getImageUrlMap, validateOwnedProfileAvatarImageId } from './image.service';
 
 // ─── 资料 ────────────────────────────────────────────────────────────
@@ -33,6 +33,8 @@ export async function getUserProfile(
         avatar: true,
         avatarImage: { select: { url: true } },
         contact: true,
+        email: true,
+        emailVerifiedAt: true,
         status: true,
         bannedReason: true,
         bannedUntil: true,
@@ -52,6 +54,8 @@ export async function getUserProfile(
         nickname: user.nickname,
         avatar: user.avatarImage?.url ?? user.avatar,
         contact: user.contact,
+        email: user.email,
+        email_verified: user.emailVerifiedAt !== null,
         status: user.status,
         banned_reason: user.status === 'banned' ? user.bannedReason : null,
         banned_until:
@@ -75,13 +79,13 @@ export async function getUserProfile(
  *  1) 字段级校验：nickname 若提供必须非空字符串；avatar_image_id 必须归属本人；contact 允许空串
  *  2) banned 用户禁止修改资料？按团队约定决定；暂不限制（管理员能看见原昵称）
  *  3) prisma.user.update({ where: { id: userId }, data: { ... } })
- *  4) 仅返回此次更新后稳定的展示字段（见 UserProfileUpdatedDto）
+ *  4) 返回完整用户资料，与 GET /profile 保持一致（见 UserProfileDto）
  */
 export async function updateUserProfile(
   actor: AuthenticatedUser,
   input: UserProfileUpdateInput,
 ): Promise<
-  Result<UserProfileUpdatedDto, 'invalid_params' | 'not_found' | 'forbidden' | 'internal_error'>
+  Result<UserProfileDto, 'invalid_params' | 'not_found' | 'forbidden' | 'internal_error'>
 > {
   const data: Prisma.UserUpdateInput = {};
   if (input.nickname !== undefined) {
@@ -123,27 +127,13 @@ export async function updateUserProfile(
       return { ok: false, error: writeGuardResult.error };
     }
 
-    const updatedUser = await prisma.user.update({
+    await prisma.user.update({
       where: { id: actor.userId },
       data,
-      select: {
-        id: true,
-        nickname: true,
-        avatar: true,
-        avatarImage: { select: { url: true } },
-        contact: true,
-      },
     });
 
-    return {
-      ok: true,
-      value: {
-        user_id: updatedUser.id,
-        nickname: updatedUser.nickname,
-        avatar: updatedUser.avatarImage?.url ?? updatedUser.avatar,
-        contact: updatedUser.contact,
-      },
-    };
+    // 返回完整资料，与 GET /profile 保持一致
+    return getUserProfile(actor.userId);
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
       return { ok: false, error: 'not_found' };
