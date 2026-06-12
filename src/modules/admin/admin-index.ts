@@ -27,6 +27,7 @@ import { adminImagesRoutes } from './routes/images.routes';
 import { adminCategoriesRoutes } from './routes/categories.routes';
 import { adminBannedKeywordsRoutes } from './routes/banned-keywords.routes';
 import { adminAiProvidersRoutes } from './routes/ai-providers.routes';
+import { adminWalletsRoutes } from './routes/wallets.routes';
 
 // ── Protected routes (auth + password policy applied once) ─────────────
 
@@ -46,7 +47,8 @@ const protectedAdminApp = new Elysia()
   .use(adminImagesRoutes)
   .use(adminCategoriesRoutes)
   .use(adminBannedKeywordsRoutes)
-  .use(adminAiProvidersRoutes);
+  .use(adminAiProvidersRoutes)
+  .use(adminWalletsRoutes);
 
 // ── App with public routes ─────────────────────────────────────────────
 

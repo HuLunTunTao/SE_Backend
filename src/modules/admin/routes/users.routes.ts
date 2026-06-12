@@ -10,7 +10,7 @@ import {
   listUsers,
   unbanUser,
 } from '../services/user-management.service';
-import { adjustWallet, listWalletTransactions } from '../services/wallet-management.service';
+import { adjustWallet, getUserWallet, listWalletTransactions } from '../services/wallet-management.service';
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
@@ -161,6 +161,17 @@ export const adminUsersRoutes = new Elysia()
         page_size: t.Optional(t.Number()),
       }),
     },
+  )
+  .get(
+    '/users/:user_id/wallet',
+    async ({ params }) => {
+      const userId = params.user_id as UserId;
+      const result = await getUserWallet(userId);
+      if (!result.ok) return respond(result);
+      logger.info({ userId }, 'Admin get user wallet endpoint hit');
+      return respond(result);
+    },
+    { params: t.Object({ user_id: t.Numeric({ minimum: 1 }) }) },
   )
   .post(
     '/users/:user_id/wallet/adjust',

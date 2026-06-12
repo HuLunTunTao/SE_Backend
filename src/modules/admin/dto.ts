@@ -232,6 +232,27 @@ export interface AppealDetailDto extends AppealListItemDto {
 
 export type WalletTransactionType = 'payment_hold' | 'settlement' | 'refund' | 'admin_adjust';
 
+export type WalletStatus = 'normal' | 'frozen';
+
+export interface WalletBalanceDto {
+  available_balance: string;
+  frozen_balance: string;
+  status: WalletStatus;
+}
+
+export interface WalletListItemDto {
+  user_id: number;
+  nickname: string;
+  available_balance: string;
+  frozen_balance: string;
+  status: string;
+  updated_at: number;
+}
+
+export interface WalletDetailDto extends WalletListItemDto {
+  created_at: number;
+}
+
 export interface WalletAdjustResultDto {
   previous_balance: string;
   new_balance: string;
@@ -246,6 +267,11 @@ export interface WalletTransactionDto {
   reason: string | null;
   order_id: number | null;
   created_at: number;
+}
+
+/** Global transaction list item — adds user_id for cross-user views */
+export interface GlobalTransactionDto extends WalletTransactionDto {
+  user_id: number;
 }
 
 // ─── Conversations ─────────────────────────────────────────────────
