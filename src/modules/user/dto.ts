@@ -244,6 +244,7 @@ export interface MyOrderDetailDto extends MyOrderListItemDto {
   payment_txn_id: string | null;
   refunded_at: number | null;
   // Spec 订单详情字段
+  item_category: string;
   quantity: number;
   proposed_price: string | null; // "18.50" 格式
   bargain_note: string | null;

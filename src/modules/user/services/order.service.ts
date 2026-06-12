@@ -327,6 +327,7 @@ export async function getMyOrderDetail(
         item: {
           select: {
             name: true,
+            category: true,
             price: true,
             imageIds: true,
           },
@@ -361,6 +362,7 @@ export async function getMyOrderDetail(
           await getImageUrlMap(order.item.imageIds.slice(0, 1)),
         ),
         end_reason: order.endReason,
+        item_category: order.item.category,
         paid_at: order.paidAt === null ? null : toUnixSeconds(order.paidAt),
         payment_txn_id: order.paymentTxnId,
         refunded_at: order.refundedAt === null ? null : toUnixSeconds(order.refundedAt),
