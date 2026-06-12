@@ -128,11 +128,15 @@ export interface OrderListItemDto {
   status: OrderStatus;
   price: string; // "18.50" 格式
   created_at: number;
+  escrow_status?: string | null; // 托管状态, 仅 escrowed/shipped/disputed 时有值
 }
 
 export interface OrderDetailDto extends OrderListItemDto {
   end_reason: string | null;
   closed_by_admin_id: number | null;
+  escrow_amount?: string | null; // 托管金额
+  buyer_nickname?: string;
+  seller_nickname?: string;
 }
 
 // ─── Statistics ──────────────────────────────────────────────────────

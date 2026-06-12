@@ -53,6 +53,9 @@ export async function listOrdersForAdmin(
             price: true,
           },
         },
+        escrowAccount: {
+          select: { status: true },
+        },
       },
     }),
   ]);
@@ -69,6 +72,7 @@ export async function listOrdersForAdmin(
         status: order.status,
         price: serializeAmount(order.item.price),
         created_at: Math.floor(order.createdAt.getTime() / 1000),
+        escrow_status: order.escrowAccount?.status ?? null,
       })),
       pagination: buildPagination(page, total),
     },
@@ -90,10 +94,12 @@ export async function getOrderDetailForAdmin(
       closedByAdminId: true,
       createdAt: true,
       item: {
-        select: {
-          name: true,
-          price: true,
-        },
+        select: { name: true, price: true },
+      },
+      buyer: { select: { nickname: true } },
+      seller: { select: { nickname: true } },
+      escrowAccount: {
+        select: { amount: true, status: true },
       },
     },
   });
@@ -115,6 +121,10 @@ export async function getOrderDetailForAdmin(
       created_at: Math.floor(order.createdAt.getTime() / 1000),
       end_reason: order.endReason,
       closed_by_admin_id: order.closedByAdminId,
+      escrow_status: order.escrowAccount?.status ?? null,
+      escrow_amount: order.escrowAccount ? serializeAmount(order.escrowAccount.amount) : null,
+      buyer_nickname: order.buyer.nickname,
+      seller_nickname: order.seller.nickname,
     },
   };
 }
