@@ -82,6 +82,7 @@ export type ItemStatus =
 export interface ItemListItemDto {
   item_id: number;
   name: string;
+  category: string;
   status: ItemStatus;
   price: string; // "18.50" 格式
   created_at: number;

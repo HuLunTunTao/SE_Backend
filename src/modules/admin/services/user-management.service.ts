@@ -332,6 +332,7 @@ export async function listUserItems(
       select: {
         id: true,
         name: true,
+        category: true,
         status: true,
         price: true,
         createdAt: true,
@@ -345,6 +346,7 @@ export async function listUserItems(
       list: items.map((item) => ({
         item_id: item.id,
         name: item.name,
+        category: item.category,
         status: item.status,
         price: serializeAmount(item.price),
         created_at: Math.floor(item.createdAt.getTime() / 1000),
