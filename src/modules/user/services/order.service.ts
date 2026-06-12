@@ -405,7 +405,7 @@ export async function getMyOrderDetail(
 export async function confirmOrderBySeller(
   actor: AuthenticatedUser,
   orderId: OrderId,
-): Promise<Result<OrderTransitionDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>> {
+): Promise<Result<MyOrderDetailDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>> {
   try {
     const writeGuardResult = await ensureUserCanWrite(actor);
     if (!writeGuardResult.ok) {
@@ -469,6 +469,8 @@ export async function confirmOrderBySeller(
 
     if (result.ok) {
       void sendOrderEvent(orderId, actor.userId, 'order_shipped');
+      // 返回完整订单详情，包含 shipped_at
+      return getMyOrderDetail(actor, orderId);
     }
 
     return result;
