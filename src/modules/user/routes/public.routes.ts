@@ -1,7 +1,6 @@
-import { Elysia, status, t } from 'elysia';
+import { Elysia, t } from 'elysia';
 
 import { browseItems, getItemDetailForBuyer } from '../services/item-browse.service';
-import { buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
 import { logger } from '../../../utils/logger';
@@ -51,7 +50,7 @@ export const userPublicRoutes = new Elysia()
         ...(query.sort === undefined ? {} : { sort: query.sort }),
         ...(tradeLocations === undefined ? {} : { tradeLocations }),
       });
-      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      if (!result.ok) return respond(result);
       logger.info('Public browse items endpoint hit');
       return respond(result);
     },
