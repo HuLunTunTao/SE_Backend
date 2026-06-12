@@ -65,7 +65,7 @@ enum MessageKind {
 }
 
 enum WalletStatus {
-  normal
+  active
   frozen
 }
 
@@ -412,7 +412,7 @@ model Wallet {
   user             User                @relation(fields: [userId], references: [id])
   availableBalance Int                 @default(0) // 可用余额（分）
   frozenBalance    Int                 @default(0) // 冻结余额（分）
-  status           WalletStatus        @default(normal)
+  status           WalletStatus        @default(active)
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
   transactions     WalletTransaction[]

@@ -9,7 +9,7 @@ export type { ItemStatus, OrderStatus, UserStatus };
 // ItemCondition 从 Prisma 生成的枚举导入，避免与 schema.prisma 漂移
 export type { ItemCondition } from '../../../database/schema/enums';
 
-export type WalletStatus = 'normal' | 'frozen';
+export type WalletStatus = 'active' | 'frozen';
 
 export type ItemBrowseSort = 'newest' | 'price_asc' | 'price_desc';
 export type ItemTradeLocation =

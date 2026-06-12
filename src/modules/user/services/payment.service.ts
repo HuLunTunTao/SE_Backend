@@ -122,7 +122,7 @@ export async function payOrder(
         if (wallet === null) {
           return { ok: false, error: 'wallet_not_found' } as const;
         }
-        if (wallet.status !== 'normal') {
+        if (wallet.status !== 'active') {
           return { ok: false, error: 'wallet_unavailable' } as const;
         }
 
@@ -301,7 +301,7 @@ export async function settleEscrowToSellerInTx(
   if (sellerWallet === null) {
     return { ok: false, error: 'wallet_not_found' };
   }
-  if (sellerWallet.status !== 'normal') {
+  if (sellerWallet.status !== 'active') {
     return { ok: false, error: 'wallet_unavailable' };
   }
 

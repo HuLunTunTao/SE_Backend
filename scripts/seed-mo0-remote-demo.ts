@@ -281,7 +281,7 @@ async function ensureUsers(accounts: AccountSeed[]): Promise<Map<string, UserSes
           create: {
             availableBalance: DEMO_WALLET_INITIAL_BALANCE,
             frozenBalance: 0,
-            status: 'normal',
+            status: 'active',
           },
         },
       },
@@ -301,7 +301,7 @@ async function ensureUsers(accounts: AccountSeed[]): Promise<Map<string, UserSes
         userId: user.id,
         availableBalance: DEMO_WALLET_INITIAL_BALANCE,
         frozenBalance: 0,
-        status: 'normal',
+        status: 'active',
       },
       update: {},
     });

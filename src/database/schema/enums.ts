@@ -83,7 +83,7 @@ export type MessageKind = (typeof MessageKind)[keyof typeof MessageKind]
 
 
 export const WalletStatus = {
-  normal: 'normal',
+  active: 'active',
   frozen: 'frozen'
 } as const
 

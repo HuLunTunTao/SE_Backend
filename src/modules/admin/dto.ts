@@ -236,7 +236,7 @@ export interface AppealDetailDto extends AppealListItemDto {
 
 export type WalletTransactionType = 'payment_hold' | 'settlement' | 'refund' | 'admin_adjust';
 
-export type WalletStatus = 'normal' | 'frozen';
+export type WalletStatus = 'active' | 'frozen';
 
 export interface WalletBalanceDto {
   available_balance: string;

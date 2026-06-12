@@ -32,7 +32,7 @@ export const adminWalletsRoutes = new Elysia()
     },
     {
       query: t.Object({
-        status: t.Optional(t.Union([t.Literal('normal'), t.Literal('frozen'), t.Literal('all')])),
+        status: t.Optional(t.Union([t.Literal('active'), t.Literal('frozen'), t.Literal('all')])),
         keyword: t.Optional(t.String()),
         page: t.Optional(t.Number()),
         pageSize: t.Optional(t.Number()),

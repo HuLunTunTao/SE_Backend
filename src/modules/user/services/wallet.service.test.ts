@@ -13,7 +13,7 @@ const walletFindUniqueMock = mock(
     Promise.resolve({
       availableBalance: 10000,
       frozenBalance: 0,
-      status: 'normal',
+      status: 'active',
     }),
 );
 
@@ -45,7 +45,7 @@ beforeEach(() => {
     Promise.resolve({
       availableBalance: 10000,
       frozenBalance: 0,
-      status: 'normal',
+      status: 'active',
     }),
   );
   walletTxnCountMock.mockReset();
@@ -63,7 +63,7 @@ describe('getWalletBalance', () => {
       value: {
         available_balance: '100.00',
         frozen_balance: '0.00',
-        status: 'normal',
+        status: 'active',
       },
     });
     expect(walletFindUniqueMock).toHaveBeenCalledTimes(1);
