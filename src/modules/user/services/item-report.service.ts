@@ -115,9 +115,10 @@ export interface ListMyReportsQuery {
 export interface MyReportDto {
   report_id: number;
   item_id: number;
+  item_name: string;
   reason: string;
   report_type: string | null;
-  status: string;
+  status: 'pending' | 'accepted' | 'rejected';
   created_at: number;
 }
 
@@ -149,6 +150,7 @@ export async function listMyReports(
           reportType: true,
           status: true,
           createdAt: true,
+          item: { select: { name: true } },
         },
       }),
     ]);
@@ -159,6 +161,7 @@ export async function listMyReports(
         list: reports.map((r) => ({
           report_id: r.id,
           item_id: r.itemId,
+          item_name: r.item.name,
           reason: r.reason,
           report_type: r.reportType,
           status: r.status,
