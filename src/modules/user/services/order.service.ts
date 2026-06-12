@@ -360,7 +360,7 @@ export async function getMyOrderDetail(
           actor.userId,
           await getImageUrlMap(order.item.imageIds.slice(0, 1)),
         ),
-        end_reason: order.status === 'closed' ? order.endReason : null,
+        end_reason: order.endReason,
         paid_at: order.paidAt === null ? null : toUnixSeconds(order.paidAt),
         payment_txn_id: order.paymentTxnId,
         refunded_at: order.refundedAt === null ? null : toUnixSeconds(order.refundedAt),
@@ -523,12 +523,17 @@ export async function cancelOrder(
       if (order.buyerId !== actor.userId && order.sellerId !== actor.userId) {
         return { ok: false, error: 'forbidden' } as const;
       }
-      if (order.status !== 'pending_payment' && order.status !== 'escrowed') {
+      if (
+        order.status !== 'pending_payment' &&
+        order.status !== 'escrowed' &&
+        order.status !== 'shipped'
+      ) {
         return { ok: false, error: 'conflict' } as const;
       }
 
       const endReason = normalizeClosedReason(input.reason);
-      const nextOrderStatus: OrderStatus = order.status === 'escrowed' ? 'refunded' : 'cancelled';
+      const nextOrderStatus: OrderStatus =
+        order.status === 'pending_payment' ? 'cancelled' : 'refunded';
       const updatedOrder = await tx.order.update({
         where: { id: orderId },
         data: {

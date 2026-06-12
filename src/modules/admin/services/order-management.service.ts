@@ -140,7 +140,7 @@ export async function closeOrder(
 ): Promise<Result<void, 'not_found' | 'conflict' | 'internal_error'>> {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    select: { id: true, status: true },
+    select: { id: true, status: true, itemId: true },
   });
   if (order === null) {
     return { ok: false, error: 'not_found' };
@@ -157,6 +157,13 @@ export async function closeOrder(
       closedByAdminId: actor.adminId,
     },
   });
+  // 关闭 pending_payment 订单时恢复商品状态 reserved → on_sale
+  if (order.status === 'pending_payment') {
+    await prisma.item.update({
+      where: { id: order.itemId },
+      data: { status: 'on_sale' },
+    });
+  }
   await writeLog({
     adminId: actor.adminId,
     action: 'order_close',
