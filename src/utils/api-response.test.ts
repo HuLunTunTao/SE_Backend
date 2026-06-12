@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { ApiErrorCode } from './errors';
 import {
   buildApiResponse,
   buildEmptyApiResponse,
@@ -68,7 +69,7 @@ describe('buildErrorResponse', () => {
       'conflict',
       'internal_error',
     ] as const;
-    const expectedCodes = [400, 401, 403, 404, 409, 500];
+    const expectedCodes: ApiErrorCode[] = [400, 401, 403, 404, 409, 500];
     for (let i = 0; i < messages.length; i++) {
       const msg = messages[i];
       const expected = expectedCodes[i];

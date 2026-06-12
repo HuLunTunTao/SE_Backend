@@ -12,9 +12,7 @@ import {
 } from './api-response';
 import type { Result } from './result';
 
-export interface RespondOverrides {
-  [error: string]: number;
-}
+export type RespondOverrides = Record<string, number>;
 
 export interface RespondOptions {
   overrides?: RespondOverrides;
@@ -32,10 +30,16 @@ function resolveError(
 
   const def = apiErrorDefinitions[error as ApiErrorMessage];
   if (def) {
-    return status(def.code, buildErrorResponse(def.message));
+    return status(
+      def.code,
+      buildErrorResponse(def.message),
+    ) as unknown as ElysiaCustomStatusResponse<number, ErrorResponse>;
   }
 
-  return status(500, buildErrorResponse('internal_error'));
+  return status(500, buildErrorResponse('internal_error')) as unknown as ElysiaCustomStatusResponse<
+    number,
+    ErrorResponse
+  >;
 }
 
 function parseOptions(options?: RespondOptions | string): RespondOptions {

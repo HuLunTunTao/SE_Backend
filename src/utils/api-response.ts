@@ -57,6 +57,7 @@ export const apiErrorCodeSchema = t.Union([
   t.Literal(403),
   t.Literal(404),
   t.Literal(409),
+  t.Literal(429),
   t.Literal(500),
 ]);
 
@@ -69,6 +70,11 @@ export const apiErrorMessageSchema = t.Union([
   t.Literal('email_already_bound'),
   t.Literal('email_rate_limited'),
   t.Literal('email_send_failed'),
+  t.Literal('altcha_disabled'),
+  t.Literal('altcha_expired'),
+  t.Literal('altcha_invalid'),
+  t.Literal('altcha_rate_limited'),
+  t.Literal('altcha_replayed'),
   t.Literal('unauthorized'),
   t.Literal('forbidden'),
   t.Literal('not_found'),
@@ -152,6 +158,7 @@ export function buildErrorResponse(code: 401): ErrorResponse<401, 'unauthorized'
 export function buildErrorResponse(code: 403): ErrorResponse<403, 'forbidden'>;
 export function buildErrorResponse(code: 404): ErrorResponse<404, 'not_found'>;
 export function buildErrorResponse(code: 409): ErrorResponse<409, 'conflict'>;
+export function buildErrorResponse(code: 429): ErrorResponse<429, 'altcha_rate_limited'>;
 export function buildErrorResponse(code: 500): ErrorResponse<500, 'internal_error'>;
 export function buildErrorResponse(message: 'invalid_params'): ErrorResponse<400, 'invalid_params'>;
 export function buildErrorResponse(message: 'unauthorized'): ErrorResponse<401, 'unauthorized'>;
@@ -159,6 +166,7 @@ export function buildErrorResponse(message: 'forbidden'): ErrorResponse<403, 'fo
 export function buildErrorResponse(message: 'not_found'): ErrorResponse<404, 'not_found'>;
 export function buildErrorResponse(message: 'conflict'): ErrorResponse<409, 'conflict'>;
 export function buildErrorResponse(message: 'internal_error'): ErrorResponse<500, 'internal_error'>;
+export function buildErrorResponse(code: ApiErrorCode): ErrorResponse;
 export function buildErrorResponse(definition: {
   code: 400;
   message: 'invalid_params';
@@ -240,6 +248,11 @@ export const errorResponseSchemas = {
   email_already_bound: createErrorResponseSchema(apiErrorDefinitions.email_already_bound),
   email_rate_limited: createErrorResponseSchema(apiErrorDefinitions.email_rate_limited),
   email_send_failed: createErrorResponseSchema(apiErrorDefinitions.email_send_failed),
+  altcha_disabled: createErrorResponseSchema(apiErrorDefinitions.altcha_disabled),
+  altcha_expired: createErrorResponseSchema(apiErrorDefinitions.altcha_expired),
+  altcha_invalid: createErrorResponseSchema(apiErrorDefinitions.altcha_invalid),
+  altcha_rate_limited: createErrorResponseSchema(apiErrorDefinitions.altcha_rate_limited),
+  altcha_replayed: createErrorResponseSchema(apiErrorDefinitions.altcha_replayed),
   unauthorized: createErrorResponseSchema(apiErrorDefinitions.unauthorized),
   forbidden: createErrorResponseSchema(apiErrorDefinitions.forbidden),
   not_found: createErrorResponseSchema(apiErrorDefinitions.not_found),
@@ -263,6 +276,8 @@ function getErrorMessageByCode(code: ApiErrorCode): ApiErrorMessage {
       return 'not_found';
     case 409:
       return 'conflict';
+    case 429:
+      return 'altcha_rate_limited';
     case 500:
       return 'internal_error';
   }

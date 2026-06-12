@@ -59,6 +59,19 @@ interface AppConfig {
   emailVerification: {
     allowedPattern: string;
   };
+  altcha: {
+    enabled: boolean;
+    hmacSignatureSecret: string;
+    hmacKeySignatureSecret: string;
+    webviewBaseUrl: string;
+    sessionTtlSeconds: number;
+    proofTtlSeconds: number;
+    cost: number;
+    counterMin: number;
+    counterMax: number;
+    maxEntries: number;
+    perUserMinuteLimit: number;
+  };
   image: {
     maxBytes: number;
     allowedMimes: string[];
@@ -110,6 +123,8 @@ export const EMAIL_SENDER_CONFIG = APP_CONFIG.email;
 
 export const EMAIL_VERIFICATION_CONFIG = APP_CONFIG.emailVerification;
 
+export const ALTCHA_CONFIG = APP_CONFIG.altcha;
+
 export const IMAGE_STORAGE_CONFIG = APP_CONFIG.image;
 
 export const DEV_AUTH_CONFIG = APP_CONFIG.devAuth;
@@ -150,6 +165,7 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
   const email = readObject(root['email'], 'email');
   const emailService = readObject(email['service'], 'email.service');
   const emailVerification = readObject(root['emailVerification'], 'emailVerification');
+  const altcha = readObject(root['altcha'], 'altcha');
   const image = readObject(root['image'], 'image');
   const logger = readObject(root['logger'], 'logger');
   const devAuth = readObject(root['devAuth'], 'devAuth');
@@ -187,6 +203,7 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
         'emailVerification.allowedPattern',
       ),
     },
+    altcha: readAltchaConfig(altcha),
     image: readImageConfig(image),
     devAuth: {
       enabled: readBoolean(devAuth['enabled'], 'devAuth.enabled'),
@@ -230,6 +247,39 @@ function readEmailConfig(email: ConfigRecord, emailService: ConfigRecord): AppCo
   }
 
   return { mockEnabled, service };
+}
+
+function readAltchaConfig(altcha: ConfigRecord): AppConfig['altcha'] {
+  const webviewBaseUrl = readNonEmptyString(altcha['webviewBaseUrl'], 'altcha.webviewBaseUrl');
+  assertValidUrl(webviewBaseUrl, 'altcha.webviewBaseUrl');
+  const counterMin = readPositiveInteger(altcha['counterMin'], 'altcha.counterMin');
+  const counterMax = readPositiveInteger(altcha['counterMax'], 'altcha.counterMax');
+  if (counterMax < counterMin) {
+    throw new Error('Invalid backend config: altcha.counterMax must be >= altcha.counterMin.');
+  }
+
+  return {
+    enabled: readBoolean(altcha['enabled'], 'altcha.enabled'),
+    hmacSignatureSecret: readNonEmptyString(
+      altcha['hmacSignatureSecret'],
+      'altcha.hmacSignatureSecret',
+    ),
+    hmacKeySignatureSecret: readNonEmptyString(
+      altcha['hmacKeySignatureSecret'],
+      'altcha.hmacKeySignatureSecret',
+    ),
+    webviewBaseUrl: webviewBaseUrl.replace(/\/?$/, '/'),
+    sessionTtlSeconds: readPositiveInteger(altcha['sessionTtlSeconds'], 'altcha.sessionTtlSeconds'),
+    proofTtlSeconds: readPositiveInteger(altcha['proofTtlSeconds'], 'altcha.proofTtlSeconds'),
+    cost: readPositiveInteger(altcha['cost'], 'altcha.cost'),
+    counterMin,
+    counterMax,
+    maxEntries: readPositiveInteger(altcha['maxEntries'], 'altcha.maxEntries'),
+    perUserMinuteLimit: readPositiveInteger(
+      altcha['perUserMinuteLimit'],
+      'altcha.perUserMinuteLimit',
+    ),
+  };
 }
 
 function readImageConfig(image: ConfigRecord): AppConfig['image'] {

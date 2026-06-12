@@ -6,7 +6,7 @@ describe('apiErrorDefinitions', () => {
     for (const [key, def] of Object.entries(apiErrorDefinitions)) {
       expect(def.code).toBeGreaterThanOrEqual(400);
       expect(def.code).toBeLessThanOrEqual(500);
-      expect(def.message).toBe(key);
+      expect(String(def.message)).toBe(key);
     }
   });
 

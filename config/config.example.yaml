@@ -32,6 +32,19 @@ email:
 emailVerification:
   allowedPattern: '^[a-z0-9._%+-]+@cau\.edu\.cn$'
 
+altcha:
+  enabled: true
+  hmacSignatureSecret: replace-with-altcha-signature-secret
+  hmacKeySignatureSecret: replace-with-altcha-key-signature-secret
+  webviewBaseUrl: https://swe.hltt.online/altcha-test/
+  sessionTtlSeconds: 300
+  proofTtlSeconds: 300
+  cost: 1000
+  counterMin: 200
+  counterMax: 800
+  maxEntries: 5000
+  perUserMinuteLimit: 10
+
 image:
   # Final server-side hard limit for the bytes accepted by /api/v1/image/upload.
   # Frontend may compress images before upload, but the backend always enforces this value.

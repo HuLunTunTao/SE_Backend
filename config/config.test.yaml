@@ -31,6 +31,19 @@ email:
 emailVerification:
   allowedPattern: '^[a-z0-9._%+-]+@cau\.edu\.cn$'
 
+altcha:
+  enabled: true
+  hmacSignatureSecret: test-altcha-signature-secret
+  hmacKeySignatureSecret: test-altcha-key-signature-secret
+  webviewBaseUrl: https://swe.hltt.online/altcha-test/
+  sessionTtlSeconds: 300
+  proofTtlSeconds: 300
+  cost: 10
+  counterMin: 2
+  counterMax: 8
+  maxEntries: 100
+  perUserMinuteLimit: 10
+
 image:
   # Test-only small limit used by image integration tests.
   maxBytes: 1024

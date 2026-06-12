@@ -8,7 +8,7 @@ export type AuthJwtError =
   | 'invalid_token'
   | 'invalid_subject';
 
-export type ApiErrorCode = 400 | 401 | 403 | 404 | 409 | 500;
+export type ApiErrorCode = 400 | 401 | 403 | 404 | 409 | 429 | 500;
 
 export type ApiErrorMessage =
   | 'invalid_params'
@@ -19,6 +19,11 @@ export type ApiErrorMessage =
   | 'email_already_bound'
   | 'email_rate_limited'
   | 'email_send_failed'
+  | 'altcha_disabled'
+  | 'altcha_expired'
+  | 'altcha_invalid'
+  | 'altcha_rate_limited'
+  | 'altcha_replayed'
   | 'unauthorized'
   | 'forbidden'
   | 'not_found'
@@ -62,6 +67,26 @@ export const apiErrorDefinitions = {
   email_send_failed: {
     code: 500,
     message: 'email_send_failed',
+  },
+  altcha_disabled: {
+    code: 404,
+    message: 'altcha_disabled',
+  },
+  altcha_expired: {
+    code: 400,
+    message: 'altcha_expired',
+  },
+  altcha_invalid: {
+    code: 400,
+    message: 'altcha_invalid',
+  },
+  altcha_rate_limited: {
+    code: 429,
+    message: 'altcha_rate_limited',
+  },
+  altcha_replayed: {
+    code: 409,
+    message: 'altcha_replayed',
   },
   unauthorized: {
     code: 401,

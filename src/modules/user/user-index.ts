@@ -29,6 +29,7 @@ import { userAppealsRoutes } from './routes/appeals.routes';
 import { userPublicRoutes } from './routes/public.routes';
 import { userStatisticsRoutes } from './routes/statistics.routes';
 import { userFavoritesRoutes } from './routes/favorites.routes';
+import { userAltchaRoutes } from './routes/altcha.routes';
 import { logoutUser } from '../../middleware/auth-user';
 
 // ── Protected routes (auth applied once) ───────────────────────────────
@@ -51,7 +52,8 @@ const protectedUserApp = new Elysia()
   .use(userConversationsRoutes)
   .use(userAppealsRoutes)
   .use(userStatisticsRoutes)
-  .use(userFavoritesRoutes);
+  .use(userFavoritesRoutes)
+  .use(userAltchaRoutes);
 
 // ── App with public routes ─────────────────────────────────────────────
 

@@ -28,6 +28,7 @@
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "@types/pg": "^8.20.0",
+    "altcha-lib": "^2.2.0",
     "argon2": "^0.44.0",
     "cos-nodejs-sdk-v5": "^2.15.4",
     "elysia": "latest",
