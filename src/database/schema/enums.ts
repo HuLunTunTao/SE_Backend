@@ -19,10 +19,10 @@ export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
 
 export const ItemCondition = {
   brand_new: 'brand_new',
-  cosmetic_damage: 'cosmetic_damage',
-  partial_function_loss: 'partial_function_loss',
-  not_working: 'not_working',
-  other: 'other'
+  like_new: 'like_new',
+  lightly_used: 'lightly_used',
+  visibly_used: 'visibly_used',
+  defective: 'defective'
 } as const
 
 export type ItemCondition = (typeof ItemCondition)[keyof typeof ItemCondition]

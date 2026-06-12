@@ -6,7 +6,8 @@ import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
 import { logger } from '../../../utils/logger';
 import type { ItemId } from '../../../utils/ids';
-import type { ItemTradeLocation } from '../dto';
+import type { ItemCondition, ItemTradeLocation } from '../dto';
+import { itemConditionSchema } from '../schemas';
 
 const itemBrowseSortSchema = t.Union([
   t.Literal('newest'),
@@ -43,6 +44,7 @@ export const userPublicRoutes = new Elysia()
       const result = await browseItems({
         ...toPageQuery(query),
         ...(query.category === undefined ? {} : { category: query.category }),
+        ...(query.condition === undefined ? {} : { condition: query.condition as ItemCondition }),
         ...(query.min_price === undefined ? {} : { minPrice: query.min_price }),
         ...(query.max_price === undefined ? {} : { maxPrice: query.max_price }),
         ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
@@ -56,6 +58,7 @@ export const userPublicRoutes = new Elysia()
     {
       query: t.Object({
         category: t.Optional(t.String()),
+        condition: t.Optional(itemConditionSchema),
         min_price: t.Optional(t.String()),
         max_price: t.Optional(t.String()),
         keyword: t.Optional(t.String()),

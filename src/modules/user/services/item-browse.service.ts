@@ -19,6 +19,7 @@ import type {
   BuyerItemListItemDto,
   BuyerItemDetailDto,
   ItemBrowseSort,
+  ItemCondition,
   ItemTradeLocation,
 } from '../dto';
 import { getImageUrlMap, getImageUrls } from './image.service';
@@ -31,6 +32,7 @@ interface Paginated<T> {
 
 export interface BrowseItemsQuery extends PageQuery {
   category?: string;
+  condition?: ItemCondition;
   /** 单位：元字符串，如 "18.50"。 */
   minPrice?: string;
   maxPrice?: string;
@@ -76,6 +78,9 @@ export async function browseItems(
 
     if (q.category !== undefined && q.category.trim().length > 0) {
       where.category = q.category.trim();
+    }
+    if (q.condition !== undefined) {
+      where.condition = q.condition;
     }
     if (q.keyword !== undefined && q.keyword.trim().length > 0) {
       const keyword = q.keyword.trim();

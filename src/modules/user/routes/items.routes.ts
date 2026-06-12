@@ -17,14 +17,7 @@ import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
 import { logger } from '../../../utils/logger';
 import type { ItemId } from '../../../utils/ids';
-
-const itemConditionSchema = t.Union([
-  t.Literal('brand_new'),
-  t.Literal('cosmetic_damage'),
-  t.Literal('partial_function_loss'),
-  t.Literal('not_working'),
-  t.Literal('other'),
-]);
+import { itemConditionSchema } from '../schemas';
 
 const myItemStatusSchema = t.Union([
   t.Literal('pending_review'),

@@ -19,10 +19,10 @@ enum UserStatus {
 
 enum ItemCondition {
   brand_new
-  cosmetic_damage
-  partial_function_loss
-  not_working
-  other
+  like_new
+  lightly_used
+  visibly_used
+  defective
 }
 
 enum ItemStatus {

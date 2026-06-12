@@ -555,7 +555,6 @@ function normalizePublishItemInput(input: PublishItemInput): NormalizedPublishIt
     normalizedInput.name.length === 0 ||
     normalizedInput.category.length === 0 ||
     normalizedInput.description.length === 0 ||
-    !isValidItemCondition(normalizedInput.condition) ||
     normalizedInput.imageIds.length < 1 ||
     normalizedInput.imageIds.length > 9 ||
     normalizedInput.imageIds.some((imageId) => !Number.isSafeInteger(imageId) || imageId <= 0) ||
@@ -588,9 +587,6 @@ function normalizeEditItemInput(input: EditItemInput): Prisma.ItemUpdateInput | 
   }
 
   if (input.condition !== undefined) {
-    if (!isValidItemCondition(input.condition)) {
-      return null;
-    }
     data.condition = input.condition;
   }
 
@@ -669,16 +665,6 @@ function isValidTradeLocation(location: string): boolean {
     location === 'yantai' ||
     location === 'sanya' ||
     location === 'other'
-  );
-}
-
-function isValidItemCondition(condition: string): condition is ItemCondition {
-  return (
-    condition === 'brand_new' ||
-    condition === 'cosmetic_damage' ||
-    condition === 'partial_function_loss' ||
-    condition === 'not_working' ||
-    condition === 'other'
   );
 }
 

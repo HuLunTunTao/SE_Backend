@@ -6,12 +6,8 @@ import type { ItemStatus, OrderStatus, UserStatus } from '../admin/dto';
 // 复用 admin 模块对枚举的字面量声明，保证 user/admin 两侧不漂移。
 export type { ItemStatus, OrderStatus, UserStatus };
 
-export type ItemCondition =
-  | 'brand_new'
-  | 'cosmetic_damage'
-  | 'partial_function_loss'
-  | 'not_working'
-  | 'other';
+// ItemCondition 从 Prisma 生成的枚举导入，避免与 schema.prisma 漂移
+export type { ItemCondition } from '../../../database/schema/enums';
 
 export type WalletStatus = 'normal' | 'frozen';
 

@@ -64,7 +64,7 @@ export type Punishment = Prisma.PunishmentModel
 export type Item = Prisma.ItemModel
 /**
  * Model ItemFavorite
- *
+ * 
  */
 export type ItemFavorite = Prisma.ItemFavoriteModel
 /**
