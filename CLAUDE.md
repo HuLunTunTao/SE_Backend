@@ -6,6 +6,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - everytime you start a mission, use **auggie-mcp** to know the codebase and its conventions. This will help you write code that fits well with the existing codebase and follows the team's conventions.
 
+## Worktree Convention
+
+When isolation is needed, create git worktrees under the shared project directory:
+
+```bash
+git worktree add -b <branch-name> /Users/hltt/projects/SWE_Project/code/worktree/backend-<task> develop
+```
+
+Remove when done:
+```bash
+git worktree remove /Users/hltt/projects/SWE_Project/code/worktree/backend-<task>
+```
+
+See also: `/Users/hltt/projects/SWE_Project/code/CLAUDE.md#worktree-convention`
+
 ## Runtime & Commands
 
 Runtime is **Bun + Elysia**. There is no separate build step; `bun run dev` executes `src/index.ts` directly via Bun with `--watch`.
