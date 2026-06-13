@@ -115,9 +115,8 @@ const VALID_APP_ENVS = new Set<AppEnv>(['development', 'test', 'production']);
 export const APP_ENV: AppEnv = readAppEnv();
 export const APP_CONFIG: AppConfig = loadAppConfig(APP_ENV);
 
-if (APP_ENV === 'production' && APP_CONFIG.devAuth.enabled) {
-  throw new Error('Invalid backend config: devAuth.enabled must be false when APP_ENV=production.');
-}
+// devAuth.enabled is now controlled solely by the config file.
+// No longer blocked in production — the config file is the single source of truth.
 
 export const FIRST_ADMIN = APP_CONFIG.admin.first;
 

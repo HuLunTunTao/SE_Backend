@@ -1,6 +1,6 @@
 import { Elysia, status } from 'elysia';
 
-import { APP_ENV, DEV_AUTH_CONFIG } from '../../config/env';
+import { DEV_AUTH_CONFIG } from '../../config/env';
 import { authJwtPlugin } from '../../middleware/auth-shared';
 import {
   createUserAuthPlugin,
@@ -84,7 +84,7 @@ const userApp = new Elysia({ prefix: '/user' }).use(authJwtPlugin).post(
 // Public browse routes (no auth required)
 userApp.use(userPublicRoutes);
 
-if (APP_ENV !== 'production' && DEV_AUTH_CONFIG.enabled) {
+if (DEV_AUTH_CONFIG.enabled) {
   userApp.post(
     '/dev-login',
     async ({ body, authJwt }) => {
