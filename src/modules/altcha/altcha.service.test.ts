@@ -138,12 +138,30 @@ describe('ALTCHA interactive test flow', () => {
       error: 'altcha_rate_limited',
     });
   });
+
+  test('creates and consumes image_search proof for image search only', async () => {
+    const prepared = await prepareSolvedPayload(actor, 'image_search');
+    const verified = await verifyAltchaPayload(actor, prepared.sessionId, prepared.payload);
+
+    expect(verified.ok).toBe(true);
+    if (!verified.ok) return;
+    expect(verified.value.purpose).toBe('image_search');
+    expect(consumeAltchaProof(actor, 'email_verification', verified.value.proof_token)).toEqual({
+      ok: false,
+      error: 'forbidden',
+    });
+    expect(consumeAltchaProof(actor, 'image_search', verified.value.proof_token)).toEqual({
+      ok: true,
+      value: true,
+    });
+  });
 });
 
 async function prepareSolvedPayload(
   authenticatedUser: AuthenticatedUser,
+  purpose: 'interactive_test' | 'email_verification' | 'image_search' = 'interactive_test',
 ): Promise<{ sessionId: string; payload: string }> {
-  const session = createAltchaSession(authenticatedUser, 'interactive_test');
+  const session = createAltchaSession(authenticatedUser, purpose);
   if (!session.ok) throw new Error(session.error);
   const { ticket } = readWebviewFragment(session.value.webview_url);
   const challenge = await issueAltchaChallenge(session.value.session_id, ticket);

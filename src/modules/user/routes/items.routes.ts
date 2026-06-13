@@ -12,12 +12,14 @@ import {
 } from '../services/item-management.service';
 import { submitItemReport, listMyReports } from '../services/item-report.service';
 import { generateAiSuggestion } from '../services/ai-suggest.service';
+import { searchItemsByImage } from '../services/image-search.service';
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
 import { logger } from '../../../utils/logger';
 import type { ItemId } from '../../../utils/ids';
 import { itemConditionSchema } from '../schemas';
+import { requireAltchaProof } from '../../altcha/altcha.plugin';
 
 const myItemStatusSchema = t.Union([
   t.Literal('pending_review'),
@@ -59,8 +61,37 @@ const editItemBodySchema = t.Object({
   trade_locations: t.Optional(t.Array(tradeLocationSchema, { minItems: 1 })),
 });
 
+const imageSearchBodySchema = t.Object({
+  image_id: t.Number({ minimum: 1 }),
+  proof_token: t.String({ minLength: 1, maxLength: 256 }),
+  top_k: t.Optional(t.Number({ minimum: 1, maximum: 50 })),
+});
+
 export const userItemsRoutes = new Elysia()
   .use(createUserAuthPlugin())
+  .post(
+    '/items/image-search',
+    async ({ authenticatedUser, body }) => {
+      if (authenticatedUser === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const result = await searchItemsByImage(authenticatedUser, body);
+      if (!result.ok) {
+        if (result.error === 'invalid_params')
+          return status(400, buildErrorResponse('invalid_params'));
+        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
+        if (result.error === 'not_found') return status(404, buildErrorResponse('not_found'));
+        if (result.error === 'conflict') return status(409, buildErrorResponse('conflict'));
+        return status(500, buildErrorResponse('internal_error'));
+      }
+      logger.info({ userId: authenticatedUser.userId }, 'User image search endpoint hit');
+      return respond(result);
+    },
+    {
+      beforeHandle: requireAltchaProof('image_search'),
+      body: imageSearchBodySchema,
+    },
+  )
   .post(
     '/items/publish',
     async ({ authenticatedUser, body }) => {

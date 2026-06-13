@@ -28,7 +28,12 @@ const uploadPolicyBodySchema = t.Object({
   mime: t.String({ minLength: 1 }),
   size: t.Numeric({ minimum: 1 }),
   purpose: t.Optional(
-    t.Union([t.Literal('default'), t.Literal('appeal_evidence'), t.Literal('profile_avatar')]),
+    t.Union([
+      t.Literal('default'),
+      t.Literal('appeal_evidence'),
+      t.Literal('profile_avatar'),
+      t.Literal('image_search'),
+    ]),
   ),
 });
 
@@ -36,7 +41,12 @@ const confirmBodySchema = t.Object({
   storage_key: t.String({ minLength: 1 }),
   etag: t.Optional(t.String({ minLength: 1 })),
   purpose: t.Optional(
-    t.Union([t.Literal('default'), t.Literal('appeal_evidence'), t.Literal('profile_avatar')]),
+    t.Union([
+      t.Literal('default'),
+      t.Literal('appeal_evidence'),
+      t.Literal('profile_avatar'),
+      t.Literal('image_search'),
+    ]),
   ),
 });
 

@@ -68,6 +68,14 @@ image:
       orphanCleanupIntervalHours: 6
       orphanCleanupBatchSize: 100
 
+imageSearch:
+  enabled: true
+  modelProfile: mobileclip-s1
+  modelSha256: de3c4123828c3bf5263a8de4ae96bae6077265f825ebbb522a3a0548a15cfb6f
+  syncWaitTimeoutMs: 1000
+  pollIntervalMs: 10
+  topK: 20
+
 logger:
   level: info
 

@@ -14,6 +14,7 @@
     "e2e:negative": "bun run scripts/e2e-negative.ts",
     "e2e:negative:reset": "ALLOW_TEST_DB_RESET=true bun run e2e:negative",
     "cleanup:orphan-images": "bun run scripts/cleanup-orphan-images.ts",
+    "backfill:image-search": "bun run scripts/backfill-image-search-index.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

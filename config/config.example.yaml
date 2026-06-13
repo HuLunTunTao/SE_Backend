@@ -70,6 +70,14 @@ image:
       orphanCleanupIntervalHours: 6
       orphanCleanupBatchSize: 100
 
+imageSearch:
+  enabled: true
+  modelProfile: mobileclip-s1
+  modelSha256: de3c4123828c3bf5263a8de4ae96bae6077265f825ebbb522a3a0548a15cfb6f
+  syncWaitTimeoutMs: 10000
+  pollIntervalMs: 150
+  topK: 20
+
 # 开发测试身份入口 —— 仅在 development/test 环境使用。
 # 开启后可通过 POST /api/v1/user/dev-login 以任意已存在 userId 签发 JWT。
 # - APP_ENV=production 时此配置必须为 false，否则进程拒绝启动。

@@ -61,7 +61,7 @@ export interface ImageBlob {
   createdAt: Date;
 }
 
-export type ImageUploadPurpose = 'default' | 'appeal_evidence' | 'profile_avatar';
+export type ImageUploadPurpose = 'default' | 'appeal_evidence' | 'profile_avatar' | 'image_search';
 
 const ALLOWED_MIMES = new Set<string>(IMAGE_STORAGE_CONFIG.allowedMimes);
 
@@ -73,11 +73,11 @@ export async function createImageUploadPolicy(
   input: { mime: string; size: number; purpose?: ImageUploadPurpose },
 ): Promise<Result<ImageUploadPolicyDto, UploadImageError>> {
   const purpose = input.purpose ?? 'default';
-  if (purpose !== 'default' && purpose !== 'appeal_evidence' && purpose !== 'profile_avatar') {
+  if (!isValidImageUploadPurpose(purpose)) {
     return { ok: false, error: 'invalid_params' };
   }
 
-  if (purpose === 'default') {
+  if (purpose === 'default' || purpose === 'image_search') {
     const writeGuardResult = await ensureUserCanWrite(actor);
     if (!writeGuardResult.ok) {
       return {
@@ -149,7 +149,7 @@ export async function confirmUploadedImage(
   input: { storageKey: string; etag?: string; purpose?: ImageUploadPurpose },
 ): Promise<Result<UploadedImageDto, ConfirmImageError>> {
   const purpose = input.purpose ?? 'default';
-  if (purpose !== 'default' && purpose !== 'appeal_evidence' && purpose !== 'profile_avatar') {
+  if (!isValidImageUploadPurpose(purpose)) {
     return { ok: false, error: 'invalid_params' };
   }
 
@@ -267,6 +267,15 @@ async function canConfirmImage(
     };
   }
   return { ok: true, value: undefined };
+}
+
+function isValidImageUploadPurpose(value: string): value is ImageUploadPurpose {
+  return (
+    value === 'default' ||
+    value === 'appeal_evidence' ||
+    value === 'profile_avatar' ||
+    value === 'image_search'
+  );
 }
 
 async function canUploadProfileAvatar(

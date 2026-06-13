@@ -9,7 +9,7 @@ import type { UserId } from '../../utils/ids';
 import type { Result } from '../../utils/result';
 import { nowUnixSeconds } from '../../utils/time';
 
-export type AltchaPurpose = 'interactive_test' | 'email_verification';
+export type AltchaPurpose = 'interactive_test' | 'email_verification' | 'image_search';
 export type AltchaError =
   | 'altcha_disabled'
   | 'altcha_expired'

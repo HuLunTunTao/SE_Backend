@@ -16,7 +16,13 @@ export const userAltchaRoutes = new Elysia()
       return respond(createAltchaSession(authenticatedUser, body.purpose));
     },
     {
-      body: t.Object({ purpose: t.Union([t.Literal('interactive_test'), t.Literal('email_verification')]) }),
+      body: t.Object({
+        purpose: t.Union([
+          t.Literal('interactive_test'),
+          t.Literal('email_verification'),
+          t.Literal('image_search'),
+        ]),
+      }),
     },
   )
   .post(

@@ -93,6 +93,14 @@ interface AppConfig {
       };
     };
   };
+  imageSearch: {
+    enabled: boolean;
+    modelProfile: string;
+    modelSha256: string;
+    syncWaitTimeoutMs: number;
+    pollIntervalMs: number;
+    topK: number;
+  };
   devAuth: DevAuthConfig;
   logger: {
     level: string;
@@ -126,6 +134,8 @@ export const EMAIL_VERIFICATION_CONFIG = APP_CONFIG.emailVerification;
 export const ALTCHA_CONFIG = APP_CONFIG.altcha;
 
 export const IMAGE_STORAGE_CONFIG = APP_CONFIG.image;
+
+export const IMAGE_SEARCH_CONFIG = APP_CONFIG.imageSearch;
 
 export const DEV_AUTH_CONFIG = APP_CONFIG.devAuth;
 
@@ -167,6 +177,7 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
   const emailVerification = readObject(root['emailVerification'], 'emailVerification');
   const altcha = readObject(root['altcha'], 'altcha');
   const image = readObject(root['image'], 'image');
+  const imageSearch = readObject(root['imageSearch'], 'imageSearch');
   const logger = readObject(root['logger'], 'logger');
   const devAuth = readObject(root['devAuth'], 'devAuth');
 
@@ -205,6 +216,7 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
     },
     altcha: readAltchaConfig(altcha),
     image: readImageConfig(image),
+    imageSearch: readImageSearchConfig(imageSearch),
     devAuth: {
       enabled: readBoolean(devAuth['enabled'], 'devAuth.enabled'),
     },
@@ -336,6 +348,23 @@ function readImageConfig(image: ConfigRecord): AppConfig['image'] {
         orphanCleanupBatchSize,
       },
     },
+  };
+}
+
+function readImageSearchConfig(imageSearch: ConfigRecord): AppConfig['imageSearch'] {
+  return {
+    enabled: readBoolean(imageSearch['enabled'], 'imageSearch.enabled'),
+    modelProfile: readNonEmptyString(imageSearch['modelProfile'], 'imageSearch.modelProfile'),
+    modelSha256: readNonEmptyString(imageSearch['modelSha256'], 'imageSearch.modelSha256'),
+    syncWaitTimeoutMs: readPositiveInteger(
+      imageSearch['syncWaitTimeoutMs'],
+      'imageSearch.syncWaitTimeoutMs',
+    ),
+    pollIntervalMs: readPositiveInteger(
+      imageSearch['pollIntervalMs'],
+      'imageSearch.pollIntervalMs',
+    ),
+    topK: readPositiveInteger(imageSearch['topK'], 'imageSearch.topK'),
   };
 }
 

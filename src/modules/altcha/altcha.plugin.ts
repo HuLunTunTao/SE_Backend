@@ -30,9 +30,11 @@ const ALTCHA_HTTP_STATUS: Record<string, number> = {
 };
 
 interface AltchaGuardContext {
-  authenticatedUser: AuthenticatedUser | undefined;
+  readonly authenticatedUser?: AuthenticatedUser;
   body: unknown;
-  set: { status: number };
+  set: {
+    status?: number | string;
+  };
 }
 
 /**
@@ -48,7 +50,7 @@ export function requireAltchaProof(purpose: AltchaPurpose) {
     }
 
     const body = ctx.body as Record<string, unknown> | null | undefined;
-    const token = typeof body?.proof_token === 'string' ? body.proof_token : '';
+    const token = typeof body?.['proof_token'] === 'string' ? body['proof_token'] : '';
 
     const result = consumeAltchaProof(user, purpose, token);
     if (result.ok) return;

@@ -31,6 +31,7 @@ import { ensureUserCanWrite } from './user-write-guard.service';
 import { findProhibitedWords } from '../../../utils/prohibited-words';
 import { getImageUrlMap, getImageUrls, validateOwnedImageIds } from './image.service';
 import { parseAmount, serializeAmount } from '../../../utils/amount';
+import { enqueueItemImageIndexTask } from './image-search.service';
 
 interface Paginated<T> {
   list: T[];
@@ -114,6 +115,7 @@ export async function publishItem(
         createdAt: true,
       },
     });
+    await enqueueItemImageIndexTask(item.id);
 
     return {
       ok: true,
@@ -364,6 +366,7 @@ export async function editItem(
       data,
       select: { id: true, status: true },
     });
+    await enqueueItemImageIndexTask(updatedItem.id);
 
     return {
       ok: true,
