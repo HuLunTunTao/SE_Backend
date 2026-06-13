@@ -88,7 +88,7 @@ if (DEV_AUTH_CONFIG.enabled) {
   userApp.post(
     '/dev-login',
     async ({ body, authJwt }) => {
-      const tokenResult = await loginDevUserAndIssueToken(body, authJwt);
+      const tokenResult = await loginDevUserAndIssueToken(body.user_id, authJwt);
       if (!tokenResult.ok) {
         logger.warn({ error: tokenResult.error }, 'Dev login failed');
         switch (tokenResult.error) {
@@ -98,8 +98,6 @@ if (DEV_AUTH_CONFIG.enabled) {
             return status(404, buildErrorResponse('not_found'));
           case 'user_banned':
             return status(403, buildErrorResponse('forbidden'));
-          case 'invalid_credentials':
-            return status(401, buildErrorResponse('unauthorized'));
           case 'internal_error':
           default:
             return status(500, buildErrorResponse('internal_error'));
