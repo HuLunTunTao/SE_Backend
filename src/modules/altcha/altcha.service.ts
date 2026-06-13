@@ -9,7 +9,7 @@ import type { UserId } from '../../utils/ids';
 import type { Result } from '../../utils/result';
 import { nowUnixSeconds } from '../../utils/time';
 
-export type AltchaPurpose = 'interactive_test';
+export type AltchaPurpose = 'interactive_test' | 'email_verification';
 export type AltchaError =
   | 'altcha_disabled'
   | 'altcha_expired'
@@ -208,7 +208,8 @@ export function consumeAltchaProof(
   cleanup(now);
   const proofHash = hashToken(proofToken);
   const proof = proofs.get(proofHash);
-  if (proof === undefined || proof.expiresAt <= now) return { ok: false, error: 'altcha_expired' };
+  if (proof === undefined) return { ok: false, error: 'altcha_invalid' };
+  if (proof.expiresAt <= now) return { ok: false, error: 'altcha_expired' };
   if (proof.userId !== actor.userId || proof.purpose !== purpose) {
     return { ok: false, error: 'forbidden' };
   }

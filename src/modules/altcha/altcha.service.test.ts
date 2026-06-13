@@ -42,7 +42,7 @@ describe('ALTCHA interactive test flow', () => {
     });
     expect(consumeAltchaProof(actor, 'interactive_test', verified.value.proof_token)).toEqual({
       ok: false,
-      error: 'altcha_expired',
+      error: 'altcha_invalid',
     });
   });
 
