@@ -2,7 +2,6 @@ import { Elysia, status, t } from 'elysia';
 
 import { DEMO_WALLET_INITIAL_BALANCE } from '../config/demo-wallet';
 import {
-  APP_ENV,
   AUTH_JWT_CONFIG,
   DEV_AUTH_CONFIG,
   WECHAT_MINI_PROGRAM_CONFIG,
@@ -250,7 +249,7 @@ export function createUserLoginPayload(issued: UserLoginIssued): UserLoginData {
  * 开发测试身份登录：通过 userId 直接签发 JWT。
  *
  * 限制：
- *  - 仅在 APP_ENV !== 'production' 且 devAuth.enabled 时可用
+ *  - 仅在 devAuth.enabled 时可用
  *  - 目标用户必须存在且未被封禁
  *  - 不创建新用户、不创建钱包、不更新 lastLoginAt
  *  - JWT 中增加 auth_method: 'dev_login' 用于审计区分
@@ -265,7 +264,7 @@ export async function loginDevUserAndIssueToken(
   input: DevLoginInput,
   adapter: AuthJwtAdapter,
 ): Promise<Result<UserLoginIssued, DevLoginError>> {
-  if (APP_ENV === 'production' || !DEV_AUTH_CONFIG.enabled) {
+  if (!DEV_AUTH_CONFIG.enabled) {
     return { ok: false, error: 'dev_login_disabled' };
   }
 
