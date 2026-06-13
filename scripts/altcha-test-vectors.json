@@ -1,0 +1,410 @@
+{
+  "sha256": [
+    {
+      "description": "empty string",
+      "input_hex": "",
+      "expected_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "description": "\"abc\" (one block)",
+      "input_hex": "616263",
+      "expected_hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "description": "\"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq\" (two blocks)",
+      "input_hex": "6162636462636465636465666465666765666768666768696768696a68696a6b696a6b6c6a6b6c6d6b6c6d6e6c6d6e6f6d6e6f706e6f7071",
+      "expected_hex": "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+    },
+    {
+      "description": "exactly 55 bytes",
+      "input_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "expected_hex": "02779466cdec163811d078815c633f21901413081449002f24aa3e80f0b88ef7"
+    },
+    {
+      "description": "exactly 56 bytes",
+      "input_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "expected_hex": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb"
+    },
+    {
+      "description": "exactly 63 bytes",
+      "input_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "expected_hex": "c7723fa1e0127975e49e62e753db53924c1bd84b8ac1ac08df78d09270f3d971"
+    },
+    {
+      "description": "exactly 64 bytes (one full block)",
+      "input_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "expected_hex": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    {
+      "description": "exactly 65 bytes",
+      "input_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "expected_hex": "98ce42deef51d40269d542f5314bef2c7468d401ad5d85168bfab4c0108f75f7"
+    }
+  ],
+  "hmacSha256": [
+    {
+      "description": "RFC 4231 TC1: key<block, data=\"Hi There\"",
+      "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "data_hex": "4869205468657265",
+      "expected_hex": "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
+    },
+    {
+      "description": "RFC 4231 TC2: key=\"Jefe\"",
+      "key_hex": "4a656665",
+      "data_hex": "7768617420646f2079612077616e7420666f72206e6f7468696e673f",
+      "expected_hex": "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+    },
+    {
+      "description": "RFC 4231 TC3: key=AA*20, data=DD*50",
+      "key_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "data_hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "expected_hex": "773ea91e36800e46854db8ebd09181a72959098b3ef8c122d9635514ced565fe"
+    },
+    {
+      "description": "RFC 4231 TC4: key=01..19, data=CD*50",
+      "key_hex": "0102030405060708090a0b0c0d0e0f10111213141516171819",
+      "data_hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "expected_hex": "82558a389a443c0ea4cc819899f2083a85f0faa3e578f8077a2e3ff46729665b"
+    },
+    {
+      "description": "RFC 4231 TC5: truncated 128bit",
+      "key_hex": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+      "data_hex": "546573742057697468205472756e636174696f6e",
+      "expected_hex": "a3b6167473100ee06e0c796c2955552b"
+    },
+    {
+      "description": "RFC 4231 TC6: key=AA*131 (>block)",
+      "key_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "data_hex": "54657374205573696e67204c6172676572205468616e20426c6f636b2d53697a65204b6579202d2048617368204b6579204669727374",
+      "expected_hex": "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54"
+    },
+    {
+      "description": "RFC 4231 TC7: key=AA*131, large data",
+      "key_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "data_hex": "5468697320697320612074657374207573696e672061206c6172676572207468616e20626c6f636b2d73697a65206b657920616e642061206c6172676572207468616e20626c6f636b2d73697a6520646174612e20546865206b6579206e6565647320746f20626520686173686564206265666f7265206265696e6720757365642062792074686520484d414320616c676f726974686d2e",
+      "expected_hex": "9b09ffa71b942fcb27635fbcd5b0e944bfdc63644f0713938a7f51535c3a35e2"
+    }
+  ],
+  "pbkdf2Sha256": [
+    {
+      "description": "password=\"password\", salt=\"salt\", c=1, dkLen=32",
+      "password_hex": "70617373776f7264",
+      "salt_hex": "73616c74",
+      "iterations": 1,
+      "keyLen": 32,
+      "expected_hex": "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"
+    },
+    {
+      "description": "password=\"password\", salt=\"salt\", c=2, dkLen=32",
+      "password_hex": "70617373776f7264",
+      "salt_hex": "73616c74",
+      "iterations": 2,
+      "keyLen": 32,
+      "expected_hex": "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43"
+    },
+    {
+      "description": "password=\"password\", salt=\"salt\", c=4096, dkLen=32",
+      "password_hex": "70617373776f7264",
+      "salt_hex": "73616c74",
+      "iterations": 4096,
+      "keyLen": 32,
+      "expected_hex": "c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a"
+    },
+    {
+      "description": "passwordPASSWORDpassword, saltSALT..., c=4096, dkLen=40",
+      "password_hex": "70617373776f726450415353574f524470617373776f7264",
+      "salt_hex": "73616c7453414c5473616c7453414c5473616c7453414c5473616c7453414c5473616c74",
+      "iterations": 4096,
+      "keyLen": 40,
+      "expected_hex": "348c89dbcbd32b2f32d814b8116e84cf2b17347ebc1800181c4e2a1fb8dd53e1c635518c7dac47e9"
+    },
+    {
+      "description": "pass\\0word, sa\\0lt, c=4096, dkLen=32",
+      "password_hex": "7061737300776f7264",
+      "salt_hex": "7361006c74",
+      "iterations": 4096,
+      "keyLen": 32,
+      "expected_hex": "89b69d0516f829893c696226650a86878c029ac13ee276509d5ae58b6466a724"
+    },
+    {
+      "description": "empty pw+salt, c=1, dkLen=32",
+      "password_hex": "",
+      "salt_hex": "",
+      "iterations": 1,
+      "keyLen": 32,
+      "expected_hex": "f7ce0b653d2d72a4108cf5abe912ffdd777616dbbb27a70e8204f3ae2d0f6fad"
+    }
+  ],
+  "altchaSolve": [
+    {
+      "description": "cost=10, counter=5, keyLen=32",
+      "cost": 10,
+      "counter": 5,
+      "keyLength": 32,
+      "challenge": {
+        "parameters": {
+          "algorithm": "PBKDF2/SHA-256",
+          "cost": 10,
+          "data": {
+            "purpose": "interactive_test",
+            "session_id": "test-session-1",
+            "user_id": "1"
+          },
+          "keyLength": 32,
+          "keyPrefix": "4cbb932a35aaa3d5cd52ade085de6342",
+          "keySignature": "9cd3a3887f8731c6734298097f7b4de45e91229d0da9f6e295868b776b28c4a9",
+          "nonce": "1dc553046178dec0335a52481cd26acc",
+          "salt": "0464b8e2d9a414b39395403308575105"
+        },
+        "signature": "ee7947143558fa190ac666ae1be4c99a00a2adfc811af28f9f3372a5dbde0106"
+      },
+      "expectedSolution": {
+        "counter": 5,
+        "derivedKey": "4cbb932a35aaa3d5cd52ade085de634200eee71ffe33ef974c4ed1720be61e94"
+      },
+      "intermediateKeys": [
+        {
+          "counter": 0,
+          "derivedKeyHex": "c6e6626eb493be4c551f9b25b0c46ed2bdc087336f8ef3dec635e9972abc9d53"
+        },
+        {
+          "counter": 1,
+          "derivedKeyHex": "b30cffdf4417b90424f1dfe5a14ff5a05848e8c15857a03a28e59bc663fd86e9"
+        },
+        {
+          "counter": 2,
+          "derivedKeyHex": "26c4dd06e22492ec0cd7a82a17b1a7de78f3acc2fe2d73a557fb6106780ca0ea"
+        },
+        {
+          "counter": 5,
+          "derivedKeyHex": "4cbb932a35aaa3d5cd52ade085de634200eee71ffe33ef974c4ed1720be61e94"
+        }
+      ]
+    },
+    {
+      "description": "cost=10, counter=15, keyLen=32",
+      "cost": 10,
+      "counter": 15,
+      "keyLength": 32,
+      "challenge": {
+        "parameters": {
+          "algorithm": "PBKDF2/SHA-256",
+          "cost": 10,
+          "data": {
+            "purpose": "interactive_test",
+            "session_id": "test-session-1",
+            "user_id": "1"
+          },
+          "keyLength": 32,
+          "keyPrefix": "ecd2644d9bda60fef3dad9db3a6f682c",
+          "keySignature": "50b908f663b6c5fff526b63e796df7accfcc5b5e4acb4ce6ebb28974214e85e1",
+          "nonce": "1ead2c630bf22de94aeddb21e156b275",
+          "salt": "8c8ab4c0c245c76ac0003ede21833192"
+        },
+        "signature": "9d63824076e1164a4b79e18d6b63f974e4bb4c7f39eec56197179d7078c2f712"
+      },
+      "expectedSolution": {
+        "counter": 15,
+        "derivedKey": "ecd2644d9bda60fef3dad9db3a6f682c1031af06ec82ff0057b24b36dfdaaa26"
+      },
+      "intermediateKeys": [
+        {
+          "counter": 0,
+          "derivedKeyHex": "773a98b016ababb31a16321af8b94c916f4bd7debda8dfa55efde0a4d965d4b9"
+        },
+        {
+          "counter": 1,
+          "derivedKeyHex": "7dd77b9230d938fab7564cae04e3d01c53dc11327bdc1298469574bf0fb222a2"
+        },
+        {
+          "counter": 2,
+          "derivedKeyHex": "44c01d8b3bde69f71b1d6769b63dc06dbca54e8529cbfacdb10c52ad25ab2cc5"
+        },
+        {
+          "counter": 15,
+          "derivedKeyHex": "ecd2644d9bda60fef3dad9db3a6f682c1031af06ec82ff0057b24b36dfdaaa26"
+        }
+      ]
+    },
+    {
+      "description": "cost=50, counter=42, keyLen=32",
+      "cost": 50,
+      "counter": 42,
+      "keyLength": 32,
+      "challenge": {
+        "parameters": {
+          "algorithm": "PBKDF2/SHA-256",
+          "cost": 50,
+          "data": {
+            "purpose": "interactive_test",
+            "session_id": "test-session-1",
+            "user_id": "1"
+          },
+          "keyLength": 32,
+          "keyPrefix": "b8f1319b4b61396dfb68077acdf99e1c",
+          "keySignature": "fecaf7b56306b7f477f2487100c9d967136f9fdbab2f16aea3c1940c376276a3",
+          "nonce": "a146fd0ab0914cc4a16b221bb4beeeda",
+          "salt": "d9f722ede69f2fbad46081961eab35a7"
+        },
+        "signature": "e4481e5063566e630c3b712c9c13feb8effbbabd87508c5ffab2b56fc24a042c"
+      },
+      "expectedSolution": {
+        "counter": 42,
+        "derivedKey": "b8f1319b4b61396dfb68077acdf99e1cc0295be465b3dcd9ff26362862c25a2c"
+      },
+      "intermediateKeys": [
+        {
+          "counter": 0,
+          "derivedKeyHex": "b2631027902f3bf1035ded213f5fbfb3a3125f91b6297aea2b7c302e30bebd39"
+        },
+        {
+          "counter": 1,
+          "derivedKeyHex": "a3b0993981948aa921a1bf58dfa9bb82b6411e46dfd15c912bdb1c5b3d2aee6a"
+        },
+        {
+          "counter": 2,
+          "derivedKeyHex": "7fb463ae539152f5037535ee27e3dde78cf63588cb8f6147038b3a1b679bdba1"
+        },
+        {
+          "counter": 42,
+          "derivedKeyHex": "b8f1319b4b61396dfb68077acdf99e1cc0295be465b3dcd9ff26362862c25a2c"
+        }
+      ]
+    },
+    {
+      "description": "cost=1000, counter=250, keyLen=32 (production-scale cost)",
+      "cost": 1000,
+      "counter": 250,
+      "keyLength": 32,
+      "challenge": {
+        "parameters": {
+          "algorithm": "PBKDF2/SHA-256",
+          "cost": 1000,
+          "data": {
+            "purpose": "interactive_test",
+            "session_id": "test-session-1",
+            "user_id": "1"
+          },
+          "keyLength": 32,
+          "keyPrefix": "0ee6a4cc9aa446370effeeae4e9bed1d",
+          "keySignature": "b8c4358e7372d2ebe59c0f0013e1b2933d01aad13c22a976a4fb4dfd41c60b0f",
+          "nonce": "e2b84449426a22a3d16fe01c1176c443",
+          "salt": "356c3e114716a69715cecf8ef2a9021c"
+        },
+        "signature": "3eaee96f99c6bd7266594fca357140c7538f61cef459bdf35a417043667a64a8"
+      },
+      "expectedSolution": {
+        "counter": 250,
+        "derivedKey": "0ee6a4cc9aa446370effeeae4e9bed1dfe41ddf6a26de209a2f54f8748f6891d"
+      },
+      "intermediateKeys": [
+        {
+          "counter": 0,
+          "derivedKeyHex": "bba68324f957ab17c1430050882ffa51fc1a3ccce9d7baa2f201cff0bde9f9dc"
+        },
+        {
+          "counter": 1,
+          "derivedKeyHex": "51caa4b8641de495af7714751b68dc17d6aef249f683da850d30625ab8096806"
+        },
+        {
+          "counter": 2,
+          "derivedKeyHex": "380982ce6e592a653f22f0d1765a895ca486e6fede18e3994e323d3af54ae51e"
+        },
+        {
+          "counter": 250,
+          "derivedKeyHex": "0ee6a4cc9aa446370effeeae4e9bed1dfe41ddf6a26de209a2f54f8748f6891d"
+        }
+      ]
+    },
+    {
+      "description": "cost=10, counter=3, keyLen=16 (shorter key)",
+      "cost": 10,
+      "counter": 3,
+      "keyLength": 16,
+      "challenge": {
+        "parameters": {
+          "algorithm": "PBKDF2/SHA-256",
+          "cost": 10,
+          "data": {
+            "purpose": "interactive_test",
+            "session_id": "test-session-1",
+            "user_id": "1"
+          },
+          "keyLength": 16,
+          "keyPrefix": "b3972c80302e9c66",
+          "keySignature": "5e86060e95dc729a93af756f8b7dd2d033b0c4b5cee2d0e39261383bcd1ac153",
+          "nonce": "1c96f4f10bf901eb2f3d6ae928eaf5dd",
+          "salt": "b55c1f1c7784bc8e57b30daa691b24b5"
+        },
+        "signature": "082e31b2edb96d61729fee07a362fc575ed6242cd0b3d5c6c40c4b86660d9512"
+      },
+      "expectedSolution": {
+        "counter": 3,
+        "derivedKey": "b3972c80302e9c66ec8173d6ade79b49"
+      },
+      "intermediateKeys": [
+        {
+          "counter": 0,
+          "derivedKeyHex": "7c9de40f3193f7a7bb889f6b1bb2d9af"
+        },
+        {
+          "counter": 1,
+          "derivedKeyHex": "f6df8733ec04f1ae83d212e39b234bce"
+        },
+        {
+          "counter": 2,
+          "derivedKeyHex": "df2b5018a6b18f16f036b2520b85b217"
+        },
+        {
+          "counter": 3,
+          "derivedKeyHex": "b3972c80302e9c66ec8173d6ade79b49"
+        }
+      ]
+    },
+    {
+      "description": "cost=10, counter=8, keyLen=64 (longer key, multi-block)",
+      "cost": 10,
+      "counter": 8,
+      "keyLength": 64,
+      "challenge": {
+        "parameters": {
+          "algorithm": "PBKDF2/SHA-256",
+          "cost": 10,
+          "data": {
+            "purpose": "interactive_test",
+            "session_id": "test-session-1",
+            "user_id": "1"
+          },
+          "keyLength": 64,
+          "keyPrefix": "ef67bd6e13cb2be69b7264c870d499064e52467cf95a194c6ff85b84ac8b0867",
+          "keySignature": "83a8a612230831dc9208f45f0200549730a747d1012cc1b272e731942b4b4f81",
+          "nonce": "1d0a612060b6297fba86ae560aad1932",
+          "salt": "796f9d8bec5516eaede90c807631147c"
+        },
+        "signature": "8901e307854cea9cb8e86a7a35140318762620d5adebc1cef91853dc16fc2e5c"
+      },
+      "expectedSolution": {
+        "counter": 8,
+        "derivedKey": "ef67bd6e13cb2be69b7264c870d499064e52467cf95a194c6ff85b84ac8b086765e4c72916178329ed39fc7601516f618d8fd8f4d3c707559f95d465f7bc8e48"
+      },
+      "intermediateKeys": [
+        {
+          "counter": 0,
+          "derivedKeyHex": "c0924d2d33a3765ea36940dcec9a60aa73a7ca620b791f71868650188a80f2bf45324fa5bba697e085ae8542e8788eca280c696b2dec3412cb5c56afd61e3e99"
+        },
+        {
+          "counter": 1,
+          "derivedKeyHex": "f0322f5498eb01cf2f035d118bb1daff8587c32c3ac7a82c048fa9f91f96d223918137beab3be54da46f2a9b17d434a64396ac1ebda85e9578dbf17005830956"
+        },
+        {
+          "counter": 2,
+          "derivedKeyHex": "b471f7371f6f350a4989b420b401c3e9b31f5db0fd86b7a6e10cbb5de2dff4a2bd85c0937144fc0da88c28eb32c25949657678c12db65c6de009b54e5e45e629"
+        },
+        {
+          "counter": 8,
+          "derivedKeyHex": "ef67bd6e13cb2be69b7264c870d499064e52467cf95a194c6ff85b84ac8b086765e4c72916178329ed39fc7601516f618d8fd8f4d3c707559f95d465f7bc8e48"
+        }
+      ]
+    }
+  ]
+}
