@@ -209,6 +209,7 @@ async function browseItemsHybrid(
         tradeLocations: r.tradeLocations, imageIds: r.imageIds,
         sellerId: r.sellerId, createdAt: r.createdAt,
         seller: { nickname: r.nickname },
+        cosineDistance: r.cosineDistance,
       }));
     }
   } catch {
@@ -270,7 +271,7 @@ async function browseItemsHybrid(
 // ─── 评分函数 ────────────────────────────────────────────────────────────
 
 function scoreItem(
-  item: { id: number; name: string; description?: string; createdAt: Date },
+  item: { id: number; name: string; description?: string; createdAt: Date; cosineDistance?: number },
   keyword: string,
   keywordLower: string,
   fromSemantic: boolean,
@@ -291,9 +292,9 @@ function scoreItem(
   if (descLower.includes(keywordLower)) {
     score += 1;
   }
-  // 语义来源基础分（关键词搜索已在上面计分）
-  if (fromSemantic && score === 0) {
-    score = 0.5;
+  // 语义相似度：余弦距离越小越相似，1 - distance 得到 0~1 的相似度
+  if (fromSemantic && item.cosineDistance !== undefined && score === 0) {
+    score = (1 - item.cosineDistance) * 10;
   }
   // 新鲜度加分
   const ageDays = (Date.now() - item.createdAt.getTime()) / (1000 * 60 * 60 * 24);
