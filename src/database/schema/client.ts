@@ -176,3 +176,8 @@ export type AiAgentRunEvent = Prisma.AiAgentRunEventModel
  * 
  */
 export type AiRateLimitBucket = Prisma.AiRateLimitBucketModel
+/**
+ * Model AiToolExecution
+ * 
+ */
+export type AiToolExecution = Prisma.AiToolExecutionModel

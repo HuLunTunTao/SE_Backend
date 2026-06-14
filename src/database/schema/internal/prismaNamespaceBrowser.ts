@@ -77,7 +77,8 @@ export const ModelName = {
   AiMessage: 'AiMessage',
   AiAgentRun: 'AiAgentRun',
   AiAgentRunEvent: 'AiAgentRunEvent',
-  AiRateLimitBucket: 'AiRateLimitBucket'
+  AiRateLimitBucket: 'AiRateLimitBucket',
+  AiToolExecution: 'AiToolExecution'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -410,6 +411,9 @@ export const AiProviderScalarFieldEnum = {
   modelName: 'modelName',
   hasVision: 'hasVision',
   isActive: 'isActive',
+  supportsTools: 'supportsTools',
+  supportsParallelTools: 'supportsParallelTools',
+  supportsStream: 'supportsStream',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -517,6 +521,23 @@ export const AiRateLimitBucketScalarFieldEnum = {
 export type AiRateLimitBucketScalarFieldEnum = (typeof AiRateLimitBucketScalarFieldEnum)[keyof typeof AiRateLimitBucketScalarFieldEnum]
 
 
+export const AiToolExecutionScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  toolCallId: 'toolCallId',
+  toolName: 'toolName',
+  argumentsJson: 'argumentsJson',
+  status: 'status',
+  resultSummaryJson: 'resultSummaryJson',
+  errorCode: 'errorCode',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  durationMs: 'durationMs'
+} as const
+
+export type AiToolExecutionScalarFieldEnum = (typeof AiToolExecutionScalarFieldEnum)[keyof typeof AiToolExecutionScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -531,6 +552,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

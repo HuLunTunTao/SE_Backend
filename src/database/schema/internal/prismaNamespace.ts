@@ -410,7 +410,8 @@ export const ModelName = {
   AiMessage: 'AiMessage',
   AiAgentRun: 'AiAgentRun',
   AiAgentRunEvent: 'AiAgentRunEvent',
-  AiRateLimitBucket: 'AiRateLimitBucket'
+  AiRateLimitBucket: 'AiRateLimitBucket',
+  AiToolExecution: 'AiToolExecution'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -426,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "admin" | "adminOperationLog" | "user" | "emailVerification" | "verificationAppeal" | "image" | "imageUploadGrant" | "punishment" | "item" | "itemFavorite" | "order" | "report" | "review" | "conversation" | "message" | "wallet" | "walletTransaction" | "escrowAccount" | "bannedKeyword" | "aiProvider" | "category" | "aiProviderFeature" | "aiConversation" | "aiMessage" | "aiAgentRun" | "aiAgentRunEvent" | "aiRateLimitBucket"
+    modelProps: "admin" | "adminOperationLog" | "user" | "emailVerification" | "verificationAppeal" | "image" | "imageUploadGrant" | "punishment" | "item" | "itemFavorite" | "order" | "report" | "review" | "conversation" | "message" | "wallet" | "walletTransaction" | "escrowAccount" | "bannedKeyword" | "aiProvider" | "category" | "aiProviderFeature" | "aiConversation" | "aiMessage" | "aiAgentRun" | "aiAgentRunEvent" | "aiRateLimitBucket" | "aiToolExecution"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2428,6 +2429,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AiToolExecution: {
+      payload: Prisma.$AiToolExecutionPayload<ExtArgs>
+      fields: Prisma.AiToolExecutionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiToolExecutionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiToolExecutionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload>
+        }
+        findFirst: {
+          args: Prisma.AiToolExecutionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiToolExecutionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload>
+        }
+        findMany: {
+          args: Prisma.AiToolExecutionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload>[]
+        }
+        create: {
+          args: Prisma.AiToolExecutionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload>
+        }
+        createMany: {
+          args: Prisma.AiToolExecutionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiToolExecutionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload>[]
+        }
+        delete: {
+          args: Prisma.AiToolExecutionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload>
+        }
+        update: {
+          args: Prisma.AiToolExecutionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiToolExecutionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiToolExecutionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiToolExecutionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiToolExecutionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiToolExecutionPayload>
+        }
+        aggregate: {
+          args: Prisma.AiToolExecutionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiToolExecution>
+        }
+        groupBy: {
+          args: Prisma.AiToolExecutionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiToolExecutionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiToolExecutionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiToolExecutionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2781,6 +2856,9 @@ export const AiProviderScalarFieldEnum = {
   modelName: 'modelName',
   hasVision: 'hasVision',
   isActive: 'isActive',
+  supportsTools: 'supportsTools',
+  supportsParallelTools: 'supportsParallelTools',
+  supportsStream: 'supportsStream',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2888,6 +2966,23 @@ export const AiRateLimitBucketScalarFieldEnum = {
 export type AiRateLimitBucketScalarFieldEnum = (typeof AiRateLimitBucketScalarFieldEnum)[keyof typeof AiRateLimitBucketScalarFieldEnum]
 
 
+export const AiToolExecutionScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  toolCallId: 'toolCallId',
+  toolName: 'toolName',
+  argumentsJson: 'argumentsJson',
+  status: 'status',
+  resultSummaryJson: 'resultSummaryJson',
+  errorCode: 'errorCode',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  durationMs: 'durationMs'
+} as const
+
+export type AiToolExecutionScalarFieldEnum = (typeof AiToolExecutionScalarFieldEnum)[keyof typeof AiToolExecutionScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2902,6 +2997,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -3302,6 +3404,7 @@ export type GlobalOmitConfig = {
   aiAgentRun?: Prisma.AiAgentRunOmit
   aiAgentRunEvent?: Prisma.AiAgentRunEventOmit
   aiRateLimitBucket?: Prisma.AiRateLimitBucketOmit
+  aiToolExecution?: Prisma.AiToolExecutionOmit
 }
 
 /* Types for Logging */

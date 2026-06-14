@@ -319,6 +319,7 @@ export type AiAgentRunWhereInput = {
   userMessage?: Prisma.XOR<Prisma.AiMessageScalarRelationFilter, Prisma.AiMessageWhereInput>
   assistantMessage?: Prisma.XOR<Prisma.AiMessageScalarRelationFilter, Prisma.AiMessageWhereInput>
   events?: Prisma.AiAgentRunEventListRelationFilter
+  toolExecutions?: Prisma.AiToolExecutionListRelationFilter
 }
 
 export type AiAgentRunOrderByWithRelationInput = {
@@ -344,6 +345,7 @@ export type AiAgentRunOrderByWithRelationInput = {
   userMessage?: Prisma.AiMessageOrderByWithRelationInput
   assistantMessage?: Prisma.AiMessageOrderByWithRelationInput
   events?: Prisma.AiAgentRunEventOrderByRelationAggregateInput
+  toolExecutions?: Prisma.AiToolExecutionOrderByRelationAggregateInput
 }
 
 export type AiAgentRunWhereUniqueInput = Prisma.AtLeast<{
@@ -373,6 +375,7 @@ export type AiAgentRunWhereUniqueInput = Prisma.AtLeast<{
   userMessage?: Prisma.XOR<Prisma.AiMessageScalarRelationFilter, Prisma.AiMessageWhereInput>
   assistantMessage?: Prisma.XOR<Prisma.AiMessageScalarRelationFilter, Prisma.AiMessageWhereInput>
   events?: Prisma.AiAgentRunEventListRelationFilter
+  toolExecutions?: Prisma.AiToolExecutionListRelationFilter
 }, "id" | "userId_requestKey">
 
 export type AiAgentRunOrderByWithAggregationInput = {
@@ -436,6 +439,7 @@ export type AiAgentRunCreateInput = {
   userMessage: Prisma.AiMessageCreateNestedOneWithoutUserMessageRunsInput
   assistantMessage: Prisma.AiMessageCreateNestedOneWithoutAssistantMessageRunsInput
   events?: Prisma.AiAgentRunEventCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunUncheckedCreateInput = {
@@ -456,6 +460,7 @@ export type AiAgentRunUncheckedCreateInput = {
   updatedAt?: Date | string
   retries?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutRetryOfRunInput
   events?: Prisma.AiAgentRunEventUncheckedCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunUpdateInput = {
@@ -475,6 +480,7 @@ export type AiAgentRunUpdateInput = {
   userMessage?: Prisma.AiMessageUpdateOneRequiredWithoutUserMessageRunsNestedInput
   assistantMessage?: Prisma.AiMessageUpdateOneRequiredWithoutAssistantMessageRunsNestedInput
   events?: Prisma.AiAgentRunEventUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateInput = {
@@ -495,6 +501,7 @@ export type AiAgentRunUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   retries?: Prisma.AiAgentRunUncheckedUpdateManyWithoutRetryOfRunNestedInput
   events?: Prisma.AiAgentRunEventUncheckedUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunCreateManyInput = {
@@ -880,6 +887,20 @@ export type AiAgentRunUpdateOneRequiredWithoutEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AiAgentRunUpdateToOneWithWhereWithoutEventsInput, Prisma.AiAgentRunUpdateWithoutEventsInput>, Prisma.AiAgentRunUncheckedUpdateWithoutEventsInput>
 }
 
+export type AiAgentRunCreateNestedOneWithoutToolExecutionsInput = {
+  create?: Prisma.XOR<Prisma.AiAgentRunCreateWithoutToolExecutionsInput, Prisma.AiAgentRunUncheckedCreateWithoutToolExecutionsInput>
+  connectOrCreate?: Prisma.AiAgentRunCreateOrConnectWithoutToolExecutionsInput
+  connect?: Prisma.AiAgentRunWhereUniqueInput
+}
+
+export type AiAgentRunUpdateOneRequiredWithoutToolExecutionsNestedInput = {
+  create?: Prisma.XOR<Prisma.AiAgentRunCreateWithoutToolExecutionsInput, Prisma.AiAgentRunUncheckedCreateWithoutToolExecutionsInput>
+  connectOrCreate?: Prisma.AiAgentRunCreateOrConnectWithoutToolExecutionsInput
+  upsert?: Prisma.AiAgentRunUpsertWithoutToolExecutionsInput
+  connect?: Prisma.AiAgentRunWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AiAgentRunUpdateToOneWithWhereWithoutToolExecutionsInput, Prisma.AiAgentRunUpdateWithoutToolExecutionsInput>, Prisma.AiAgentRunUncheckedUpdateWithoutToolExecutionsInput>
+}
+
 export type AiAgentRunCreateWithoutUserInput = {
   requestKey: string
   status?: string
@@ -896,6 +917,7 @@ export type AiAgentRunCreateWithoutUserInput = {
   userMessage: Prisma.AiMessageCreateNestedOneWithoutUserMessageRunsInput
   assistantMessage: Prisma.AiMessageCreateNestedOneWithoutAssistantMessageRunsInput
   events?: Prisma.AiAgentRunEventCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunUncheckedCreateWithoutUserInput = {
@@ -915,6 +937,7 @@ export type AiAgentRunUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   retries?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutRetryOfRunInput
   events?: Prisma.AiAgentRunEventUncheckedCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunCreateOrConnectWithoutUserInput = {
@@ -980,6 +1003,7 @@ export type AiAgentRunCreateWithoutConversationInput = {
   userMessage: Prisma.AiMessageCreateNestedOneWithoutUserMessageRunsInput
   assistantMessage: Prisma.AiMessageCreateNestedOneWithoutAssistantMessageRunsInput
   events?: Prisma.AiAgentRunEventCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunUncheckedCreateWithoutConversationInput = {
@@ -999,6 +1023,7 @@ export type AiAgentRunUncheckedCreateWithoutConversationInput = {
   updatedAt?: Date | string
   retries?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutRetryOfRunInput
   events?: Prisma.AiAgentRunEventUncheckedCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunCreateOrConnectWithoutConversationInput = {
@@ -1043,6 +1068,7 @@ export type AiAgentRunCreateWithoutUserMessageInput = {
   retries?: Prisma.AiAgentRunCreateNestedManyWithoutRetryOfRunInput
   assistantMessage: Prisma.AiMessageCreateNestedOneWithoutAssistantMessageRunsInput
   events?: Prisma.AiAgentRunEventCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunUncheckedCreateWithoutUserMessageInput = {
@@ -1062,6 +1088,7 @@ export type AiAgentRunUncheckedCreateWithoutUserMessageInput = {
   updatedAt?: Date | string
   retries?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutRetryOfRunInput
   events?: Prisma.AiAgentRunEventUncheckedCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunCreateOrConnectWithoutUserMessageInput = {
@@ -1090,6 +1117,7 @@ export type AiAgentRunCreateWithoutAssistantMessageInput = {
   retries?: Prisma.AiAgentRunCreateNestedManyWithoutRetryOfRunInput
   userMessage: Prisma.AiMessageCreateNestedOneWithoutUserMessageRunsInput
   events?: Prisma.AiAgentRunEventCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunUncheckedCreateWithoutAssistantMessageInput = {
@@ -1109,6 +1137,7 @@ export type AiAgentRunUncheckedCreateWithoutAssistantMessageInput = {
   updatedAt?: Date | string
   retries?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutRetryOfRunInput
   events?: Prisma.AiAgentRunEventUncheckedCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunCreateOrConnectWithoutAssistantMessageInput = {
@@ -1169,6 +1198,7 @@ export type AiAgentRunCreateWithoutRetriesInput = {
   userMessage: Prisma.AiMessageCreateNestedOneWithoutUserMessageRunsInput
   assistantMessage: Prisma.AiMessageCreateNestedOneWithoutAssistantMessageRunsInput
   events?: Prisma.AiAgentRunEventCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunUncheckedCreateWithoutRetriesInput = {
@@ -1188,6 +1218,7 @@ export type AiAgentRunUncheckedCreateWithoutRetriesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   events?: Prisma.AiAgentRunEventUncheckedCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunCreateOrConnectWithoutRetriesInput = {
@@ -1211,6 +1242,7 @@ export type AiAgentRunCreateWithoutRetryOfRunInput = {
   userMessage: Prisma.AiMessageCreateNestedOneWithoutUserMessageRunsInput
   assistantMessage: Prisma.AiMessageCreateNestedOneWithoutAssistantMessageRunsInput
   events?: Prisma.AiAgentRunEventCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunUncheckedCreateWithoutRetryOfRunInput = {
@@ -1230,6 +1262,7 @@ export type AiAgentRunUncheckedCreateWithoutRetryOfRunInput = {
   updatedAt?: Date | string
   retries?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutRetryOfRunInput
   events?: Prisma.AiAgentRunEventUncheckedCreateNestedManyWithoutRunInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunCreateOrConnectWithoutRetryOfRunInput = {
@@ -1269,6 +1302,7 @@ export type AiAgentRunUpdateWithoutRetriesInput = {
   userMessage?: Prisma.AiMessageUpdateOneRequiredWithoutUserMessageRunsNestedInput
   assistantMessage?: Prisma.AiMessageUpdateOneRequiredWithoutAssistantMessageRunsNestedInput
   events?: Prisma.AiAgentRunEventUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateWithoutRetriesInput = {
@@ -1288,6 +1322,7 @@ export type AiAgentRunUncheckedUpdateWithoutRetriesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   events?: Prisma.AiAgentRunEventUncheckedUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUpsertWithWhereUniqueWithoutRetryOfRunInput = {
@@ -1322,6 +1357,7 @@ export type AiAgentRunCreateWithoutEventsInput = {
   retries?: Prisma.AiAgentRunCreateNestedManyWithoutRetryOfRunInput
   userMessage: Prisma.AiMessageCreateNestedOneWithoutUserMessageRunsInput
   assistantMessage: Prisma.AiMessageCreateNestedOneWithoutAssistantMessageRunsInput
+  toolExecutions?: Prisma.AiToolExecutionCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunUncheckedCreateWithoutEventsInput = {
@@ -1341,6 +1377,7 @@ export type AiAgentRunUncheckedCreateWithoutEventsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   retries?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutRetryOfRunInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedCreateNestedManyWithoutRunInput
 }
 
 export type AiAgentRunCreateOrConnectWithoutEventsInput = {
@@ -1375,6 +1412,7 @@ export type AiAgentRunUpdateWithoutEventsInput = {
   retries?: Prisma.AiAgentRunUpdateManyWithoutRetryOfRunNestedInput
   userMessage?: Prisma.AiMessageUpdateOneRequiredWithoutUserMessageRunsNestedInput
   assistantMessage?: Prisma.AiMessageUpdateOneRequiredWithoutAssistantMessageRunsNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateWithoutEventsInput = {
@@ -1394,6 +1432,101 @@ export type AiAgentRunUncheckedUpdateWithoutEventsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   retries?: Prisma.AiAgentRunUncheckedUpdateManyWithoutRetryOfRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedUpdateManyWithoutRunNestedInput
+}
+
+export type AiAgentRunCreateWithoutToolExecutionsInput = {
+  requestKey: string
+  status?: string
+  currentNode?: string | null
+  stateJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  errorCode?: string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversation: Prisma.AiConversationCreateNestedOneWithoutRunsInput
+  user: Prisma.UserCreateNestedOneWithoutAiAgentRunsInput
+  retryOfRun?: Prisma.AiAgentRunCreateNestedOneWithoutRetriesInput
+  retries?: Prisma.AiAgentRunCreateNestedManyWithoutRetryOfRunInput
+  userMessage: Prisma.AiMessageCreateNestedOneWithoutUserMessageRunsInput
+  assistantMessage: Prisma.AiMessageCreateNestedOneWithoutAssistantMessageRunsInput
+  events?: Prisma.AiAgentRunEventCreateNestedManyWithoutRunInput
+}
+
+export type AiAgentRunUncheckedCreateWithoutToolExecutionsInput = {
+  id?: number
+  conversationId: number
+  userId: number
+  requestKey: string
+  retryOfRunId?: number | null
+  userMessageId: number
+  assistantMessageId: number
+  status?: string
+  currentNode?: string | null
+  stateJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  errorCode?: string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  retries?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutRetryOfRunInput
+  events?: Prisma.AiAgentRunEventUncheckedCreateNestedManyWithoutRunInput
+}
+
+export type AiAgentRunCreateOrConnectWithoutToolExecutionsInput = {
+  where: Prisma.AiAgentRunWhereUniqueInput
+  create: Prisma.XOR<Prisma.AiAgentRunCreateWithoutToolExecutionsInput, Prisma.AiAgentRunUncheckedCreateWithoutToolExecutionsInput>
+}
+
+export type AiAgentRunUpsertWithoutToolExecutionsInput = {
+  update: Prisma.XOR<Prisma.AiAgentRunUpdateWithoutToolExecutionsInput, Prisma.AiAgentRunUncheckedUpdateWithoutToolExecutionsInput>
+  create: Prisma.XOR<Prisma.AiAgentRunCreateWithoutToolExecutionsInput, Prisma.AiAgentRunUncheckedCreateWithoutToolExecutionsInput>
+  where?: Prisma.AiAgentRunWhereInput
+}
+
+export type AiAgentRunUpdateToOneWithWhereWithoutToolExecutionsInput = {
+  where?: Prisma.AiAgentRunWhereInput
+  data: Prisma.XOR<Prisma.AiAgentRunUpdateWithoutToolExecutionsInput, Prisma.AiAgentRunUncheckedUpdateWithoutToolExecutionsInput>
+}
+
+export type AiAgentRunUpdateWithoutToolExecutionsInput = {
+  requestKey?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  currentNode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stateJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversation?: Prisma.AiConversationUpdateOneRequiredWithoutRunsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutAiAgentRunsNestedInput
+  retryOfRun?: Prisma.AiAgentRunUpdateOneWithoutRetriesNestedInput
+  retries?: Prisma.AiAgentRunUpdateManyWithoutRetryOfRunNestedInput
+  userMessage?: Prisma.AiMessageUpdateOneRequiredWithoutUserMessageRunsNestedInput
+  assistantMessage?: Prisma.AiMessageUpdateOneRequiredWithoutAssistantMessageRunsNestedInput
+  events?: Prisma.AiAgentRunEventUpdateManyWithoutRunNestedInput
+}
+
+export type AiAgentRunUncheckedUpdateWithoutToolExecutionsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  conversationId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  requestKey?: Prisma.StringFieldUpdateOperationsInput | string
+  retryOfRunId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  userMessageId?: Prisma.IntFieldUpdateOperationsInput | number
+  assistantMessageId?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  currentNode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stateJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retries?: Prisma.AiAgentRunUncheckedUpdateManyWithoutRetryOfRunNestedInput
+  events?: Prisma.AiAgentRunEventUncheckedUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunCreateManyUserInput = {
@@ -1429,6 +1562,7 @@ export type AiAgentRunUpdateWithoutUserInput = {
   userMessage?: Prisma.AiMessageUpdateOneRequiredWithoutUserMessageRunsNestedInput
   assistantMessage?: Prisma.AiMessageUpdateOneRequiredWithoutAssistantMessageRunsNestedInput
   events?: Prisma.AiAgentRunEventUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateWithoutUserInput = {
@@ -1448,6 +1582,7 @@ export type AiAgentRunUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   retries?: Prisma.AiAgentRunUncheckedUpdateManyWithoutRetryOfRunNestedInput
   events?: Prisma.AiAgentRunEventUncheckedUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateManyWithoutUserInput = {
@@ -1500,6 +1635,7 @@ export type AiAgentRunUpdateWithoutConversationInput = {
   userMessage?: Prisma.AiMessageUpdateOneRequiredWithoutUserMessageRunsNestedInput
   assistantMessage?: Prisma.AiMessageUpdateOneRequiredWithoutAssistantMessageRunsNestedInput
   events?: Prisma.AiAgentRunEventUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateWithoutConversationInput = {
@@ -1519,6 +1655,7 @@ export type AiAgentRunUncheckedUpdateWithoutConversationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   retries?: Prisma.AiAgentRunUncheckedUpdateManyWithoutRetryOfRunNestedInput
   events?: Prisma.AiAgentRunEventUncheckedUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateManyWithoutConversationInput = {
@@ -1588,6 +1725,7 @@ export type AiAgentRunUpdateWithoutUserMessageInput = {
   retries?: Prisma.AiAgentRunUpdateManyWithoutRetryOfRunNestedInput
   assistantMessage?: Prisma.AiMessageUpdateOneRequiredWithoutAssistantMessageRunsNestedInput
   events?: Prisma.AiAgentRunEventUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateWithoutUserMessageInput = {
@@ -1607,6 +1745,7 @@ export type AiAgentRunUncheckedUpdateWithoutUserMessageInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   retries?: Prisma.AiAgentRunUncheckedUpdateManyWithoutRetryOfRunNestedInput
   events?: Prisma.AiAgentRunEventUncheckedUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateManyWithoutUserMessageInput = {
@@ -1642,6 +1781,7 @@ export type AiAgentRunUpdateWithoutAssistantMessageInput = {
   retries?: Prisma.AiAgentRunUpdateManyWithoutRetryOfRunNestedInput
   userMessage?: Prisma.AiMessageUpdateOneRequiredWithoutUserMessageRunsNestedInput
   events?: Prisma.AiAgentRunEventUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateWithoutAssistantMessageInput = {
@@ -1661,6 +1801,7 @@ export type AiAgentRunUncheckedUpdateWithoutAssistantMessageInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   retries?: Prisma.AiAgentRunUncheckedUpdateManyWithoutRetryOfRunNestedInput
   events?: Prisma.AiAgentRunEventUncheckedUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateManyWithoutAssistantMessageInput = {
@@ -1713,6 +1854,7 @@ export type AiAgentRunUpdateWithoutRetryOfRunInput = {
   userMessage?: Prisma.AiMessageUpdateOneRequiredWithoutUserMessageRunsNestedInput
   assistantMessage?: Prisma.AiMessageUpdateOneRequiredWithoutAssistantMessageRunsNestedInput
   events?: Prisma.AiAgentRunEventUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateWithoutRetryOfRunInput = {
@@ -1732,6 +1874,7 @@ export type AiAgentRunUncheckedUpdateWithoutRetryOfRunInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   retries?: Prisma.AiAgentRunUncheckedUpdateManyWithoutRetryOfRunNestedInput
   events?: Prisma.AiAgentRunEventUncheckedUpdateManyWithoutRunNestedInput
+  toolExecutions?: Prisma.AiToolExecutionUncheckedUpdateManyWithoutRunNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateManyWithoutRetryOfRunInput = {
@@ -1759,11 +1902,13 @@ export type AiAgentRunUncheckedUpdateManyWithoutRetryOfRunInput = {
 export type AiAgentRunCountOutputType = {
   retries: number
   events: number
+  toolExecutions: number
 }
 
 export type AiAgentRunCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   retries?: boolean | AiAgentRunCountOutputTypeCountRetriesArgs
   events?: boolean | AiAgentRunCountOutputTypeCountEventsArgs
+  toolExecutions?: boolean | AiAgentRunCountOutputTypeCountToolExecutionsArgs
 }
 
 /**
@@ -1790,6 +1935,13 @@ export type AiAgentRunCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.AiAgentRunEventWhereInput
 }
 
+/**
+ * AiAgentRunCountOutputType without action
+ */
+export type AiAgentRunCountOutputTypeCountToolExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiToolExecutionWhereInput
+}
+
 
 export type AiAgentRunSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1814,6 +1966,7 @@ export type AiAgentRunSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   userMessage?: boolean | Prisma.AiMessageDefaultArgs<ExtArgs>
   assistantMessage?: boolean | Prisma.AiMessageDefaultArgs<ExtArgs>
   events?: boolean | Prisma.AiAgentRun$eventsArgs<ExtArgs>
+  toolExecutions?: boolean | Prisma.AiAgentRun$toolExecutionsArgs<ExtArgs>
   _count?: boolean | Prisma.AiAgentRunCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aiAgentRun"]>
 
@@ -1890,6 +2043,7 @@ export type AiAgentRunInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   userMessage?: boolean | Prisma.AiMessageDefaultArgs<ExtArgs>
   assistantMessage?: boolean | Prisma.AiMessageDefaultArgs<ExtArgs>
   events?: boolean | Prisma.AiAgentRun$eventsArgs<ExtArgs>
+  toolExecutions?: boolean | Prisma.AiAgentRun$toolExecutionsArgs<ExtArgs>
   _count?: boolean | Prisma.AiAgentRunCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AiAgentRunIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1917,6 +2071,7 @@ export type $AiAgentRunPayload<ExtArgs extends runtime.Types.Extensions.Internal
     userMessage: Prisma.$AiMessagePayload<ExtArgs>
     assistantMessage: Prisma.$AiMessagePayload<ExtArgs>
     events: Prisma.$AiAgentRunEventPayload<ExtArgs>[]
+    toolExecutions: Prisma.$AiToolExecutionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -2335,6 +2490,7 @@ export interface Prisma__AiAgentRunClient<T, Null = never, ExtArgs extends runti
   userMessage<T extends Prisma.AiMessageDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiMessageDefaultArgs<ExtArgs>>): Prisma.Prisma__AiMessageClient<runtime.Types.Result.GetResult<Prisma.$AiMessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   assistantMessage<T extends Prisma.AiMessageDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiMessageDefaultArgs<ExtArgs>>): Prisma.Prisma__AiMessageClient<runtime.Types.Result.GetResult<Prisma.$AiMessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   events<T extends Prisma.AiAgentRun$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiAgentRun$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiAgentRunEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  toolExecutions<T extends Prisma.AiAgentRun$toolExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiAgentRun$toolExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiToolExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2844,6 +3000,30 @@ export type AiAgentRun$eventsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.AiAgentRunEventScalarFieldEnum | Prisma.AiAgentRunEventScalarFieldEnum[]
+}
+
+/**
+ * AiAgentRun.toolExecutions
+ */
+export type AiAgentRun$toolExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiToolExecution
+   */
+  select?: Prisma.AiToolExecutionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiToolExecution
+   */
+  omit?: Prisma.AiToolExecutionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiToolExecutionInclude<ExtArgs> | null
+  where?: Prisma.AiToolExecutionWhereInput
+  orderBy?: Prisma.AiToolExecutionOrderByWithRelationInput | Prisma.AiToolExecutionOrderByWithRelationInput[]
+  cursor?: Prisma.AiToolExecutionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiToolExecutionScalarFieldEnum | Prisma.AiToolExecutionScalarFieldEnum[]
 }
 
 /**

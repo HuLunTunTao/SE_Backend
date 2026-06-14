@@ -1,6 +1,7 @@
-// AI Agent 固定状态机编排器
+// AI Agent 编排器 —— 支持 Tool Calling Agent Loop
 //
-// spec 第 2.3-2.4 节：固定转移表、检查点、非流式闭环
+// 主路径: runAgentLoop (LLM 动态选择工具)
+// 降级路径: executeAgentRun (原固定工作流，兼容不支持 tools 的 Provider)
 
 import { prisma } from '../../../database/db-client';
 import type { Prisma } from '../../../database/schema/client';
@@ -14,6 +15,7 @@ import { retrieveItems } from './item-retrieval.service';
 import { chatCompletion, type ChatMessage } from './chat-completion-client.service';
 import { validateResponse } from './response-grounding.service';
 import { SYSTEM_PROMPT, SEARCH_USER_PROMPT_TEMPLATE, ITEM_DETAIL_PROMPT, ITEM_NOT_VISIBLE_TEXT } from './system-prompts';
+import { runAgentLoop } from './agent-loop.service';
 import {
   createUserMessage,
   createPendingAssistantMessage,

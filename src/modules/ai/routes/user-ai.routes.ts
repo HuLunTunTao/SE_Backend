@@ -8,6 +8,7 @@ import { buildErrorResponse } from '../../../utils/api-response';
 import { respond, respondEmpty } from '../../../utils/respond';
 import { logger } from '../../../utils/logger';
 import { executeAgentRun, executeAgentRunStream } from '../services/agent-orchestrator.service';
+import { runAgentLoop } from '../services/agent-loop.service';
 import { checkRateLimit } from '../services/ai-rate-limit.service';
 import type { SearchPlan, GroundedItem } from '../services/query-intent.service';
 import {

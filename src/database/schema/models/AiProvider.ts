@@ -42,6 +42,9 @@ export type AiProviderMinAggregateOutputType = {
   modelName: string | null
   hasVision: boolean | null
   isActive: boolean | null
+  supportsTools: boolean | null
+  supportsParallelTools: boolean | null
+  supportsStream: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +57,9 @@ export type AiProviderMaxAggregateOutputType = {
   modelName: string | null
   hasVision: boolean | null
   isActive: boolean | null
+  supportsTools: boolean | null
+  supportsParallelTools: boolean | null
+  supportsStream: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +72,9 @@ export type AiProviderCountAggregateOutputType = {
   modelName: number
   hasVision: number
   isActive: number
+  supportsTools: number
+  supportsParallelTools: number
+  supportsStream: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -88,6 +97,9 @@ export type AiProviderMinAggregateInputType = {
   modelName?: true
   hasVision?: true
   isActive?: true
+  supportsTools?: true
+  supportsParallelTools?: true
+  supportsStream?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +112,9 @@ export type AiProviderMaxAggregateInputType = {
   modelName?: true
   hasVision?: true
   isActive?: true
+  supportsTools?: true
+  supportsParallelTools?: true
+  supportsStream?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +127,9 @@ export type AiProviderCountAggregateInputType = {
   modelName?: true
   hasVision?: true
   isActive?: true
+  supportsTools?: true
+  supportsParallelTools?: true
+  supportsStream?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -211,6 +229,9 @@ export type AiProviderGroupByOutputType = {
   modelName: string
   hasVision: boolean
   isActive: boolean
+  supportsTools: boolean
+  supportsParallelTools: boolean
+  supportsStream: boolean
   createdAt: Date
   updatedAt: Date
   _count: AiProviderCountAggregateOutputType | null
@@ -246,6 +267,9 @@ export type AiProviderWhereInput = {
   modelName?: Prisma.StringFilter<"AiProvider"> | string
   hasVision?: Prisma.BoolFilter<"AiProvider"> | boolean
   isActive?: Prisma.BoolFilter<"AiProvider"> | boolean
+  supportsTools?: Prisma.BoolFilter<"AiProvider"> | boolean
+  supportsParallelTools?: Prisma.BoolFilter<"AiProvider"> | boolean
+  supportsStream?: Prisma.BoolFilter<"AiProvider"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AiProvider"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AiProvider"> | Date | string
   features?: Prisma.AiProviderFeatureListRelationFilter
@@ -259,6 +283,9 @@ export type AiProviderOrderByWithRelationInput = {
   modelName?: Prisma.SortOrder
   hasVision?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  supportsTools?: Prisma.SortOrder
+  supportsParallelTools?: Prisma.SortOrder
+  supportsStream?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   features?: Prisma.AiProviderFeatureOrderByRelationAggregateInput
@@ -275,6 +302,9 @@ export type AiProviderWhereUniqueInput = Prisma.AtLeast<{
   modelName?: Prisma.StringFilter<"AiProvider"> | string
   hasVision?: Prisma.BoolFilter<"AiProvider"> | boolean
   isActive?: Prisma.BoolFilter<"AiProvider"> | boolean
+  supportsTools?: Prisma.BoolFilter<"AiProvider"> | boolean
+  supportsParallelTools?: Prisma.BoolFilter<"AiProvider"> | boolean
+  supportsStream?: Prisma.BoolFilter<"AiProvider"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AiProvider"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AiProvider"> | Date | string
   features?: Prisma.AiProviderFeatureListRelationFilter
@@ -288,6 +318,9 @@ export type AiProviderOrderByWithAggregationInput = {
   modelName?: Prisma.SortOrder
   hasVision?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  supportsTools?: Prisma.SortOrder
+  supportsParallelTools?: Prisma.SortOrder
+  supportsStream?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AiProviderCountOrderByAggregateInput
@@ -308,6 +341,9 @@ export type AiProviderScalarWhereWithAggregatesInput = {
   modelName?: Prisma.StringWithAggregatesFilter<"AiProvider"> | string
   hasVision?: Prisma.BoolWithAggregatesFilter<"AiProvider"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"AiProvider"> | boolean
+  supportsTools?: Prisma.BoolWithAggregatesFilter<"AiProvider"> | boolean
+  supportsParallelTools?: Prisma.BoolWithAggregatesFilter<"AiProvider"> | boolean
+  supportsStream?: Prisma.BoolWithAggregatesFilter<"AiProvider"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AiProvider"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AiProvider"> | Date | string
 }
@@ -319,6 +355,9 @@ export type AiProviderCreateInput = {
   modelName: string
   hasVision?: boolean
   isActive?: boolean
+  supportsTools?: boolean
+  supportsParallelTools?: boolean
+  supportsStream?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   features?: Prisma.AiProviderFeatureCreateNestedManyWithoutProviderInput
@@ -332,6 +371,9 @@ export type AiProviderUncheckedCreateInput = {
   modelName: string
   hasVision?: boolean
   isActive?: boolean
+  supportsTools?: boolean
+  supportsParallelTools?: boolean
+  supportsStream?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   features?: Prisma.AiProviderFeatureUncheckedCreateNestedManyWithoutProviderInput
@@ -344,6 +386,9 @@ export type AiProviderUpdateInput = {
   modelName?: Prisma.StringFieldUpdateOperationsInput | string
   hasVision?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsParallelTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsStream?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   features?: Prisma.AiProviderFeatureUpdateManyWithoutProviderNestedInput
@@ -357,6 +402,9 @@ export type AiProviderUncheckedUpdateInput = {
   modelName?: Prisma.StringFieldUpdateOperationsInput | string
   hasVision?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsParallelTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsStream?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   features?: Prisma.AiProviderFeatureUncheckedUpdateManyWithoutProviderNestedInput
@@ -370,6 +418,9 @@ export type AiProviderCreateManyInput = {
   modelName: string
   hasVision?: boolean
   isActive?: boolean
+  supportsTools?: boolean
+  supportsParallelTools?: boolean
+  supportsStream?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -381,6 +432,9 @@ export type AiProviderUpdateManyMutationInput = {
   modelName?: Prisma.StringFieldUpdateOperationsInput | string
   hasVision?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsParallelTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsStream?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -393,6 +447,9 @@ export type AiProviderUncheckedUpdateManyInput = {
   modelName?: Prisma.StringFieldUpdateOperationsInput | string
   hasVision?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsParallelTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsStream?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -405,6 +462,9 @@ export type AiProviderCountOrderByAggregateInput = {
   modelName?: Prisma.SortOrder
   hasVision?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  supportsTools?: Prisma.SortOrder
+  supportsParallelTools?: Prisma.SortOrder
+  supportsStream?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -421,6 +481,9 @@ export type AiProviderMaxOrderByAggregateInput = {
   modelName?: Prisma.SortOrder
   hasVision?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  supportsTools?: Prisma.SortOrder
+  supportsParallelTools?: Prisma.SortOrder
+  supportsStream?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -433,6 +496,9 @@ export type AiProviderMinOrderByAggregateInput = {
   modelName?: Prisma.SortOrder
   hasVision?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  supportsTools?: Prisma.SortOrder
+  supportsParallelTools?: Prisma.SortOrder
+  supportsStream?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -471,6 +537,9 @@ export type AiProviderCreateWithoutFeaturesInput = {
   modelName: string
   hasVision?: boolean
   isActive?: boolean
+  supportsTools?: boolean
+  supportsParallelTools?: boolean
+  supportsStream?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -483,6 +552,9 @@ export type AiProviderUncheckedCreateWithoutFeaturesInput = {
   modelName: string
   hasVision?: boolean
   isActive?: boolean
+  supportsTools?: boolean
+  supportsParallelTools?: boolean
+  supportsStream?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -510,6 +582,9 @@ export type AiProviderUpdateWithoutFeaturesInput = {
   modelName?: Prisma.StringFieldUpdateOperationsInput | string
   hasVision?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsParallelTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsStream?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -522,6 +597,9 @@ export type AiProviderUncheckedUpdateWithoutFeaturesInput = {
   modelName?: Prisma.StringFieldUpdateOperationsInput | string
   hasVision?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsParallelTools?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportsStream?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -565,6 +643,9 @@ export type AiProviderSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   modelName?: boolean
   hasVision?: boolean
   isActive?: boolean
+  supportsTools?: boolean
+  supportsParallelTools?: boolean
+  supportsStream?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   features?: boolean | Prisma.AiProvider$featuresArgs<ExtArgs>
@@ -579,6 +660,9 @@ export type AiProviderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   modelName?: boolean
   hasVision?: boolean
   isActive?: boolean
+  supportsTools?: boolean
+  supportsParallelTools?: boolean
+  supportsStream?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["aiProvider"]>
@@ -591,6 +675,9 @@ export type AiProviderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   modelName?: boolean
   hasVision?: boolean
   isActive?: boolean
+  supportsTools?: boolean
+  supportsParallelTools?: boolean
+  supportsStream?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["aiProvider"]>
@@ -603,11 +690,14 @@ export type AiProviderSelectScalar = {
   modelName?: boolean
   hasVision?: boolean
   isActive?: boolean
+  supportsTools?: boolean
+  supportsParallelTools?: boolean
+  supportsStream?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AiProviderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "apiKey" | "baseUrl" | "modelName" | "hasVision" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["aiProvider"]>
+export type AiProviderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "apiKey" | "baseUrl" | "modelName" | "hasVision" | "isActive" | "supportsTools" | "supportsParallelTools" | "supportsStream" | "createdAt" | "updatedAt", ExtArgs["result"]["aiProvider"]>
 export type AiProviderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   features?: boolean | Prisma.AiProvider$featuresArgs<ExtArgs>
   _count?: boolean | Prisma.AiProviderCountOutputTypeDefaultArgs<ExtArgs>
@@ -628,6 +718,9 @@ export type $AiProviderPayload<ExtArgs extends runtime.Types.Extensions.Internal
     modelName: string
     hasVision: boolean
     isActive: boolean
+    supportsTools: boolean
+    supportsParallelTools: boolean
+    supportsStream: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["aiProvider"]>
@@ -1061,6 +1154,9 @@ export interface AiProviderFieldRefs {
   readonly modelName: Prisma.FieldRef<"AiProvider", 'String'>
   readonly hasVision: Prisma.FieldRef<"AiProvider", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"AiProvider", 'Boolean'>
+  readonly supportsTools: Prisma.FieldRef<"AiProvider", 'Boolean'>
+  readonly supportsParallelTools: Prisma.FieldRef<"AiProvider", 'Boolean'>
+  readonly supportsStream: Prisma.FieldRef<"AiProvider", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"AiProvider", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AiProvider", 'DateTime'>
 }

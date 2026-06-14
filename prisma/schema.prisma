@@ -463,16 +463,19 @@ model BannedKeyword {
 
 // ─── AI 提供商配置（管理员管理）──────────────────────────────────────────
 model AiProvider {
-  id        Int                 @id @default(autoincrement())
-  name      String              @unique
-  apiKey    String
-  baseUrl   String
-  modelName String
-  hasVision Boolean             @default(false)
-  isActive  Boolean             @default(true)
-  createdAt DateTime            @default(now())
-  updatedAt DateTime            @updatedAt
-  features  AiProviderFeature[]
+  id                    Int                 @id @default(autoincrement())
+  name                  String              @unique
+  apiKey                String
+  baseUrl               String
+  modelName             String
+  hasVision             Boolean             @default(false)
+  isActive              Boolean             @default(true)
+  supportsTools         Boolean             @default(false)
+  supportsParallelTools Boolean             @default(false)
+  supportsStream        Boolean             @default(false)
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  features              AiProviderFeature[]
 }
 
 // ─── 商品分类表（管理员管理，独立于 Item.category 字符串字段）────────────
@@ -567,6 +570,7 @@ model AiAgentRun {
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
   events             AiAgentRunEvent[]
+  toolExecutions     AiToolExecution[]
 
   @@unique([userId, requestKey])
   @@index([conversationId, createdAt(sort: Desc)])
@@ -598,4 +602,25 @@ model AiRateLimitBucket {
 
   @@unique([userId, bucketType, bucketStart])
   @@index([bucketStart])
+}
+
+// ─── AI 工具执行审计 ─────────────────────────────────────────────────────
+model AiToolExecution {
+  id                Int       @id @default(autoincrement())
+  runId             Int
+  toolCallId        String
+  toolName          String
+  argumentsJson     Json
+  status            String
+  resultSummaryJson Json?
+  errorCode         String?
+  startedAt         DateTime  @default(now())
+  completedAt       DateTime?
+  durationMs        Int?
+
+  run AiAgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, toolCallId])
+  @@index([runId, startedAt])
+  @@index([toolName, status])
 }
