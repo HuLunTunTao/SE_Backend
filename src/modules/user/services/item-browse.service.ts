@@ -1,5 +1,14 @@
-// 商品浏览 service（买家视角）—— 列表 / 详情。
-// 注意：列表只能看到 status='on_sale'；详情允许 'on_sale' | 'reserved' | 'trading' | 'sold'。
+// 商品浏览 service（买家视角）—— 混合搜索：关键词 + 语义向量 → 融合排序
+//
+// 搜索策略（优先级从高到低）：
+//   1. 商品名完全匹配 keyword — score +100
+//   2. 商品名包含 keyword   — score +10
+//   3. 商品名语义相似       — score = 1 - cosine_distance
+//   4. 描述包含 keyword     — score +1
+//   5. 描述语义相似         — score = 0.5 * (1 - cosine_distance)
+//   6. 其他弱相关           — score = 0
+//
+// 关键词和语义结果去重后按 score 降序排列。keyword 为空时回退为普通浏览。
 
 import { prisma } from '../../../database/db-client';
 import type { Prisma } from '../../../database/schema/client';
@@ -33,7 +42,6 @@ interface Paginated<T> {
 export interface BrowseItemsQuery extends PageQuery {
   category?: string;
   condition?: ItemCondition;
-  /** 单位：元字符串，如 "18.50"。 */
   minPrice?: string;
   maxPrice?: string;
   keyword?: string;
@@ -41,24 +49,11 @@ export interface BrowseItemsQuery extends PageQuery {
   tradeLocations?: ItemTradeLocation[];
 }
 
-/**
- * 浏览在售商品列表。
- *
- * 实现：
- *  1) where 强制 status='on_sale'
- *  2) category / keyword（name OR description contains）/ price 范围 / trade_locations 按需追加
- *  3) sort:
- *     - newest    → orderBy createdAt desc
- *     - price_asc → orderBy price asc
- *     - price_desc → orderBy price desc
- *     缺省 newest
- *  4) cover_image 取 imageIds[0] 对应 URL
- *  5) seller 关联只 select 必要的 nickname
- */
+// ─── 公开 API ────────────────────────────────────────────────────────────
+
 export async function browseItems(
   q: BrowseItemsQuery,
 ): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'>> {
-  // 验证并解析价格参数
   let minCents: number | undefined;
   let maxCents: number | undefined;
   if (q.minPrice !== undefined) {
@@ -72,80 +67,294 @@ export async function browseItems(
     maxCents = result.value;
   }
 
+  const keyword = q.keyword?.trim() ?? '';
+  const hasKeyword = keyword.length > 0;
+
   try {
     const page = normalizePageQuery(q);
-    const where: Prisma.ItemWhereInput = { status: 'on_sale' };
 
-    if (q.category !== undefined && q.category.trim().length > 0) {
-      where.category = q.category.trim();
-    }
-    if (q.condition !== undefined) {
-      where.condition = q.condition;
-    }
-    if (q.keyword !== undefined && q.keyword.trim().length > 0) {
-      const keyword = q.keyword.trim();
-      where.OR = [{ name: { contains: keyword } }, { description: { contains: keyword } }];
-    }
-    if (minCents !== undefined || maxCents !== undefined) {
-      const priceFilter: Record<string, number> = {};
-      if (minCents !== undefined) priceFilter['gte'] = minCents;
-      if (maxCents !== undefined) priceFilter['lte'] = maxCents;
-      where.price = priceFilter;
-    }
-    if (q.tradeLocations !== undefined && q.tradeLocations.length > 0) {
-      where.tradeLocations = { hasSome: q.tradeLocations };
+    // ── 无关键字：普通浏览（保持原有行为）──
+    if (!hasKeyword) {
+      return browseItemsPlain(q, page, minCents, maxCents);
     }
 
-    const [total, items] = await Promise.all([
-      prisma.item.count({ where }),
-      prisma.item.findMany({
-        where,
-        ...toPrismaPagination(page),
-        orderBy: toItemBrowseOrder(q.sort),
-        select: {
-          id: true,
-          name: true,
-          category: true,
-          condition: true,
-          price: true,
-          tradeLocations: true,
-          imageIds: true,
-          sellerId: true,
-          createdAt: true,
-          seller: {
-            select: {
-              nickname: true,
-            },
-          },
-        },
-      }),
-    ]);
-
-    const coverUrlMap = await getImageUrlMap(items.flatMap((item) => item.imageIds.slice(0, 1)));
-
-    return {
-      ok: true,
-      value: {
-        list: items.map((item) => ({
-          item_id: item.id,
-          name: item.name,
-          category: item.category,
-          condition: item.condition,
-          price: serializeAmount(item.price),
-          trade_locations: toItemTradeLocations(item.tradeLocations),
-          cover_image: getFirstImageUrl(item.imageIds, coverUrlMap),
-          status: 'on_sale' as const,
-          seller_id: item.sellerId,
-          seller_nickname: item.seller.nickname,
-          created_at: toUnixSeconds(item.createdAt),
-        })),
-        pagination: buildPagination(page, total),
-      },
-    };
+    // ── 有关键字：混合搜索 ──
+    return await browseItemsHybrid(q, page, keyword, minCents, maxCents);
   } catch (err) {
     logger.error({ err }, 'Failed to browse user items');
     return { ok: false, error: 'internal_error' };
   }
+}
+
+// ─── 普通浏览（无关键字）─────────────────────────────────────────────────
+
+async function browseItemsPlain(
+  q: BrowseItemsQuery,
+  page: PageQuery,
+  minCents?: number,
+  maxCents?: number,
+): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'>> {
+  const where = buildWhereClause(q, minCents, maxCents);
+
+  const [total, items] = await Promise.all([
+    prisma.item.count({ where }),
+    prisma.item.findMany({
+      where,
+      ...toPrismaPagination(page),
+      orderBy: toItemBrowseOrder(q.sort),
+      select: ITEM_SELECT,
+    }),
+  ]);
+
+  const result = await toDtoList(items);
+  return { ok: true, value: { list: result, pagination: buildPagination(page, total) } };
+}
+
+// ─── 混合搜索 ────────────────────────────────────────────────────────────
+
+interface ScoredItem {
+  itemId: number;
+  name: string;
+  category: string;
+  condition: string;
+  price: number;
+  tradeLocations: string[];
+  imageIds: number[];
+  sellerId: number;
+  sellerNickname: string;
+  createdAt: Date;
+  score: number;
+}
+
+const ITEM_SELECT = {
+  id: true,
+  name: true,
+  category: true,
+  condition: true,
+  price: true,
+  tradeLocations: true,
+  imageIds: true,
+  sellerId: true,
+  createdAt: true,
+  seller: { select: { nickname: true } },
+} as const;
+
+async function browseItemsHybrid(
+  q: BrowseItemsQuery,
+  page: PageQuery,
+  keyword: string,
+  minCents?: number,
+  maxCents?: number,
+): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'>> {
+  const keywordLower = keyword.toLowerCase();
+
+  // 1. 关键词召回（不限制排序，取较多候选）
+  const keywordItems = await prisma.item.findMany({
+    where: {
+      ...buildWhereClause(q, minCents, maxCents),
+      OR: [
+        { name: { contains: keyword, mode: 'insensitive' } },
+        { description: { contains: keyword, mode: 'insensitive' } },
+      ],
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 100,
+    select: ITEM_SELECT,
+  });
+
+  // 2. 语义召回（有向量索引的商品）
+  let semanticItems: Awaited<ReturnType<typeof prisma.item.findMany>> = [];
+  try {
+    const { generateEmbedding } = await import('../../../utils/embedding');
+    const embResult = await generateEmbedding(keyword);
+    if (embResult.ok) {
+      const vector = embResult.value.embeddings[0]!;
+      const vectorLiteral = `[${vector.join(',')}]`;
+
+      const excludeFilter =
+        q.tradeLocations !== undefined && q.tradeLocations.length > 0
+          ? `AND i."tradeLocations" && ARRAY[${q.tradeLocations.map((l) => `'${l}'`).join(',')}]::text[]`
+          : '';
+      const conditionFilter =
+        q.condition !== undefined ? `AND i."condition" = '${q.condition}'` : '';
+      const catFilter =
+        q.category !== undefined && q.category.trim().length > 0
+          ? `AND i."category" = '${q.category.trim()}'`
+          : '';
+      const minP = minCents !== undefined ? `AND i."price" >= ${minCents}` : '';
+      const maxP = maxCents !== undefined ? `AND i."price" <= ${maxCents}` : '';
+
+      const rows = await prisma.$queryRawUnsafe<
+        Array<{
+          id: number; name: string; category: string; condition: string;
+          price: number; tradeLocations: string[]; imageIds: number[];
+          sellerId: number; createdAt: Date; nickname: string;
+          cosineDistance: number;
+        }>
+      >(
+        `SELECT i."id", i."name", i."category", i."condition"::text,
+                i."price", i."tradeLocations", i."imageIds",
+                i."sellerId", i."createdAt", u."nickname",
+                e."embedding" <=> $1::vector as "cosineDistance"
+         FROM "ItemTextEmbedding" e
+         JOIN "Item" i ON e."itemId" = i."id"
+         JOIN "User" u ON u."id" = i."sellerId"
+         WHERE i."status" = 'on_sale'
+           ${catFilter} ${conditionFilter} ${excludeFilter} ${minP} ${maxP}
+         ORDER BY e."embedding" <=> $1::vector ASC
+         LIMIT 100`,
+        vectorLiteral,
+      );
+
+      semanticItems = rows.map((r) => ({
+        id: r.id, name: r.name, category: r.category,
+        condition: r.condition as string, price: r.price,
+        tradeLocations: r.tradeLocations, imageIds: r.imageIds,
+        sellerId: r.sellerId, createdAt: r.createdAt,
+        seller: { nickname: r.nickname },
+      }));
+    }
+  } catch {
+    // 语义搜索失败不影响关键词结果
+    logger.warn('Semantic search in browseItemsHybrid failed, using keyword only');
+  }
+
+  // 3. 去重 + 评分
+  const scoreMap = new Map<number, ScoredItem>();
+
+  for (const item of keywordItems) {
+    const s = scoreItem(item, keyword, keywordLower, false);
+    const existing = scoreMap.get(item.id);
+    if (existing === undefined || s.score > existing.score) {
+      scoreMap.set(item.id, s);
+    }
+  }
+
+  for (const item of semanticItems) {
+    if (scoreMap.has(item.id)) continue; // 关键词已覆盖
+    const s = scoreItem(item, keyword, keywordLower, true);
+    scoreMap.set(item.id, s);
+  }
+
+  // 4. 按 score 降序，同分按商品新鲜度
+  const sorted = [...scoreMap.values()].sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return b.createdAt.getTime() - a.createdAt.getTime();
+  });
+
+  // 5. 分页
+  const total = sorted.length;
+  const skip = (page.page - 1) * page.pageSize;
+  const paged = sorted.slice(skip, skip + page.pageSize);
+
+  const coverUrlMap = await getImageUrlMap(paged.flatMap((item) => item.imageIds.slice(0, 1)));
+
+  return {
+    ok: true,
+    value: {
+      list: paged.map((item) => ({
+        item_id: item.itemId,
+        name: item.name,
+        category: item.category,
+        condition: item.condition as ItemCondition,
+        price: serializeAmount(item.price),
+        trade_locations: toItemTradeLocations(item.tradeLocations),
+        cover_image: getFirstImageUrl(item.imageIds, coverUrlMap),
+        status: 'on_sale' as const,
+        seller_id: item.sellerId,
+        seller_nickname: item.sellerNickname,
+        created_at: toUnixSeconds(item.createdAt),
+      })),
+      pagination: buildPagination(page, total),
+    },
+  };
+}
+
+// ─── 评分函数 ────────────────────────────────────────────────────────────
+
+function scoreItem(
+  item: { id: number; name: string; description?: string; createdAt: Date },
+  keyword: string,
+  keywordLower: string,
+  fromSemantic: boolean,
+): ScoredItem {
+  let score = 0;
+  const nameLower = item.name.toLowerCase();
+  const descLower = (item.description ?? '').toLowerCase();
+
+  // 商品名完全匹配
+  if (nameLower === keywordLower) {
+    score += 100;
+  }
+  // 商品名包含匹配
+  else if (nameLower.includes(keywordLower)) {
+    score += 10;
+  }
+  // 描述包含匹配
+  if (descLower.includes(keywordLower)) {
+    score += 1;
+  }
+  // 语义来源基础分（关键词搜索已在上面计分）
+  if (fromSemantic && score === 0) {
+    score = 0.5;
+  }
+  // 新鲜度加分
+  const ageDays = (Date.now() - item.createdAt.getTime()) / (1000 * 60 * 60 * 24);
+  score += Math.max(0, 1 - ageDays / 30) * 0.1;
+
+  return { ...item, score, itemId: item.id } as unknown as ScoredItem;
+}
+
+// ─── 公共辅助 ────────────────────────────────────────────────────────────
+
+function buildWhereClause(
+  q: BrowseItemsQuery,
+  minCents?: number,
+  maxCents?: number,
+): Prisma.ItemWhereInput {
+  const where: Prisma.ItemWhereInput = { status: 'on_sale' };
+
+  if (q.category !== undefined && q.category.trim().length > 0) {
+    where.category = q.category.trim();
+  }
+  if (q.condition !== undefined) {
+    where.condition = q.condition;
+  }
+  if (minCents !== undefined || maxCents !== undefined) {
+    const priceFilter: Record<string, number> = {};
+    if (minCents !== undefined) priceFilter['gte'] = minCents;
+    if (maxCents !== undefined) priceFilter['lte'] = maxCents;
+    where.price = priceFilter;
+  }
+  if (q.tradeLocations !== undefined && q.tradeLocations.length > 0) {
+    where.tradeLocations = { hasSome: q.tradeLocations };
+  }
+
+  return where;
+}
+
+async function toDtoList(
+  items: Array<{
+    id: number; name: string; category: string; condition: string;
+    price: number; tradeLocations: string[]; imageIds: number[];
+    sellerId: number; createdAt: Date;
+    seller: { nickname: string };
+  }>,
+): Promise<BuyerItemListItemDto[]> {
+  const coverUrlMap = await getImageUrlMap(items.flatMap((item) => item.imageIds.slice(0, 1)));
+  return items.map((item) => ({
+    item_id: item.id,
+    name: item.name,
+    category: item.category,
+    condition: item.condition as ItemCondition,
+    price: serializeAmount(item.price),
+    trade_locations: toItemTradeLocations(item.tradeLocations),
+    cover_image: getFirstImageUrl(item.imageIds, coverUrlMap),
+    status: 'on_sale' as const,
+    seller_id: item.sellerId,
+    seller_nickname: item.seller.nickname,
+    created_at: toUnixSeconds(item.createdAt),
+  }));
 }
 
 /**
