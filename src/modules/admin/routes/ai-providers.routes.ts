@@ -11,6 +11,7 @@ import {
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond, respondEmpty } from '../../../utils/respond';
 import { logger } from '../../../utils/logger';
+import { prisma } from '../../../database/db-client';
 
 export const adminAiProvidersRoutes = new Elysia()
   .use(createAdminAuthPlugin())
@@ -120,5 +121,50 @@ export const adminAiProvidersRoutes = new Elysia()
     },
     {
       params: t.Object({ id: t.String() }),
+    },
+  )
+
+  // ── 功能绑定列表 ──
+  .get('/ai-providers/:id/features', async ({ params }) => {
+    const providerId = Number(params.id);
+    if (!Number.isInteger(providerId) || providerId < 1) {
+      return status(400, buildErrorResponse('invalid_params'));
+    }
+    const features = await prisma.aiProviderFeature.findMany({
+      where: { providerId },
+      orderBy: { feature: 'asc' },
+    });
+    return respond({ ok: true as const, value: features });
+  })
+
+  // ── 设置功能绑定 ──
+  .post(
+    '/ai-providers/:id/features',
+    async ({ authenticatedAdmin, params, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const providerId = Number(params.id);
+      if (!Number.isInteger(providerId) || providerId < 1) {
+        return status(400, buildErrorResponse('invalid_params'));
+      }
+
+      const feature = body.feature as string;
+      const result = await prisma.aiProviderFeature.upsert({
+        where: { providerId_feature: { providerId, feature } },
+        create: { providerId, feature, isActive: body.is_active ?? true, priority: body.priority ?? 0 },
+        update: { isActive: body.is_active ?? true, priority: body.priority ?? 0 },
+      });
+
+      logger.info({ providerId, feature }, 'Admin set AI provider feature');
+      return respond({ ok: true as const, value: result });
+    },
+    {
+      params: t.Object({ id: t.String() }),
+      body: t.Object({
+        feature: t.String({ minLength: 1 }),
+        is_active: t.Optional(t.Boolean()),
+        priority: t.Optional(t.Number()),
+      }),
     },
   );
