@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 const MAX_SOURCE_CHARS = 4000;
 const LEASE_SECONDS = 60;
 const BATCH_SIZE = 20;
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 4; // 3 retries with backoff: 30s, 5min, 30min
 const BACKOFF_SECONDS = [30, 300, 1800]; // 30s, 5min, 30min
 
 // ─── 文本构造（spec 第 6 节）─────────────────────────────────────────────
@@ -123,6 +123,7 @@ export async function enqueueEmbeddingTask(itemId: number): Promise<void> {
 // ─── 调度处理 ────────────────────────────────────────────────────────────
 
 let schedulerTimer: ReturnType<typeof setInterval> | null = null;
+let processingRunning = false;
 
 export function startEmbeddingScheduler(): void {
   if (schedulerTimer !== null) return;
@@ -143,7 +144,17 @@ export function stopEmbeddingScheduler(): void {
 }
 
 export async function processEmbeddingTasks(): Promise<void> {
+  // 防止并发重叠
+  if (processingRunning) return;
+  processingRunning = true;
+
   try {
+    // ── 配置检查 ──────────────────────────────────────────────────────────
+    const { GLM_EMBEDDING_CONFIG } = await import('../../../config/env');
+    if (!GLM_EMBEDDING_CONFIG.enabled) {
+      return;
+    }
+
     // FOR UPDATE SKIP LOCKED 领取任务
     const tasks = await prisma.$queryRawUnsafe<
       Array<{ id: number; itemId: number; attempts: number }>
@@ -222,19 +233,29 @@ export async function processEmbeddingTasks(): Promise<void> {
       return;
     }
 
-    // 写入结果
+    // 写入结果。每个 item 独立隔离，单个失败不影响同批其他 item
+    const taskById = new Map(tasks.map((t) => [t.itemId, t.id]));
+
     for (let i = 0; i < texts.length; i++) {
       const text = texts[i]!;
       const embedding = embeddingResult.value.embeddings[i]!;
       const targetItemIds = textToItems.get(text)!;
 
       for (const itemId of targetItemIds) {
-        await upsertEmbedding(itemId, text, embedding);
-        await markTaskDone(tasks.find((t) => t.itemId === itemId)!.id);
+        const taskId = taskById.get(itemId);
+        if (taskId === undefined) continue;
+        try {
+          await upsertEmbedding(itemId, text, embedding);
+          await markTaskDone(taskId);
+        } catch (err) {
+          logger.warn({ err, itemId }, 'Failed to upsert embedding for item');
+        }
       }
     }
   } catch (err) {
     logger.warn({ err }, 'Embedding scheduler iteration failed');
+  } finally {
+    processingRunning = false;
   }
 }
 
@@ -267,7 +288,7 @@ async function upsertEmbedding(
 
 async function markTaskDone(taskId: number): Promise<void> {
   await prisma.$executeRawUnsafe(
-    `UPDATE "ItemTextEmbeddingTask" SET "status" = 'done', "updatedAt" = NOW() WHERE id = $1`,
+    `UPDATE "ItemTextEmbeddingTask" SET "status" = 'done', "lastError" = NULL, "updatedAt" = NOW() WHERE id = $1`,
     taskId,
   );
 }

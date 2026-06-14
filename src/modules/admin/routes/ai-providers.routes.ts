@@ -69,7 +69,7 @@ export const adminAiProvidersRoutes = new Elysia()
       params: t.Object({ id: t.String() }),
       body: t.Object({
         name: t.Optional(t.String({ minLength: 1 })),
-        api_key: t.Optional(t.String()),
+        api_key: t.Optional(t.String({ minLength: 1 })),
         base_url: t.Optional(t.String({ minLength: 1 })),
         model_name: t.Optional(t.String({ minLength: 1 })),
         has_vision: t.Optional(t.Boolean()),
