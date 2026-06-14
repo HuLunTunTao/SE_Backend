@@ -3,17 +3,17 @@
 // spec 第 2.3-2.4 节：固定转移表、检查点、非流式闭环
 
 import { prisma } from '../../../database/db-client';
+import type { Prisma } from '../../../database/schema/client';
 import { logger } from '../../../utils/logger';
 import {
   classifyIntent,
   type SearchPlan,
   type GroundedItem,
-  type IntentResult,
 } from './query-intent.service';
-import { retrieveItems, type RetrievalResult } from './item-retrieval.service';
+import { retrieveItems } from './item-retrieval.service';
 import { chatCompletion, type ChatMessage } from './chat-completion-client.service';
 import { validateResponse } from './response-grounding.service';
-import { SYSTEM_PROMPT, SEARCH_USER_PROMPT_TEMPLATE } from './system-prompts';
+import { SYSTEM_PROMPT, SEARCH_USER_PROMPT_TEMPLATE, ITEM_DETAIL_PROMPT, ITEM_NOT_VISIBLE_TEXT } from './system-prompts';
 import {
   createUserMessage,
   createPendingAssistantMessage,
@@ -22,6 +22,7 @@ import {
   updateConversationTitle,
   touchConversation,
 } from './ai-conversation.service';
+import type { StreamEvent } from './stream.service';
 
 // ─── 状态类型 ────────────────────────────────────────────────────────────
 
@@ -142,13 +143,31 @@ export async function executeAgentRun(
 
     if (intentResult.intent === 'item_reference_detail' && intentResult.referencedItemId !== null) {
       state.isSearch = true;
-      // 从上一轮结果中找到引用商品
-      const refItem = context.previousGroundedItems.find(
-        (g) => g.itemId === intentResult.referencedItemId,
-      );
-      if (refItem !== undefined) {
-        state.groundedItems = [refItem];
+      // 从数据库加载完整商品详情
+      const item = await prisma.item.findUnique({
+        where: { id: intentResult.referencedItemId },
+        select: {
+          id: true, name: true, category: true, condition: true,
+          price: true, description: true, tradeLocations: true,
+          status: true, imageIds: true,
+        },
+      });
+
+      if (item !== null && item.status === 'on_sale') {
+        state.groundedItems = [{
+          itemId: item.id,
+          name: item.name,
+          priceCents: item.price,
+          detail: {
+            category: item.category,
+            condition: CONDITION_LABELS[item.condition] ?? item.condition,
+            description: item.description,
+            tradeLocations: item.tradeLocations,
+            imageIds: item.imageIds,
+          },
+        }];
       }
+      // 商品不可见时 groundedItems 保持空，后续由 VALIDATE_RESPONSE 输出固定提示
     }
 
     await checkpoint(run.id, 'RETRIEVE', state);
@@ -168,7 +187,10 @@ export async function executeAgentRun(
     await checkpoint(run.id, 'GENERATE_RESPONSE', state);
 
     // ── VALIDATE_RESPONSE ─────────────────────────────────────────────
-    if (chatResult.ok && state.generatedMarkdown.length > 0) {
+    if (state.intent === 'item_reference_detail' && state.groundedItems.length === 0) {
+      // 引用商品不可见
+      state.finalMarkdown = ITEM_NOT_VISIBLE_TEXT;
+    } else if (chatResult.ok && state.generatedMarkdown.length > 0) {
       const validated = validateResponse(
         state.generatedMarkdown,
         state.groundedItems,
@@ -201,7 +223,7 @@ export async function executeAgentRun(
       data: {
         status: 'completed',
         completedAt: new Date(),
-        stateJson: state as unknown as Record<string, unknown>,
+        stateJson: state as unknown as Prisma.InputJsonValue,
       },
     });
 
@@ -238,7 +260,7 @@ export async function executeAgentRun(
         data: {
           status: 'failed',
           completedAt: now,
-          stateJson: state as unknown as Record<string, unknown>,
+          stateJson: state as unknown as Prisma.InputJsonValue,
           errorCode: 'internal_error',
         },
       });
@@ -259,9 +281,32 @@ export async function executeAgentRun(
 
 // ─── Prompt 构造 ─────────────────────────────────────────────────────────
 
+const CONDITION_LABELS: Record<string, string> = {
+  brand_new: '全新', like_new: '几乎全新', lightly_used: '轻微使用',
+  visibly_used: '明显使用', defective: '瑕疵',
+};
+
 function buildMessages(state: AgentRunState): ChatMessage[] {
   const messages: ChatMessage[] = [{ role: 'system', content: SYSTEM_PROMPT }];
 
+  // 商品详情引用
+  if (state.intent === 'item_reference_detail' && state.groundedItems.length > 0) {
+    const it = state.groundedItems[0]!;
+    const detail = it.detail;
+    if (detail) {
+      const prompt = ITEM_DETAIL_PROMPT
+        .replace('{name}', it.name)
+        .replace('{category}', detail.category)
+        .replace('{condition}', detail.condition)
+        .replace('{price}', (it.priceCents / 100).toFixed(2))
+        .replace('{locations}', detail.tradeLocations.join('、') || '未指定')
+        .replace('{description}', detail.description.slice(0, 500));
+      messages.push({ role: 'user', content: prompt });
+      return messages;
+    }
+  }
+
+  // 搜索结果
   if (state.isSearch && state.groundedItems.length > 0) {
     const itemLines = state.groundedItems
       .map(
@@ -275,10 +320,11 @@ function buildMessages(state: AgentRunState): ChatMessage[] {
       itemLines,
     );
     messages.push({ role: 'user', content: userPrompt });
-  } else {
-    messages.push({ role: 'user', content: state.rawInput });
+    return messages;
   }
 
+  // 普通聊天
+  messages.push({ role: 'user', content: state.rawInput });
   return messages;
 }
 
@@ -290,7 +336,7 @@ async function checkpoint(runId: number, node: string, state: AgentRunState): Pr
       where: { id: runId },
       data: {
         currentNode: node,
-        stateJson: state as unknown as Record<string, unknown>,
+        stateJson: state as unknown as Prisma.InputJsonValue,
         updatedAt: new Date(),
       },
     });
@@ -309,7 +355,7 @@ export async function executeAgentRunStream(
   context: { previousSearchPlan: SearchPlan | null; previousGroundedItems: GroundedItem[] },
   userMessageId: number,
   assistantMessageId: number,
-  emit: (event: { type: string; seq: number; [k: string]: unknown }) => void,
+  emit: (event: StreamEvent) => void,
   signal: AbortSignal,
 ): Promise<void> {
   emit({ type: 'run_start', seq: 0, run_id: 0, assistant_message_id: assistantMessageId });
@@ -340,10 +386,35 @@ export async function executeAgentRunStream(
     intentResult.intent === 'item_reference_detail' &&
     intentResult.referencedItemId !== null
   ) {
-    const ref = context.previousGroundedItems.find(
-      (g) => g.itemId === intentResult.referencedItemId,
-    );
-    if (ref !== undefined) groundedItems = [ref];
+    const item = await prisma.item.findUnique({
+      where: { id: intentResult.referencedItemId },
+      select: {
+        id: true, name: true, category: true, condition: true,
+        price: true, description: true, tradeLocations: true,
+        status: true, imageIds: true,
+      },
+    });
+
+    if (item !== null && item.status === 'on_sale') {
+      groundedItems = [{
+        itemId: item.id, name: item.name, priceCents: item.price,
+        detail: {
+          category: item.category,
+          condition: CONDITION_LABELS[item.condition] ?? item.condition,
+          description: item.description,
+          tradeLocations: item.tradeLocations,
+          imageIds: item.imageIds,
+        },
+      }];
+    } else {
+      // 商品不可见
+      emit({
+        type: 'done', seq: 0,
+        content_markdown: ITEM_NOT_VISIBLE_TEXT,
+        status: 'completed',
+      });
+      return;
+    }
   }
 
   // 商品卡片事件

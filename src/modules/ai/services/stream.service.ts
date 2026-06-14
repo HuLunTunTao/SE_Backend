@@ -55,7 +55,7 @@ interface HeartbeatEvent {
   type: 'heartbeat';
 }
 
-type StreamEvent =
+export type StreamEvent =
   | RunStartEvent
   | PhaseEvent
   | ContentDeltaEvent

@@ -32,6 +32,13 @@ export interface GroundedItem {
   itemId: number;
   name: string;
   priceCents: number;
+  detail?: {
+    category: string;
+    condition: string;
+    description: string;
+    tradeLocations: string[];
+    imageIds: number[];
+  };
 }
 
 export interface IntentContext {

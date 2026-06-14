@@ -7,7 +7,7 @@ import { createUserAuthPlugin, type AuthenticatedUser } from '../../../middlewar
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond, respondEmpty } from '../../../utils/respond';
 import { logger } from '../../../utils/logger';
-import { executeAgentRun } from '../services/agent-orchestrator.service';
+import { executeAgentRun, executeAgentRunStream } from '../services/agent-orchestrator.service';
 import { checkRateLimit } from '../services/ai-rate-limit.service';
 import type { SearchPlan, GroundedItem } from '../services/query-intent.service';
 import {
@@ -16,6 +16,9 @@ import {
   getConversation,
   deleteConversation,
   listMessages,
+  createUserMessage,
+  createPendingAssistantMessage,
+  updateConversationTitle,
 } from '../services/ai-conversation.service';
 import { prisma } from '../../../database/db-client';
 
@@ -122,14 +125,6 @@ export const userAiRoutes = new Elysia()
         return respond(rateLimit, { overrides: { rate_limited: 429 } });
       }
 
-      // 获取上下文
-      const prevMessages = await prisma.aiMessage.findMany({
-        where: { conversationId: convId },
-        orderBy: { createdAt: 'desc' },
-        take: 8,
-        select: { role: true, contentMarkdown: true, retrievedItemIds: true },
-      });
-
       // 获取上一轮的搜索计划和结果
       const lastRun = await prisma.aiAgentRun.findFirst({
         where: { conversationId: convId, status: 'completed' },
@@ -186,12 +181,12 @@ export const userAiRoutes = new Elysia()
         request_key: t.String({ minLength: 1 }),
       }),
     },
-  );
+  )
 
   // ── 流式发送消息 ──
   .post(
     '/ai/conversations/:id/messages/stream',
-    async ({ authenticatedUser, params, body, set }) => {
+    async ({ authenticatedUser, params, body }) => {
       const user = authOrReject(authenticatedUser);
       if (user === null) return status(401, buildErrorResponse('unauthorized'));
 

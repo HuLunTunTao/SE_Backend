@@ -28,3 +28,16 @@ export const SEARCH_FALLBACK_TEXT = '我根据你的条件找到了以下在售�
 export const EMPTY_RESULT_TEXT = '暂未找到符合当前条件的在售商品。可以尝试放宽价格、地点或成色条件后再搜索。';
 
 export const AI_UNAVAILABLE_TEXT = '问AI暂时无法回复，请稍后再试。商品浏览和普通搜索仍可正常使用。';
+
+export const ITEM_DETAIL_PROMPT = `用户想了解以下商品的详情：
+商品名称：{name}
+分类：{category}
+成色：{condition}
+价格：{price} 元
+交易地点：{locations}
+描述：{description}
+
+请用不超过200字介绍这个商品，指出它的特点和使用场景。
+不要编造描述中不存在的信息，不要输出商品链接。`;
+
+export const ITEM_NOT_VISIBLE_TEXT = '该商品当前不可见，可能已下架或售出。可以试试搜索其他在售商品。';
