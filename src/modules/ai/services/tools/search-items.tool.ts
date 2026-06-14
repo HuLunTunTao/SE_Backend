@@ -7,13 +7,13 @@ import { getImageUrlMap } from '../../../user/services/image.service';
 
 interface SearchItemsArgs {
   query: string;
-  category?: string;
-  condition?: string;
-  min_price?: number;
-  max_price?: number;
-  trade_locations?: string[];
-  sort?: string;
-  limit?: number;
+  category: string | undefined;
+  condition: string | undefined;
+  min_price: number | undefined;
+  max_price: number | undefined;
+  trade_locations: string[] | undefined;
+  sort: string | undefined;
+  limit: number | undefined;
 }
 
 interface SearchItemData {
@@ -68,6 +68,8 @@ export const searchItemsTool: ToolDefinition<SearchItemsArgs, SearchItemsResult>
         condition: typeof a['condition'] === 'string' ? a['condition'] : undefined,
         min_price: typeof a['min_price'] === 'number' ? a['min_price'] : undefined,
         max_price: typeof a['max_price'] === 'number' ? a['max_price'] : undefined,
+        trade_locations: Array.isArray(a['trade_locations']) ? (a['trade_locations'] as string[]).slice(0, 5) : undefined,
+        sort: typeof a['sort'] === 'string' ? a['sort'] : undefined,
         limit: Math.min(Math.max(1, limit), 10),
       },
     };
@@ -80,7 +82,7 @@ export const searchItemsTool: ToolDefinition<SearchItemsArgs, SearchItemsResult>
       condition: mapCondition(args.condition),
       minPriceCents: args.min_price !== undefined ? Math.round(args.min_price * 100) : null,
       maxPriceCents: args.max_price !== undefined ? Math.round(args.max_price * 100) : null,
-      tradeLocations: [],
+      tradeLocations: (args.trade_locations as SearchPlan['tradeLocations']) ?? [],
       sort: (args.sort as SearchPlan['sort']) ?? 'relevance',
       excludedItemIds: [],
       source: 'new',

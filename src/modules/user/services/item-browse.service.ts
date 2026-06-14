@@ -127,15 +127,9 @@ interface ScoredItem {
 }
 
 const ITEM_SELECT = {
-  id: true,
-  name: true,
-  category: true,
-  condition: true,
-  price: true,
-  tradeLocations: true,
-  imageIds: true,
-  sellerId: true,
-  createdAt: true,
+  id: true, name: true, category: true, condition: true,
+  price: true, tradeLocations: true, imageIds: true,
+  sellerId: true, createdAt: true, description: true,
   seller: { select: { nickname: true } },
 } as const;
 
@@ -171,18 +165,12 @@ async function browseItemsHybrid(
       const vector = embResult.value.embeddings[0]!;
       const vectorLiteral = `[${vector.join(',')}]`;
 
-      const excludeFilter =
-        q.tradeLocations !== undefined && q.tradeLocations.length > 0
-          ? `AND i."tradeLocations" && ARRAY[${q.tradeLocations.map((l) => `'${l}'`).join(',')}]::text[]`
-          : '';
-      const conditionFilter =
-        q.condition !== undefined ? `AND i."condition" = '${q.condition}'` : '';
-      const catFilter =
-        q.category !== undefined && q.category.trim().length > 0
-          ? `AND i."category" = '${q.category.trim()}'`
-          : '';
-      const minP = minCents !== undefined ? `AND i."price" >= ${minCents}` : '';
-      const maxP = maxCents !== undefined ? `AND i."price" <= ${maxCents}` : '';
+      // 构建参数化 SQL
+      const hasLocations = q.tradeLocations !== undefined && q.tradeLocations.length > 0;
+      const hasCondition = q.condition !== undefined;
+      const hasCategory = q.category !== undefined && q.category.trim().length > 0;
+      const hasMin = minCents !== undefined;
+      const hasMax = maxCents !== undefined;
 
       const rows = await prisma.$queryRawUnsafe<
         Array<{
@@ -200,10 +188,19 @@ async function browseItemsHybrid(
          JOIN "Item" i ON e."itemId" = i."id"
          JOIN "User" u ON u."id" = i."sellerId"
          WHERE i."status" = 'on_sale'
-           ${catFilter} ${conditionFilter} ${excludeFilter} ${minP} ${maxP}
+           ${hasCategory ? 'AND i."category" = $2' : ''}
+           ${hasCondition ? `AND i."condition" = $${hasCategory ? 3 : 2}` : ''}
+           ${hasLocations ? `AND i."tradeLocations" && $${2 + (hasCategory ? 1 : 0) + (hasCondition ? 1 : 0)}::text[]` : ''}
+           ${hasMin ? `AND i."price" >= $${2 + (hasCategory ? 1 : 0) + (hasCondition ? 1 : 0) + (hasLocations ? 1 : 0)}` : ''}
+           ${hasMax ? `AND i."price" <= $${2 + (hasCategory ? 1 : 0) + (hasCondition ? 1 : 0) + (hasLocations ? 1 : 0) + (hasMin ? 1 : 0)}` : ''}
          ORDER BY e."embedding" <=> $1::vector ASC
          LIMIT 100`,
         vectorLiteral,
+        ...(hasCategory ? [q.category!.trim()] : []),
+        ...(hasCondition ? [q.condition!] : []),
+        ...(hasLocations ? [q.tradeLocations!] : []),
+        ...(hasMin ? [minCents!] : []),
+        ...(hasMax ? [maxCents!] : []),
       );
 
       semanticItems = rows.map((r) => ({
