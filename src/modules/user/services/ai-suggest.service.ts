@@ -1,7 +1,8 @@
 // AI 辅助描述 service — 根据已填信息生成建议描述。
-// 调用管理员配置的 OpenAI-compatible API；失败时降级到模板描述。
+// 通过 resolveProvider('item_suggest') 获取管理员按功能分配的 Provider；失败时降级到模板描述。
 import { prisma } from '../../../database/db-client';
 import { logger } from '../../../utils/logger';
+import { resolveProvider } from '../../ai/services/ai-provider-resolver.service';
 
 export interface AiSuggestInput {
   category?: string;
@@ -69,13 +70,18 @@ export async function generateAiSuggestion(input: AiSuggestInput): Promise<AiSug
     hasVision: boolean;
   } | null = null;
   try {
-    provider = await prisma.aiProvider.findFirst({
-      where: { isActive: true },
-      orderBy: { id: 'asc' },
-      select: { id: true, apiKey: true, baseUrl: true, modelName: true, hasVision: true },
-    });
+    const resolved = await resolveProvider('item_suggest');
+    if (resolved !== null) {
+      provider = {
+        id: resolved.providerId,
+        apiKey: resolved.apiKey,
+        baseUrl: resolved.baseUrl,
+        modelName: resolved.modelName,
+        hasVision: resolved.hasVision,
+      };
+    }
   } catch (err) {
-    logger.warn({ err }, 'Failed to query AI provider, using fallback');
+    logger.warn({ err }, 'Failed to resolve item_suggest provider, using fallback');
   }
 
   if (provider === null) {

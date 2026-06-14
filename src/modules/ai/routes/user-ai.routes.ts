@@ -19,6 +19,7 @@ import {
   listMessages,
   createUserMessage,
   createPendingAssistantMessage,
+  completeAssistantMessage,
   updateConversationTitle,
 } from '../services/ai-conversation.service';
 import { prisma } from '../../../database/db-client';
@@ -146,31 +147,54 @@ export const userAiRoutes = new Elysia()
 
       const requestKey = `${convId}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
 
-      const result = await executeAgentRun(convId, user.userId, body.content, requestKey, {
-        previousSearchPlan,
-        previousGroundedItems,
+      // 创建用户消息和待定 assistant 消息
+      const userMsg = await createUserMessage(convId, body.content);
+      if (!userMsg.ok) return respond(userMsg);
+      const pendingMsg = await createPendingAssistantMessage(convId);
+      if (!pendingMsg.ok) return respond(pendingMsg);
+      void updateConversationTitle(convId, body.content);
+
+      // 使用 Tool Calling Agent Loop
+      const loopResult = await runAgentLoop({
+        userMessage: body.content,
+        conversationId: convId,
+        userId: user.userId,
+        runId: 0,
+        startedAt: Date.now(),
+        signal: new AbortController().signal,
       });
 
+      // 持久化结果
+      const itemCardIds = loopResult.artifacts
+        .filter((a) => a.type === 'item_card')
+        .map((a) => (a as { itemId: number }).itemId);
+
+      await completeAssistantMessage(
+        pendingMsg.value.id,
+        loopResult.contentMarkdown,
+        itemCardIds,
+      );
+
       logger.info(
-        {
-          userId: user.userId,
-          conversationId: convId,
-          runId: result.runId,
-          status: result.status,
-        },
+        { userId: user.userId, conversationId: convId, stopReason: loopResult.stopReason },
         'AI message processed',
       );
 
       return respond({
         ok: true,
         value: {
-          run_id: result.runId,
-          user_message_id: result.userMessageId,
+          run_id: 0,
+          user_message_id: userMsg.value.id,
           assistant_message: {
-            message_id: result.assistantMessageId,
-            content_markdown: result.contentMarkdown,
-            item_cards: result.itemCards,
-            status: result.status,
+            message_id: pendingMsg.value.id,
+            content_markdown: loopResult.contentMarkdown,
+            item_cards: loopResult.artifacts
+              .filter((a) => a.type === 'item_card')
+              .map((a) => {
+                const card = a as { itemId: number; name: string; price: string; coverImage: string | null };
+                return { item_id: card.itemId, name: card.name, price: card.price, cover_image: card.coverImage };
+              }),
+            status: 'completed',
           },
         },
       });
