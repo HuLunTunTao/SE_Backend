@@ -34,7 +34,14 @@ export type ApiErrorMessage =
   | 'insufficient_balance'
   | 'unsupported_media_type'
   | 'payload_too_large'
-  | 'ai_test_failed';
+  | 'ai_test_failed'
+  | 'invalid_code'
+  | 'wechat_exchange_failed'
+  | 'user_banned'
+  | 'dev_login_disabled'
+  | 'user_not_found'
+  | 'invalid_username'
+  | 'invalid_password';
 
 export interface ApiErrorDefinition {
   code: ApiErrorCode;
@@ -137,5 +144,33 @@ export const apiErrorDefinitions = {
   ai_test_failed: {
     code: 502,
     message: 'ai_test_failed',
+  },
+  invalid_code: {
+    code: 400,
+    message: 'invalid_code',
+  },
+  wechat_exchange_failed: {
+    code: 401,
+    message: 'wechat_exchange_failed',
+  },
+  user_banned: {
+    code: 403,
+    message: 'user_banned',
+  },
+  dev_login_disabled: {
+    code: 404,
+    message: 'dev_login_disabled',
+  },
+  user_not_found: {
+    code: 404,
+    message: 'user_not_found',
+  },
+  invalid_username: {
+    code: 400,
+    message: 'invalid_username',
+  },
+  invalid_password: {
+    code: 401,
+    message: 'invalid_password',
   },
 } as const satisfies Record<ApiErrorMessage, ApiErrorDefinition>;

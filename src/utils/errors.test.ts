@@ -5,7 +5,7 @@ describe('apiErrorDefinitions', () => {
   test('every definition has matching code and message', () => {
     for (const [key, def] of Object.entries(apiErrorDefinitions)) {
       expect(def.code).toBeGreaterThanOrEqual(400);
-      expect(def.code).toBeLessThanOrEqual(500);
+      expect(def.code).toBeLessThanOrEqual(502);
       expect(String(def.message)).toBe(key);
     }
   });

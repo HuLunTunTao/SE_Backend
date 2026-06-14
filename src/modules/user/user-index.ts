@@ -15,6 +15,7 @@ import {
   buildEmptyApiResponse,
   buildErrorResponse,
 } from '../../utils/api-response';
+import { respond } from '../../utils/respond';
 import { logger } from '../../utils/logger';
 
 // ── Route modules ──────────────────────────────────────────────────────
@@ -63,17 +64,7 @@ const userApp = new Elysia({ prefix: '/user' }).use(authJwtPlugin).post(
     const tokenResult = await loginUserAndIssueToken(body.code, authJwt);
     if (!tokenResult.ok) {
       logger.warn({ error: tokenResult.error }, 'User login failed');
-      switch (tokenResult.error) {
-        case 'invalid_code':
-          return status(400, buildErrorResponse('invalid_params'));
-        case 'wechat_exchange_failed':
-          return status(401, buildErrorResponse('unauthorized'));
-        case 'user_banned':
-          return status(403, buildErrorResponse('forbidden'));
-        case 'internal_error':
-        default:
-          return status(500, buildErrorResponse('internal_error'));
-      }
+      return respond(tokenResult);
     }
     logger.info({ userId: tokenResult.value.userId }, 'User login successful');
     return buildApiResponse(createUserLoginPayload(tokenResult.value), '登录成功');
@@ -91,17 +82,7 @@ if (DEV_AUTH_CONFIG.enabled) {
       const tokenResult = await loginDevUserAndIssueToken(body.user_id, authJwt);
       if (!tokenResult.ok) {
         logger.warn({ error: tokenResult.error }, 'Dev login failed');
-        switch (tokenResult.error) {
-          case 'dev_login_disabled':
-            return status(404, buildErrorResponse('not_found'));
-          case 'user_not_found':
-            return status(404, buildErrorResponse('not_found'));
-          case 'user_banned':
-            return status(403, buildErrorResponse('forbidden'));
-          case 'internal_error':
-          default:
-            return status(500, buildErrorResponse('internal_error'));
-        }
+        return respond(tokenResult);
       }
       logger.info({ userId: tokenResult.value.userId }, 'Dev login successful');
       return buildApiResponse(createUserLoginPayload(tokenResult.value), '开发测试登录成功');

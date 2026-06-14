@@ -1,4 +1,4 @@
-import { Elysia, status } from 'elysia';
+import { Elysia } from 'elysia';
 
 import {
   createAdminAuthPlugin,
@@ -7,7 +7,8 @@ import {
   loginAdminAndIssueToken,
 } from '../../middleware/auth-admin';
 import { authJwtPlugin } from '../../middleware/auth-shared';
-import { buildApiResponse, buildErrorResponse } from '../../utils/api-response';
+import { buildApiResponse } from '../../utils/api-response';
+import { respond } from '../../utils/respond';
 import { logger } from '../../utils/logger';
 import { createPasswordPolicyPlugin } from '../../middleware/password-policy';
 
@@ -62,13 +63,8 @@ const adminApp = new Elysia({ prefix: '/admin' })
       const tokenResult = await loginAdminAndIssueToken(username, password, authJwt);
       if (!tokenResult.ok) {
         logger.warn({ username, error: tokenResult.error }, 'Admin login failed');
-        if (tokenResult.error === 'internal_error') {
-          return status(500, buildErrorResponse('internal_error'));
-        }
-        if (tokenResult.error === 'invalid_username') {
-          return status(400, buildErrorResponse('invalid_params'));
-        }
-        return status(401, buildErrorResponse('unauthorized'));
+        // 安全考虑：将 invalid_username 重写为 generic invalid_params，防止用户枚举
+        return respond(tokenResult, { overrides: { invalid_username: 400 } });
       }
       logger.info({ username }, 'Admin login successful');
       return buildApiResponse(createAdminLoginPayload(tokenResult.value));

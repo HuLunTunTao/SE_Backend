@@ -40,7 +40,7 @@ export const userPublicRoutes = new Elysia()
   .get(
     '/items',
     async ({ query }) => {
-      const tradeLocations = parseTradeLocations((query as any).trade_location);
+      const tradeLocations = parseTradeLocations(query.trade_location);
       const result = await browseItems({
         ...toPageQuery(query),
         ...(query.category === undefined ? {} : { category: query.category }),

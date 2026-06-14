@@ -39,7 +39,7 @@ export const adminUsersRoutes = new Elysia()
         ...toPageQuery(query),
         ...(query.status === undefined || query.status === 'all'
           ? {}
-          : { status: query.status as any }),
+          : { status: query.status }),
         ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
       });
       if (!result.ok) return respond(result);
