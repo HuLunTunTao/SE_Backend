@@ -190,7 +190,7 @@ describe('generateEmbeddingWithConfig', () => {
     expect(capturedBody['dimensions']).toBe(dim);
   });
 
-  test('default dimensions not sent in body when 1024 (API default)', async () => {
+  test('dimensions always included in request body', async () => {
     let capturedBody: Record<string, unknown> = {};
     const fetcher = mockFetcher(async (_url, init?) => {
       capturedBody = JSON.parse(init!.body as string) as Record<string, unknown>;
@@ -200,7 +200,7 @@ describe('generateEmbeddingWithConfig', () => {
 
     await generateEmbeddingWithConfig('test', undefined, config, fetcher, mockLogger());
 
-    expect(capturedBody['dimensions']).toBeUndefined();
+    expect(capturedBody['dimensions']).toBe(1024);
   });
 
   // ── Error handling ─────────────────────────────────────────────────

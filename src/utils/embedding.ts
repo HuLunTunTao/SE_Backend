@@ -138,9 +138,7 @@ export async function generateEmbeddingWithConfig(
     model: config.defaultModel,
     input,
   };
-  if (resolvedDimensions !== 1024) {
-    body['dimensions'] = resolvedDimensions;
-  }
+  body['dimensions'] = resolvedDimensions;
 
   const result = await postJson<GlmApiResponse>(
     fetcher,
