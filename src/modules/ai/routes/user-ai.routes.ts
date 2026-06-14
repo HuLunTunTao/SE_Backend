@@ -9,6 +9,7 @@ import { respond, respondEmpty } from '../../../utils/respond';
 import { logger } from '../../../utils/logger';
 import { executeAgentRun, executeAgentRunStream } from '../services/agent-orchestrator.service';
 import { runAgentLoop } from '../services/agent-loop.service';
+import { resolveProvider } from '../services/ai-provider-resolver.service';
 import { checkRateLimit } from '../services/ai-rate-limit.service';
 import type { SearchPlan, GroundedItem } from '../services/query-intent.service';
 import {
@@ -154,29 +155,51 @@ export const userAiRoutes = new Elysia()
       if (!pendingMsg.ok) return respond(pendingMsg);
       void updateConversationTitle(convId, body.content);
 
-      // 使用 Tool Calling Agent Loop
-      const loopResult = await runAgentLoop({
-        userMessage: body.content,
-        conversationId: convId,
-        userId: user.userId,
-        runId: 0,
-        startedAt: Date.now(),
-        signal: new AbortController().signal,
-      });
+      // 检测 Provider 是否支持 tools
+      const provider = await resolveProvider('user_agent_chat');
+      const useToolAgent = provider !== null && provider.supportsTools;
 
-      // 持久化结果
-      const itemCardIds = loopResult.artifacts
-        .filter((a) => a.type === 'item_card')
-        .map((a) => (a as { itemId: number }).itemId);
+      let contentMarkdown: string;
+      let itemCards: Array<{ item_id: number; name: string; price: string; cover_image: string | null }> = [];
+
+      if (useToolAgent) {
+        const loopResult = await runAgentLoop({
+          userMessage: body.content,
+          conversationId: convId,
+          userId: user.userId,
+          runId: 0,
+          startedAt: Date.now(),
+          signal: new AbortController().signal,
+        });
+
+        contentMarkdown = loopResult.contentMarkdown;
+        itemCards = loopResult.artifacts
+          .filter((a) => a.type === 'item_card')
+          .map((a) => {
+            const card = a as { itemId: number; name: string; price: string; coverImage: string | null };
+            return { item_id: card.itemId, name: card.name, price: card.price, cover_image: card.coverImage };
+          });
+      } else {
+        // Provider 不支持 tools：回退到旧确定性搜索
+        const result = await executeAgentRun(convId, user.userId, body.content, requestKey, {
+          previousSearchPlan,
+          previousGroundedItems,
+        });
+        contentMarkdown = result.contentMarkdown;
+        itemCards = result.itemCards.map((it) => ({
+          item_id: it.itemId, name: it.name,
+          price: (it.priceCents / 100).toFixed(2), cover_image: null,
+        }));
+      }
 
       await completeAssistantMessage(
         pendingMsg.value.id,
-        loopResult.contentMarkdown,
-        itemCardIds,
+        contentMarkdown,
+        itemCards.map((c) => c.item_id),
       );
 
       logger.info(
-        { userId: user.userId, conversationId: convId, stopReason: loopResult.stopReason },
+        { userId: user.userId, conversationId: convId, useToolAgent },
         'AI message processed',
       );
 
@@ -187,13 +210,8 @@ export const userAiRoutes = new Elysia()
           user_message_id: userMsg.value.id,
           assistant_message: {
             message_id: pendingMsg.value.id,
-            content_markdown: loopResult.contentMarkdown,
-            item_cards: loopResult.artifacts
-              .filter((a) => a.type === 'item_card')
-              .map((a) => {
-                const card = a as { itemId: number; name: string; price: string; coverImage: string | null };
-                return { item_id: card.itemId, name: card.name, price: card.price, cover_image: card.coverImage };
-              }),
+            content_markdown: contentMarkdown,
+            item_cards: itemCards,
             status: 'completed',
           },
         },

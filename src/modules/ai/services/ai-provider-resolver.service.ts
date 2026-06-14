@@ -17,6 +17,7 @@ export interface ResolvedProvider {
   baseUrl: string;
   modelName: string;
   hasVision: boolean;
+  supportsTools: boolean;
 }
 
 /**
@@ -37,11 +38,8 @@ export async function resolveProvider(
       providerId: true,
       provider: {
         select: {
-          name: true,
-          apiKey: true,
-          baseUrl: true,
-          modelName: true,
-          hasVision: true,
+          name: true, apiKey: true, baseUrl: true,
+          modelName: true, hasVision: true, supportsTools: true,
         },
       },
     },
@@ -56,5 +54,6 @@ export async function resolveProvider(
     baseUrl: binding.provider.baseUrl,
     modelName: binding.provider.modelName,
     hasVision: binding.provider.hasVision,
+    supportsTools: binding.provider.supportsTools,
   };
 }
