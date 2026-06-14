@@ -8,11 +8,13 @@ import {
   restoreItem,
   reviewItem,
 } from '../services/item-moderation.service';
-import { buildEmptyApiResponse, buildErrorResponse } from '../../../utils/api-response';
+import { buildApiResponse, buildEmptyApiResponse, buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
 import { logger } from '../../../utils/logger';
 import type { ItemId } from '../../../utils/ids';
+import { enqueueEmbeddingTask } from '../../ai/services/item-text-embedding.service';
+import { enqueueItemImageIndexTask } from '../../user/services/image-search.service';
 
 const itemStatusSchema = t.Union([
   t.Literal('on_sale'),
@@ -110,6 +112,34 @@ export const adminItemsRoutes = new Elysia()
       if (!result.ok) return respond(result);
       logger.info({ itemId }, 'Admin restore item endpoint hit');
       return buildEmptyApiResponse();
+    },
+    { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
+  )
+  // ── 重新生成文本向量 ──
+  .post(
+    '/items/:item_id/reindex-text',
+    async ({ authenticatedAdmin, params }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const itemId = params.item_id as ItemId;
+      void enqueueEmbeddingTask(itemId);
+      logger.info({ itemId }, 'Admin reindex text embedding triggered');
+      return buildApiResponse({ reindexed: true, item_id: itemId, type: 'text' });
+    },
+    { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
+  )
+  // ── 重新生成图像向量 ──
+  .post(
+    '/items/:item_id/reindex-image',
+    async ({ authenticatedAdmin, params }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const itemId = params.item_id as ItemId;
+      void enqueueItemImageIndexTask(itemId);
+      logger.info({ itemId }, 'Admin reindex image embedding triggered');
+      return buildApiResponse({ reindexed: true, item_id: itemId, type: 'image' });
     },
     { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
   );
