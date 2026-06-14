@@ -64,7 +64,7 @@ export const adminOperationLogsRoutes = new Elysia()
         ...(query.action === undefined ? {} : { action: query.action }),
         ...(query.target_type === undefined ? {} : { targetType: query.target_type }),
       });
-      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      if (!result.ok) return respond(result);
       logger.info('Admin list operation logs endpoint hit');
       return respond(result);
     },

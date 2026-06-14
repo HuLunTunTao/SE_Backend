@@ -36,7 +36,7 @@ export const adminItemsRoutes = new Elysia()
         ...(query.category === undefined ? {} : { category: query.category }),
         ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
       });
-      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      if (!result.ok) return respond(result);
       logger.info('Admin list items endpoint hit');
       return respond(result);
     },

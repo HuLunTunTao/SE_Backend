@@ -41,12 +41,7 @@ export const userOrdersRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const result = await createOrder(authenticatedUser, body.item_id as ItemId);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ orderId: result.value.order_id }, 'User create order endpoint hit');
       return respond(result, '下单成功');
     },
@@ -60,12 +55,9 @@ export const userOrdersRoutes = new Elysia()
       }
       const orderId = params.order_id as OrderId;
       const result = await payOrder(authenticatedUser, orderId);
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result, {
-          overrides: { wallet_not_found: 409, wallet_unavailable: 409, insufficient_balance: 409 },
-        });
-      }
+      if (!result.ok) return respond(result, {
+        overrides: { wallet_not_found: 409, wallet_unavailable: 409, insufficient_balance: 409 },
+      });
       logger.info({ orderId }, 'Buyer pay order endpoint hit');
       return respond(result, '支付成功');
     },
@@ -82,7 +74,7 @@ export const userOrdersRoutes = new Elysia()
         ...(query.role === undefined ? {} : { role: query.role }),
         ...(query.status === undefined ? {} : { status: query.status }),
       });
-      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      if (!result.ok) return respond(result);
       logger.info({ userId: authenticatedUser.userId }, 'User list my orders endpoint hit');
       return respond(result);
     },
@@ -118,10 +110,7 @@ export const userOrdersRoutes = new Elysia()
       }
       const orderId = params.order_id as OrderId;
       const result = await confirmOrderBySeller(authenticatedUser, orderId);
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ orderId }, 'Seller ship order endpoint hit');
       return respond(result, '已发货');
     },
@@ -135,10 +124,7 @@ export const userOrdersRoutes = new Elysia()
       }
       const orderId = params.order_id as OrderId;
       const result = await cancelOrder(authenticatedUser, orderId, body);
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ orderId }, 'User cancel order endpoint hit');
       return respond(result, '订单已取消');
     },
@@ -155,10 +141,7 @@ export const userOrdersRoutes = new Elysia()
       }
       const orderId = params.order_id as OrderId;
       const result = await completeOrderByBuyer(authenticatedUser, orderId);
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ orderId }, 'Buyer confirm receipt endpoint hit');
       return respond(result, '交易已完成');
     },
@@ -172,12 +155,7 @@ export const userOrdersRoutes = new Elysia()
       }
       const orderId = params.order_id as OrderId;
       const result = await submitReview(authenticatedUser, orderId, body);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ orderId, reviewId: result.value.review_id }, 'User submit review endpoint hit');
       return respond(result, '评价已提交');
     },
@@ -218,12 +196,7 @@ export const userOrdersRoutes = new Elysia()
       }
       const orderId = params.order_id as OrderId;
       const result = await createDispute(authenticatedUser, orderId, body);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ orderId }, 'User create dispute endpoint hit');
       return respond(result, '争议已提交');
     },

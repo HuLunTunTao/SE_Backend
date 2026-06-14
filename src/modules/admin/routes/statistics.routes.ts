@@ -24,11 +24,7 @@ export const adminStatisticsRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const result = await getOverviewStats({ startTs: query.start_date, endTs: query.end_date });
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        return status(500, buildErrorResponse('internal_error'));
-      }
+      if (!result.ok) return respond(result);
       logger.info(
         { adminId: authenticatedAdmin.adminId, startTs: query.start_date, endTs: query.end_date },
         'Admin statistics overview endpoint hit',
@@ -54,11 +50,7 @@ export const adminStatisticsRoutes = new Elysia()
         startTs: query.start_date,
         endTs: query.end_date,
       });
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        return status(500, buildErrorResponse('internal_error'));
-      }
+      if (!result.ok) return respond(result);
       logger.info(
         {
           adminId: authenticatedAdmin.adminId,
@@ -92,11 +84,7 @@ export const adminStatisticsRoutes = new Elysia()
         endTs: query.end_date,
         limit,
       });
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        return status(500, buildErrorResponse('internal_error'));
-      }
+      if (!result.ok) return respond(result);
       logger.info(
         {
           adminId: authenticatedAdmin.adminId,

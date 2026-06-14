@@ -24,7 +24,7 @@ export const adminReportsRoutes = new Elysia()
         ...toPageQuery(query),
         ...(query.status === undefined ? {} : { status: query.status }),
       });
-      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      if (!result.ok) return respond(result);
       logger.info('Admin list reports endpoint hit');
       return respond(result);
     },

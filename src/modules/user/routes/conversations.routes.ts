@@ -23,12 +23,7 @@ export const userConversationsRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const result = await startConversation(authenticatedUser, body);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info(
         { userId: authenticatedUser.userId, conversationId: result.value.conversation_id },
         'User start conversation endpoint hit',
@@ -49,7 +44,7 @@ export const userConversationsRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const result = await listConversations(authenticatedUser, toPageQuery(query));
-      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      if (!result.ok) return respond(result);
       logger.info({ userId: authenticatedUser.userId }, 'User list conversations endpoint hit');
       return respond(result);
     },
@@ -69,10 +64,7 @@ export const userConversationsRoutes = new Elysia()
       }
       const conversationId = params.conversation_id as ConversationId;
       const result = await getConversation(authenticatedUser, conversationId);
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ conversationId }, 'User get conversation endpoint hit');
       return respond(result);
     },
@@ -86,10 +78,7 @@ export const userConversationsRoutes = new Elysia()
       }
       const conversationId = params.conversation_id as ConversationId;
       const result = await listMessages(authenticatedUser, conversationId, toPageQuery(query));
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ conversationId }, 'User list messages endpoint hit');
       return respond(result);
     },
@@ -110,12 +99,7 @@ export const userConversationsRoutes = new Elysia()
       }
       const conversationId = params.conversation_id as ConversationId;
       const result = await sendMessage(authenticatedUser, conversationId, body);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info(
         { conversationId, messageId: result.value.message_id },
         'User send message endpoint hit',
@@ -139,10 +123,7 @@ export const userConversationsRoutes = new Elysia()
       }
       const conversationId = params.conversation_id as ConversationId;
       const result = await markRead(authenticatedUser, conversationId);
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ conversationId }, 'User mark conversation read endpoint hit');
       return respond(result, '已标记为已读');
     },

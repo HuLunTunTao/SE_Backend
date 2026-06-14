@@ -36,7 +36,7 @@ export const adminOrdersRoutes = new Elysia()
         ...(query.status === undefined ? {} : { status: query.status }),
         ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
       });
-      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      if (!result.ok) return respond(result);
       logger.info('Admin list orders endpoint hit');
       return respond(result);
     },

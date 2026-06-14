@@ -37,10 +37,7 @@ export const userFavoritesRoutes = new Elysia()
     async ({ authenticatedUser, params }) => {
       if (authenticatedUser === undefined) return status(401, buildErrorResponse('unauthorized'));
       const result = await favoriteItem(authenticatedUser, params.item_id as ItemId);
-      if (!result.ok && result.error === 'invalid_params')
-        return status(400, buildErrorResponse('invalid_params'));
-      if (!result.ok && result.error === 'forbidden')
-        return status(403, buildErrorResponse('forbidden'));
+      if (!result.ok) return respond(result);
       return respond(result, '已收藏');
     },
     { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
@@ -50,8 +47,7 @@ export const userFavoritesRoutes = new Elysia()
     async ({ authenticatedUser, params }) => {
       if (authenticatedUser === undefined) return status(401, buildErrorResponse('unauthorized'));
       const result = await unfavoriteItem(authenticatedUser, params.item_id as ItemId);
-      if (!result.ok && result.error === 'forbidden')
-        return status(403, buildErrorResponse('forbidden'));
+      if (!result.ok) return respond(result);
       return respond(result, '已取消收藏');
     },
     { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
@@ -81,10 +77,7 @@ export const userFavoritesRoutes = new Elysia()
     async ({ authenticatedUser, body }) => {
       if (authenticatedUser === undefined) return status(401, buildErrorResponse('unauthorized'));
       const result = await batchRemoveFavorites(authenticatedUser, body.item_ids as ItemId[]);
-      if (!result.ok && result.error === 'invalid_params')
-        return status(400, buildErrorResponse('invalid_params'));
-      if (!result.ok && result.error === 'forbidden')
-        return status(403, buildErrorResponse('forbidden'));
+      if (!result.ok) return respond(result);
       return respond(result, '已移除收藏');
     },
     {

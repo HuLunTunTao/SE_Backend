@@ -24,12 +24,7 @@ export const userProfileRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const result = await updateUserProfile(authenticatedUser, body);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ userId: authenticatedUser.userId }, 'User profile update endpoint hit');
       return respond(result, '资料已更新');
     },

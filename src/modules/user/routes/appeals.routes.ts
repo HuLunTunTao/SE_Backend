@@ -33,12 +33,7 @@ export const userAppealsRoutes = new Elysia()
         description: body.description,
         evidenceImageIds: body.evidence_image_ids as ImageId[],
       });
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ userId: authenticatedUser.userId }, 'Verification appeal submitted');
       return respond(result, '申诉已提交');
     },
@@ -59,11 +54,7 @@ export const userAppealsRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const result = await getMyVerificationAppeal(authenticatedUser, params.appeal_id as AppealId);
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        if (result.error === 'not_found') return status(404, buildErrorResponse('not_found'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       return respond(result);
     },
     { params: t.Object({ appeal_id: t.Numeric({ minimum: 1 }) }) },
@@ -79,12 +70,7 @@ export const userAppealsRoutes = new Elysia()
         params.appeal_id as AppealId,
         authJwt,
       );
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        if (result.error === 'not_found') return status(404, buildErrorResponse('not_found'));
-        if (result.error === 'conflict') return status(409, buildErrorResponse('conflict'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       return respond(result, '账号已完成认证');
     },
     { params: t.Object({ appeal_id: t.Numeric({ minimum: 1 }) }) },

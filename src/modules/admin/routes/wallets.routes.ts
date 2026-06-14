@@ -26,7 +26,7 @@ export const adminWalletsRoutes = new Elysia()
           : { status: query.status }),
         ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
       });
-      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      if (!result.ok) return respond(result);
       logger.info('Admin list wallets endpoint hit');
       return respond(result);
     },
@@ -89,7 +89,7 @@ export const adminWalletsRoutes = new Elysia()
       if (query.order_id !== undefined) q.order_id = query.order_id;
       if (query.user_id !== undefined) q.user_id = query.user_id;
       const result = await listAllTransactions(q);
-      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      if (!result.ok) return respond(result);
       logger.info('Admin list transactions endpoint hit');
       return respond(result);
     },

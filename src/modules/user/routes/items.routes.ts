@@ -76,14 +76,7 @@ export const userItemsRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const result = await searchItemsByImage(authenticatedUser, body);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        if (result.error === 'not_found') return status(404, buildErrorResponse('not_found'));
-        if (result.error === 'conflict') return status(409, buildErrorResponse('conflict'));
-        return status(500, buildErrorResponse('internal_error'));
-      }
+      if (!result.ok) return respond(result);
       logger.info({ userId: authenticatedUser.userId }, 'User image search endpoint hit');
       return respond(result);
     },
@@ -99,12 +92,7 @@ export const userItemsRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const result = await publishItem(authenticatedUser, body);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return status(500, buildErrorResponse('internal_error'));
-      }
+      if (!result.ok) return respond(result);
       logger.info({ userId: authenticatedUser.userId }, 'User publish item endpoint hit');
       return respond(result, '已提交审核');
     },
@@ -121,7 +109,7 @@ export const userItemsRoutes = new Elysia()
         ...(query.status === undefined ? {} : { status: query.status }),
         ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
       });
-      if (!result.ok) return status(500, buildErrorResponse('internal_error'));
+      if (!result.ok) return respond(result);
       logger.info({ userId: authenticatedUser.userId }, 'User list my items endpoint hit');
       return respond(result);
     },
@@ -157,12 +145,7 @@ export const userItemsRoutes = new Elysia()
       }
       const itemId = params.item_id as ItemId;
       const result = await editItem(authenticatedUser, itemId, body);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ itemId }, 'User edit item endpoint hit');
       return respond(result);
     },
@@ -176,10 +159,7 @@ export const userItemsRoutes = new Elysia()
       }
       const itemId = params.item_id as ItemId;
       const result = await offShelfMyItem(authenticatedUser, itemId);
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ itemId }, 'User off shelf own item endpoint hit');
       return respond(result, '商品已下架');
     },
@@ -193,10 +173,7 @@ export const userItemsRoutes = new Elysia()
       }
       const itemId = params.item_id as ItemId;
       const result = await restoreMyItem(authenticatedUser, itemId);
-      if (!result.ok) {
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ itemId }, 'User restore own item endpoint hit');
       return respond(result, '已重新提交审核');
     },
@@ -210,12 +187,7 @@ export const userItemsRoutes = new Elysia()
       }
       const itemId = params.item_id as ItemId;
       const result = await submitItemReport(authenticatedUser, itemId, body);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info(
         { userId: authenticatedUser.userId, itemId, reportId: result.value.report_id },
         'User submit item report endpoint hit',
@@ -247,12 +219,7 @@ export const userItemsRoutes = new Elysia()
       }
       const itemId = params.item_id as ItemId;
       const result = await changeItemPrice(authenticatedUser, itemId, body.price);
-      if (!result.ok) {
-        if (result.error === 'invalid_params')
-          return status(400, buildErrorResponse('invalid_params'));
-        if (result.error === 'forbidden') return status(403, buildErrorResponse('forbidden'));
-        return respond(result);
-      }
+      if (!result.ok) return respond(result);
       logger.info({ itemId, newPrice: body.price }, 'User change item price endpoint hit');
       return respond(result);
     },
