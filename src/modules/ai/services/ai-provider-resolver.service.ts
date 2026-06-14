@@ -47,7 +47,22 @@ export async function resolveProvider(
     },
   });
 
-  if (binding === null) return null;
+  if (binding === null) {
+    // 无功能绑定时，回退使用任意活跃 Provider（兼容管理端未配置功能绑定的情况）
+    const fallback = await prisma.aiProvider.findFirst({
+      where: { isActive: true },
+      orderBy: { id: 'asc' },
+    });
+    if (fallback === null) return null;
+    return {
+      providerId: fallback.id,
+      name: fallback.name,
+      apiKey: fallback.apiKey,
+      baseUrl: fallback.baseUrl,
+      modelName: fallback.modelName,
+      hasVision: fallback.hasVision,
+    };
+  }
 
   return {
     providerId: binding.providerId,
