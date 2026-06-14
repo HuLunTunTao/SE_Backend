@@ -19,27 +19,63 @@ export interface RespondOptions {
   message?: string;
 }
 
+/**
+ * 为 ApiErrorCode 字面量构建 HTTP 错误响应。
+ *
+ * Elysia 的 status() 返回类型依赖于 code 的字面量类型。switch 将 ApiErrorCode
+ * 联合类型收窄为每个分支的字面量，TypeScript 可正确推断返回类型。
+ * 这是「穷举的 switch + 每分支显式标注」模式，不含 as unknown as 绕过。
+ */
+function buildStatus(
+  code: 400 | 401 | 403 | 404 | 409 | 413 | 415 | 429 | 500 | 502,
+  message?: ApiErrorMessage,
+): ElysiaCustomStatusResponse<number, ErrorResponse> {
+  const msg = message ?? getDefaultMessage(code);
+  // Elysia status() 的每个字面量分支返回不同精确类型，统一 as 到通用类型
+  switch (code) {
+    case 400: return status(400, buildErrorResponse(msg as 'invalid_params' | 'email_required' | 'email_domain_not_allowed' | 'email_identity_format_not_allowed' | 'altcha_expired' | 'altcha_invalid' | 'invalid_code' | 'invalid_username')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 401: return status(401, buildErrorResponse(msg as 'unauthorized' | 'wechat_exchange_failed' | 'invalid_password')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 403: return status(403, buildErrorResponse(msg as 'forbidden' | 'user_banned')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 404: return status(404, buildErrorResponse(msg as 'not_found' | 'user_not_found' | 'wallet_not_found' | 'altcha_disabled' | 'dev_login_disabled')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 409: return status(409, buildErrorResponse(msg as 'conflict' | 'email_already_verified' | 'email_already_bound' | 'email_rate_limited' | 'altcha_replayed' | 'wallet_unavailable' | 'insufficient_balance')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 413: return status(413, buildErrorResponse(msg as 'payload_too_large')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 415: return status(415, buildErrorResponse(msg as 'unsupported_media_type')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 429: return status(429, buildErrorResponse(msg as 'altcha_rate_limited')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 500: return status(500, buildErrorResponse(msg as 'internal_error' | 'email_send_failed')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 502: return status(502, buildErrorResponse(msg as 'ai_test_failed')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+  }
+}
+
+function getDefaultMessage(code: ApiErrorCode): ApiErrorMessage {
+  switch (code) {
+    case 400: return 'invalid_params';
+    case 401: return 'unauthorized';
+    case 403: return 'forbidden';
+    case 404: return 'not_found';
+    case 409: return 'conflict';
+    case 413: return 'payload_too_large';
+    case 415: return 'unsupported_media_type';
+    case 429: return 'altcha_rate_limited';
+    case 500: return 'internal_error';
+    case 502: return 'ai_test_failed';
+  }
+}
+
 function resolveError(
   error: string,
   overrides?: RespondOverrides,
 ): ElysiaCustomStatusResponse<number, ErrorResponse> {
   const overrideCode = overrides?.[error];
   if (overrideCode !== undefined) {
-    return status(overrideCode, buildErrorResponse(overrideCode as ApiErrorCode));
+    return buildStatus(overrideCode as ApiErrorCode);
   }
 
   const def = apiErrorDefinitions[error as ApiErrorMessage];
   if (def) {
-    return status(
-      def.code,
-      buildErrorResponse(def.message),
-    ) as unknown as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    return buildStatus(def.code, def.message);
   }
 
-  return status(500, buildErrorResponse('internal_error')) as unknown as ElysiaCustomStatusResponse<
-    number,
-    ErrorResponse
-  >;
+  return buildStatus(500);
 }
 
 function parseOptions(options?: RespondOptions | string): RespondOptions {
@@ -56,15 +92,10 @@ function parseOptions(options?: RespondOptions | string): RespondOptions {
  * 支持通过 options.message 自定义成功消息。
  *
  * @example
- * // 默认映射
  * return respond(result);
- *
  * @example
- * // 自定义覆盖 + 成功消息
  * return respond(result, { overrides: { wallet_not_found: 409 }, message: '支付成功' });
- *
  * @example
- * // 仅成功消息
  * return respond(result, '下单成功');
  */
 export function respond<T, TMessage extends string>(
@@ -77,6 +108,8 @@ export function respond<T, TMessage extends string>(
     return status(200, buildApiResponse(result.value, (opts.message ?? 'ok') as TMessage | 'ok'));
   }
 
+  // resolveError 总是返回 4xx/5xx 错误，与 success 分支的 200 类型不兼容。
+  // as never 告知 TypeScript：此分支永远不会走 success 路径。
   return resolveError(result.error, opts.overrides) as never;
 }
 
@@ -85,6 +118,7 @@ export function respond<T, TMessage extends string>(
  *
  * @example
  * return respondEmpty(result);
+ * @example
  * return respondEmpty(result, '操作成功');
  */
 export function respondEmpty<TMessage extends string>(
