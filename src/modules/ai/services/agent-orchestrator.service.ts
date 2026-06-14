@@ -298,3 +298,122 @@ async function checkpoint(runId: number, node: string, state: AgentRunState): Pr
     logger.warn({ err, runId, node }, 'Checkpoint update failed');
   }
 }
+
+// ─── 流式执行 ────────────────────────────────────────────────────────────
+
+export async function executeAgentRunStream(
+  conversationId: number,
+  userId: number,
+  rawInput: string,
+  requestKey: string,
+  context: { previousSearchPlan: SearchPlan | null; previousGroundedItems: GroundedItem[] },
+  userMessageId: number,
+  assistantMessageId: number,
+  emit: (event: { type: string; seq: number; [k: string]: unknown }) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  emit({ type: 'run_start', seq: 0, run_id: 0, assistant_message_id: assistantMessageId });
+
+  // ROUTE_INTENT
+  const intentResult = classifyIntent({
+    rawInput,
+    previousSearchPlan: context.previousSearchPlan,
+    previousGroundedItems: context.previousGroundedItems,
+  });
+
+  // RETRIEVE
+  let groundedItems: GroundedItem[] = [];
+  if (
+    intentResult.intent === 'item_search_new' ||
+    intentResult.intent === 'item_search_refine' ||
+    intentResult.intent === 'item_search_more'
+  ) {
+    emit({ type: 'phase', seq: 0, phase: 'retrieving' });
+
+    if (intentResult.searchPlan !== null && !signal.aborted) {
+      const retrieval = await retrieveItems(intentResult.searchPlan);
+      groundedItems = retrieval.items;
+    }
+  }
+
+  if (
+    intentResult.intent === 'item_reference_detail' &&
+    intentResult.referencedItemId !== null
+  ) {
+    const ref = context.previousGroundedItems.find(
+      (g) => g.itemId === intentResult.referencedItemId,
+    );
+    if (ref !== undefined) groundedItems = [ref];
+  }
+
+  // 商品卡片事件
+  if (groundedItems.length > 0) {
+    emit({
+      type: 'item_cards',
+      seq: 0,
+      items: groundedItems.map((it) => ({
+        item_id: it.itemId,
+        name: it.name,
+        price: (it.priceCents / 100).toFixed(2),
+      })),
+    });
+  }
+
+  const isSearch = groundedItems.length > 0;
+
+  if (signal.aborted) return;
+  emit({ type: 'phase', seq: 0, phase: 'generating' });
+
+  // GENERATE
+  const messages = buildMessages({
+    runId: 0, conversationId, userId, rawInput,
+    intent: intentResult.intent, previousSearchPlan: context.previousSearchPlan,
+    searchPlan: intentResult.searchPlan, referencedItemId: intentResult.referencedItemId,
+    groundedItems, generatedMarkdown: '', finalMarkdown: '', isSearch,
+    nodeErrors: [], startedAt: Date.now(),
+  });
+
+  const chatResult = await chatCompletion(messages);
+
+  if (signal.aborted) return;
+
+  let finalMarkdown: string;
+
+  if (chatResult.ok) {
+    // 流式输出内容
+    const content = chatResult.value.content;
+    const { typewriterStream } = await import('./stream.service');
+    await typewriterStream(content, emit, signal);
+
+    const validated = validateResponse(content, groundedItems, isSearch);
+    finalMarkdown = validated.contentMarkdown;
+  } else {
+    // 降级
+    const validated = validateResponse('', groundedItems, isSearch);
+    finalMarkdown = validated.contentMarkdown;
+  }
+
+  emit({
+    type: 'done',
+    seq: 0,
+    content_markdown: finalMarkdown,
+    status: chatResult.ok ? 'completed' : 'failed',
+  });
+
+  // PERSIST
+  try {
+    await completeAssistantMessage(assistantMessageId, finalMarkdown, groundedItems.map((g) => g.itemId));
+    await prisma.aiAgentRun.create({
+      data: {
+        conversationId, userId, requestKey,
+        userMessageId, assistantMessageId,
+        status: chatResult.ok ? 'completed' : 'failed',
+        startedAt: new Date(),
+        completedAt: new Date(),
+      },
+    });
+    void touchConversation(conversationId);
+  } catch (err) {
+    logger.error({ err }, 'Failed to persist stream result');
+  }
+}

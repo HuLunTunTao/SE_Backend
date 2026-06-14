@@ -188,6 +188,78 @@ export const userAiRoutes = new Elysia()
     },
   );
 
+  // ── 流式发送消息 ──
+  .post(
+    '/ai/conversations/:id/messages/stream',
+    async ({ authenticatedUser, params, body, set }) => {
+      const user = authOrReject(authenticatedUser);
+      if (user === null) return status(401, buildErrorResponse('unauthorized'));
+
+      const convId = Number(params.id);
+      if (!Number.isInteger(convId) || convId < 1) {
+        return status(400, buildErrorResponse('invalid_params'));
+      }
+
+      const conv = await prisma.aiConversation.findFirst({
+        where: { id: convId, userId: user.userId, status: 'active' },
+        select: { id: true },
+      });
+      if (conv === null) return status(404, buildErrorResponse('not_found'));
+
+      const rateLimit = await checkRateLimit(user.userId);
+      if (!rateLimit.ok) return status(429, buildErrorResponse('rate_limited' as never));
+
+      const requestKey = `${convId}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
+
+      // 创建消息和 run（复用非流式逻辑）
+      const userMsg = await createUserMessage(convId, body.content);
+      if (!userMsg.ok) return status(500, buildErrorResponse('internal_error'));
+      const pendingMsg = await createPendingAssistantMessage(convId);
+      if (!pendingMsg.ok) return status(500, buildErrorResponse('internal_error'));
+
+      void updateConversationTitle(convId, body.content);
+
+      const lastRun = await prisma.aiAgentRun.findFirst({
+        where: { conversationId: convId, status: 'completed' },
+        orderBy: { createdAt: 'desc' },
+        select: { stateJson: true },
+      });
+
+      let previousSearchPlan = null;
+      let previousGroundedItems: GroundedItem[] = [];
+      if (lastRun?.stateJson !== null && lastRun?.stateJson !== undefined) {
+        const s = lastRun.stateJson as Record<string, unknown> | null;
+        if (s !== null) {
+          previousSearchPlan = (s['searchPlan'] as SearchPlan) ?? null;
+          previousGroundedItems = (s['groundedItems'] as GroundedItem[]) ?? [];
+        }
+      }
+
+      const { createStreamResponse } = await import('../services/stream.service');
+
+      return createStreamResponse(async (emit, signal) => {
+        await executeAgentRunStream(
+          convId,
+          user.userId,
+          body.content,
+          requestKey,
+          { previousSearchPlan, previousGroundedItems },
+          userMsg.value.id,
+          pendingMsg.value.id,
+          emit,
+          signal,
+        );
+      });
+    },
+    {
+      params: t.Object({ id: t.String() }),
+      body: t.Object({
+        content: t.String({ minLength: 1, maxLength: 1000 }),
+        request_key: t.String({ minLength: 1 }),
+      }),
+    },
+  );
+
 // ─── 辅助 ────────────────────────────────────────────────────────────────
 
 function authOrReject(auth: AuthenticatedUser | undefined): { userId: number } | null {
