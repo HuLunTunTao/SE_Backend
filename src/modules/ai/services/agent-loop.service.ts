@@ -58,7 +58,7 @@ export async function runAgentLoop(input: LoopInput): Promise<LoopOutput> {
       toolChoice,
       parallelToolCalls: false,
       temperature: 0.2,
-      maxTokens: 600,
+      maxTokens: 1024,
       signal: input.signal,
     });
 

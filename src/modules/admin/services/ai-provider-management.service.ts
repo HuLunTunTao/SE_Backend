@@ -247,8 +247,8 @@ export async function testAiProvider(
       },
       body: JSON.stringify({
         model: provider.modelName,
-        messages: [{ role: 'user', content: 'Hello' }],
-        max_tokens: 10,
+        messages: [{ role: 'user', content: 'Reply with exactly: OK' }],
+        max_tokens: 256,
       }),
       signal: AbortSignal.timeout(30_000),
     });
@@ -287,8 +287,25 @@ export async function testAiProvider(
   const content =
     typeof message?.['content'] === 'string' ? (message['content'] as string).trim() : '';
 
+  const finishReason = typeof firstChoice?.['finish_reason'] === 'string'
+    ? firstChoice['finish_reason']
+    : undefined;
+
   if (content.length === 0) {
-    logger.warn({ providerId, body }, 'AI provider test response has no text content');
+    // 推理模型可能把所有 token 花在 reasoning 上，正文为空但连通性正常
+    if (finishReason === 'length' || finishReason === 'stop') {
+      return {
+        ok: true,
+        value: {
+          model: provider.modelName,
+          latency_ms: latencyMs,
+          response: finishReason === 'length'
+            ? '(模型无正文输出，可能被推理token消耗，连通性正常)'
+            : '(模型返回空内容，但连通性正常)',
+        },
+      };
+    }
+    logger.warn({ providerId, finishReason }, 'AI provider test response has no text content');
     return { ok: false, error: 'ai_test_failed' };
   }
 

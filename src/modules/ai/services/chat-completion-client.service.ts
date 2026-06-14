@@ -104,7 +104,7 @@ export async function chatCompletionWithTools(
     model: provider.modelName,
     messages: serializeMessages(opts.messages),
     temperature: opts.temperature ?? 0.2,
-    max_tokens: opts.maxTokens ?? 500,
+    max_tokens: opts.maxTokens ?? 1024,
   };
 
   if (opts.tools !== undefined && opts.tools.length > 0) {
