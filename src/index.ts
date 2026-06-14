@@ -3,6 +3,7 @@ import { openapi } from '@elysiajs/openapi';
 
 import adminApp from './modules/admin/admin-index';
 import userApp from './modules/user/user-index';
+import aiApp from './modules/ai/ai-index';
 import imageApp from './modules/image/image-index';
 import altchaApp from './modules/altcha/altcha-index';
 import { requestIdPlugin } from './middleware/request-id';
@@ -16,6 +17,7 @@ const app = new Elysia({ prefix: '/api/v1' })
   .use(openapi())
   .use(adminApp)
   .use(userApp)
+  .use(aiApp)
   .use(imageApp)
   .use(altchaApp)
   .get('/', () => 'Hello Elysia')

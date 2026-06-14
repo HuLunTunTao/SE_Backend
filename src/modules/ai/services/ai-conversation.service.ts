@@ -1,0 +1,289 @@
+// AI 会话与消息持久化
+//
+// spec 第 5.1-5.2 节
+
+import { prisma } from '../../../database/db-client';
+import { logger } from '../../../utils/logger';
+import type { Result } from '../../../utils/result';
+import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
+import type { Pagination } from '../../../utils/api-response';
+
+// ─── DTO ─────────────────────────────────────────────────────────────────
+
+export interface AiConversationDto {
+  id: number;
+  title: string;
+  status: string;
+  lastMessageAt: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface AiMessageDto {
+  id: number;
+  role: string;
+  contentMarkdown: string;
+  status: string;
+  createdAt: number;
+}
+
+// ─── 会话 CRUD ───────────────────────────────────────────────────────────
+
+export async function createConversation(
+  userId: number,
+): Promise<Result<AiConversationDto, 'internal_error'>> {
+  try {
+    const conv = await prisma.aiConversation.create({
+      data: { userId, title: '新对话' },
+    });
+    return { ok: true, value: toConversationDto(conv) };
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+export async function listConversations(
+  userId: number,
+  page: number,
+  pageSize: number,
+): Promise<
+  Result<{ list: AiConversationDto[]; pagination: Pagination }, 'internal_error'>
+> {
+  try {
+    const query = normalizePageQuery({ page, pageSize });
+    const { skip, take } = toPrismaPagination(query);
+
+    const [convs, total] = await Promise.all([
+      prisma.aiConversation.findMany({
+        where: { userId, status: 'active' },
+        orderBy: { lastMessageAt: 'desc' },
+        skip,
+        take,
+      }),
+      prisma.aiConversation.count({ where: { userId, status: 'active' } }),
+    ]);
+
+    return {
+      ok: true,
+      value: {
+        list: convs.map(toConversationDto),
+        pagination: buildPagination(query, total),
+      },
+    };
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+export async function getConversation(
+  conversationId: number,
+  userId: number,
+): Promise<Result<AiConversationDto, 'not_found' | 'internal_error'>> {
+  try {
+    const conv = await prisma.aiConversation.findFirst({
+      where: { id: conversationId, userId, status: 'active' },
+    });
+    if (conv === null) return { ok: false, error: 'not_found' };
+    return { ok: true, value: toConversationDto(conv) };
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+export async function deleteConversation(
+  conversationId: number,
+  userId: number,
+): Promise<Result<void, 'not_found' | 'internal_error'>> {
+  try {
+    const conv = await prisma.aiConversation.findFirst({
+      where: { id: conversationId, userId, status: 'active' },
+      select: { id: true },
+    });
+    if (conv === null) return { ok: false, error: 'not_found' };
+
+    await prisma.aiConversation.update({
+      where: { id: conversationId },
+      data: { status: 'deleted', deletedAt: new Date() },
+    });
+    return { ok: true, value: undefined };
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+// ─── 消息 ────────────────────────────────────────────────────────────────
+
+export async function listMessages(
+  conversationId: number,
+  userId: number,
+  page: number,
+  pageSize: number,
+): Promise<
+  Result<{ list: AiMessageDto[]; pagination: Pagination }, 'not_found' | 'internal_error'>
+> {
+  try {
+    const conv = await prisma.aiConversation.findFirst({
+      where: { id: conversationId, userId, status: 'active' },
+      select: { id: true },
+    });
+    if (conv === null) return { ok: false, error: 'not_found' };
+
+    const query = normalizePageQuery({ page, pageSize });
+    const { skip, take } = toPrismaPagination(query);
+
+    const [msgs, total] = await Promise.all([
+      prisma.aiMessage.findMany({
+        where: { conversationId },
+        orderBy: { createdAt: 'asc' },
+        skip,
+        take,
+      }),
+      prisma.aiMessage.count({ where: { conversationId } }),
+    ]);
+
+    return {
+      ok: true,
+      value: {
+        list: msgs.map(toMessageDto),
+        pagination: buildPagination(query, total),
+      },
+    };
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+export async function createUserMessage(
+  conversationId: number,
+  content: string,
+): Promise<Result<AiMessageDto, 'internal_error'>> {
+  try {
+    const msg = await prisma.aiMessage.create({
+      data: {
+        conversationId,
+        role: 'user',
+        contentMarkdown: content,
+        status: 'completed',
+      },
+    });
+    return { ok: true, value: toMessageDto(msg) };
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+export async function createPendingAssistantMessage(
+  conversationId: number,
+): Promise<Result<{ id: number }, 'internal_error'>> {
+  try {
+    const msg = await prisma.aiMessage.create({
+      data: {
+        conversationId,
+        role: 'assistant',
+        contentMarkdown: '',
+        status: 'pending',
+      },
+      select: { id: true },
+    });
+    return { ok: true, value: { id: msg.id } };
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+export async function completeAssistantMessage(
+  messageId: number,
+  contentMarkdown: string,
+  retrievedItemIds: number[],
+): Promise<Result<void, 'internal_error'>> {
+  try {
+    await prisma.aiMessage.update({
+      where: { id: messageId },
+      data: {
+        contentMarkdown,
+        status: 'completed',
+        retrievedItemIds,
+      },
+    });
+    return { ok: true, value: undefined };
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+export async function failAssistantMessage(
+  messageId: number,
+  errorCode: string,
+): Promise<Result<void, 'internal_error'>> {
+  try {
+    await prisma.aiMessage.update({
+      where: { id: messageId },
+      data: { status: 'failed', errorCode },
+    });
+    return { ok: true, value: undefined };
+  } catch {
+    return { ok: false, error: 'internal_error' };
+  }
+}
+
+export async function updateConversationTitle(
+  conversationId: number,
+  userInput: string,
+): Promise<void> {
+  try {
+    const title = userInput.slice(0, 20);
+    await prisma.aiConversation.update({
+      where: { id: conversationId },
+      data: { title, lastMessageAt: new Date() },
+    });
+  } catch (err) {
+    logger.warn({ err, conversationId }, 'Failed to update conversation title');
+  }
+}
+
+export async function touchConversation(conversationId: number): Promise<void> {
+  try {
+    await prisma.aiConversation.update({
+      where: { id: conversationId },
+      data: { lastMessageAt: new Date() },
+    });
+  } catch {
+    // non-critical
+  }
+}
+
+// ─── 内部 ────────────────────────────────────────────────────────────────
+
+function toConversationDto(c: {
+  id: number;
+  title: string;
+  status: string;
+  lastMessageAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}): AiConversationDto {
+  return {
+    id: c.id,
+    title: c.title,
+    status: c.status,
+    lastMessageAt: Math.floor(c.lastMessageAt.getTime() / 1000),
+    createdAt: Math.floor(c.createdAt.getTime() / 1000),
+    updatedAt: Math.floor(c.updatedAt.getTime() / 1000),
+  };
+}
+
+function toMessageDto(m: {
+  id: number;
+  role: string;
+  contentMarkdown: string;
+  status: string;
+  createdAt: Date;
+}): AiMessageDto {
+  return {
+    id: m.id,
+    role: m.role,
+    contentMarkdown: m.contentMarkdown,
+    status: m.status,
+    createdAt: Math.floor(m.createdAt.getTime() / 1000),
+  };
+}
