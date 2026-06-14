@@ -76,6 +76,15 @@ imageSearch:
   pollIntervalMs: 10
   topK: 20
 
+glmEmbedding:
+  enabled: true
+  apiKey: ''
+  baseUrl: https://open.bigmodel.cn/api/paas/v4
+  defaultModel: embedding-3
+  defaultDimensions: 1024
+  timeoutMs: 30000
+  mockEnabled: true
+
 logger:
   level: info
 

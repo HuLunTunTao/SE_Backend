@@ -78,6 +78,15 @@ imageSearch:
   pollIntervalMs: 150
   topK: 20
 
+glmEmbedding:
+  enabled: true
+  apiKey: your-glm-api-key
+  baseUrl: https://open.bigmodel.cn/api/paas/v4
+  defaultModel: embedding-3
+  defaultDimensions: 1024
+  timeoutMs: 30000
+  mockEnabled: false
+
 # 开发测试身份入口 —— 仅在 development/test 环境使用。
 # 开启后可通过 POST /api/v1/user/dev-login 以任意已存在 userId 签发 JWT。
 # - APP_ENV=production 时此配置必须为 false，否则进程拒绝启动。

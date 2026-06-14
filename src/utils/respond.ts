@@ -42,7 +42,7 @@ function buildStatus(
     case 415: return status(415, buildErrorResponse(msg as 'unsupported_media_type')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
     case 429: return status(429, buildErrorResponse(msg as 'altcha_rate_limited')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
     case 500: return status(500, buildErrorResponse(msg as 'internal_error' | 'email_send_failed')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 502: return status(502, buildErrorResponse(msg as 'ai_test_failed')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 502: return status(502, buildErrorResponse(msg as 'ai_test_failed' | 'embedding_api_failed')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
   }
 }
 

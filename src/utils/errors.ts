@@ -35,6 +35,7 @@ export type ApiErrorMessage =
   | 'unsupported_media_type'
   | 'payload_too_large'
   | 'ai_test_failed'
+  | 'embedding_api_failed'
   | 'invalid_code'
   | 'wechat_exchange_failed'
   | 'user_banned'
@@ -144,6 +145,10 @@ export const apiErrorDefinitions = {
   ai_test_failed: {
     code: 502,
     message: 'ai_test_failed',
+  },
+  embedding_api_failed: {
+    code: 502,
+    message: 'embedding_api_failed',
   },
   invalid_code: {
     code: 400,

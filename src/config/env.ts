@@ -10,6 +10,16 @@ export interface DevAuthConfig {
   enabled: boolean;
 }
 
+export interface GlmEmbeddingConfig {
+  enabled: boolean;
+  apiKey: string;
+  baseUrl: string;
+  defaultModel: string;
+  defaultDimensions: 256 | 512 | 1024 | 2048;
+  timeoutMs: number;
+  mockEnabled: boolean;
+}
+
 type CosStorageClass =
   | 'STANDARD'
   | 'STANDARD_IA'
@@ -105,6 +115,7 @@ interface AppConfig {
   logger: {
     level: string;
   };
+  glmEmbedding: GlmEmbeddingConfig;
 }
 
 type ConfigRecord = Record<string, unknown>;
@@ -139,6 +150,8 @@ export const IMAGE_SEARCH_CONFIG = APP_CONFIG.imageSearch;
 export const DEV_AUTH_CONFIG = APP_CONFIG.devAuth;
 
 export const LOGGER_CONFIG = APP_CONFIG.logger;
+
+export const GLM_EMBEDDING_CONFIG = APP_CONFIG.glmEmbedding;
 
 function readAppEnv(): AppEnv {
   const rawValue = process.env['APP_ENV'];
@@ -179,6 +192,7 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
   const imageSearch = readObject(root['imageSearch'], 'imageSearch');
   const logger = readObject(root['logger'], 'logger');
   const devAuth = readObject(root['devAuth'], 'devAuth');
+  const glmEmbedding = readObject(root['glmEmbedding'], 'glmEmbedding');
 
   return {
     appEnv,
@@ -222,6 +236,7 @@ function loadAppConfig(appEnv: AppEnv): AppConfig {
     logger: {
       level: readNonEmptyString(logger['level'], 'logger.level'),
     },
+    glmEmbedding: readGlmEmbeddingConfig(glmEmbedding),
   };
 }
 
@@ -365,6 +380,28 @@ function readImageSearchConfig(imageSearch: ConfigRecord): AppConfig['imageSearc
     ),
     topK: readPositiveInteger(imageSearch['topK'], 'imageSearch.topK'),
   };
+}
+
+function readGlmEmbeddingConfig(glmEmbedding: ConfigRecord): GlmEmbeddingConfig {
+  return {
+    enabled: readBoolean(glmEmbedding['enabled'], 'glmEmbedding.enabled'),
+    apiKey: readString(glmEmbedding['apiKey'], 'glmEmbedding.apiKey'),
+    baseUrl: readNonEmptyString(glmEmbedding['baseUrl'], 'glmEmbedding.baseUrl'),
+    defaultModel: readNonEmptyString(glmEmbedding['defaultModel'], 'glmEmbedding.defaultModel'),
+    defaultDimensions: readGlmEmbeddingDimensions(glmEmbedding['defaultDimensions']),
+    timeoutMs: readPositiveInteger(glmEmbedding['timeoutMs'], 'glmEmbedding.timeoutMs'),
+    mockEnabled: readBoolean(glmEmbedding['mockEnabled'], 'glmEmbedding.mockEnabled'),
+  };
+}
+
+function readGlmEmbeddingDimensions(value: unknown): 256 | 512 | 1024 | 2048 {
+  const dim = readPositiveInteger(value, 'glmEmbedding.defaultDimensions');
+  if (![256, 512, 1024, 2048].includes(dim)) {
+    throw new Error(
+      'Invalid backend config: glmEmbedding.defaultDimensions must be 256, 512, 1024, or 2048.',
+    );
+  }
+  return dim as 256 | 512 | 1024 | 2048;
 }
 
 function normalizeCosPrefix(prefix: string): string {

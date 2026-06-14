@@ -69,13 +69,14 @@ export const userOrdersRoutes = new Elysia()
       if (authenticatedUser === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
+      logger.info({ userId: authenticatedUser.userId, query }, '[DEBUG] listMyOrders query params');
       const result = await listMyOrders(authenticatedUser, {
         ...toPageQuery(query),
         ...(query.role === undefined ? {} : { role: query.role }),
         ...(query.status === undefined ? {} : { status: query.status }),
       });
       if (!result.ok) return respond(result);
-      logger.info({ userId: authenticatedUser.userId }, 'User list my orders endpoint hit');
+      logger.info({ userId: authenticatedUser.userId, count: result.value.list.length, items: result.value.list.map(o => ({ orderId: o.order_id, role: o.role, status: o.status })) }, '[DEBUG] listMyOrders result');
       return respond(result);
     },
     {
