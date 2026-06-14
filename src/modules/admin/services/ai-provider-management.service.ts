@@ -1,9 +1,11 @@
 // 管理员 AI 提供商配置 service —— CRUD + 测试连通性
 import type { AuthenticatedAdmin } from '../../../middleware/auth-admin';
 import type { Result } from '../../../utils/result';
+import type { Pagination } from '../../../utils/api-response';
 import { prisma } from '../../../database/db-client';
 import { writeLog } from './operation-log.service';
 import { logger } from '../../../utils/logger';
+import { normalizePageQuery, toPrismaPagination, buildPagination } from '../../../utils/pagination';
 
 export interface AiProviderDto {
   id: number;
@@ -20,6 +22,11 @@ export interface AiProviderTestResultDto {
   model: string;
   latency_ms: number;
   response: string;
+}
+
+export interface AiProviderListResult {
+  list: AiProviderDto[];
+  pagination: Pagination;
 }
 
 function toDto(provider: {
@@ -44,17 +51,29 @@ function toDto(provider: {
   };
 }
 
-export async function listAiProviders(): Promise<
-  Result<{ providers: AiProviderDto[] }, 'internal_error'>
-> {
+export async function listAiProviders(
+  page: number,
+  pageSize: number,
+): Promise<Result<AiProviderListResult, 'internal_error'>> {
   try {
-    const providers = await prisma.aiProvider.findMany({
-      orderBy: { id: 'asc' },
-    });
+    const query = normalizePageQuery({ page, pageSize });
+    const { skip, take } = toPrismaPagination(query);
+
+    const [providers, total] = await Promise.all([
+      prisma.aiProvider.findMany({
+        orderBy: { id: 'asc' },
+        skip,
+        take,
+      }),
+      prisma.aiProvider.count(),
+    ]);
 
     return {
       ok: true,
-      value: { providers: providers.map(toDto) },
+      value: {
+        list: providers.map(toDto),
+        pagination: buildPagination(query, total),
+      },
     };
   } catch {
     return { ok: false, error: 'internal_error' };

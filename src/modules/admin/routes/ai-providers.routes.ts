@@ -16,8 +16,10 @@ export const adminAiProvidersRoutes = new Elysia()
   .use(createAdminAuthPlugin())
 
   // ── 列表 ──
-  .get('/ai-providers', async () => {
-    const result = await listAiProviders();
+  .get('/ai-providers', async ({ query }) => {
+    const page = Number(query?.['page']) || 1;
+    const pageSize = Number(query?.['page_size']) || 20;
+    const result = await listAiProviders(page, pageSize);
     if (!result.ok) return respond(result);
     logger.info('Admin list AI providers endpoint hit');
     return respond(result);
@@ -48,8 +50,8 @@ export const adminAiProvidersRoutes = new Elysia()
   )
 
   // ── 更新 ──
-  .put(
-    '/ai-providers/:id',
+  .post(
+    '/ai-providers/:id/update',
     async ({ authenticatedAdmin, params, body }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
@@ -77,8 +79,8 @@ export const adminAiProvidersRoutes = new Elysia()
   )
 
   // ── 删除 ──
-  .delete(
-    '/ai-providers/:id',
+  .post(
+    '/ai-providers/:id/delete',
     async ({ authenticatedAdmin, params }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
