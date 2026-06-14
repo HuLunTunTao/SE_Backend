@@ -110,7 +110,6 @@ export const adminAiProvidersRoutes = new Elysia()
       }
       const result = await testAiProvider(providerId);
       if (!result.ok) return respond(result);
-      }
       logger.info(
         { providerId, latencyMs: result.value.latency_ms },
         'Admin test AI provider endpoint hit',

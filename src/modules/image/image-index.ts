@@ -14,6 +14,7 @@ import {
   buildApiResponse,
   buildErrorResponse,
 } from '../../utils/api-response';
+import { respond } from '../../utils/respond';
 import { logger } from '../../utils/logger';
 import type { ImageId } from '../../utils/ids';
 import { IMAGE_STORAGE_CONFIG } from '../../config/env';
@@ -79,7 +80,6 @@ const protectedImageApp = new Elysia()
         ...(body.purpose === undefined ? {} : { purpose: body.purpose }),
       });
       if (!result.ok) return respond(result);
-      }
       logger.info(
         { userId: authenticatedUser.userId, imageId: result.value.image_id },
         'Image direct upload confirmed',
