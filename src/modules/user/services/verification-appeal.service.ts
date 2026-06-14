@@ -139,7 +139,7 @@ export async function getMyVerificationAppeal(
 
 export async function getLatestVerificationAppeal(
   actor: AuthenticatedUser,
-): Promise<Result<VerificationAppealDto, 'not_found' | 'internal_error'>> {
+): Promise<Result<VerificationAppealDto | null, 'internal_error'>> {
   try {
     const appeal = await prisma.verificationAppeal.findFirst({
       where: { userId: actor.userId },
@@ -147,7 +147,7 @@ export async function getLatestVerificationAppeal(
       select: appealSelect,
     });
     if (appeal === null) {
-      return { ok: false, error: 'not_found' };
+      return { ok: true, value: null };
     }
     return { ok: true, value: await toAppealDto(appeal) };
   } catch (err) {

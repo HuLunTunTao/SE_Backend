@@ -49,10 +49,7 @@ export const userAppealsRoutes = new Elysia()
       return status(401, buildErrorResponse('unauthorized'));
     }
     const result = await getLatestVerificationAppeal(authenticatedUser);
-    if (!result.ok) {
-      if (result.error === 'not_found') return status(404, buildErrorResponse('not_found'));
-      return respond(result);
-    }
+    if (!result.ok) return respond(result);
     return respond(result);
   })
   .get(
