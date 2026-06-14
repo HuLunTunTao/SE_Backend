@@ -78,8 +78,8 @@ const LOCATION_MAP: Record<string, ItemTradeLocation> = {
 };
 
 const CONDITION_MAP: Record<string, ItemCondition> = {
-  '全新': 'brand_new',
   '几乎全新': 'like_new', '九五新': 'like_new', '九九新': 'like_new',
+  '全新': 'brand_new',
   '轻微使用': 'lightly_used', '轻微': 'lightly_used',
   '明显使用': 'visibly_used', '明显': 'visibly_used',
   '瑕疵': 'defective', '有瑕疵': 'defective',
@@ -221,6 +221,8 @@ function extractQueryText(input: string): string {
   }
   // 移除去杂词
   text = text.replace(/帮我|找一个|来一个|搜一下|推荐一下/g, '');
+  // 移除残留的筛选关键词（价格关键词可能因数字先被剥离而残留）
+  text = text.replace(/不超过|以内|低于|小于|最多|至少|高于|大于/g, '');
   return text.replace(/\s+/g, ' ').trim();
 }
 
@@ -256,6 +258,8 @@ function extractCondition(input: string): ItemCondition | null {
 function extractLocations(input: string): ItemTradeLocation[] {
   const locations: ItemTradeLocation[] = [];
   for (const [key, value] of Object.entries(LOCATION_MAP)) {
+    // 排除 "不要东区" 类否定表达
+    if (input.includes(`不要${key}`)) continue;
     if (input.includes(key) && !locations.includes(value)) {
       locations.push(value);
     }
@@ -302,9 +306,14 @@ function mergeRefine(
     }
   }
 
-  // 覆盖式筛选
+  // 覆盖式筛选（仅在明确指定时替换）
   const locs = extractLocations(input);
   if (locs.length > 0) merged.tradeLocations = locs;
+  // 排除地点
+  const excludeLocs = extractExcludedLocations(input);
+  if (excludeLocs.length > 0) {
+    merged.tradeLocations = merged.tradeLocations.filter((l) => !excludeLocs.includes(l));
+  }
   const cond = extractCondition(input);
   if (cond !== null) merged.condition = cond;
   const maxPrice = extractMaxPrice(input);
@@ -313,10 +322,6 @@ function mergeRefine(
   if (minPrice !== null) merged.minPriceCents = minPrice;
   const sort = extractSort(input);
   if (sort !== 'relevance') merged.sort = sort;
-
-  // "不要"排除
-  const excludeLocs = extractExcludedLocations(input);
-  merged.tradeLocations = merged.tradeLocations.filter((l) => !excludeLocs.includes(l));
 
   return merged;
 }
