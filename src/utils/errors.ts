@@ -42,7 +42,8 @@ export type ApiErrorMessage =
   | 'dev_login_disabled'
   | 'user_not_found'
   | 'invalid_username'
-  | 'invalid_password';
+  | 'invalid_password'
+  | 'rate_limited';
 
 export interface ApiErrorDefinition {
   code: ApiErrorCode;
@@ -177,5 +178,9 @@ export const apiErrorDefinitions = {
   invalid_password: {
     code: 401,
     message: 'invalid_password',
+  },
+  rate_limited: {
+    code: 429,
+    message: 'rate_limited',
   },
 } as const satisfies Record<ApiErrorMessage, ApiErrorDefinition>;

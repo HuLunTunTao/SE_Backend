@@ -70,10 +70,22 @@ export async function executeAgentRun(
 
   // 创建用户消息和待定 assistant 消息
   const userMsg = await createUserMessage(conversationId, rawInput);
-  if (!userMsg.ok) throw new Error('Failed to create user message');
+  if (!userMsg.ok) {
+    return {
+      runId: -1, userMessageId: -1, assistantMessageId: -1,
+      contentMarkdown: '抱歉，消息发送失败，请稍后重试。',
+      itemCards: [], status: 'failed' as const,
+    };
+  }
 
   const pendingMsg = await createPendingAssistantMessage(conversationId);
-  if (!pendingMsg.ok) throw new Error('Failed to create pending assistant message');
+  if (!pendingMsg.ok) {
+    return {
+      runId: -1, userMessageId: -1, assistantMessageId: -1,
+      contentMarkdown: '抱歉，消息发送失败，请稍后重试。',
+      itemCards: [], status: 'failed' as const,
+    };
+  }
 
   // 更新标题（首条消息后）
   void updateConversationTitle(conversationId, rawInput);

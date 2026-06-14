@@ -40,7 +40,7 @@ function buildStatus(
     case 409: return status(409, buildErrorResponse(msg as 'conflict' | 'email_already_verified' | 'email_already_bound' | 'email_rate_limited' | 'altcha_replayed' | 'wallet_unavailable' | 'insufficient_balance')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
     case 413: return status(413, buildErrorResponse(msg as 'payload_too_large')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
     case 415: return status(415, buildErrorResponse(msg as 'unsupported_media_type')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 429: return status(429, buildErrorResponse(msg as 'altcha_rate_limited')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 429: return status(429, buildErrorResponse(msg as 'altcha_rate_limited' | 'rate_limited')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
     case 500: return status(500, buildErrorResponse(msg as 'internal_error' | 'email_send_failed')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
     case 502: return status(502, buildErrorResponse(msg as 'ai_test_failed' | 'embedding_api_failed')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
   }

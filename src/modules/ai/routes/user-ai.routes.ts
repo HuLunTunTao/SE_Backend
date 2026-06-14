@@ -203,7 +203,7 @@ export const userAiRoutes = new Elysia()
       if (conv === null) return status(404, buildErrorResponse('not_found'));
 
       const rateLimit = await checkRateLimit(user.userId);
-      if (!rateLimit.ok) return status(429, buildErrorResponse('rate_limited' as never));
+      if (!rateLimit.ok) return respond(rateLimit, { overrides: { rate_limited: 429 } });
 
       const requestKey = `${convId}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
 
