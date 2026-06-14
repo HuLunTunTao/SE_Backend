@@ -71,7 +71,13 @@ export const ModelName = {
   EscrowAccount: 'EscrowAccount',
   BannedKeyword: 'BannedKeyword',
   AiProvider: 'AiProvider',
-  Category: 'Category'
+  Category: 'Category',
+  AiProviderFeature: 'AiProviderFeature',
+  AiConversation: 'AiConversation',
+  AiMessage: 'AiMessage',
+  AiAgentRun: 'AiAgentRun',
+  AiAgentRunEvent: 'AiAgentRunEvent',
+  AiRateLimitBucket: 'AiRateLimitBucket'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -420,6 +426,95 @@ export const CategoryScalarFieldEnum = {
 } as const
 
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const AiProviderFeatureScalarFieldEnum = {
+  id: 'id',
+  providerId: 'providerId',
+  feature: 'feature',
+  priority: 'priority',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiProviderFeatureScalarFieldEnum = (typeof AiProviderFeatureScalarFieldEnum)[keyof typeof AiProviderFeatureScalarFieldEnum]
+
+
+export const AiConversationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  status: 'status',
+  lastMessageAt: 'lastMessageAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type AiConversationScalarFieldEnum = (typeof AiConversationScalarFieldEnum)[keyof typeof AiConversationScalarFieldEnum]
+
+
+export const AiMessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  role: 'role',
+  contentMarkdown: 'contentMarkdown',
+  status: 'status',
+  retrievalQuery: 'retrievalQuery',
+  retrievedItemIds: 'retrievedItemIds',
+  errorCode: 'errorCode',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiMessageScalarFieldEnum = (typeof AiMessageScalarFieldEnum)[keyof typeof AiMessageScalarFieldEnum]
+
+
+export const AiAgentRunScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  userId: 'userId',
+  requestKey: 'requestKey',
+  retryOfRunId: 'retryOfRunId',
+  userMessageId: 'userMessageId',
+  assistantMessageId: 'assistantMessageId',
+  status: 'status',
+  currentNode: 'currentNode',
+  stateJson: 'stateJson',
+  errorCode: 'errorCode',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiAgentRunScalarFieldEnum = (typeof AiAgentRunScalarFieldEnum)[keyof typeof AiAgentRunScalarFieldEnum]
+
+
+export const AiAgentRunEventScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  seq: 'seq',
+  node: 'node',
+  eventType: 'eventType',
+  meta: 'meta',
+  createdAt: 'createdAt'
+} as const
+
+export type AiAgentRunEventScalarFieldEnum = (typeof AiAgentRunEventScalarFieldEnum)[keyof typeof AiAgentRunEventScalarFieldEnum]
+
+
+export const AiRateLimitBucketScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  bucketType: 'bucketType',
+  bucketStart: 'bucketStart',
+  requestCount: 'requestCount',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiRateLimitBucketScalarFieldEnum = (typeof AiRateLimitBucketScalarFieldEnum)[keyof typeof AiRateLimitBucketScalarFieldEnum]
 
 
 export const SortOrder = {

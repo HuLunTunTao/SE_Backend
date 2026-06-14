@@ -317,6 +317,9 @@ export type UserWhereInput = {
   buyerReviews?: Prisma.ReviewListRelationFilter
   sellerReviews?: Prisma.ReviewListRelationFilter
   itemFavorites?: Prisma.ItemFavoriteListRelationFilter
+  aiConversations?: Prisma.AiConversationListRelationFilter
+  aiAgentRuns?: Prisma.AiAgentRunListRelationFilter
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -352,6 +355,9 @@ export type UserOrderByWithRelationInput = {
   buyerReviews?: Prisma.ReviewOrderByRelationAggregateInput
   sellerReviews?: Prisma.ReviewOrderByRelationAggregateInput
   itemFavorites?: Prisma.ItemFavoriteOrderByRelationAggregateInput
+  aiConversations?: Prisma.AiConversationOrderByRelationAggregateInput
+  aiAgentRuns?: Prisma.AiAgentRunOrderByRelationAggregateInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -390,6 +396,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   buyerReviews?: Prisma.ReviewListRelationFilter
   sellerReviews?: Prisma.ReviewListRelationFilter
   itemFavorites?: Prisma.ItemFavoriteListRelationFilter
+  aiConversations?: Prisma.AiConversationListRelationFilter
+  aiAgentRuns?: Prisma.AiAgentRunListRelationFilter
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketListRelationFilter
 }, "id" | "openId" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -467,6 +476,9 @@ export type UserCreateInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -501,6 +513,9 @@ export type UserUncheckedCreateInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -534,6 +549,9 @@ export type UserUpdateInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -568,6 +586,9 @@ export type UserUncheckedUpdateInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -983,6 +1004,48 @@ export type UserUpdateOneRequiredWithoutWalletNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWalletInput, Prisma.UserUpdateWithoutWalletInput>, Prisma.UserUncheckedUpdateWithoutWalletInput>
 }
 
+export type UserCreateNestedOneWithoutAiConversationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiConversationsInput, Prisma.UserUncheckedCreateWithoutAiConversationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiConversationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAiConversationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiConversationsInput, Prisma.UserUncheckedCreateWithoutAiConversationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiConversationsInput
+  upsert?: Prisma.UserUpsertWithoutAiConversationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAiConversationsInput, Prisma.UserUpdateWithoutAiConversationsInput>, Prisma.UserUncheckedUpdateWithoutAiConversationsInput>
+}
+
+export type UserCreateNestedOneWithoutAiAgentRunsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiAgentRunsInput, Prisma.UserUncheckedCreateWithoutAiAgentRunsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiAgentRunsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAiAgentRunsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiAgentRunsInput, Prisma.UserUncheckedCreateWithoutAiAgentRunsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiAgentRunsInput
+  upsert?: Prisma.UserUpsertWithoutAiAgentRunsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAiAgentRunsInput, Prisma.UserUpdateWithoutAiAgentRunsInput>, Prisma.UserUncheckedUpdateWithoutAiAgentRunsInput>
+}
+
+export type UserCreateNestedOneWithoutAiRateLimitBucketsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiRateLimitBucketsInput, Prisma.UserUncheckedCreateWithoutAiRateLimitBucketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiRateLimitBucketsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAiRateLimitBucketsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiRateLimitBucketsInput, Prisma.UserUncheckedCreateWithoutAiRateLimitBucketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiRateLimitBucketsInput
+  upsert?: Prisma.UserUpsertWithoutAiRateLimitBucketsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAiRateLimitBucketsInput, Prisma.UserUpdateWithoutAiRateLimitBucketsInput>, Prisma.UserUncheckedUpdateWithoutAiRateLimitBucketsInput>
+}
+
 export type UserCreateWithoutEmailVerificationsInput = {
   openId: string
   nickname: string
@@ -1013,6 +1076,9 @@ export type UserCreateWithoutEmailVerificationsInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEmailVerificationsInput = {
@@ -1046,6 +1112,9 @@ export type UserUncheckedCreateWithoutEmailVerificationsInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEmailVerificationsInput = {
@@ -1094,6 +1163,9 @@ export type UserUpdateWithoutEmailVerificationsInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
@@ -1127,6 +1199,9 @@ export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerificationAppealsInput = {
@@ -1159,6 +1234,9 @@ export type UserCreateWithoutVerificationAppealsInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerificationAppealsInput = {
@@ -1192,6 +1270,9 @@ export type UserUncheckedCreateWithoutVerificationAppealsInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerificationAppealsInput = {
@@ -1240,6 +1321,9 @@ export type UserUpdateWithoutVerificationAppealsInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerificationAppealsInput = {
@@ -1273,6 +1357,9 @@ export type UserUncheckedUpdateWithoutVerificationAppealsInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedImagesInput = {
@@ -1305,6 +1392,9 @@ export type UserCreateWithoutUploadedImagesInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedImagesInput = {
@@ -1338,6 +1428,9 @@ export type UserUncheckedCreateWithoutUploadedImagesInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedImagesInput = {
@@ -1375,6 +1468,9 @@ export type UserCreateWithoutAvatarImageInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAvatarImageInput = {
@@ -1408,6 +1504,9 @@ export type UserUncheckedCreateWithoutAvatarImageInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAvatarImageInput = {
@@ -1461,6 +1560,9 @@ export type UserUpdateWithoutUploadedImagesInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedImagesInput = {
@@ -1494,6 +1596,9 @@ export type UserUncheckedUpdateWithoutUploadedImagesInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutAvatarImageInput = {
@@ -1563,6 +1668,9 @@ export type UserCreateWithoutImageUploadGrantsInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutImageUploadGrantsInput = {
@@ -1596,6 +1704,9 @@ export type UserUncheckedCreateWithoutImageUploadGrantsInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutImageUploadGrantsInput = {
@@ -1644,6 +1755,9 @@ export type UserUpdateWithoutImageUploadGrantsInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutImageUploadGrantsInput = {
@@ -1677,6 +1791,9 @@ export type UserUncheckedUpdateWithoutImageUploadGrantsInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPunishmentsInput = {
@@ -1709,6 +1826,9 @@ export type UserCreateWithoutPunishmentsInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPunishmentsInput = {
@@ -1742,6 +1862,9 @@ export type UserUncheckedCreateWithoutPunishmentsInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPunishmentsInput = {
@@ -1790,6 +1913,9 @@ export type UserUpdateWithoutPunishmentsInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPunishmentsInput = {
@@ -1823,6 +1949,9 @@ export type UserUncheckedUpdateWithoutPunishmentsInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutItemsInput = {
@@ -1855,6 +1984,9 @@ export type UserCreateWithoutItemsInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutItemsInput = {
@@ -1888,6 +2020,9 @@ export type UserUncheckedCreateWithoutItemsInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutItemsInput = {
@@ -1936,6 +2071,9 @@ export type UserUpdateWithoutItemsInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemsInput = {
@@ -1969,6 +2107,9 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutItemFavoritesInput = {
@@ -2001,6 +2142,9 @@ export type UserCreateWithoutItemFavoritesInput = {
   wallet?: Prisma.WalletCreateNestedOneWithoutUserInput
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutItemFavoritesInput = {
@@ -2034,6 +2178,9 @@ export type UserUncheckedCreateWithoutItemFavoritesInput = {
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutUserInput
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutItemFavoritesInput = {
@@ -2082,6 +2229,9 @@ export type UserUpdateWithoutItemFavoritesInput = {
   wallet?: Prisma.WalletUpdateOneWithoutUserNestedInput
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemFavoritesInput = {
@@ -2115,6 +2265,9 @@ export type UserUncheckedUpdateWithoutItemFavoritesInput = {
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutUserNestedInput
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBoughtOrdersInput = {
@@ -2147,6 +2300,9 @@ export type UserCreateWithoutBoughtOrdersInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBoughtOrdersInput = {
@@ -2180,6 +2336,9 @@ export type UserUncheckedCreateWithoutBoughtOrdersInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBoughtOrdersInput = {
@@ -2217,6 +2376,9 @@ export type UserCreateWithoutSoldOrdersInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSoldOrdersInput = {
@@ -2250,6 +2412,9 @@ export type UserUncheckedCreateWithoutSoldOrdersInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSoldOrdersInput = {
@@ -2298,6 +2463,9 @@ export type UserUpdateWithoutBoughtOrdersInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBoughtOrdersInput = {
@@ -2331,6 +2499,9 @@ export type UserUncheckedUpdateWithoutBoughtOrdersInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSoldOrdersInput = {
@@ -2374,6 +2545,9 @@ export type UserUpdateWithoutSoldOrdersInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSoldOrdersInput = {
@@ -2407,6 +2581,9 @@ export type UserUncheckedUpdateWithoutSoldOrdersInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSubmittedReportsInput = {
@@ -2439,6 +2616,9 @@ export type UserCreateWithoutSubmittedReportsInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSubmittedReportsInput = {
@@ -2472,6 +2652,9 @@ export type UserUncheckedCreateWithoutSubmittedReportsInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSubmittedReportsInput = {
@@ -2520,6 +2703,9 @@ export type UserUpdateWithoutSubmittedReportsInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
@@ -2553,6 +2739,9 @@ export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBuyerReviewsInput = {
@@ -2585,6 +2774,9 @@ export type UserCreateWithoutBuyerReviewsInput = {
   wallet?: Prisma.WalletCreateNestedOneWithoutUserInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBuyerReviewsInput = {
@@ -2618,6 +2810,9 @@ export type UserUncheckedCreateWithoutBuyerReviewsInput = {
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutUserInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBuyerReviewsInput = {
@@ -2655,6 +2850,9 @@ export type UserCreateWithoutSellerReviewsInput = {
   wallet?: Prisma.WalletCreateNestedOneWithoutUserInput
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSellerReviewsInput = {
@@ -2688,6 +2886,9 @@ export type UserUncheckedCreateWithoutSellerReviewsInput = {
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutUserInput
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSellerReviewsInput = {
@@ -2736,6 +2937,9 @@ export type UserUpdateWithoutBuyerReviewsInput = {
   wallet?: Prisma.WalletUpdateOneWithoutUserNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBuyerReviewsInput = {
@@ -2769,6 +2973,9 @@ export type UserUncheckedUpdateWithoutBuyerReviewsInput = {
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutUserNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSellerReviewsInput = {
@@ -2812,6 +3019,9 @@ export type UserUpdateWithoutSellerReviewsInput = {
   wallet?: Prisma.WalletUpdateOneWithoutUserNestedInput
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSellerReviewsInput = {
@@ -2845,6 +3055,9 @@ export type UserUncheckedUpdateWithoutSellerReviewsInput = {
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutUserNestedInput
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConversationsAsAInput = {
@@ -2877,6 +3090,9 @@ export type UserCreateWithoutConversationsAsAInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationsAsAInput = {
@@ -2910,6 +3126,9 @@ export type UserUncheckedCreateWithoutConversationsAsAInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationsAsAInput = {
@@ -2947,6 +3166,9 @@ export type UserCreateWithoutConversationsAsBInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationsAsBInput = {
@@ -2980,6 +3202,9 @@ export type UserUncheckedCreateWithoutConversationsAsBInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationsAsBInput = {
@@ -3028,6 +3253,9 @@ export type UserUpdateWithoutConversationsAsAInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsAsAInput = {
@@ -3061,6 +3289,9 @@ export type UserUncheckedUpdateWithoutConversationsAsAInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutConversationsAsBInput = {
@@ -3104,6 +3335,9 @@ export type UserUpdateWithoutConversationsAsBInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsAsBInput = {
@@ -3137,6 +3371,9 @@ export type UserUncheckedUpdateWithoutConversationsAsBInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentMessagesInput = {
@@ -3169,6 +3406,9 @@ export type UserCreateWithoutSentMessagesInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -3202,6 +3442,9 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -3250,6 +3493,9 @@ export type UserUpdateWithoutSentMessagesInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -3283,6 +3529,9 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWalletInput = {
@@ -3315,6 +3564,9 @@ export type UserCreateWithoutWalletInput = {
   buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWalletInput = {
@@ -3348,6 +3600,9 @@ export type UserUncheckedCreateWithoutWalletInput = {
   buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
   sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWalletInput = {
@@ -3396,6 +3651,9 @@ export type UserUpdateWithoutWalletInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWalletInput = {
@@ -3429,6 +3687,483 @@ export type UserUncheckedUpdateWithoutWalletInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAiConversationsInput = {
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  avatarImage?: Prisma.ImageCreateNestedOneWithoutAvatarUsersInput
+  punishments?: Prisma.PunishmentCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  verificationAppeals?: Prisma.VerificationAppealCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageCreateNestedManyWithoutUploaderInput
+  imageUploadGrants?: Prisma.ImageUploadGrantCreateNestedManyWithoutUserInput
+  submittedReports?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  conversationsAsA?: Prisma.ConversationCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationCreateNestedManyWithoutUserBInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  wallet?: Prisma.WalletCreateNestedOneWithoutUserInput
+  buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
+  sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
+  itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAiConversationsInput = {
+  id?: number
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  avatarImageId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  verificationAppeals?: Prisma.VerificationAppealUncheckedCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageUncheckedCreateNestedManyWithoutUploaderInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUncheckedCreateNestedManyWithoutUserInput
+  submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  conversationsAsA?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserBInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutUserInput
+  buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
+  sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
+  itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAiConversationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiConversationsInput, Prisma.UserUncheckedCreateWithoutAiConversationsInput>
+}
+
+export type UserUpsertWithoutAiConversationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAiConversationsInput, Prisma.UserUncheckedUpdateWithoutAiConversationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiConversationsInput, Prisma.UserUncheckedCreateWithoutAiConversationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAiConversationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAiConversationsInput, Prisma.UserUncheckedUpdateWithoutAiConversationsInput>
+}
+
+export type UserUpdateWithoutAiConversationsInput = {
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatarImage?: Prisma.ImageUpdateOneWithoutAvatarUsersNestedInput
+  punishments?: Prisma.PunishmentUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  verificationAppeals?: Prisma.VerificationAppealUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUpdateManyWithoutUploaderNestedInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUpdateManyWithoutUserNestedInput
+  submittedReports?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  conversationsAsA?: Prisma.ConversationUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUpdateManyWithoutUserBNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  wallet?: Prisma.WalletUpdateOneWithoutUserNestedInput
+  buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
+  sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
+  itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAiConversationsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avatarImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  verificationAppeals?: Prisma.VerificationAppealUncheckedUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUncheckedUpdateManyWithoutUploaderNestedInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUncheckedUpdateManyWithoutUserNestedInput
+  submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  conversationsAsA?: Prisma.ConversationUncheckedUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUncheckedUpdateManyWithoutUserBNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  wallet?: Prisma.WalletUncheckedUpdateOneWithoutUserNestedInput
+  buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
+  sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
+  itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAiAgentRunsInput = {
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  avatarImage?: Prisma.ImageCreateNestedOneWithoutAvatarUsersInput
+  punishments?: Prisma.PunishmentCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  verificationAppeals?: Prisma.VerificationAppealCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageCreateNestedManyWithoutUploaderInput
+  imageUploadGrants?: Prisma.ImageUploadGrantCreateNestedManyWithoutUserInput
+  submittedReports?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  conversationsAsA?: Prisma.ConversationCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationCreateNestedManyWithoutUserBInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  wallet?: Prisma.WalletCreateNestedOneWithoutUserInput
+  buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
+  sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
+  itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAiAgentRunsInput = {
+  id?: number
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  avatarImageId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  verificationAppeals?: Prisma.VerificationAppealUncheckedCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageUncheckedCreateNestedManyWithoutUploaderInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUncheckedCreateNestedManyWithoutUserInput
+  submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  conversationsAsA?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserBInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutUserInput
+  buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
+  sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
+  itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAiAgentRunsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiAgentRunsInput, Prisma.UserUncheckedCreateWithoutAiAgentRunsInput>
+}
+
+export type UserUpsertWithoutAiAgentRunsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAiAgentRunsInput, Prisma.UserUncheckedUpdateWithoutAiAgentRunsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiAgentRunsInput, Prisma.UserUncheckedCreateWithoutAiAgentRunsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAiAgentRunsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAiAgentRunsInput, Prisma.UserUncheckedUpdateWithoutAiAgentRunsInput>
+}
+
+export type UserUpdateWithoutAiAgentRunsInput = {
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatarImage?: Prisma.ImageUpdateOneWithoutAvatarUsersNestedInput
+  punishments?: Prisma.PunishmentUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  verificationAppeals?: Prisma.VerificationAppealUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUpdateManyWithoutUploaderNestedInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUpdateManyWithoutUserNestedInput
+  submittedReports?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  conversationsAsA?: Prisma.ConversationUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUpdateManyWithoutUserBNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  wallet?: Prisma.WalletUpdateOneWithoutUserNestedInput
+  buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
+  sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
+  itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAiAgentRunsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avatarImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  verificationAppeals?: Prisma.VerificationAppealUncheckedUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUncheckedUpdateManyWithoutUploaderNestedInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUncheckedUpdateManyWithoutUserNestedInput
+  submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  conversationsAsA?: Prisma.ConversationUncheckedUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUncheckedUpdateManyWithoutUserBNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  wallet?: Prisma.WalletUncheckedUpdateOneWithoutUserNestedInput
+  buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
+  sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
+  itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAiRateLimitBucketsInput = {
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  avatarImage?: Prisma.ImageCreateNestedOneWithoutAvatarUsersInput
+  punishments?: Prisma.PunishmentCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  verificationAppeals?: Prisma.VerificationAppealCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageCreateNestedManyWithoutUploaderInput
+  imageUploadGrants?: Prisma.ImageUploadGrantCreateNestedManyWithoutUserInput
+  submittedReports?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  conversationsAsA?: Prisma.ConversationCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationCreateNestedManyWithoutUserBInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  wallet?: Prisma.WalletCreateNestedOneWithoutUserInput
+  buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
+  sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
+  itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAiRateLimitBucketsInput = {
+  id?: number
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  avatarImageId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  verificationAppeals?: Prisma.VerificationAppealUncheckedCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageUncheckedCreateNestedManyWithoutUploaderInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUncheckedCreateNestedManyWithoutUserInput
+  submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  conversationsAsA?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserBInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutUserInput
+  buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
+  sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
+  itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAiRateLimitBucketsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiRateLimitBucketsInput, Prisma.UserUncheckedCreateWithoutAiRateLimitBucketsInput>
+}
+
+export type UserUpsertWithoutAiRateLimitBucketsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAiRateLimitBucketsInput, Prisma.UserUncheckedUpdateWithoutAiRateLimitBucketsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiRateLimitBucketsInput, Prisma.UserUncheckedCreateWithoutAiRateLimitBucketsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAiRateLimitBucketsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAiRateLimitBucketsInput, Prisma.UserUncheckedUpdateWithoutAiRateLimitBucketsInput>
+}
+
+export type UserUpdateWithoutAiRateLimitBucketsInput = {
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatarImage?: Prisma.ImageUpdateOneWithoutAvatarUsersNestedInput
+  punishments?: Prisma.PunishmentUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  verificationAppeals?: Prisma.VerificationAppealUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUpdateManyWithoutUploaderNestedInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUpdateManyWithoutUserNestedInput
+  submittedReports?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  conversationsAsA?: Prisma.ConversationUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUpdateManyWithoutUserBNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  wallet?: Prisma.WalletUpdateOneWithoutUserNestedInput
+  buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
+  sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
+  itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAiRateLimitBucketsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avatarImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  verificationAppeals?: Prisma.VerificationAppealUncheckedUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUncheckedUpdateManyWithoutUploaderNestedInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUncheckedUpdateManyWithoutUserNestedInput
+  submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  conversationsAsA?: Prisma.ConversationUncheckedUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUncheckedUpdateManyWithoutUserBNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  wallet?: Prisma.WalletUncheckedUpdateOneWithoutUserNestedInput
+  buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
+  sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
+  itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyAvatarImageInput = {
@@ -3478,6 +4213,9 @@ export type UserUpdateWithoutAvatarImageInput = {
   buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAvatarImageInput = {
@@ -3511,6 +4249,9 @@ export type UserUncheckedUpdateWithoutAvatarImageInput = {
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutAvatarImageInput = {
@@ -3551,6 +4292,9 @@ export type UserCountOutputType = {
   buyerReviews: number
   sellerReviews: number
   itemFavorites: number
+  aiConversations: number
+  aiAgentRuns: number
+  aiRateLimitBuckets: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3569,6 +4313,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   buyerReviews?: boolean | UserCountOutputTypeCountBuyerReviewsArgs
   sellerReviews?: boolean | UserCountOutputTypeCountSellerReviewsArgs
   itemFavorites?: boolean | UserCountOutputTypeCountItemFavoritesArgs
+  aiConversations?: boolean | UserCountOutputTypeCountAiConversationsArgs
+  aiAgentRuns?: boolean | UserCountOutputTypeCountAiAgentRunsArgs
+  aiRateLimitBuckets?: boolean | UserCountOutputTypeCountAiRateLimitBucketsArgs
 }
 
 /**
@@ -3686,6 +4433,27 @@ export type UserCountOutputTypeCountItemFavoritesArgs<ExtArgs extends runtime.Ty
   where?: Prisma.ItemFavoriteWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAiConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiConversationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAiAgentRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiAgentRunWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAiRateLimitBucketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiRateLimitBucketWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3720,6 +4488,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   buyerReviews?: boolean | Prisma.User$buyerReviewsArgs<ExtArgs>
   sellerReviews?: boolean | Prisma.User$sellerReviewsArgs<ExtArgs>
   itemFavorites?: boolean | Prisma.User$itemFavoritesArgs<ExtArgs>
+  aiConversations?: boolean | Prisma.User$aiConversationsArgs<ExtArgs>
+  aiAgentRuns?: boolean | Prisma.User$aiAgentRunsArgs<ExtArgs>
+  aiRateLimitBuckets?: boolean | Prisma.User$aiRateLimitBucketsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3798,6 +4569,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   buyerReviews?: boolean | Prisma.User$buyerReviewsArgs<ExtArgs>
   sellerReviews?: boolean | Prisma.User$sellerReviewsArgs<ExtArgs>
   itemFavorites?: boolean | Prisma.User$itemFavoritesArgs<ExtArgs>
+  aiConversations?: boolean | Prisma.User$aiConversationsArgs<ExtArgs>
+  aiAgentRuns?: boolean | Prisma.User$aiAgentRunsArgs<ExtArgs>
+  aiRateLimitBuckets?: boolean | Prisma.User$aiRateLimitBucketsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3827,6 +4601,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     buyerReviews: Prisma.$ReviewPayload<ExtArgs>[]
     sellerReviews: Prisma.$ReviewPayload<ExtArgs>[]
     itemFavorites: Prisma.$ItemFavoritePayload<ExtArgs>[]
+    aiConversations: Prisma.$AiConversationPayload<ExtArgs>[]
+    aiAgentRuns: Prisma.$AiAgentRunPayload<ExtArgs>[]
+    aiRateLimitBuckets: Prisma.$AiRateLimitBucketPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -4255,6 +5032,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   buyerReviews<T extends Prisma.User$buyerReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$buyerReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sellerReviews<T extends Prisma.User$sellerReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sellerReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   itemFavorites<T extends Prisma.User$itemFavoritesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$itemFavoritesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemFavoritePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aiConversations<T extends Prisma.User$aiConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aiAgentRuns<T extends Prisma.User$aiAgentRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiAgentRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiAgentRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aiRateLimitBuckets<T extends Prisma.User$aiRateLimitBucketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiRateLimitBucketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiRateLimitBucketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5095,6 +5875,78 @@ export type User$itemFavoritesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ItemFavoriteScalarFieldEnum | Prisma.ItemFavoriteScalarFieldEnum[]
+}
+
+/**
+ * User.aiConversations
+ */
+export type User$aiConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiConversation
+   */
+  select?: Prisma.AiConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiConversation
+   */
+  omit?: Prisma.AiConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiConversationInclude<ExtArgs> | null
+  where?: Prisma.AiConversationWhereInput
+  orderBy?: Prisma.AiConversationOrderByWithRelationInput | Prisma.AiConversationOrderByWithRelationInput[]
+  cursor?: Prisma.AiConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiConversationScalarFieldEnum | Prisma.AiConversationScalarFieldEnum[]
+}
+
+/**
+ * User.aiAgentRuns
+ */
+export type User$aiAgentRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiAgentRun
+   */
+  select?: Prisma.AiAgentRunSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiAgentRun
+   */
+  omit?: Prisma.AiAgentRunOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiAgentRunInclude<ExtArgs> | null
+  where?: Prisma.AiAgentRunWhereInput
+  orderBy?: Prisma.AiAgentRunOrderByWithRelationInput | Prisma.AiAgentRunOrderByWithRelationInput[]
+  cursor?: Prisma.AiAgentRunWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiAgentRunScalarFieldEnum | Prisma.AiAgentRunScalarFieldEnum[]
+}
+
+/**
+ * User.aiRateLimitBuckets
+ */
+export type User$aiRateLimitBucketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiRateLimitBucket
+   */
+  select?: Prisma.AiRateLimitBucketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiRateLimitBucket
+   */
+  omit?: Prisma.AiRateLimitBucketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiRateLimitBucketInclude<ExtArgs> | null
+  where?: Prisma.AiRateLimitBucketWhereInput
+  orderBy?: Prisma.AiRateLimitBucketOrderByWithRelationInput | Prisma.AiRateLimitBucketOrderByWithRelationInput[]
+  cursor?: Prisma.AiRateLimitBucketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiRateLimitBucketScalarFieldEnum | Prisma.AiRateLimitBucketScalarFieldEnum[]
 }
 
 /**

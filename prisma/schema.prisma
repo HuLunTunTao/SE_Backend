@@ -116,38 +116,41 @@ model AdminOperationLog {
 }
 
 model User {
-  id                 Int                 @id @default(autoincrement())
-  openId             String              @unique
-  nickname           String
-  avatar             String?
-  contact            String?
-  email              String?             @unique
-  emailVerifiedAt    DateTime?
-  passwordHash       String?
-  status             UserStatus          @default(active)
-  bannedReason       String? // NOTE: when it is unbanned, this field should be cleared
-  bannedUntil        DateTime?
-  lastLoginAt        DateTime?
-  avatarImageId      Int?
-  avatarImage        Image?              @relation("UserAvatar", fields: [avatarImageId], references: [id], onDelete: SetNull)
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  punishments        Punishment[]
-  items              Item[]
-  boughtOrders       Order[]             @relation("OrderBuyer")
-  soldOrders         Order[]             @relation("OrderSeller")
-  emailVerifications EmailVerification[]
+  id                  Int                  @id @default(autoincrement())
+  openId              String               @unique
+  nickname            String
+  avatar              String?
+  contact             String?
+  email               String?              @unique
+  emailVerifiedAt     DateTime?
+  passwordHash        String?
+  status              UserStatus           @default(active)
+  bannedReason        String? // NOTE: when it is unbanned, this field should be cleared
+  bannedUntil         DateTime?
+  lastLoginAt         DateTime?
+  avatarImageId       Int?
+  avatarImage         Image?               @relation("UserAvatar", fields: [avatarImageId], references: [id], onDelete: SetNull)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  punishments         Punishment[]
+  items               Item[]
+  boughtOrders        Order[]              @relation("OrderBuyer")
+  soldOrders          Order[]              @relation("OrderSeller")
+  emailVerifications  EmailVerification[]
   verificationAppeals VerificationAppeal[]
-  uploadedImages     Image[]
-  imageUploadGrants  ImageUploadGrant[]
-  submittedReports   Report[]            @relation("ReportReporter")
-  conversationsAsA   Conversation[]      @relation("ConversationUserA")
-  conversationsAsB   Conversation[]      @relation("ConversationUserB")
-  sentMessages       Message[]
-  wallet             Wallet?
-  buyerReviews       Review[]            @relation("ReviewBuyer")
-  sellerReviews      Review[]            @relation("ReviewSeller")
-  itemFavorites      ItemFavorite[]
+  uploadedImages      Image[]
+  imageUploadGrants   ImageUploadGrant[]
+  submittedReports    Report[]             @relation("ReportReporter")
+  conversationsAsA    Conversation[]       @relation("ConversationUserA")
+  conversationsAsB    Conversation[]       @relation("ConversationUserB")
+  sentMessages        Message[]
+  wallet              Wallet?
+  buyerReviews        Review[]             @relation("ReviewBuyer")
+  sellerReviews       Review[]             @relation("ReviewSeller")
+  itemFavorites       ItemFavorite[]
+  aiConversations     AiConversation[]
+  aiAgentRuns         AiAgentRun[]
+  aiRateLimitBuckets  AiRateLimitBucket[]
 }
 
 model EmailVerification {
@@ -230,29 +233,29 @@ model Punishment {
 }
 
 model Item {
-  id                Int            @id @default(autoincrement())
-  sellerId          Int
-  seller            User           @relation(fields: [sellerId], references: [id])
-  name              String
-  category          String
-  condition         ItemCondition
-  price                Int            @default(0) // 价格（分）
-  description          String
-  tradeLocations       String[]       @default([])
-  imageIds             Int[] // 图片 ID 列表；展示时解析为 URL
-  templateFields       Json?          // 结构化模板字段（Batch B）
-  customFields         Json?          // 用户自定义字段（Batch B）
-  reviewedByAdminId    Int?
-  reviewedByAdmin      Admin?         @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
-  status               ItemStatus     @default(pending_review)
-  offShelfReason       String?        // 下架原因：seller_manual / admin_violation / report_accepted / system_risk；决定恢复时目标状态
-  offShelfPreviousStatus String?      // 下架前的商品状态（Batch B）；恢复时据此决定目标状态
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
-  orders            Order[]
-  reports           Report[]
-  conversations     Conversation[]
-  favorites         ItemFavorite[]
+  id                     Int            @id @default(autoincrement())
+  sellerId               Int
+  seller                 User           @relation(fields: [sellerId], references: [id])
+  name                   String
+  category               String
+  condition              ItemCondition
+  price                  Int            @default(0) // 价格（分）
+  description            String
+  tradeLocations         String[]       @default([])
+  imageIds               Int[] // 图片 ID 列表；展示时解析为 URL
+  templateFields         Json? // 结构化模板字段（Batch B）
+  customFields           Json? // 用户自定义字段（Batch B）
+  reviewedByAdminId      Int?
+  reviewedByAdmin        Admin?         @relation(fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+  status                 ItemStatus     @default(pending_review)
+  offShelfReason         String? // 下架原因：seller_manual / admin_violation / report_accepted / system_risk；决定恢复时目标状态
+  offShelfPreviousStatus String? // 下架前的商品状态（Batch B）；恢复时据此决定目标状态
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+  orders                 Order[]
+  reports                Report[]
+  conversations          Conversation[]
+  favorites              ItemFavorite[]
 }
 
 model ItemFavorite {
@@ -269,46 +272,46 @@ model ItemFavorite {
 }
 
 model Order {
-  id                 Int                 @id @default(autoincrement())
-  buyerId            Int
-  buyer              User                @relation("OrderBuyer", fields: [buyerId], references: [id])
-  sellerId           Int
-  seller             User                @relation("OrderSeller", fields: [sellerId], references: [id])
-  itemId             Int
-  item               Item                @relation(fields: [itemId], references: [id])
-  status             OrderStatus         @default(pending_payment)
+  id                       Int                 @id @default(autoincrement())
+  buyerId                  Int
+  buyer                    User                @relation("OrderBuyer", fields: [buyerId], references: [id])
+  sellerId                 Int
+  seller                   User                @relation("OrderSeller", fields: [sellerId], references: [id])
+  itemId                   Int
+  item                     Item                @relation(fields: [itemId], references: [id])
+  status                   OrderStatus         @default(pending_payment)
   // 模拟支付字段：不接入真实 SDK，仅用于在 pending 状态内部区分"未付/已付"。
-  paidAt             DateTime?
-  paymentTxnId       String?             @unique
-  refundedAt         DateTime?
-  priceAtOrder       Int?                                  // 订单价格快照（分）
+  paidAt                   DateTime?
+  paymentTxnId             String?             @unique
+  refundedAt               DateTime?
+  priceAtOrder             Int? // 订单价格快照（分）
   // Spec 订单字段
-  quantity           Int                 @default(1)       // 预留字段，本期始终为 1
-  proposedPrice      Int?                                  // 买家报价参考（分）
-  bargainNote        String?                                // 议价备注
-  handoverMethod     String?                                // 交付方式：self_pickup/campus_delivery/online_transfer
-  handoverLocation   String?                                // 具体约定交付地点
-  remark             String?                                // 买家备注
-  sellerNote         String?                                // 卖家备注
-  shippedAt          DateTime?                              // 发货/交付时间
-  shippingMethod     String?                                // 发货方式：offline_handover/express/virtual_delivery
-  shippingLocation   String?                                // 发货/交付地点
-  shippingNote       String?                                // 发货说明
-  shippingEvidenceImageIds Int[]                            // 发货凭证图片 ID 列表
+  quantity                 Int                 @default(1) // 预留字段，本期始终为 1
+  proposedPrice            Int? // 买家报价参考（分）
+  bargainNote              String? // 议价备注
+  handoverMethod           String? // 交付方式：self_pickup/campus_delivery/online_transfer
+  handoverLocation         String? // 具体约定交付地点
+  remark                   String? // 买家备注
+  sellerNote               String? // 卖家备注
+  shippedAt                DateTime? // 发货/交付时间
+  shippingMethod           String? // 发货方式：offline_handover/express/virtual_delivery
+  shippingLocation         String? // 发货/交付地点
+  shippingNote             String? // 发货说明
+  shippingEvidenceImageIds Int[] // 发货凭证图片 ID 列表
   // 结束 / 争议
-  endReason          String?                                // 订单结束原因（原 closedReason）
-  disputeReason      String?                                // 争议理由
-  disputeDescription String?                                // 争议描述
-  disputeEvidenceImageIds Int[]                             // 争议凭证图片 ID 列表
-  disputeResult      String?                                // 争议处理结果：rejected_continue/complete_order/refund_buyer/platform_closed
-  closedByAdminId    Int?
-  closedByAdmin      Admin?              @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  escrowAccount      EscrowAccount?
-  walletTransactions WalletTransaction[]
-  review             Review?
-  systemMessages     Message[]           @relation("OrderSystemMessages")
+  endReason                String? // 订单结束原因（原 closedReason）
+  disputeReason            String? // 争议理由
+  disputeDescription       String? // 争议描述
+  disputeEvidenceImageIds  Int[] // 争议凭证图片 ID 列表
+  disputeResult            String? // 争议处理结果：rejected_continue/complete_order/refund_buyer/platform_closed
+  closedByAdminId          Int?
+  closedByAdmin            Admin?              @relation(fields: [closedByAdminId], references: [id], onDelete: SetNull)
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+  escrowAccount            EscrowAccount?
+  walletTransactions       WalletTransaction[]
+  review                   Review?
+  systemMessages           Message[]           @relation("OrderSystemMessages")
 }
 
 model Report {
@@ -318,8 +321,8 @@ model Report {
   itemId           Int
   item             Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
   reason           String
-  reportType       String?                                        // 举报类型：fraud/prohibited/counterfeit/inappropriate/other
-  evidenceImageIds Int[]                                          // 举报凭证图片 ID 列表
+  reportType       String? // 举报类型：fraud/prohibited/counterfeit/inappropriate/other
+  evidenceImageIds Int[] // 举报凭证图片 ID 列表
   status           ReportStatus @default(pending)
   handledByAdminId Int?
   handledByAdmin   Admin?       @relation(fields: [handledByAdminId], references: [id], onDelete: SetNull)
@@ -335,22 +338,22 @@ model Report {
 
 // 交易评价。订单完成后买家可评价。
 model Review {
-  id                  Int      @id @default(autoincrement())
-  orderId             Int      @unique
-  order               Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  buyerId             Int
-  buyer               User     @relation("ReviewBuyer", fields: [buyerId], references: [id])
-  sellerId            Int
-  seller              User     @relation("ReviewSeller", fields: [sellerId], references: [id])
-  descriptionScore    Int                                            // 描述符合度 1-5
-  communicationScore  Int                                            // 沟通情况 1-5
-  fulfillmentScore    Int                                            // 履约情况 1-5
-  content             String                                         // 文字评价
-  hiddenAt            DateTime?
-  hiddenByAdminId     Int?
-  hiddenByAdmin       Admin?    @relation(fields: [hiddenByAdminId], references: [id], onDelete: SetNull)
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  id                 Int       @id @default(autoincrement())
+  orderId            Int       @unique
+  order              Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  buyerId            Int
+  buyer              User      @relation("ReviewBuyer", fields: [buyerId], references: [id])
+  sellerId           Int
+  seller             User      @relation("ReviewSeller", fields: [sellerId], references: [id])
+  descriptionScore   Int // 描述符合度 1-5
+  communicationScore Int // 沟通情况 1-5
+  fulfillmentScore   Int // 履约情况 1-5
+  content            String // 文字评价
+  hiddenAt           DateTime?
+  hiddenByAdminId    Int?
+  hiddenByAdmin      Admin?    @relation(fields: [hiddenByAdminId], references: [id], onDelete: SetNull)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   @@index([buyerId])
   @@index([sellerId])
@@ -384,22 +387,22 @@ model Conversation {
 // 单条消息。kind=text 时 content 必填、imageId 必为 null；kind=image 反之。
 // 业务约束在 service 层校验（schema 层不做 CHECK，便于将来扩展 system 类消息）。
 model Message {
-  id             Int          @id @default(autoincrement())
-  conversationId Int
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  senderId       Int
-  sender         User         @relation(fields: [senderId], references: [id])
-  kind           MessageKind
-  content        String?
-  imageId        Int?
-  image          Image?       @relation(fields: [imageId], references: [id], onDelete: SetNull)
-  systemEvent    String?      // 仅 kind=system: 事件类型标识
-  orderId        Int?         // 仅 kind=system 且有订单关联时
-  order          Order?       @relation("OrderSystemMessages", fields: [orderId], references: [id], onDelete: SetNull)
+  id              Int          @id @default(autoincrement())
+  conversationId  Int
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId        Int
+  sender          User         @relation(fields: [senderId], references: [id])
+  kind            MessageKind
+  content         String?
+  imageId         Int?
+  image           Image?       @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  systemEvent     String? // 仅 kind=system: 事件类型标识
+  orderId         Int? // 仅 kind=system 且有订单关联时
+  order           Order?       @relation("OrderSystemMessages", fields: [orderId], references: [id], onDelete: SetNull)
   hiddenAt        DateTime?
   hiddenByAdminId Int?
   hiddenByAdmin   Admin?       @relation(fields: [hiddenByAdminId], references: [id], onDelete: SetNull)
-  createdAt      DateTime     @default(now())
+  createdAt       DateTime     @default(now())
 
   @@index([conversationId, createdAt(sort: Desc)])
   @@index([senderId])
@@ -426,8 +429,8 @@ model WalletTransaction {
   orderId      Int?
   order        Order?                @relation(fields: [orderId], references: [id])
   type         WalletTransactionType
-  amount       Int                   // 交易金额（分）
-  balanceAfter Int                   // 交易后余额（分）
+  amount       Int // 交易金额（分）
+  balanceAfter Int // 交易后余额（分）
   reason       String?
   createdAt    DateTime              @default(now())
 
@@ -442,7 +445,7 @@ model EscrowAccount {
   order     Order        @relation(fields: [orderId], references: [id])
   buyerId   Int
   sellerId  Int
-  amount    Int          // 托管金额（分）
+  amount    Int // 托管金额（分）
   status    EscrowStatus @default(held)
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
@@ -460,15 +463,16 @@ model BannedKeyword {
 
 // ─── AI 提供商配置（管理员管理）──────────────────────────────────────────
 model AiProvider {
-  id         Int      @id @default(autoincrement())
-  name       String   @unique
-  apiKey     String
-  baseUrl    String
-  modelName  String
-  hasVision  Boolean  @default(false)
-  isActive   Boolean  @default(true)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id        Int                 @id @default(autoincrement())
+  name      String              @unique
+  apiKey    String
+  baseUrl   String
+  modelName String
+  hasVision Boolean             @default(false)
+  isActive  Boolean             @default(true)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+  features  AiProviderFeature[]
 }
 
 // ─── 商品分类表（管理员管理，独立于 Item.category 字符串字段）────────────
@@ -480,4 +484,118 @@ model Category {
   children  Category[] @relation("CategoryParent")
   sortOrder Int        @default(0)
   createdAt DateTime   @default(now())
+}
+
+// ─── AI 功能枚举 ──────────────────────────────────────────────────────────
+enum AiFeature {
+  item_suggest
+  user_agent_chat
+}
+
+// ─── AI Provider 功能绑定 ─────────────────────────────────────────────────
+model AiProviderFeature {
+  id         Int        @id @default(autoincrement())
+  providerId Int
+  provider   AiProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  feature    AiFeature
+  priority   Int        @default(0)
+  isActive   Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@unique([providerId, feature])
+}
+
+// ─── AI 会话 ──────────────────────────────────────────────────────────────
+model AiConversation {
+  id            Int          @id @default(autoincrement())
+  userId        Int
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String       @default("新对话")
+  status        String       @default("active") // active | deleted
+  lastMessageAt DateTime     @default(now())
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  deletedAt     DateTime?
+  messages      AiMessage[]
+  runs          AiAgentRun[]
+
+  @@index([userId, lastMessageAt(sort: Desc)])
+  @@index([userId, deletedAt])
+}
+
+// ─── AI 消息 ──────────────────────────────────────────────────────────────
+model AiMessage {
+  id                   Int            @id @default(autoincrement())
+  conversationId       Int
+  conversation         AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role                 String // user | assistant
+  contentMarkdown      String         @default("")
+  status               String         @default("pending") // pending | completed | failed
+  retrievalQuery       String?
+  retrievedItemIds     Int[]          @default([])
+  errorCode            String?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  userMessageRuns      AiAgentRun[]   @relation("UserMessage")
+  assistantMessageRuns AiAgentRun[]   @relation("AssistantMessage")
+
+  @@index([conversationId, createdAt])
+}
+
+// ─── AI Agent 运行与检查点 ───────────────────────────────────────────────
+model AiAgentRun {
+  id                 Int               @id @default(autoincrement())
+  conversationId     Int
+  conversation       AiConversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId             Int
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  requestKey         String
+  retryOfRunId       Int?
+  retryOfRun         AiAgentRun?       @relation("RetryChain", fields: [retryOfRunId], references: [id], onDelete: SetNull)
+  retries            AiAgentRun[]      @relation("RetryChain")
+  userMessageId      Int
+  userMessage        AiMessage         @relation("UserMessage", fields: [userMessageId], references: [id], onDelete: Cascade)
+  assistantMessageId Int
+  assistantMessage   AiMessage         @relation("AssistantMessage", fields: [assistantMessageId], references: [id], onDelete: Cascade)
+  status             String            @default("queued") // queued | running | completed | failed | cancelled
+  currentNode        String?
+  stateJson          Json?
+  errorCode          String?
+  startedAt          DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  events             AiAgentRunEvent[]
+
+  @@unique([userId, requestKey])
+  @@index([conversationId, createdAt(sort: Desc)])
+}
+
+// ─── AI Agent 运行事件 ───────────────────────────────────────────────────
+model AiAgentRunEvent {
+  id        Int        @id @default(autoincrement())
+  runId     Int
+  run       AiAgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  seq       Int
+  node      String
+  eventType String // node_started | node_completed | node_degraded | run_completed | run_failed
+  meta      Json?
+  createdAt DateTime   @default(now())
+
+  @@unique([runId, seq])
+}
+
+// ─── AI 限流桶 ────────────────────────────────────────────────────────────
+model AiRateLimitBucket {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bucketType   String // minute | day
+  bucketStart  DateTime
+  requestCount Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, bucketType, bucketStart])
+  @@index([bucketStart])
 }

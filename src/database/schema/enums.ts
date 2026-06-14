@@ -109,3 +109,11 @@ export const EscrowStatus = {
 } as const
 
 export type EscrowStatus = (typeof EscrowStatus)[keyof typeof EscrowStatus]
+
+
+export const AiFeature = {
+  item_suggest: 'item_suggest',
+  user_agent_chat: 'user_agent_chat'
+} as const
+
+export type AiFeature = (typeof AiFeature)[keyof typeof AiFeature]

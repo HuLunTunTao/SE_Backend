@@ -423,6 +423,23 @@ export type BoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type EnumAiFeatureFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiFeature | Prisma.EnumAiFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiFeature[] | Prisma.ListEnumAiFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiFeature[] | Prisma.ListEnumAiFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiFeatureFilter<$PrismaModel> | $Enums.AiFeature
+}
+
+export type EnumAiFeatureWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiFeature | Prisma.EnumAiFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiFeature[] | Prisma.ListEnumAiFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiFeature[] | Prisma.ListEnumAiFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiFeatureWithAggregatesFilter<$PrismaModel> | $Enums.AiFeature
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiFeatureFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiFeatureFilter<$PrismaModel>
+}
+
 export type NestedIntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -816,6 +833,23 @@ export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedBoolFilter<$PrismaModel>
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type NestedEnumAiFeatureFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiFeature | Prisma.EnumAiFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiFeature[] | Prisma.ListEnumAiFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiFeature[] | Prisma.ListEnumAiFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiFeatureFilter<$PrismaModel> | $Enums.AiFeature
+}
+
+export type NestedEnumAiFeatureWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiFeature | Prisma.EnumAiFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiFeature[] | Prisma.ListEnumAiFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiFeature[] | Prisma.ListEnumAiFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiFeatureWithAggregatesFilter<$PrismaModel> | $Enums.AiFeature
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiFeatureFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiFeatureFilter<$PrismaModel>
 }
 
 

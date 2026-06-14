@@ -1,0 +1,83 @@
+import { beforeEach, describe, expect, mock, test } from 'bun:test';
+
+const findFirstMock = mock(async () => null);
+
+await mock.module('../../../database/db-client', () => ({
+  prisma: {
+    aiProviderFeature: { findFirst: findFirstMock },
+  },
+}));
+
+const { resolveProvider } = await import('./ai-provider-resolver.service');
+
+describe('resolveProvider', () => {
+  beforeEach(() => {
+    findFirstMock.mockClear();
+    findFirstMock.mockResolvedValue(null);
+  });
+
+  test('returns null when no binding found', async () => {
+    findFirstMock.mockResolvedValue(null);
+
+    const result = await resolveProvider('user_agent_chat');
+
+    expect(result).toBeNull();
+  });
+
+  test('returns resolved provider when binding exists', async () => {
+    findFirstMock.mockResolvedValue({
+      providerId: 1,
+      provider: {
+        name: 'TestProvider',
+        apiKey: 'sk-test',
+        baseUrl: 'https://api.example.com',
+        modelName: 'test-model',
+        hasVision: false,
+      },
+    });
+
+    const result = await resolveProvider('user_agent_chat');
+
+    expect(result).not.toBeNull();
+    expect(result!.providerId).toBe(1);
+    expect(result!.name).toBe('TestProvider');
+    expect(result!.apiKey).toBe('sk-test');
+    expect(result!.baseUrl).toBe('https://api.example.com');
+    expect(result!.modelName).toBe('test-model');
+    expect(result!.hasVision).toBe(false);
+  });
+
+  test('passes correct feature to query', async () => {
+    findFirstMock.mockResolvedValue(null);
+
+    await resolveProvider('item_suggest');
+
+    expect(findFirstMock).toHaveBeenCalled();
+    const callArgs = findFirstMock.mock.calls[0]![0]! as Record<string, unknown>;
+    const where = callArgs['where'] as Record<string, unknown>;
+    expect(where['feature']).toBe('item_suggest');
+  });
+
+  test('filters by isActive on both binding and provider', async () => {
+    findFirstMock.mockResolvedValue(null);
+
+    await resolveProvider('user_agent_chat');
+
+    const callArgs = findFirstMock.mock.calls[0]![0]! as Record<string, unknown>;
+    const where = callArgs['where'] as Record<string, unknown>;
+    expect(where['isActive']).toBe(true);
+    const providerWhere = where['provider'] as Record<string, unknown>;
+    expect(providerWhere['isActive']).toBe(true);
+  });
+
+  test('orders by priority then providerId', async () => {
+    findFirstMock.mockResolvedValue(null);
+
+    await resolveProvider('user_agent_chat');
+
+    const callArgs = findFirstMock.mock.calls[0]![0]! as Record<string, unknown>;
+    const orderBy = callArgs['orderBy'] as Array<Record<string, string>>;
+    expect(orderBy[0]).toEqual({ priority: 'asc' });
+    expect(orderBy[1]).toEqual({ providerId: 'asc' });
+  });
+});

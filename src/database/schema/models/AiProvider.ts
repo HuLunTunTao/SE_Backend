@@ -248,6 +248,7 @@ export type AiProviderWhereInput = {
   isActive?: Prisma.BoolFilter<"AiProvider"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AiProvider"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AiProvider"> | Date | string
+  features?: Prisma.AiProviderFeatureListRelationFilter
 }
 
 export type AiProviderOrderByWithRelationInput = {
@@ -260,6 +261,7 @@ export type AiProviderOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  features?: Prisma.AiProviderFeatureOrderByRelationAggregateInput
 }
 
 export type AiProviderWhereUniqueInput = Prisma.AtLeast<{
@@ -275,6 +277,7 @@ export type AiProviderWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"AiProvider"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AiProvider"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AiProvider"> | Date | string
+  features?: Prisma.AiProviderFeatureListRelationFilter
 }, "id" | "name">
 
 export type AiProviderOrderByWithAggregationInput = {
@@ -318,6 +321,7 @@ export type AiProviderCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  features?: Prisma.AiProviderFeatureCreateNestedManyWithoutProviderInput
 }
 
 export type AiProviderUncheckedCreateInput = {
@@ -330,6 +334,7 @@ export type AiProviderUncheckedCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  features?: Prisma.AiProviderFeatureUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type AiProviderUpdateInput = {
@@ -341,6 +346,7 @@ export type AiProviderUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  features?: Prisma.AiProviderFeatureUpdateManyWithoutProviderNestedInput
 }
 
 export type AiProviderUncheckedUpdateInput = {
@@ -353,6 +359,7 @@ export type AiProviderUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  features?: Prisma.AiProviderFeatureUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type AiProviderCreateManyInput = {
@@ -434,10 +441,120 @@ export type AiProviderSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
 }
 
+export type AiProviderScalarRelationFilter = {
+  is?: Prisma.AiProviderWhereInput
+  isNot?: Prisma.AiProviderWhereInput
+}
+
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type AiProviderCreateNestedOneWithoutFeaturesInput = {
+  create?: Prisma.XOR<Prisma.AiProviderCreateWithoutFeaturesInput, Prisma.AiProviderUncheckedCreateWithoutFeaturesInput>
+  connectOrCreate?: Prisma.AiProviderCreateOrConnectWithoutFeaturesInput
+  connect?: Prisma.AiProviderWhereUniqueInput
+}
+
+export type AiProviderUpdateOneRequiredWithoutFeaturesNestedInput = {
+  create?: Prisma.XOR<Prisma.AiProviderCreateWithoutFeaturesInput, Prisma.AiProviderUncheckedCreateWithoutFeaturesInput>
+  connectOrCreate?: Prisma.AiProviderCreateOrConnectWithoutFeaturesInput
+  upsert?: Prisma.AiProviderUpsertWithoutFeaturesInput
+  connect?: Prisma.AiProviderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AiProviderUpdateToOneWithWhereWithoutFeaturesInput, Prisma.AiProviderUpdateWithoutFeaturesInput>, Prisma.AiProviderUncheckedUpdateWithoutFeaturesInput>
+}
+
+export type AiProviderCreateWithoutFeaturesInput = {
+  name: string
+  apiKey: string
+  baseUrl: string
+  modelName: string
+  hasVision?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AiProviderUncheckedCreateWithoutFeaturesInput = {
+  id?: number
+  name: string
+  apiKey: string
+  baseUrl: string
+  modelName: string
+  hasVision?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AiProviderCreateOrConnectWithoutFeaturesInput = {
+  where: Prisma.AiProviderWhereUniqueInput
+  create: Prisma.XOR<Prisma.AiProviderCreateWithoutFeaturesInput, Prisma.AiProviderUncheckedCreateWithoutFeaturesInput>
+}
+
+export type AiProviderUpsertWithoutFeaturesInput = {
+  update: Prisma.XOR<Prisma.AiProviderUpdateWithoutFeaturesInput, Prisma.AiProviderUncheckedUpdateWithoutFeaturesInput>
+  create: Prisma.XOR<Prisma.AiProviderCreateWithoutFeaturesInput, Prisma.AiProviderUncheckedCreateWithoutFeaturesInput>
+  where?: Prisma.AiProviderWhereInput
+}
+
+export type AiProviderUpdateToOneWithWhereWithoutFeaturesInput = {
+  where?: Prisma.AiProviderWhereInput
+  data: Prisma.XOR<Prisma.AiProviderUpdateWithoutFeaturesInput, Prisma.AiProviderUncheckedUpdateWithoutFeaturesInput>
+}
+
+export type AiProviderUpdateWithoutFeaturesInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  apiKey?: Prisma.StringFieldUpdateOperationsInput | string
+  baseUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  modelName?: Prisma.StringFieldUpdateOperationsInput | string
+  hasVision?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AiProviderUncheckedUpdateWithoutFeaturesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  apiKey?: Prisma.StringFieldUpdateOperationsInput | string
+  baseUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  modelName?: Prisma.StringFieldUpdateOperationsInput | string
+  hasVision?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type AiProviderCountOutputType
+ */
+
+export type AiProviderCountOutputType = {
+  features: number
+}
+
+export type AiProviderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  features?: boolean | AiProviderCountOutputTypeCountFeaturesArgs
+}
+
+/**
+ * AiProviderCountOutputType without action
+ */
+export type AiProviderCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiProviderCountOutputType
+   */
+  select?: Prisma.AiProviderCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * AiProviderCountOutputType without action
+ */
+export type AiProviderCountOutputTypeCountFeaturesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiProviderFeatureWhereInput
+}
 
 
 export type AiProviderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -450,6 +567,8 @@ export type AiProviderSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  features?: boolean | Prisma.AiProvider$featuresArgs<ExtArgs>
+  _count?: boolean | Prisma.AiProviderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aiProvider"]>
 
 export type AiProviderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -489,10 +608,18 @@ export type AiProviderSelectScalar = {
 }
 
 export type AiProviderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "apiKey" | "baseUrl" | "modelName" | "hasVision" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["aiProvider"]>
+export type AiProviderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  features?: boolean | Prisma.AiProvider$featuresArgs<ExtArgs>
+  _count?: boolean | Prisma.AiProviderCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type AiProviderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type AiProviderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $AiProviderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AiProvider"
-  objects: {}
+  objects: {
+    features: Prisma.$AiProviderFeaturePayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     name: string
@@ -897,6 +1024,7 @@ readonly fields: AiProviderFieldRefs;
  */
 export interface Prisma__AiProviderClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  features<T extends Prisma.AiProvider$featuresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiProvider$featuresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiProviderFeaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -952,6 +1080,10 @@ export type AiProviderFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   omit?: Prisma.AiProviderOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderInclude<ExtArgs> | null
+  /**
    * Filter, which AiProvider to fetch.
    */
   where: Prisma.AiProviderWhereUniqueInput
@@ -970,6 +1102,10 @@ export type AiProviderFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extens
    */
   omit?: Prisma.AiProviderOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderInclude<ExtArgs> | null
+  /**
    * Filter, which AiProvider to fetch.
    */
   where: Prisma.AiProviderWhereUniqueInput
@@ -987,6 +1123,10 @@ export type AiProviderFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the AiProvider
    */
   omit?: Prisma.AiProviderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderInclude<ExtArgs> | null
   /**
    * Filter, which AiProvider to fetch.
    */
@@ -1036,6 +1176,10 @@ export type AiProviderFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensi
    */
   omit?: Prisma.AiProviderOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderInclude<ExtArgs> | null
+  /**
    * Filter, which AiProvider to fetch.
    */
   where?: Prisma.AiProviderWhereInput
@@ -1083,6 +1227,10 @@ export type AiProviderFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the AiProvider
    */
   omit?: Prisma.AiProviderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderInclude<ExtArgs> | null
   /**
    * Filter, which AiProviders to fetch.
    */
@@ -1132,6 +1280,10 @@ export type AiProviderCreateArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   omit?: Prisma.AiProviderOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderInclude<ExtArgs> | null
+  /**
    * The data needed to create a AiProvider.
    */
   data: Prisma.XOR<Prisma.AiProviderCreateInput, Prisma.AiProviderUncheckedCreateInput>
@@ -1179,6 +1331,10 @@ export type AiProviderUpdateArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Omit specific fields from the AiProvider
    */
   omit?: Prisma.AiProviderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderInclude<ExtArgs> | null
   /**
    * The data needed to update a AiProvider.
    */
@@ -1246,6 +1402,10 @@ export type AiProviderUpsertArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   omit?: Prisma.AiProviderOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderInclude<ExtArgs> | null
+  /**
    * The filter to search for the AiProvider to update in case it exists.
    */
   where: Prisma.AiProviderWhereUniqueInput
@@ -1272,6 +1432,10 @@ export type AiProviderDeleteArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   omit?: Prisma.AiProviderOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderInclude<ExtArgs> | null
+  /**
    * Filter which AiProvider to delete.
    */
   where: Prisma.AiProviderWhereUniqueInput
@@ -1292,6 +1456,30 @@ export type AiProviderDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * AiProvider.features
+ */
+export type AiProvider$featuresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiProviderFeature
+   */
+  select?: Prisma.AiProviderFeatureSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiProviderFeature
+   */
+  omit?: Prisma.AiProviderFeatureOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderFeatureInclude<ExtArgs> | null
+  where?: Prisma.AiProviderFeatureWhereInput
+  orderBy?: Prisma.AiProviderFeatureOrderByWithRelationInput | Prisma.AiProviderFeatureOrderByWithRelationInput[]
+  cursor?: Prisma.AiProviderFeatureWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiProviderFeatureScalarFieldEnum | Prisma.AiProviderFeatureScalarFieldEnum[]
+}
+
+/**
  * AiProvider without action
  */
 export type AiProviderDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1303,4 +1491,8 @@ export type AiProviderDefaultArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Omit specific fields from the AiProvider
    */
   omit?: Prisma.AiProviderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiProviderInclude<ExtArgs> | null
 }

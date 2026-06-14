@@ -146,3 +146,33 @@ export type AiProvider = Prisma.AiProviderModel
  * 
  */
 export type Category = Prisma.CategoryModel
+/**
+ * Model AiProviderFeature
+ * 
+ */
+export type AiProviderFeature = Prisma.AiProviderFeatureModel
+/**
+ * Model AiConversation
+ * 
+ */
+export type AiConversation = Prisma.AiConversationModel
+/**
+ * Model AiMessage
+ * 
+ */
+export type AiMessage = Prisma.AiMessageModel
+/**
+ * Model AiAgentRun
+ * 
+ */
+export type AiAgentRun = Prisma.AiAgentRunModel
+/**
+ * Model AiAgentRunEvent
+ * 
+ */
+export type AiAgentRunEvent = Prisma.AiAgentRunEventModel
+/**
+ * Model AiRateLimitBucket
+ * 
+ */
+export type AiRateLimitBucket = Prisma.AiRateLimitBucketModel
