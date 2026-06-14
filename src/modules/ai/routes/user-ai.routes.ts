@@ -21,6 +21,7 @@ import {
   createUserMessage,
   createPendingAssistantMessage,
   completeAssistantMessage,
+  failAssistantMessage,
   updateConversationTitle,
 } from '../services/ai-conversation.service';
 import { prisma } from '../../../database/db-client';
@@ -162,6 +163,7 @@ export const userAiRoutes = new Elysia()
       let contentMarkdown: string;
       let itemCards: Array<{ item_id: number; name: string; price: string; cover_image: string | null }> = [];
 
+    try {
       if (useToolAgent) {
         const loopResult = await runAgentLoop({
           userMessage: body.content,
@@ -180,7 +182,6 @@ export const userAiRoutes = new Elysia()
             return { item_id: card.itemId, name: card.name, price: card.price, cover_image: card.coverImage };
           });
       } else {
-        // Provider 不支持 tools：回退到旧确定性搜索
         const result = await executeAgentRun(convId, user.userId, body.content, requestKey, {
           previousSearchPlan,
           previousGroundedItems,
@@ -191,6 +192,10 @@ export const userAiRoutes = new Elysia()
           price: (it.priceCents / 100).toFixed(2), cover_image: null,
         }));
       }
+    } catch (_err) {
+      contentMarkdown = '抱歉，回复生成失败，请稍后重试。';
+      void failAssistantMessage(pendingMsg.value.id, 'internal_error');
+    }
 
       await completeAssistantMessage(
         pendingMsg.value.id,
