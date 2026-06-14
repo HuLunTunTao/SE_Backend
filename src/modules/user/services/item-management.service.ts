@@ -32,6 +32,7 @@ import { findProhibitedWords } from '../../../utils/prohibited-words';
 import { getImageUrlMap, getImageUrls, validateOwnedImageIds } from './image.service';
 import { parseAmount, serializeAmount } from '../../../utils/amount';
 import { enqueueItemImageIndexTask } from './image-search.service';
+import { enqueueEmbeddingTask as enqueueTextEmbeddingTask } from '../../ai/services/item-text-embedding.service';
 
 interface Paginated<T> {
   list: T[];
@@ -116,6 +117,7 @@ export async function publishItem(
       },
     });
     await enqueueItemImageIndexTask(item.id);
+    void enqueueTextEmbeddingTask(item.id);
 
     return {
       ok: true,
@@ -367,6 +369,7 @@ export async function editItem(
       select: { id: true, status: true },
     });
     await enqueueItemImageIndexTask(updatedItem.id);
+    void enqueueTextEmbeddingTask(updatedItem.id);
 
     return {
       ok: true,

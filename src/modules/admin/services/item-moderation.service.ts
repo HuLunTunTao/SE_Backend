@@ -8,6 +8,7 @@ import { prisma } from '../../../database/db-client';
 import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 import type { Prisma } from '../../../database/schema/client';
 import { writeLog } from './operation-log.service';
+import { enqueueEmbeddingTask } from '../../ai/services/item-text-embedding.service';
 import { getImageUrls } from '../../user/services/image.service';
 import { serializeAmount } from '../../../utils/amount';
 import {
@@ -165,6 +166,10 @@ export async function reviewItem(
     itemId,
     input.action === 'approve' ? 'item_approved' : 'item_rejected',
   );
+
+  if (input.action === 'approve') {
+    void enqueueEmbeddingTask(itemId);
+  }
 
   return { ok: true, value: undefined };
 }

@@ -9,6 +9,7 @@ import { requestIdPlugin } from './middleware/request-id';
 import { APP_ENV } from './config/env';
 import { logger } from './utils/logger';
 import { startOrphanImageCleanupScheduler } from './modules/user/services/orphan-image-cleanup.service';
+import { startEmbeddingScheduler } from './modules/ai/services/item-text-embedding.service';
 
 const app = new Elysia({ prefix: '/api/v1' })
   .use(requestIdPlugin)
@@ -27,6 +28,7 @@ logger.info(
 );
 
 startOrphanImageCleanupScheduler();
+startEmbeddingScheduler();
 
 if (APP_ENV !== 'production') {
   const healthCheck = await app.handle(new Request('http://localhost:3000/api/v1/health'));

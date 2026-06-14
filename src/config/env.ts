@@ -126,6 +126,14 @@ const VALID_APP_ENVS = new Set<AppEnv>(['development', 'test', 'production']);
 export const APP_ENV: AppEnv = readAppEnv();
 export const APP_CONFIG: AppConfig = loadAppConfig(APP_ENV);
 
+// 商品文本向量维度固定为 1024，与 pgvector 表定义一致
+if (APP_CONFIG.glmEmbedding.defaultDimensions !== 1024) {
+  throw new Error(
+    'Invalid backend config: glmEmbedding.defaultDimensions must be 1024. ' +
+    'Item text embeddings use vector(1024); changing dimensions requires a new migration and full rebuild.',
+  );
+}
+
 // devAuth.enabled is now controlled solely by the config file.
 // No longer blocked in production — the config file is the single source of truth.
 
