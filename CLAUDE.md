@@ -174,3 +174,15 @@ All environment reads must go through `src/config/env.ts` — do not sprinkle `p
 
 - `.agents/skills/elysiajs/` — local Elysia skill pack with examples (`examples/`), plugin docs (`plugins/jwt.md`, `plugins/openapi.md`, ...), and patterns (`patterns/mvc.md`). Consult these before reaching for web docs when working on Elysia-specific patterns.
 - `docs/` — Chinese-language design docs: `接口文档.md` (API contract), `产品抽象.md` (domain model), `ER图.md` (schema plan), `project_req.md` (requirements), `团队开发指规范.md` (team rules, authoritative for style decisions).
+
+## 错误处理规范 (Error Handling)
+
+- **All business errors MUST use `Result<T, E>` pattern, NEVER `throw`**. Reserve `throw` for genuine runtime exceptions (DB down, JSON parse failure, etc.). Business logic that can fail must return a tagged union `{ ok: true, value: T } | { ok: false, error: E }` from `src/utils/result.ts`.
+- **New error strings MUST be registered in `apiErrorDefinitions`** in `src/utils/errors.ts` first, before they appear in any route handler or service.
+- **Route handlers MUST use `respond(result)` for error mapping**, never manually call `status(NNN, buildErrorResponse(...))`. The `respond` helper (from `src/utils/respond.ts`) takes a `Result<T, ApiErrorDefinition>` and automatically maps `ok` results to `200 + buildApiResponse(value)` and `error` results to the correct status code + `buildErrorResponse(definition)`. Manual error responses bypass this single-point-of-truth and are forbidden.
+- **HTTP status codes MUST be from `ApiErrorCode`**: 400, 401, 403, 404, 409, 413, 415, 429, 500, 502. No other status codes may be used for error responses.
+- **Empty result conventions**:
+  - LIST endpoints (plural, e.g. `GET /items`) → 200 + empty array `[]` — never 404.
+  - GET_BY_ID endpoints (singular, e.g. `GET /items/:id`) → 404 `not_found` when the resource does not exist.
+  - GET_MY_LATEST endpoints (e.g. `GET /appeals/my-latest`) → 200 + `null` (NOT 404). A "no result yet" state is not an error.
+- **`buildErrorResponse` overloads must be updated** when adding new status codes to `ApiErrorCode`. The overload signatures in `src/utils/api-response.ts` accept either the numeric code or the string message; adding a new code requires a matching overload to keep TypeScript strict-mode satisfaction.

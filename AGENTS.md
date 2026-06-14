@@ -107,6 +107,16 @@ to a database named `swe_test` (or `*_test` / `test_*`).
 - Error codes are a closed set: `400 invalid_params | 401 unauthorized | 403 forbidden | 404 not_found | 409 conflict | 500 internal_error` (`src/utils/errors.ts`). `buildErrorResponse` has overloads that accept either the numeric code or the message — use whichever reads clearer at the call site.
 - `request_id` is injected by **`AsyncLocalStorage`** in `src/utils/logger.ts`. The pino `mixin` pulls it automatically, so `logger.info/warn/error` always carry it; new request entry points must call `runWithRequestId(id, fn)`.
 
+#### Error handling conventions
+
+See the authoritative **`SE_Backend/CLAUDE.md` section "错误处理规范 (Error Handling)"** for the full rules. Key points:
+
+- All business errors MUST use `Result<T, E>` — never `throw` for business failures.
+- New error strings MUST be registered in `apiErrorDefinitions` in `src/utils/errors.ts` first.
+- Route handlers MUST use `respond(result)` for error mapping, never manual `status(NNN, buildErrorResponse(...))`.
+- HTTP status codes MUST be from `ApiErrorCode` (400, 401, 403, 404, 409, 413, 415, 429, 500, 502).
+- Empty result conventions: LIST → 200+`[]`, GET_BY_ID → 404, GET_MY_LATEST → 200+`null`.
+
 ### API conventions (from `docs/接口文档.md`)
 
 - RESTful, **GET/POST only** (no PUT/DELETE).
