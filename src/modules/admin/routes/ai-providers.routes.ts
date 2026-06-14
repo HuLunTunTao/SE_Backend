@@ -109,12 +109,7 @@ export const adminAiProvidersRoutes = new Elysia()
         return status(400, buildErrorResponse('invalid_params'));
       }
       const result = await testAiProvider(providerId);
-      if (!result.ok) {
-        // 测试失败使用 502 Bad Gateway，语义更准确
-        if (result.error === 'ai_test_failed') {
-          return status(502, buildErrorResponse('internal_error'));
-        }
-        return respond(result);
+      if (!result.ok) return respond(result);
       }
       logger.info(
         { providerId, latencyMs: result.value.latency_ms },

@@ -8,7 +8,7 @@ export type AuthJwtError =
   | 'invalid_token'
   | 'invalid_subject';
 
-export type ApiErrorCode = 400 | 401 | 403 | 404 | 409 | 429 | 500;
+export type ApiErrorCode = 400 | 401 | 403 | 404 | 409 | 413 | 415 | 429 | 500 | 502;
 
 export type ApiErrorMessage =
   | 'invalid_params'
@@ -28,7 +28,13 @@ export type ApiErrorMessage =
   | 'forbidden'
   | 'not_found'
   | 'conflict'
-  | 'internal_error';
+  | 'internal_error'
+  | 'wallet_not_found'
+  | 'wallet_unavailable'
+  | 'insufficient_balance'
+  | 'unsupported_media_type'
+  | 'payload_too_large'
+  | 'ai_test_failed';
 
 export interface ApiErrorDefinition {
   code: ApiErrorCode;
@@ -107,5 +113,29 @@ export const apiErrorDefinitions = {
   internal_error: {
     code: 500,
     message: 'internal_error',
+  },
+  wallet_not_found: {
+    code: 404,
+    message: 'wallet_not_found',
+  },
+  wallet_unavailable: {
+    code: 409,
+    message: 'wallet_unavailable',
+  },
+  insufficient_balance: {
+    code: 409,
+    message: 'insufficient_balance',
+  },
+  unsupported_media_type: {
+    code: 415,
+    message: 'unsupported_media_type',
+  },
+  payload_too_large: {
+    code: 413,
+    message: 'payload_too_large',
+  },
+  ai_test_failed: {
+    code: 502,
+    message: 'ai_test_failed',
   },
 } as const satisfies Record<ApiErrorMessage, ApiErrorDefinition>;

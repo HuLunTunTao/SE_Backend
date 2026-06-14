@@ -13,7 +13,6 @@ import { createUserAuthPlugin } from '../../middleware/auth-user';
 import {
   buildApiResponse,
   buildErrorResponse,
-  buildServiceErrorResponse,
 } from '../../utils/api-response';
 import { logger } from '../../utils/logger';
 import type { ImageId } from '../../utils/ids';
@@ -59,18 +58,7 @@ const protectedImageApp = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const result = await createImageUploadPolicy(authenticatedUser, body);
-      if (!result.ok) {
-        if (result.error === 'invalid_params') {
-          return status(400, buildErrorResponse('invalid_params'));
-        }
-        if (result.error === 'forbidden') {
-          return status(403, buildErrorResponse('forbidden'));
-        }
-        if (result.error === 'unsupported_media_type' || result.error === 'payload_too_large') {
-          return status(400, buildErrorResponse('invalid_params'));
-        }
-        return buildServiceErrorResponse(result.error);
-      }
+      if (!result.ok) return respond(result);
       logger.info(
         { userId: authenticatedUser.userId, storageKey: result.value.storage_key },
         'Image upload policy issued',
@@ -90,24 +78,7 @@ const protectedImageApp = new Elysia()
         ...(body.etag === undefined ? {} : { etag: body.etag }),
         ...(body.purpose === undefined ? {} : { purpose: body.purpose }),
       });
-      if (!result.ok) {
-        if (result.error === 'invalid_params') {
-          return status(400, buildErrorResponse('invalid_params'));
-        }
-        if (result.error === 'forbidden') {
-          return status(403, buildErrorResponse('forbidden'));
-        }
-        if (result.error === 'unsupported_media_type' || result.error === 'payload_too_large') {
-          // 接口契约只放 400/401/403/404/409/500；超大 / 不支持的 mime 都翻成 400 invalid_params。
-          return status(400, buildErrorResponse('invalid_params'));
-        }
-        if (result.error === 'not_found') {
-          return status(404, buildErrorResponse('not_found'));
-        }
-        if (result.error === 'conflict') {
-          return status(409, buildErrorResponse('conflict'));
-        }
-        return buildServiceErrorResponse(result.error);
+      if (!result.ok) return respond(result);
       }
       logger.info(
         { userId: authenticatedUser.userId, imageId: result.value.image_id },
@@ -123,12 +94,7 @@ const imageApp = new Elysia({ prefix: '/image' })
     '/:id',
     async ({ params }) => {
       const idResult = await getImage(params.id as ImageId);
-      if (!idResult.ok) {
-        if (idResult.error === 'not_found') {
-          return status(404, buildErrorResponse('not_found'));
-        }
-        return buildServiceErrorResponse(idResult.error);
-      }
+      if (!idResult.ok) return respond(idResult);
 
       return new Response(null, {
         status: 302,

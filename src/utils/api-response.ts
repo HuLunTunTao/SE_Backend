@@ -158,14 +158,20 @@ export function buildErrorResponse(code: 401): ErrorResponse<401, 'unauthorized'
 export function buildErrorResponse(code: 403): ErrorResponse<403, 'forbidden'>;
 export function buildErrorResponse(code: 404): ErrorResponse<404, 'not_found'>;
 export function buildErrorResponse(code: 409): ErrorResponse<409, 'conflict'>;
+export function buildErrorResponse(code: 413): ErrorResponse<413, 'payload_too_large'>;
+export function buildErrorResponse(code: 415): ErrorResponse<415, 'unsupported_media_type'>;
 export function buildErrorResponse(code: 429): ErrorResponse<429, 'altcha_rate_limited'>;
 export function buildErrorResponse(code: 500): ErrorResponse<500, 'internal_error'>;
+export function buildErrorResponse(code: 502): ErrorResponse<502, 'ai_test_failed'>;
 export function buildErrorResponse(message: 'invalid_params'): ErrorResponse<400, 'invalid_params'>;
 export function buildErrorResponse(message: 'unauthorized'): ErrorResponse<401, 'unauthorized'>;
 export function buildErrorResponse(message: 'forbidden'): ErrorResponse<403, 'forbidden'>;
 export function buildErrorResponse(message: 'not_found'): ErrorResponse<404, 'not_found'>;
 export function buildErrorResponse(message: 'conflict'): ErrorResponse<409, 'conflict'>;
 export function buildErrorResponse(message: 'internal_error'): ErrorResponse<500, 'internal_error'>;
+export function buildErrorResponse(message: 'payload_too_large'): ErrorResponse<413, 'payload_too_large'>;
+export function buildErrorResponse(message: 'unsupported_media_type'): ErrorResponse<415, 'unsupported_media_type'>;
+export function buildErrorResponse(message: 'ai_test_failed'): ErrorResponse<502, 'ai_test_failed'>;
 export function buildErrorResponse(code: ApiErrorCode): ErrorResponse;
 export function buildErrorResponse(definition: {
   code: 400;
@@ -191,6 +197,10 @@ export function buildErrorResponse(definition: {
   code: 500;
   message: 'internal_error';
 }): ErrorResponse<500, 'internal_error'>;
+export function buildErrorResponse(definition: {
+  code: 502;
+  message: 'ai_test_failed';
+}): ErrorResponse<502, 'ai_test_failed'>;
 export function buildErrorResponse(message: ApiErrorMessage): ErrorResponse;
 export function buildErrorResponse(
   codeOrMessage: ApiErrorCode | ApiErrorMessage | ApiErrorDefinition,
@@ -276,9 +286,15 @@ function getErrorMessageByCode(code: ApiErrorCode): ApiErrorMessage {
       return 'not_found';
     case 409:
       return 'conflict';
+    case 413:
+      return 'payload_too_large';
+    case 415:
+      return 'unsupported_media_type';
     case 429:
       return 'altcha_rate_limited';
     case 500:
       return 'internal_error';
+    case 502:
+      return 'ai_test_failed';
   }
 }
