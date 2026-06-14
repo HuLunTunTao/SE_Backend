@@ -15,6 +15,7 @@ import { logger } from '../../../utils/logger';
 import type { ItemId } from '../../../utils/ids';
 import { enqueueEmbeddingTask } from '../../ai/services/item-text-embedding.service';
 import { enqueueItemImageIndexTask } from '../../user/services/image-search.service';
+import { prisma } from '../../../database/db-client';
 
 const itemStatusSchema = t.Union([
   t.Literal('on_sale'),
@@ -142,4 +143,33 @@ export const adminItemsRoutes = new Elysia()
       return buildApiResponse({ reindexed: true, item_id: itemId, type: 'image' });
     },
     { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
-  );
+  )
+  // ── 一键生成全部文字向量 ──
+  .post('/items/reindex-all-text', async ({ authenticatedAdmin, body }) => {
+    if (authenticatedAdmin === undefined) {
+      return status(401, buildErrorResponse('unauthorized'));
+    }
+
+    const statusFilter = (body as Record<string, unknown>)['status'] as string | undefined;
+    const where: Record<string, unknown> = statusFilter && statusFilter !== 'all'
+      ? { status: statusFilter }
+      : {};
+
+    const items = await prisma.item.findMany({
+      where,
+      select: { id: true },
+    });
+
+    let enqueued = 0;
+    for (const item of items) {
+      void enqueueEmbeddingTask(item.id);
+      enqueued++;
+    }
+
+    logger.info({ enqueued, statusFilter }, 'Admin bulk reindex text triggered');
+    return buildApiResponse({ enqueued, total: items.length });
+  }, {
+    body: t.Object({
+      status: t.Optional(t.String()),
+    }),
+  });
