@@ -112,6 +112,9 @@ async function browseItemsPlain(
 
 // ─── 混合搜索 ────────────────────────────────────────────────────────────
 
+// 语义搜索相似度阈值：余弦距离 >= 此值的商品不展示
+const MAX_COSINE_DISTANCE = 0.5;
+
 interface ScoredItem {
   itemId: number;
   name: string;
@@ -188,6 +191,7 @@ async function browseItemsHybrid(
          JOIN "Item" i ON e."itemId" = i."id"
          JOIN "User" u ON u."id" = i."sellerId"
          WHERE i."status" = 'on_sale'
+           AND e."embedding" <=> $1::vector < ${MAX_COSINE_DISTANCE}
            ${hasCategory ? 'AND i."category" = $2' : ''}
            ${hasCondition ? `AND i."condition" = $${hasCategory ? 3 : 2}` : ''}
            ${hasLocations ? `AND i."tradeLocations" && $${2 + (hasCategory ? 1 : 0) + (hasCondition ? 1 : 0)}::text[]` : ''}
