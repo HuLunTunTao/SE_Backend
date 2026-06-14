@@ -1,6 +1,7 @@
 import { Elysia, t } from 'elysia';
 
 import { browseItems, getItemDetailForBuyer } from '../services/item-browse.service';
+import { buildApiResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
 import { logger } from '../../../utils/logger';
@@ -81,19 +82,14 @@ export const userPublicRoutes = new Elysia()
     { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
   )
   .get('/items/templates', () => {
-    return {
-      code: 200,
-      message: 'ok',
-      data: {
-        categories: [
-          { value: '教材', key: 'textbooks', label: '教材书籍' },
-          { value: '数码', key: 'electronics', label: '数码产品' },
-          { value: '日用', key: 'dorm', label: '宿舍用品' },
-          { value: '办公', key: 'office', label: '办公用品' },
-          { value: '运动', key: 'sports', label: '运动户外' },
-          { value: '其他', key: 'other', label: '其他/自由填写' },
-        ],
-      },
-      request_id: '',
-    };
+    return buildApiResponse({
+      categories: [
+        { value: '教材', key: 'textbooks', label: '教材书籍' },
+        { value: '数码', key: 'electronics', label: '数码产品' },
+        { value: '日用', key: 'dorm', label: '宿舍用品' },
+        { value: '办公', key: 'office', label: '办公用品' },
+        { value: '运动', key: 'sports', label: '运动户外' },
+        { value: '其他', key: 'other', label: '其他/自由填写' },
+      ],
+    });
   });

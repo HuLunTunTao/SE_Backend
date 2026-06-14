@@ -98,7 +98,7 @@ export async function startConversation(
       ).id;
 
     const summary = await loadConversationSummary(conversationId as ConversationId, actor.userId);
-    if (summary === null) {
+    if (summary === null || summary === 'forbidden') {
       return { ok: false, error: 'internal_error' };
     }
     return { ok: true, value: summary };
@@ -178,14 +178,10 @@ export async function getConversation(
 ): Promise<Result<ConversationSummaryDto, GetConversationError>> {
   try {
     const summary = await loadConversationSummary(conversationId, actor.userId);
-    if (summary === null) {
-      return { ok: false, error: 'not_found' };
-    }
+    if (summary === null) return { ok: false, error: 'not_found' };
+    if (summary === 'forbidden') return { ok: false, error: 'forbidden' };
     return { ok: true, value: summary };
   } catch (err) {
-    if (err instanceof ConversationForbidden) {
-      return { ok: false, error: 'forbidden' };
-    }
     logger.error({ err, conversationId, userId: actor.userId }, 'getConversation failed');
     return { ok: false, error: 'internal_error' };
   }
@@ -234,12 +230,6 @@ export async function markRead(
 
 // ─── 内部 helper ────────────────────────────────────────────────────
 
-class ConversationForbidden extends Error {
-  constructor() {
-    super('conversation_forbidden');
-  }
-}
-
 interface ConversationRow {
   id: number;
   userAId: number;
@@ -267,7 +257,7 @@ interface ConversationRow {
 async function loadConversationSummary(
   conversationId: ConversationId,
   actorId: UserId,
-): Promise<ConversationSummaryDto | null> {
+): Promise<ConversationSummaryDto | null | 'forbidden'> {
   const row = await prisma.conversation.findUnique({
     where: { id: conversationId },
     include: {
@@ -295,7 +285,7 @@ async function loadConversationSummary(
     return null;
   }
   if (getParticipantSide(row, actorId) === null) {
-    throw new ConversationForbidden();
+    return 'forbidden';
   }
   return mapRowToSummary(row, actorId, await getImageUrlMap(row.item?.imageIds.slice(0, 1) ?? []));
 }

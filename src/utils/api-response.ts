@@ -228,6 +228,8 @@ export function buildServiceErrorResponse(error: CommonServiceError): CommonServ
       return status(409, buildErrorResponse('conflict'));
     case 'internal_error':
       return status(500, buildErrorResponse('internal_error'));
+    default:
+      return status(500, buildErrorResponse('internal_error'));
   }
 }
 
