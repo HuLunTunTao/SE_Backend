@@ -13,6 +13,10 @@ export type EmbeddingDimensions = 256 | 512 | 1024 | 2048;
 
 export type EmbeddingInput = string | string[];
 
+// embedding-3 的 API 限制
+const MAX_ARRAY_LENGTH = 64;
+const MAX_STRING_CHARS = 12000;
+
 export interface EmbeddingResult {
   embeddings: number[][];
   usage: {
@@ -84,13 +88,22 @@ export async function generateEmbeddingWithConfig(
   fetcher: Fetcher,
   log: EmbeddingLogger,
 ): Promise<Result<EmbeddingResult, GlmEmbeddingError>> {
+  // ── 配置校验 ──────────────────────────────────────────────────────────
   if (!config.enabled) {
     log.warn({}, 'GLM Embedding is disabled; returning error');
     return { ok: false, error: 'embedding_api_failed' };
   }
 
+  // ── 输入校验 ──────────────────────────────────────────────────────────
+  const inputError = validateInput(input);
+  if (inputError !== null) {
+    log.warn({ reason: inputError }, 'GLM Embedding input rejected');
+    return { ok: false, error: 'embedding_api_failed' };
+  }
+
   const resolvedDimensions = dimensions ?? config.defaultDimensions;
 
+  // ── Mock 模式 ─────────────────────────────────────────────────────────
   if (config.mockEnabled) {
     const inputCount = typeof input === 'string' ? 1 : input.length;
     log.info(
@@ -111,6 +124,12 @@ export async function generateEmbeddingWithConfig(
         usage: { promptTokens: 0, totalTokens: 0 },
       },
     };
+  }
+
+  // ── API Key 非空校验 ─────────────────────────────────────────────────
+  if (config.apiKey.trim().length === 0) {
+    log.warn({}, 'GLM Embedding apiKey is empty; refusing real API call');
+    return { ok: false, error: 'embedding_api_failed' };
   }
 
   const url = `${config.baseUrl.replace(/\/+$/u, '')}/embeddings`;
@@ -151,16 +170,87 @@ export async function generateEmbeddingWithConfig(
   }
 
   const apiBody = result.value.body;
+  const inputCount = typeof input === 'string' ? 1 : input.length;
+
+  // ── 响应内容校验 ──────────────────────────────────────────────────────
+  const contentError = validateResponseContent(apiBody, inputCount, resolvedDimensions);
+  if (contentError !== null) {
+    log.warn(
+      { reason: contentError, http_status: result.value.httpStatus },
+      'GLM Embedding response content validation failed',
+    );
+    return { ok: false, error: 'embedding_api_failed' };
+  }
+
+  // ── 按 index 排序，不盲信返回数组顺序 ────────────────────────────────
+  const sortedData = [...apiBody.data].sort((a, b) => a.index - b.index);
+
   return {
     ok: true,
     value: {
-      embeddings: apiBody.data.map((entry) => entry.embedding),
+      embeddings: sortedData.map((entry) => entry.embedding),
       usage: {
         promptTokens: apiBody.usage.prompt_tokens,
         totalTokens: apiBody.usage.total_tokens,
       },
     },
   };
+}
+
+// ─── Input validation ────────────────────────────────────────────────────
+
+function validateInput(input: EmbeddingInput): string | null {
+  if (typeof input === 'string') {
+    if (input.trim().length === 0) {
+      return 'empty_string';
+    }
+    if (input.length > MAX_STRING_CHARS) {
+      return `string_too_long: max ${MAX_STRING_CHARS} chars, got ${input.length}`;
+    }
+    return null;
+  }
+
+  if (input.length === 0) {
+    return 'empty_array';
+  }
+  if (input.length > MAX_ARRAY_LENGTH) {
+    return `array_too_long: max ${MAX_ARRAY_LENGTH} items, got ${input.length}`;
+  }
+  for (let i = 0; i < input.length; i++) {
+    const item = input[i]!;
+    if (item.trim().length === 0) {
+      return `empty_string_at_index_${i}`;
+    }
+  }
+  return null;
+}
+
+// ─── Response content validation ─────────────────────────────────────────
+
+function validateResponseContent(
+  response: GlmApiResponse,
+  expectedCount: number,
+  expectedDimensions: number,
+): string | null {
+  // 数量一致
+  if (response.data.length !== expectedCount) {
+    return `count_mismatch: expected ${expectedCount}, got ${response.data.length}`;
+  }
+
+  for (const entry of response.data) {
+    // 维度一致
+    if (entry.embedding.length !== expectedDimensions) {
+      return `dimension_mismatch_at_index_${entry.index}: expected ${expectedDimensions}, got ${entry.embedding.length}`;
+    }
+    // 每个元素为有限数字
+    for (let i = 0; i < entry.embedding.length; i++) {
+      if (!Number.isFinite(entry.embedding[i]!)) {
+        return `non_finite_value_at_index_${entry.index}_element_${i}`;
+      }
+    }
+  }
+
+  return null;
 }
 
 // ─── HTTP helper ────────────────────────────────────────────────────────
@@ -205,7 +295,7 @@ async function postJson<TBody>(
   }
 }
 
-// ─── Response validation ────────────────────────────────────────────────
+// ─── Response shape validation ──────────────────────────────────────────
 
 function isValidGlmResponse(value: unknown): value is GlmApiResponse {
   if (!isRecord(value)) return false;

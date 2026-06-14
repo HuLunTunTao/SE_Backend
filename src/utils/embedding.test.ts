@@ -51,13 +51,13 @@ function mockFetcher(fn: Fetcher): Fetcher {
 
 function makeGlmResponse(
   embeddings: number[][],
-  overrides: { model?: string; promptTokens?: number; totalTokens?: number } = {},
+  overrides: { model?: string; promptTokens?: number; totalTokens?: number; indices?: number[] } = {},
 ): Response {
   const body = {
     model: overrides.model ?? 'embedding-3',
     object: 'list',
-    data: embeddings.map((embedding, index) => ({
-      index,
+    data: embeddings.map((embedding, i) => ({
+      index: overrides.indices?.[i] ?? i,
       object: 'embedding',
       embedding,
     })),
@@ -129,9 +129,10 @@ describe('generateEmbeddingWithConfig', () => {
   // ── Single string input ────────────────────────────────────────────
 
   test('single string input returns one embedding', async () => {
-    const embedding = [0.1, 0.2, 0.3];
+    const dim = 256;
+    const embedding = Array.from({ length: dim }, () => 0.1);
     const fetcher = mockFetcher(async () => makeGlmResponse([embedding]));
-    const config = mockConfig();
+    const config = mockConfig({ defaultDimensions: dim });
 
     const result = await generateEmbeddingWithConfig(
       'hello',
@@ -150,11 +151,12 @@ describe('generateEmbeddingWithConfig', () => {
   // ── Array input ────────────────────────────────────────────────────
 
   test('array input returns multiple embeddings with correct order', async () => {
-    const e0 = [0.1, 0.2];
-    const e1 = [0.3, 0.4];
-    const e2 = [0.5, 0.6];
+    const dim = 256;
+    const e0 = Array.from({ length: dim }, () => 0.1);
+    const e1 = Array.from({ length: dim }, () => 0.3);
+    const e2 = Array.from({ length: dim }, () => 0.5);
     const fetcher = mockFetcher(async () => makeGlmResponse([e0, e1, e2]));
-    const config = mockConfig();
+    const config = mockConfig({ defaultDimensions: dim });
 
     const result = await generateEmbeddingWithConfig(
       ['a', 'b', 'c'],
@@ -175,23 +177,24 @@ describe('generateEmbeddingWithConfig', () => {
   // ── Custom dimensions ──────────────────────────────────────────────
 
   test('custom dimensions included in request body', async () => {
+    const dim = 256;
     let capturedBody: Record<string, unknown> = {};
     const fetcher = mockFetcher(async (_url, init?) => {
       capturedBody = JSON.parse(init!.body as string) as Record<string, unknown>;
-      return makeGlmResponse([[0.1, 0.2]]);
+      return makeGlmResponse([Array.from({ length: dim }, () => 0.1)]);
     });
     const config = mockConfig({ defaultDimensions: 1024 });
 
-    await generateEmbeddingWithConfig('test', 256, config, fetcher, mockLogger());
+    await generateEmbeddingWithConfig('test', dim, config, fetcher, mockLogger());
 
-    expect(capturedBody['dimensions']).toBe(256);
+    expect(capturedBody['dimensions']).toBe(dim);
   });
 
   test('default dimensions not sent in body when 1024 (API default)', async () => {
     let capturedBody: Record<string, unknown> = {};
     const fetcher = mockFetcher(async (_url, init?) => {
       capturedBody = JSON.parse(init!.body as string) as Record<string, unknown>;
-      return makeGlmResponse([[0.1, 0.2]]);
+      return makeGlmResponse([Array.from({ length: 1024 }, () => 0.1)]);
     });
     const config = mockConfig({ defaultDimensions: 1024 });
 
@@ -300,10 +303,11 @@ describe('generateEmbeddingWithConfig', () => {
   // ── Usage tracking ─────────────────────────────────────────────────
 
   test('usage tokens are passed through correctly', async () => {
+    const dim = 256;
     const fetcher = mockFetcher(async () =>
-      makeGlmResponse([[0.1]], { promptTokens: 42, totalTokens: 42 }),
+      makeGlmResponse([Array.from({ length: dim }, () => 0.1)], { promptTokens: 42, totalTokens: 42 }),
     );
-    const config = mockConfig();
+    const config = mockConfig({ defaultDimensions: dim });
 
     const result = await generateEmbeddingWithConfig(
       'hello',
@@ -325,7 +329,7 @@ describe('generateEmbeddingWithConfig', () => {
     let capturedBody: Record<string, unknown> = {};
     const fetcher = mockFetcher(async (_url, init?) => {
       capturedBody = JSON.parse(init!.body as string) as Record<string, unknown>;
-      return makeGlmResponse([[0.1]]);
+      return makeGlmResponse([Array.from({ length: 1024 }, () => 0.1)]);
     });
     const config = mockConfig({ defaultModel: 'embedding-3' });
 
@@ -340,12 +344,227 @@ describe('generateEmbeddingWithConfig', () => {
     let capturedHeaders: Record<string, string> = {};
     const fetcher = mockFetcher(async (_url, init?) => {
       capturedHeaders = (init!.headers as Record<string, string>) ?? {};
-      return makeGlmResponse([[0.1]]);
+      return makeGlmResponse([Array.from({ length: 1024 }, () => 0.1)]);
     });
     const config = mockConfig({ apiKey: 'my-secret-key' });
 
     await generateEmbeddingWithConfig('test', undefined, config, fetcher, mockLogger());
 
     expect(capturedHeaders['Authorization']).toBe('Bearer my-secret-key');
+  });
+
+  // ── Input validation ────────────────────────────────────────────────
+
+  test('empty string → embedding_api_failed', async () => {
+    const fetcher = mockFetcher(async () => new Response());
+    const config = mockConfig();
+
+    const result = await generateEmbeddingWithConfig('   ', undefined, config, fetcher, mockLogger());
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  test('empty array → embedding_api_failed', async () => {
+    const fetcher = mockFetcher(async () => new Response());
+    const config = mockConfig();
+
+    const result = await generateEmbeddingWithConfig([], undefined, config, fetcher, mockLogger());
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  test('array with empty element → embedding_api_failed', async () => {
+    const fetcher = mockFetcher(async () => new Response());
+    const config = mockConfig();
+
+    const result = await generateEmbeddingWithConfig(
+      ['ok', '  ', 'also ok'],
+      undefined,
+      config,
+      fetcher,
+      mockLogger(),
+    );
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  test('string too long → embedding_api_failed', async () => {
+    const fetcher = mockFetcher(async () => new Response());
+    const config = mockConfig();
+    const longString = 'x'.repeat(12001);
+
+    const result = await generateEmbeddingWithConfig(
+      longString,
+      undefined,
+      config,
+      fetcher,
+      mockLogger(),
+    );
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+  });
+
+  test('array too long → embedding_api_failed', async () => {
+    const fetcher = mockFetcher(async () => new Response());
+    const config = mockConfig();
+    const longArray = Array.from({ length: 65 }, (_, i) => `item${i}`);
+
+    const result = await generateEmbeddingWithConfig(
+      longArray,
+      undefined,
+      config,
+      fetcher,
+      mockLogger(),
+    );
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+  });
+
+  // ── Mock mode bypasses input validation that is not relevant ─────────
+
+  test('mock mode still allows empty string (for testing convenience)', async () => {
+    // mock 模式下跳过真实 API 调用，输入校验仍执行
+    const config = mockConfig({ mockEnabled: true });
+
+    const result = await generateEmbeddingWithConfig('   ', undefined, config, mockFetcher(async () => new Response()), mockLogger());
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+  });
+
+  // ── API Key validation ──────────────────────────────────────────────
+
+  test('empty API key in non-mock mode → embedding_api_failed', async () => {
+    const fetcher = mockFetcher(async () => new Response());
+    const config = mockConfig({ apiKey: '', mockEnabled: false });
+
+    const result = await generateEmbeddingWithConfig('hello', undefined, config, fetcher, mockLogger());
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  test('empty API key in mock mode passes through', async () => {
+    const config = mockConfig({ apiKey: '', mockEnabled: true });
+
+    const result = await generateEmbeddingWithConfig(
+      'hello',
+      undefined,
+      config,
+      mockFetcher(async () => { throw new Error('should not call'); }),
+      mockLogger(),
+    );
+
+    expect(result.ok).toBe(true);
+  });
+
+  // ── Response content validation ─────────────────────────────────────
+
+  test('response count mismatch → embedding_api_failed', async () => {
+    // send 2 strings, return 3 embeddings
+    const fetcher = mockFetcher(async () =>
+      makeGlmResponse([[0.1], [0.2], [0.3]], { promptTokens: 5, totalTokens: 5 }),
+    );
+    const config = mockConfig();
+
+    const result = await generateEmbeddingWithConfig(
+      ['a', 'b'],
+      undefined,
+      config,
+      fetcher,
+      mockLogger(),
+    );
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+  });
+
+  test('dimension mismatch → embedding_api_failed', async () => {
+    const fetcher = mockFetcher(async () => makeGlmResponse([[0.1, 0.2, 0.3]]));
+    const config = mockConfig({ defaultDimensions: 1024 });
+
+    const result = await generateEmbeddingWithConfig('hello', undefined, config, fetcher, mockLogger());
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+  });
+
+  test('non-finite value (NaN) → embedding_api_failed', async () => {
+    const fetcher = mockFetcher(async () => makeGlmResponse([[0.1, Number.NaN]]));
+    const config = mockConfig({ defaultDimensions: 2 });
+
+    const result = await generateEmbeddingWithConfig('hello', undefined, config, fetcher, mockLogger());
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+  });
+
+  test('non-finite value (Infinity) → embedding_api_failed', async () => {
+    const fetcher = mockFetcher(async () => makeGlmResponse([[0.1, Number.POSITIVE_INFINITY]]));
+    const config = mockConfig({ defaultDimensions: 2 });
+
+    const result = await generateEmbeddingWithConfig('hello', undefined, config, fetcher, mockLogger());
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe('embedding_api_failed');
+  });
+
+  // ── Index-based sorting ─────────────────────────────────────────────
+
+  test('response data sorted by index, not returned order', async () => {
+    const e0 = [1.0, 1.1];
+    const e1 = [2.0, 2.1];
+    const e2 = [3.0, 3.1];
+    // API 返回乱序
+    const fetcher = mockFetcher(async () =>
+      makeGlmResponse([e1, e2, e0], { indices: [1, 2, 0], promptTokens: 5, totalTokens: 5 }),
+    );
+    const config = mockConfig({ defaultDimensions: 2 });
+
+    const result = await generateEmbeddingWithConfig(
+      ['a', 'b', 'c'],
+      undefined,
+      config,
+      fetcher,
+      mockLogger(),
+    );
+
+    expect(result.ok).toBe(true);
+    const value = (result as { ok: true; value: EmbeddingResult }).value;
+    expect(value.embeddings).toHaveLength(3);
+    // 按 index 排序后，应该恢复为 e0, e1, e2 顺序
+    expect(value.embeddings[0]).toEqual(e0);
+    expect(value.embeddings[1]).toEqual(e1);
+    expect(value.embeddings[2]).toEqual(e2);
+  });
+
+  // ── Array at limit (64) should work ─────────────────────────────────
+
+  test('array of exactly 64 items succeeds', async () => {
+    const vectors = Array.from({ length: 64 }, (_, i) => [i]);
+    const fetcher = mockFetcher(async () => makeGlmResponse(vectors));
+    const config = mockConfig({ defaultDimensions: 1 });
+    const inputArray = Array.from({ length: 64 }, (_, i) => `item${i}`);
+
+    const result = await generateEmbeddingWithConfig(
+      inputArray,
+      undefined,
+      config,
+      fetcher,
+      mockLogger(),
+    );
+
+    expect(result.ok).toBe(true);
+    const value = (result as { ok: true; value: EmbeddingResult }).value;
+    expect(value.embeddings).toHaveLength(64);
   });
 });
