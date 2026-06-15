@@ -2,7 +2,6 @@
 import type { ToolDefinition, UiArtifact, ToolResult } from './types';
 import { retrieveItems } from '../item-retrieval.service';
 import type { SearchPlan } from '../query-intent.service';
-import { prisma } from '../../../../database/db-client';
 import { getImageUrlMap } from '../../../user/services/image.service';
 
 interface SearchItemsArgs {
@@ -93,28 +92,21 @@ export const searchItemsTool: ToolDefinition<SearchItemsArgs, SearchItemsResult>
       const limit = args.limit ?? 5;
       const items = retrieval.items.slice(0, limit);
 
-      const itemIds = items.map((i) => i.itemId);
-      const dbItems = await prisma.item.findMany({
-        where: { id: { in: itemIds } },
-        select: {
-          id: true, name: true, category: true, condition: true,
-          price: true, tradeLocations: true, description: true, imageIds: true,
-        },
-      });
-      const dbMap = new Map(dbItems.map((d) => [d.id, d]));
-      const coverMap = await getImageUrlMap(dbItems.flatMap((d) => d.imageIds.slice(0, 1)));
+      // GroundedItem.detail 已由 retrieveItems 填充，无需二次 DB 查询
+      const allImageIds = items.flatMap((it) => it.detail?.imageIds?.slice(0, 1) ?? []);
+      const coverMap = await getImageUrlMap(allImageIds);
 
       const resultItems: SearchItemData[] = items.map((it) => {
-        const db = dbMap.get(it.itemId);
+        const d = it.detail;
         return {
           item_id: it.itemId,
           name: it.name,
           price: (it.priceCents / 100).toFixed(2),
-          condition: db?.condition ?? '',
-          category: db?.category ?? '',
-          trade_locations: db?.tradeLocations ?? [],
-          description: (db?.description ?? '').slice(0, 200),
-          cover_image: getCover(db?.imageIds, coverMap),
+          condition: d?.condition ?? '',
+          category: d?.category ?? '',
+          trade_locations: d?.tradeLocations ?? [],
+          description: (d?.description ?? '').slice(0, 200),
+          cover_image: getCover(d?.imageIds, coverMap),
         };
       });
 

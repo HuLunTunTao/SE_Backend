@@ -14,17 +14,17 @@ export interface AiConversationDto {
   id: number;
   title: string;
   status: string;
-  lastMessageAt: number;
-  createdAt: number;
-  updatedAt: number;
+  last_message_at: number;
+  created_at: number;
+  updated_at: number;
 }
 
 export interface AiMessageDto {
   id: number;
   role: string;
-  contentMarkdown: string;
+  content_markdown: string;
   status: string;
-  createdAt: number;
+  created_at: number;
 }
 
 // ─── 会话 CRUD ───────────────────────────────────────────────────────────
@@ -266,9 +266,9 @@ function toConversationDto(c: {
     id: c.id,
     title: c.title,
     status: c.status,
-    lastMessageAt: Math.floor(c.lastMessageAt.getTime() / 1000),
-    createdAt: Math.floor(c.createdAt.getTime() / 1000),
-    updatedAt: Math.floor(c.updatedAt.getTime() / 1000),
+    last_message_at: Math.floor(c.lastMessageAt.getTime() / 1000),
+    created_at: Math.floor(c.createdAt.getTime() / 1000),
+    updated_at: Math.floor(c.updatedAt.getTime() / 1000),
   };
 }
 
@@ -282,8 +282,8 @@ function toMessageDto(m: {
   return {
     id: m.id,
     role: m.role,
-    contentMarkdown: m.contentMarkdown,
+    content_markdown: m.contentMarkdown,
     status: m.status,
-    createdAt: Math.floor(m.createdAt.getTime() / 1000),
+    created_at: Math.floor(m.createdAt.getTime() / 1000),
   };
 }

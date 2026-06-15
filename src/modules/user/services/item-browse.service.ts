@@ -32,7 +32,8 @@ import type {
   ItemTradeLocation,
 } from '../dto';
 import { getImageUrlMap, getImageUrls } from './image.service';
-import { filterSemanticResults, ABSOLUTE_MAX_DISTANCE } from '../../ai/services/semantic-filter';
+import { hybridSearch, type RetrievalCandidate } from '../../ai/services/item-retrieval.service';
+import type { SearchPlan } from '../../ai/services/query-intent.service';
 import { parseAmount, serializeAmount } from '../../../utils/amount';
 
 interface Paginated<T> {
@@ -143,109 +144,31 @@ async function browseItemsHybrid(
 ): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'>> {
   const keywordLower = keyword.toLowerCase();
 
-  // 1. 关键词召回（不限制排序，取较多候选）
-  const keywordItems = await prisma.item.findMany({
-    where: {
-      ...buildWhereClause(q, minCents, maxCents),
-      OR: [
-        { name: { contains: keyword, mode: 'insensitive' } },
-        { description: { contains: keyword, mode: 'insensitive' } },
-      ],
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 100,
-    select: ITEM_SELECT,
-  });
+  // 1. 构建 SearchPlan，调用统一混合检索
+  const plan: SearchPlan = {
+    queryText: keyword,
+    category: q.category?.trim() || null,
+    condition: (q.condition as SearchPlan['condition']) ?? null,
+    minPriceCents: minCents ?? null,
+    maxPriceCents: maxCents ?? null,
+    tradeLocations: (q.tradeLocations as SearchPlan['tradeLocations']) ?? [],
+    sort: 'relevance',
+    excludedItemIds: [],
+    source: 'new',
+  };
 
-  // 2. 语义召回（有向量索引的商品）
-  let semanticItems: Awaited<ReturnType<typeof prisma.item.findMany>> = [];
-  try {
-    const { generateEmbedding } = await import('../../../utils/embedding');
-    const embResult = await generateEmbedding(keyword);
-    if (embResult.ok) {
-      const vector = embResult.value.embeddings[0]!;
-      const vectorLiteral = `[${vector.join(',')}]`;
+  const hybridResult = await hybridSearch(plan);
 
-      // 构建参数化 SQL
-      const hasLocations = q.tradeLocations !== undefined && q.tradeLocations.length > 0;
-      const hasCondition = q.condition !== undefined;
-      const hasCategory = q.category !== undefined && q.category.trim().length > 0;
-      const hasMin = minCents !== undefined;
-      const hasMax = maxCents !== undefined;
+  // 2. 渐进式评分
+  const scored = hybridResult.candidates.map((c) => scoreCandidate(c, keyword, keywordLower));
 
-      const rows = await prisma.$queryRawUnsafe<
-        Array<{
-          id: number; name: string; category: string; condition: string;
-          price: number; tradeLocations: string[]; imageIds: number[];
-          sellerId: number; createdAt: Date; nickname: string;
-          cosineDistance: number;
-        }>
-      >(
-        `SELECT i."id", i."name", i."category", i."condition"::text,
-                i."price", i."tradeLocations", i."imageIds",
-                i."sellerId", i."createdAt", u."nickname",
-                e."embedding" <=> $1::vector as "cosineDistance"
-         FROM "ItemTextEmbedding" e
-         JOIN "Item" i ON e."itemId" = i."id"
-         JOIN "User" u ON u."id" = i."sellerId"
-         WHERE i."status" = 'on_sale'
-           AND e."embedding" <=> $1::vector < ${ABSOLUTE_MAX_DISTANCE}
-           ${hasCategory ? 'AND i."category" = $2' : ''}
-           ${hasCondition ? `AND i."condition" = $${hasCategory ? 3 : 2}` : ''}
-           ${hasLocations ? `AND i."tradeLocations" && $${2 + (hasCategory ? 1 : 0) + (hasCondition ? 1 : 0)}::text[]` : ''}
-           ${hasMin ? `AND i."price" >= $${2 + (hasCategory ? 1 : 0) + (hasCondition ? 1 : 0) + (hasLocations ? 1 : 0)}` : ''}
-           ${hasMax ? `AND i."price" <= $${2 + (hasCategory ? 1 : 0) + (hasCondition ? 1 : 0) + (hasLocations ? 1 : 0) + (hasMin ? 1 : 0)}` : ''}
-         ORDER BY e."embedding" <=> $1::vector ASC
-         LIMIT 100`,
-        vectorLiteral,
-        ...(hasCategory ? [q.category!.trim()] : []),
-        ...(hasCondition ? [q.condition!] : []),
-        ...(hasLocations ? [q.tradeLocations!] : []),
-        ...(hasMin ? [minCents!] : []),
-        ...(hasMax ? [maxCents!] : []),
-      );
-
-      semanticItems = rows.map((r) => ({
-        id: r.id, name: r.name, category: r.category,
-        condition: r.condition as string, price: r.price,
-        tradeLocations: r.tradeLocations, imageIds: r.imageIds,
-        sellerId: r.sellerId, createdAt: r.createdAt,
-        seller: { nickname: r.nickname },
-        cosineDistance: r.cosineDistance,
-      }));
-    }
-  } catch {
-    // 语义搜索失败不影响关键词结果
-    logger.warn('Semantic search in browseItemsHybrid failed, using keyword only');
-  }
-
-  // 3. 语义结果相对阈值过滤
-  const filteredSemantic = filterSemanticResults(semanticItems);
-
-  // 4. 去重 + 评分
-  const scoreMap = new Map<number, ScoredItem>();
-
-  for (const item of keywordItems) {
-    const s = scoreItem(item, keyword, keywordLower, false);
-    const existing = scoreMap.get(item.id);
-    if (existing === undefined || s.score > existing.score) {
-      scoreMap.set(item.id, s);
-    }
-  }
-
-  for (const item of filteredSemantic) {
-    if (scoreMap.has(item.id)) continue; // 关键词已覆盖
-    const s = scoreItem(item, keyword, keywordLower, true);
-    scoreMap.set(item.id, s);
-  }
-
-  // 4. 按 score 降序，同分按商品新鲜度
-  const sorted = [...scoreMap.values()].sort((a, b) => {
+  // 3. 按 score 降序，同分按商品新鲜度
+  const sorted = scored.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     return b.createdAt.getTime() - a.createdAt.getTime();
   });
 
-  // 5. 分页
+  // 4. 分页
   const total = sorted.length;
   const skip = (page.page - 1) * page.pageSize;
   const paged = sorted.slice(skip, skip + page.pageSize);
@@ -265,7 +188,7 @@ async function browseItemsHybrid(
         cover_image: getFirstImageUrl(item.imageIds, coverUrlMap),
         status: 'on_sale' as const,
         seller_id: item.sellerId,
-        seller_nickname: item.sellerNickname,
+        seller_nickname: item.sellerNickname ?? '',
         created_at: toUnixSeconds(item.createdAt),
       })),
       pagination: buildPagination(page, total),
@@ -275,15 +198,14 @@ async function browseItemsHybrid(
 
 // ─── 评分函数 ────────────────────────────────────────────────────────────
 
-function scoreItem(
-  item: { id: number; name: string; description?: string; createdAt: Date; cosineDistance?: number },
-  keyword: string,
+function scoreCandidate(
+  c: RetrievalCandidate,
+  _keyword: string,
   keywordLower: string,
-  fromSemantic: boolean,
 ): ScoredItem {
   let score = 0;
-  const nameLower = item.name.toLowerCase();
-  const descLower = (item.description ?? '').toLowerCase();
+  const nameLower = c.name.toLowerCase();
+  const descLower = (c.description ?? '').toLowerCase();
 
   // 商品名完全匹配
   if (nameLower === keywordLower) {
@@ -297,15 +219,27 @@ function scoreItem(
   if (descLower.includes(keywordLower)) {
     score += 1;
   }
-  // 语义相似度：余弦距离越小越相似，1 - distance 得到 0~1 的相似度
-  if (fromSemantic && item.cosineDistance !== undefined && score === 0) {
-    score = (1 - item.cosineDistance) * 10;
+  // 语义相似度：仅对语义来源且关键词未得分的结果
+  if (c.source === 'semantic' && c.cosineDistance !== undefined && score === 0) {
+    score = (1 - c.cosineDistance) * 10;
   }
   // 新鲜度加分
-  const ageDays = (Date.now() - item.createdAt.getTime()) / (1000 * 60 * 60 * 24);
+  const ageDays = (Date.now() - c.createdAt.getTime()) / (1000 * 60 * 60 * 24);
   score += Math.max(0, 1 - ageDays / 30) * 0.1;
 
-  return { ...item, score, itemId: item.id } as unknown as ScoredItem;
+  return {
+    itemId: c.itemId,
+    name: c.name,
+    category: c.category,
+    condition: c.condition,
+    price: c.priceCents,
+    tradeLocations: c.tradeLocations,
+    imageIds: c.imageIds,
+    sellerId: c.sellerId,
+    sellerNickname: c.sellerNickname ?? '',
+    createdAt: c.createdAt,
+    score,
+  };
 }
 
 // ─── 公共辅助 ────────────────────────────────────────────────────────────
