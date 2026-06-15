@@ -143,7 +143,10 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
   const maxPrice: number = plan.maxPriceCents ?? 999999999;
   const minPrice: number = plan.minPriceCents ?? 0;
 
-  // 语义搜索固定按余弦距离排序；sort 偏好在 RRF 融合阶段体现
+  // 语义搜索：取 TOP_K 50 条，在 TypeScript 中做相对阈值过滤
+  const hasLocations = plan.tradeLocations.length > 0;
+  const hasCondition = plan.condition !== null;
+
   const rows = await prisma.$queryRawUnsafe<
     Array<{
       itemId: number;
@@ -172,7 +175,7 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
        ${plan.tradeLocations.length > 0 ? 'AND i."tradeLocations" && $5::text[]' : ''}
        ${plan.condition !== null ? 'AND i."condition" = $6' : ''}
      ORDER BY e."embedding" <=> $1::vector ASC
-     LIMIT ${MAX_CANDIDATES}`,
+     LIMIT 50`,
     vectorLiteral,
     minPrice,
     maxPrice,
@@ -181,7 +184,10 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
     plan.condition,
   );
 
-  return rows.map((row, rank) => ({
+  // 相对阈值过滤（复用相同逻辑）
+  const filtered = filterByRelativeGap(rows);
+
+  return filtered.map((row, rank) => ({
     itemId: row.itemId,
     name: row.name,
     priceCents: row.priceCents,
@@ -192,6 +198,17 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
     source: 'semantic' as const,
     score: 0,
   }));
+}
+
+function filterByRelativeGap<T extends { cosineDistance: number }>(rows: T[]): T[] {
+  if (rows.length === 0) return [];
+  const sorted = [...rows].sort((a, b) => a.cosineDistance - b.cosineDistance);
+  const topDistance = sorted[0]!.cosineDistance;
+  const keepDistance = Math.min(topDistance + 0.15, 0.7);
+  let filtered = sorted.filter((r) => r.cosineDistance <= keepDistance);
+  if (filtered.length < 3) filtered = sorted.slice(0, 3);
+  if (filtered.length > 20) filtered = filtered.slice(0, 20);
+  return filtered;
 }
 
 // ─── RRF 融合 ────────────────────────────────────────────────────────────

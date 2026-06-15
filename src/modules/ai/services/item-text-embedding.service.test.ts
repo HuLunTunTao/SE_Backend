@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 const { buildItemText, computeContentHash } = await import('./item-text-embedding.service');
 
 describe('buildItemText', () => {
-  test('includes name, category, condition, description', () => {
+  test('includes name, keywords, category, condition, description', () => {
     const text = buildItemText({
       name: '高数教材',
       category: '教材教辅',
@@ -15,6 +15,7 @@ describe('buildItemText', () => {
     });
 
     expect(text).toContain('商品名称：高数教材');
+    expect(text).toContain('关键词：高数教材，高数教材，高数教材');
     expect(text).toContain('分类：教材教辅');
     expect(text).toContain('成色：轻微使用');
     expect(text).toContain('描述：用过一学期，有笔记');

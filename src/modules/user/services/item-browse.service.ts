@@ -112,8 +112,11 @@ async function browseItemsPlain(
 
 // ─── 混合搜索 ────────────────────────────────────────────────────────────
 
-// 语义搜索相似度阈值：余弦距离 >= 此值的商品不展示
-const MAX_COSINE_DISTANCE = 0.5;
+// 语义搜索过滤常量
+const TOP_GAP = 0.15;              // 与第一名的余弦距离差距不超过此值
+const ABSOLUTE_MAX_DISTANCE = 0.7; // 绝对上限：余弦距离超过此值绝不展示
+const MIN_SEMANTIC_RESULTS = 3;    // 语义过滤后至少保留条数
+const MAX_SEMANTIC_RESULTS = 20;   // 语义过滤后最多保留条数
 
 interface ScoredItem {
   itemId: number;
@@ -191,7 +194,7 @@ async function browseItemsHybrid(
          JOIN "Item" i ON e."itemId" = i."id"
          JOIN "User" u ON u."id" = i."sellerId"
          WHERE i."status" = 'on_sale'
-           AND e."embedding" <=> $1::vector < ${MAX_COSINE_DISTANCE}
+           AND e."embedding" <=> $1::vector < ${ABSOLUTE_MAX_DISTANCE}
            ${hasCategory ? 'AND i."category" = $2' : ''}
            ${hasCondition ? `AND i."condition" = $${hasCategory ? 3 : 2}` : ''}
            ${hasLocations ? `AND i."tradeLocations" && $${2 + (hasCategory ? 1 : 0) + (hasCondition ? 1 : 0)}::text[]` : ''}
@@ -221,7 +224,10 @@ async function browseItemsHybrid(
     logger.warn('Semantic search in browseItemsHybrid failed, using keyword only');
   }
 
-  // 3. 去重 + 评分
+  // 3. 语义结果相对阈值过滤
+  const filteredSemantic = filterSemanticByRelativeGap(semanticItems);
+
+  // 4. 去重 + 评分
   const scoreMap = new Map<number, ScoredItem>();
 
   for (const item of keywordItems) {
@@ -232,7 +238,7 @@ async function browseItemsHybrid(
     }
   }
 
-  for (const item of semanticItems) {
+  for (const item of filteredSemantic) {
     if (scoreMap.has(item.id)) continue; // 关键词已覆盖
     const s = scoreItem(item, keyword, keywordLower, true);
     scoreMap.set(item.id, s);
@@ -305,6 +311,35 @@ function scoreItem(
   score += Math.max(0, 1 - ageDays / 30) * 0.1;
 
   return { ...item, score, itemId: item.id } as unknown as ScoredItem;
+}
+
+// ─── 语义相对阈值过滤 ──────────────────────────────────────────────────
+
+type SemanticRow = {
+  id: number; cosineDistance: number;
+};
+
+function filterSemanticByRelativeGap<T extends SemanticRow>(rows: T[]): T[] {
+  if (rows.length === 0) return [];
+
+  // 按余弦距离升序（越近越相似）
+  const sorted = [...rows].sort((a, b) => a.cosineDistance - b.cosineDistance);
+
+  // 相对阈值：保留距离不超过 第一名距离+0.15 的结果
+  const topDistance = sorted[0]!.cosineDistance;
+  const keepDistance = Math.min(topDistance + TOP_GAP, ABSOLUTE_MAX_DISTANCE);
+
+  let filtered = sorted.filter((r) => r.cosineDistance <= keepDistance);
+
+  // 兜底：最少 3 条，最多 20 条
+  if (filtered.length < MIN_SEMANTIC_RESULTS) {
+    filtered = sorted.slice(0, MIN_SEMANTIC_RESULTS);
+  }
+  if (filtered.length > MAX_SEMANTIC_RESULTS) {
+    filtered = filtered.slice(0, MAX_SEMANTIC_RESULTS);
+  }
+
+  return filtered;
 }
 
 // ─── 公共辅助 ────────────────────────────────────────────────────────────

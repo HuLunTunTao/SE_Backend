@@ -44,6 +44,8 @@ export function buildItemText(item: ItemTextField): string {
   const parts: string[] = [];
 
   parts.push(`商品名称：${item.name}`);
+  // 关键词行：重复标题 3 次提升标题在 embedding 中的权重
+  parts.push(`关键词：${item.name}，${item.name}，${item.name}`);
   parts.push(`分类：${item.category}`);
   parts.push(`成色：${CONDITION_LABELS[item.condition] ?? item.condition}`);
   parts.push(`描述：${item.description}`);
