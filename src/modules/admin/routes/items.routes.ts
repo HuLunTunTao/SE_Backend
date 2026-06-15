@@ -172,4 +172,29 @@ export const adminItemsRoutes = new Elysia()
     body: t.Object({
       status: t.Optional(t.String()),
     }),
+  })
+  // ── 补全缺失向量 ──
+  .post('/items/backfill-missing-embeddings', async ({ authenticatedAdmin }) => {
+    if (authenticatedAdmin === undefined) {
+      return status(401, buildErrorResponse('unauthorized'));
+    }
+
+    // 查找没有任何 ItemTextEmbeddingTask 记录的 on_sale 商品
+    const rows = await prisma.$queryRawUnsafe<Array<{ id: number }>>(
+      `SELECT i.id FROM "Item" i
+       WHERE i."status" = 'on_sale'
+       AND NOT EXISTS (
+         SELECT 1 FROM "ItemTextEmbeddingTask" t WHERE t."itemId" = i.id
+       )
+       LIMIT 500`,
+    );
+
+    let enqueued = 0;
+    for (const row of rows) {
+      void enqueueEmbeddingTask(row.id);
+      enqueued++;
+    }
+
+    logger.info({ enqueued, total: rows.length }, 'Admin backfill missing text embeddings triggered');
+    return buildApiResponse({ enqueued, total: rows.length });
   });
