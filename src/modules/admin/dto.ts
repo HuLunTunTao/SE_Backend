@@ -396,6 +396,7 @@ export interface AiConversationMessageDto {
 
 export interface AiAgentRunSummaryDto {
   run_id: number;
+  assistant_message_id: number;
   status: string;
   model_name: string | null;
   model_call_count: number;

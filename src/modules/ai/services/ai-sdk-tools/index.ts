@@ -192,6 +192,6 @@ function safeSummary(result: unknown): Record<string, unknown> | null {
     ok: r['ok'],
     error: r['error'],
     message: r['message'],
-    data_type: r['data'] !== undefined ? typeof r['data'] : 'undefined',
+    data: r['data'],
   };
 }

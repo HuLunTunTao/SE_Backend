@@ -167,6 +167,6 @@ function safeSummaryJson(result: unknown): object | null {
     ok: r['ok'],
     error: r['error'],
     message: r['message'],
-    data_type: r['data'] !== undefined ? typeof r['data'] : 'undefined',
+    data: r['data'],
   };
 }

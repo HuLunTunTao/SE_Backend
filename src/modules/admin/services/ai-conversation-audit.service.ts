@@ -190,6 +190,7 @@ export async function listAiAgentRuns(
       select: {
         id: true,
         status: true,
+        assistantMessageId: true,
         stateJson: true,
         startedAt: true,
         completedAt: true,
@@ -202,6 +203,7 @@ export async function listAiAgentRuns(
         const state = (r.stateJson as Record<string, unknown>) ?? {};
         return {
           run_id: r.id,
+          assistant_message_id: r.assistantMessageId,
           status: r.status,
           model_name: (state['modelName'] as string) ?? null,
           model_call_count: (state['modelCallCount'] as number) ?? 0,
@@ -234,6 +236,7 @@ export async function getAiAgentRunDetail(
       select: {
         id: true,
         status: true,
+        assistantMessageId: true,
         stateJson: true,
         startedAt: true,
         completedAt: true,
@@ -260,6 +263,7 @@ export async function getAiAgentRunDetail(
       value: {
         run: {
           run_id: run.id,
+          assistant_message_id: run.assistantMessageId,
           status: run.status,
           model_name: (state['modelName'] as string) ?? null,
           model_call_count: (state['modelCallCount'] as number) ?? 0,
