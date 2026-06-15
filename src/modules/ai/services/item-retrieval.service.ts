@@ -12,6 +12,7 @@ import { generateEmbedding } from '../../../utils/embedding';
 import { logger } from '../../../utils/logger';
 import type { SearchPlan, GroundedItem } from './query-intent.service';
 import { Prisma } from '../../../database/schema/client';
+import { filterSemanticResults } from './semantic-filter';
 
 const K = 60;
 const KEYWORD_WEIGHT = 1.2;
@@ -184,8 +185,8 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
     plan.condition,
   );
 
-  // 相对阈值过滤（复用相同逻辑）
-  const filtered = filterByRelativeGap(rows);
+  // 断崖检测过滤
+  const filtered = filterSemanticResults(rows);
 
   return filtered.map((row, rank) => ({
     itemId: row.itemId,
@@ -198,17 +199,6 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
     source: 'semantic' as const,
     score: 0,
   }));
-}
-
-function filterByRelativeGap<T extends { cosineDistance: number }>(rows: T[]): T[] {
-  if (rows.length === 0) return [];
-  const sorted = [...rows].sort((a, b) => a.cosineDistance - b.cosineDistance);
-  const topDistance = sorted[0]!.cosineDistance;
-  const keepDistance = Math.min(topDistance + 0.15, 0.7);
-  let filtered = sorted.filter((r) => r.cosineDistance <= keepDistance);
-  if (filtered.length < 3) filtered = sorted.slice(0, 3);
-  if (filtered.length > 20) filtered = filtered.slice(0, 20);
-  return filtered;
 }
 
 // ─── RRF 融合 ────────────────────────────────────────────────────────────
