@@ -79,9 +79,6 @@ export function createNdjsonStream(
     seq++;
     const line = JSON.stringify({ ...event, seq }) + '\n';
     emitEvent({ ...event, seq });
-    // 实际写入由调用方通过 emitEvent 回调处理
-    void line; // 由调用方编码
-    void encoder; // 由调用方使用
   };
 
   const writerClose = (): void => {

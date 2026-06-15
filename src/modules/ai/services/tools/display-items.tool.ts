@@ -6,6 +6,7 @@
 import type { ToolDefinition, UiArtifact, ToolResult } from './types';
 import { prisma } from '../../../../database/db-client';
 import { getImageUrlMap } from '../../../user/services/image.service';
+import { logger } from '../../../../utils/logger';
 
 interface DisplayItemsArgs {
   item_ids: number[];
@@ -93,7 +94,8 @@ export const displayItemsTool: ToolDefinition<DisplayItemsArgs, DisplayItemsResu
         data: { items: resultItems },
         meta: { displayed_count: resultItems.length },
       };
-    } catch {
+    } catch (err) {
+      logger.warn({ err }, 'displayItemsTool failed');
       return {
         ok: false,
         error: 'display_failed',

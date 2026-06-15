@@ -32,7 +32,7 @@ export type AgentEvent =
   | { type: 'text_delta'; delta: string }
   | { type: 'tool_call_started'; toolCallId: string; toolName: string }
   | { type: 'tool_call_completed'; toolCallId: string; toolName: string; artifacts: UiArtifact[] }
-  | { type: 'item_cards'; items: Array<{ item_id: number; name: string; price: string }> }
+  | { type: 'item_cards'; items: Array<{ item_id: number; name: string; price: string; cover_image: string | null }> }
   | { type: 'completed'; contentMarkdown: string; artifacts: UiArtifact[]; runId: number }
   | { type: 'failed'; code: string; recoverable: boolean; runId: number };
 
@@ -205,7 +205,7 @@ export async function runAiAgentStreaming(
     runFailed = true;
     const msg = err instanceof Error ? err.message : String(err);
     stopReason = msg.includes('abort') || msg.includes('AbortError') ? 'cancelled' : 'runtime_error';
-    logger.warn({ err: String(err), runId: lifecycle.runId }, 'Agent run failed');
+    logger.warn({ err, runId: lifecycle.runId }, 'Agent run failed');
   }
 
   // 6. 失败处理

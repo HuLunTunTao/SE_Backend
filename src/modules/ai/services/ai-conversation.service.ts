@@ -45,7 +45,8 @@ export async function createConversation(
       data: { userId, title: '新对话' },
     });
     return { ok: true, value: toConversationDto(conv) };
-  } catch {
+  } catch (err) {
+    logger.warn({ err }, 'createConversation failed');
     return { ok: false, error: 'internal_error' };
   }
 }
@@ -78,7 +79,8 @@ export async function listConversations(
         pagination: buildPagination(query, total),
       },
     };
-  } catch {
+  } catch (err) {
+    logger.warn({ err }, 'listConversations failed');
     return { ok: false, error: 'internal_error' };
   }
 }
@@ -93,7 +95,8 @@ export async function getConversation(
     });
     if (conv === null) return { ok: false, error: 'not_found' };
     return { ok: true, value: toConversationDto(conv) };
-  } catch {
+  } catch (err) {
+    logger.warn({ err, conversationId }, 'getConversation failed');
     return { ok: false, error: 'internal_error' };
   }
 }
@@ -114,7 +117,8 @@ export async function deleteConversation(
       data: { status: 'deleted', deletedAt: new Date() },
     });
     return { ok: true, value: undefined };
-  } catch {
+  } catch (err) {
+    logger.warn({ err, conversationId }, 'deleteConversation failed');
     return { ok: false, error: 'internal_error' };
   }
 }
@@ -166,8 +170,8 @@ export async function listMessages(
             cover_image: null, // 图片 ID 需走 getImageUrlMap，历史消息省略
           });
         }
-      } catch {
-        // 反查失败不影响消息列表返回
+      } catch (err) {
+        logger.warn({ err, conversationId }, 'listMessages item card lookup failed');
       }
     }
 
@@ -178,7 +182,8 @@ export async function listMessages(
         pagination: buildPagination(query, total),
       },
     };
-  } catch {
+  } catch (err) {
+    logger.warn({ err, conversationId }, 'listMessages failed');
     return { ok: false, error: 'internal_error' };
   }
 }
@@ -203,7 +208,8 @@ export async function createUserMessage(
       }),
     ]);
     return { ok: true, value: toMessageDto(msg) };
-  } catch {
+  } catch (err) {
+    logger.warn({ err, conversationId }, 'createUserMessage failed');
     return { ok: false, error: 'internal_error' };
   }
 }
@@ -222,7 +228,8 @@ export async function createPendingAssistantMessage(
       select: { id: true },
     });
     return { ok: true, value: { id: msg.id } };
-  } catch {
+  } catch (err) {
+    logger.warn({ err, conversationId }, 'createPendingAssistantMessage failed');
     return { ok: false, error: 'internal_error' };
   }
 }
@@ -242,7 +249,8 @@ export async function completeAssistantMessage(
       },
     });
     return { ok: true, value: undefined };
-  } catch {
+  } catch (err) {
+    logger.warn({ err, messageId }, 'completeAssistantMessage failed');
     return { ok: false, error: 'internal_error' };
   }
 }
@@ -257,7 +265,8 @@ export async function failAssistantMessage(
       data: { status: 'failed', errorCode },
     });
     return { ok: true, value: undefined };
-  } catch {
+  } catch (err) {
+    logger.warn({ err, messageId }, 'failAssistantMessage failed');
     return { ok: false, error: 'internal_error' };
   }
 }
@@ -283,8 +292,8 @@ export async function touchConversation(conversationId: number): Promise<void> {
       where: { id: conversationId },
       data: { lastMessageAt: new Date() },
     });
-  } catch {
-    // non-critical
+  } catch (err) {
+    logger.warn({ err, conversationId }, 'touchConversation failed');
   }
 }
 

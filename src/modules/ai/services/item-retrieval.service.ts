@@ -193,7 +193,9 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
   const maxPrice: number = plan.maxPriceCents ?? 999999999;
   const minPrice: number = plan.minPriceCents ?? 0;
 
-  // 构建动态 SQL + 动态参数数组（$1-$3 固定为 vector/min/max，之后按需编号）
+  // 构建动态 SQL + 动态参数数组
+  // $1=vectorLiteral, $2=minPrice, $3=maxPrice
+  // $4..$7 按需编号，参数数组同步构建，仅传实际引用的参数
   const params: unknown[] = [vectorLiteral, minPrice, maxPrice];
   let p = 4; // 下一个可用参数编号
 
