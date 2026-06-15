@@ -157,31 +157,56 @@ export const userAiRoutes = new Elysia()
       if (!pendingMsg.ok) return respond(pendingMsg);
       void updateConversationTitle(convId, body.content);
 
+      const provider = await resolveProvider('user_agent_chat');
+      const useTools = provider !== null && provider.supportsTools;
+
       let contentMarkdown: string;
       let itemCards: Array<{ item_id: number; name: string; price: string; cover_image: string | null }> = [];
 
-    try {
-      // 始终尝试 Tool Calling；LLM不支持时自动忽略 tools 回文本，agent-loop 正常处理
-        const loopResult = await runAgentLoop({
-          userMessage: body.content,
-          conversationId: convId,
-          userId: user.userId,
-          runId: 0,
-          startedAt: Date.now(),
-          signal: new AbortController().signal,
-        });
-
-        contentMarkdown = loopResult.contentMarkdown;
-        itemCards = loopResult.artifacts
-          .filter((a) => a.type === 'item_card')
-          .map((a) => {
-            const card = a as { itemId: number; name: string; price: string; coverImage: string | null };
-            return { item_id: card.itemId, name: card.name, price: card.price, cover_image: card.coverImage };
+      try {
+        if (useTools) {
+          // Tool Calling：LLM 自主决定是否搜商品、调哪个工具
+          const loopResult = await runAgentLoop({
+            userMessage: body.content,
+            conversationId: convId,
+            userId: user.userId,
+            runId: 0,
+            startedAt: Date.now(),
+            signal: new AbortController().signal,
           });
-    } catch (_err) {
-      contentMarkdown = '抱歉，回复生成失败，请稍后重试。';
-      void failAssistantMessage(pendingMsg.value.id, 'internal_error');
-    }
+          contentMarkdown = loopResult.contentMarkdown;
+          itemCards = loopResult.artifacts
+            .filter((a) => a.type === 'item_card')
+            .map((a) => {
+              const card = a as { itemId: number; name: string; price: string; coverImage: string | null };
+              return { item_id: card.itemId, name: card.name, price: card.price, cover_image: card.coverImage };
+            });
+        } else {
+          // 不支持 tools：后端直接搜索 → 结果塞进上下文 → LLM 生成回复
+          const { retrieveItems } = await import('../services/item-retrieval.service');
+          const searchResult = await retrieveItems({
+            queryText: body.content, category: null, condition: null,
+            minPriceCents: null, maxPriceCents: null, tradeLocations: [],
+            sort: 'relevance', excludedItemIds: [], source: 'new',
+          });
+          const items = searchResult.items;
+          if (items.length > 0) {
+            const itemLines = items.map((it, idx) =>
+              `${idx + 1}. item_id=${it.itemId}; name=${it.name}; price=${(it.priceCents / 100).toFixed(2)};`
+            ).join('\n');
+            const searchPrompt = `用户问题：${body.content}\n\n[可信商品数据开始]\n${itemLines}\n[可信商品数据结束]\n\n请用不超过200字概括这些结果，指出它们如何符合用户需求。`;
+            const chatResult = await chatCompletion([{ role: 'user', content: searchPrompt }]);
+            contentMarkdown = chatResult.ok ? chatResult.value.content : '我根据你的条件找到了以下在售商品。';
+            itemCards = items.map((it) => ({ item_id: it.itemId, name: it.name, price: (it.priceCents / 100).toFixed(2), cover_image: null }));
+          } else {
+            const chatResult = await chatCompletion([{ role: 'user', content: body.content }]);
+            contentMarkdown = chatResult.ok ? chatResult.value.content : '抱歉，暂未找到相关商品，请稍后再试。';
+          }
+        }
+      } catch (_err) {
+        contentMarkdown = '抱歉，回复生成失败，请稍后重试。';
+        void failAssistantMessage(pendingMsg.value.id, 'internal_error');
+      }
 
       await completeAssistantMessage(
         pendingMsg.value.id,
@@ -190,7 +215,7 @@ export const userAiRoutes = new Elysia()
       );
 
       logger.info(
-        { userId: user.userId, conversationId: convId, useToolAgent },
+        { userId: user.userId, conversationId: convId, useTools },
         'AI message processed',
       );
 
