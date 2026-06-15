@@ -15,11 +15,9 @@ import type { Result } from '../../../utils/result';
 import type { OrderId } from '../../../utils/ids';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import { logger } from '../../../utils/logger';
-import { toUnixSeconds } from '../../../utils/time';
-import { serializeAmount } from '../../../utils/amount';
-import type { OrderPaymentDto } from '../dto';
+import type { MyOrderDetailDto } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
-import { sendOrderEvent } from './order.service';
+import { sendOrderEvent, getMyOrderDetail } from './order.service';
 
 export type PayOrderError =
   | 'not_found'
@@ -36,11 +34,12 @@ export type EscrowTransferError = 'conflict' | 'wallet_not_found' | 'wallet_unav
  * 买家对 pending_payment 未付订单发起模拟钱包付款。
  * 事务内完成：余额校验 → 扣减 → 写流水 → 创建托管 → 订单 escrowed → 商品 trading。
  * 幂等：若已付款成功（paidAt !== null 且托管已存在），返回当前结果（200）。
+ * 返回完整的 MyOrderDetailDto，与前端期望的类型一致。
  */
 export async function payOrder(
   actor: AuthenticatedUser,
   orderId: OrderId,
-): Promise<Result<OrderPaymentDto, PayOrderError>> {
+): Promise<Result<MyOrderDetailDto, PayOrderError>> {
   const writeGuardResult = await ensureUserCanWrite(actor);
   if (!writeGuardResult.ok) {
     return {
@@ -83,20 +82,10 @@ export async function payOrder(
             select: { id: true, amount: true },
           });
           if (existingEscrow !== null) {
-            const wallet = await tx.wallet.findUnique({
-              where: { userId: actor.userId },
-              select: { availableBalance: true },
-            });
+            // 幂等场景也返回成功，让外层调用 getMyOrderDetail 获取完整详情
             return {
               ok: true,
-              value: {
-                order_id: order.id,
-                status: 'escrowed' as const,
-                paid_at: toUnixSeconds(order.paidAt),
-                payment_txn_id: order.paymentTxnId ?? '',
-                wallet_balance: serializeAmount(wallet?.availableBalance ?? 0),
-                escrow_amount: serializeAmount(existingEscrow.amount),
-              },
+              value: undefined,
             } as const;
           }
         }
@@ -192,16 +181,10 @@ export async function payOrder(
 
         logger.info({ orderId, paymentTxnId }, 'Simulated wallet payment + escrow created');
 
+        // 返回成功，让外层调用 getMyOrderDetail 获取完整订单详情
         return {
           ok: true,
-          value: {
-            order_id: updatedOrder.id,
-            status: updatedOrder.status,
-            paid_at: toUnixSeconds(updatedOrder.paidAt),
-            payment_txn_id: updatedOrder.paymentTxnId,
-            wallet_balance: serializeAmount(newBalance),
-            escrow_amount: serializeAmount(orderAmount),
-          },
+          value: undefined,
         } as const;
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -209,6 +192,8 @@ export async function payOrder(
 
     if (result.ok) {
       void sendOrderEvent(orderId, actor.userId, 'order_paid');
+      // 返回完整的订单详情，与前端期望的 MyOrderDetailDto 一致
+      return getMyOrderDetail(actor, orderId);
     }
 
     return result;
