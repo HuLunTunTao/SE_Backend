@@ -193,16 +193,21 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
   const maxPrice: number = plan.maxPriceCents ?? 999999999;
   const minPrice: number = plan.minPriceCents ?? 0;
 
-  // 构建动态 SQL：基础过滤（价格 + 绝对距离） + 可选过滤（排除/地点/成色/分类）
-  const hasExcluded = plan.excludedItemIds.length > 0;
-  const hasLocations = plan.tradeLocations.length > 0;
-  const hasCondition = plan.condition !== null;
-  const hasCategory = plan.category !== null;
+  // 构建动态 SQL + 动态参数数组（$1-$3 固定为 vector/min/max，之后按需编号）
+  const params: unknown[] = [vectorLiteral, minPrice, maxPrice];
+  let p = 4; // 下一个可用参数编号
 
-  const excludedClause = hasExcluded ? 'AND i."id" != ALL($4::int[])' : '';
-  const locationsClause = hasLocations ? 'AND i."tradeLocations" && $5::text[]' : '';
-  const conditionClause = hasCondition ? 'AND i."condition" = $6' : '';
-  const categoryClause = hasCategory ? 'AND i."category" = $7' : '';
+  let excludedClause = '';
+  if (plan.excludedItemIds.length > 0) { excludedClause = `AND i."id" != ALL($${p++}::int[])`; params.push(plan.excludedItemIds); }
+
+  let locationsClause = '';
+  if (plan.tradeLocations.length > 0) { locationsClause = `AND i."tradeLocations" && $${p++}::text[]`; params.push(plan.tradeLocations); }
+
+  let conditionClause = '';
+  if (plan.condition !== null) { conditionClause = `AND i."condition" = $${p++}`; params.push(plan.condition); }
+
+  let categoryClause = '';
+  if (plan.category !== null) { categoryClause = `AND i."category" = $${p++}`; params.push(plan.category); }
 
   const rows = await prisma.$queryRawUnsafe<
     Array<{
@@ -246,13 +251,7 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
        ${categoryClause}
      ORDER BY e."embedding" <=> $1::vector ASC
      LIMIT ${SEMANTIC_TAKE}`,
-    vectorLiteral,
-    minPrice,
-    maxPrice,
-    plan.excludedItemIds,
-    plan.tradeLocations,
-    plan.condition,
-    plan.category,
+    ...params,
   );
 
   // 断崖检测过滤

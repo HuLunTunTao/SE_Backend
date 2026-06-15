@@ -170,7 +170,7 @@ export async function runAiAgentStreaming(
                   if (built.length > 0) {
                     onEvent({
                       type: 'item_cards',
-                      items: built.map((a: UiArtifact) => ({ item_id: a.itemId, name: a.name, price: a.price })),
+                      items: built.map((a: UiArtifact) => ({ item_id: a.itemId, name: a.name, price: a.price, cover_image: a.coverImage })),
                     });
                   }
                 }
