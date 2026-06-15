@@ -120,15 +120,8 @@ export const searchItemsTool: ToolDefinition<SearchItemsArgs, SearchItemsResult>
     }
   },
 
-  buildUiArtifacts(result): UiArtifact[] {
-    if (!result.ok) return [];
-    return result.data.items.map((it) => ({
-      type: 'item_card',
-      itemId: it.item_id,
-      name: it.name,
-      price: it.price,
-      coverImage: it.cover_image,
-    }));
+  buildUiArtifacts(_result): UiArtifact[] {
+    return []; // 卡片展示统一由 display_items 工具负责
   },
 };
 

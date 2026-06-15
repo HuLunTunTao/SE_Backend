@@ -15,6 +15,7 @@ import { getItemDetailTool } from '../tools/get-item-detail.tool';
 import { compareItemsTool } from '../tools/compare-items.tool';
 import { calculateTool } from '../tools/calculate.tool';
 import { getPlatformHelpTool } from '../tools/get-platform-help.tool';
+import { displayItemsTool } from '../tools/display-items.tool';
 
 import { prisma } from '../../../../database/db-client';
 import { logger } from '../../../../utils/logger';
@@ -48,6 +49,10 @@ const calculateSchema = z.object({
   expression: z.string().min(1).max(200).describe('数学表达式，支持 + - * / % 和括号'),
 });
 
+const displayItemsSchema = z.object({
+  item_ids: z.array(z.number().int().min(1)).min(1).max(5).describe('要展示的商品 ID 列表，建议 1-5 个'),
+});
+
 const helpTopics = ['publishing', 'buying', 'payment_simulation', 'dispute', 'reporting', 'verification', 'image_search'] as const;
 const getPlatformHelpSchema = z.object({
   topic: z.enum(helpTopics).describe('帮助主题'),
@@ -61,6 +66,7 @@ export interface AiSdkToolSet {
   compare_items: Tool;
   calculate: Tool;
   get_platform_help: Tool;
+  display_items: Tool;
 }
 
 /**
@@ -81,6 +87,7 @@ export function buildAgentTools(ctx: AgentExecutionContext): AiSdkToolSet {
     compare_items: wrapExistingTool(compareItemsTool, compareItemsSchema, ctx),
     calculate: wrapExistingTool(calculateTool, calculateSchema, ctx),
     get_platform_help: wrapExistingTool(getPlatformHelpTool, getPlatformHelpSchema, ctx),
+    display_items: wrapExistingTool(displayItemsTool, displayItemsSchema, ctx),
   };
 }
 
@@ -90,11 +97,7 @@ export function buildAgentTools(ctx: AgentExecutionContext): AiSdkToolSet {
 export function getToolUiBuilder(toolName: string): ((result: ToolResult<unknown>) => UiArtifact[]) | null {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const map: Record<string, { buildUiArtifacts: (result: ToolResult<any>) => UiArtifact[] }> = {
-    search_items: searchItemsTool,
-    get_item_detail: getItemDetailTool,
-    compare_items: compareItemsTool,
-    calculate: calculateTool,
-    get_platform_help: getPlatformHelpTool,
+    display_items: displayItemsTool,
   };
   const def = map[toolName];
   if (def === undefined) return null;

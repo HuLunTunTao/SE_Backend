@@ -59,8 +59,7 @@ export const compareItemsTool: ToolDefinition<CompareArgs, CompareResult> = {
       meta: {},
     };
   },
-  buildUiArtifacts(result) {
-    if (!result.ok) return [];
-    return result.data.items.map((it) => ({ type: 'item_card' as const, itemId: it.item_id, name: it.name, price: it.price, coverImage: it.cover_image }));
+  buildUiArtifacts(_result): UiArtifact[] {
+    return []; // 卡片展示统一由 display_items 工具负责
   },
 };

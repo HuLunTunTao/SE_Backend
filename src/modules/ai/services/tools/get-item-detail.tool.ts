@@ -52,8 +52,7 @@ export const getItemDetailTool: ToolDefinition<DetailArgs, DetailResult> = {
       meta: {},
     };
   },
-  buildUiArtifacts(result) {
-    if (!result.ok) return [];
-    return [{ type: 'item_card', itemId: result.data.item_id, name: result.data.name, price: result.data.price, coverImage: result.data.cover_image }];
+  buildUiArtifacts(_result): UiArtifact[] {
+    return []; // 卡片展示统一由 display_items 工具负责
   },
 };
