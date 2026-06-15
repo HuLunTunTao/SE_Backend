@@ -10,6 +10,7 @@ import { logger } from '../../../utils/logger';
 import { executeAgentRun, executeAgentRunStream } from '../services/agent-orchestrator.service';
 import { runAgentLoop } from '../services/agent-loop.service';
 import { resolveProvider } from '../services/ai-provider-resolver.service';
+import { chatCompletion } from '../services/chat-completion-client.service';
 import { checkRateLimit } from '../services/ai-rate-limit.service';
 import type { SearchPlan, GroundedItem } from '../services/query-intent.service';
 import {
@@ -182,15 +183,31 @@ export const userAiRoutes = new Elysia()
             return { item_id: card.itemId, name: card.name, price: card.price, cover_image: card.coverImage };
           });
       } else {
-        const result = await executeAgentRun(convId, user.userId, body.content, requestKey, {
-          previousSearchPlan,
-          previousGroundedItems,
+        // 降级路径：不依赖 LLM tool calling，后端直接搜索 + 把结果塞进上下文
+        const { retrieveItems } = await import('../services/item-retrieval.service');
+        const searchResult = await retrieveItems({
+          queryText: body.content, category: null, condition: null,
+          minPriceCents: null, maxPriceCents: null, tradeLocations: [],
+          sort: 'relevance', excludedItemIds: [], source: 'new',
         });
-        contentMarkdown = result.contentMarkdown;
-        itemCards = result.itemCards.map((it) => ({
+
+        const items = searchResult.items;
+        itemCards = items.map((it) => ({
           item_id: it.itemId, name: it.name,
           price: (it.priceCents / 100).toFixed(2), cover_image: null,
         }));
+
+        if (items.length > 0) {
+          const itemLines = items.map((it, idx) =>
+            `${idx + 1}. item_id=${it.itemId}; name=${it.name}; price=${(it.priceCents / 100).toFixed(2)};`
+          ).join('\n');
+          const searchPrompt = `用户问题：${body.content}\n\n[可信商品数据开始]\n${itemLines}\n[可信商品数据结束]\n\n请用不超过200字概括这些结果，指出它们如何符合用户需求。`;
+          const chatResult = await chatCompletion([{ role: 'user', content: searchPrompt }]);
+          contentMarkdown = chatResult.ok ? chatResult.value.content : '我根据你的条件找到了以下在售商品。';
+        } else {
+          const chatResult = await chatCompletion([{ role: 'user', content: body.content }]);
+          contentMarkdown = chatResult.ok ? chatResult.value.content : '抱歉，暂未找到相关商品，请稍后再试。';
+        }
       }
     } catch (_err) {
       contentMarkdown = '抱歉，回复生成失败，请稍后重试。';
