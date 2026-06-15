@@ -14,6 +14,7 @@ export interface AiProviderDto {
   model_name: string;
   has_vision: boolean;
   is_active: boolean;
+  supports_tools: boolean;
   created_at: number;
   updated_at: number;
 }
@@ -36,6 +37,7 @@ function toDto(provider: {
   modelName: string;
   hasVision: boolean;
   isActive: boolean;
+  supportsTools: boolean;
   createdAt: Date;
   updatedAt: Date;
 }): AiProviderDto {
@@ -46,6 +48,7 @@ function toDto(provider: {
     model_name: provider.modelName,
     has_vision: provider.hasVision,
     is_active: provider.isActive,
+    supports_tools: provider.supportsTools,
     created_at: Math.floor(provider.createdAt.getTime() / 1000),
     updated_at: Math.floor(provider.updatedAt.getTime() / 1000),
   };
@@ -87,6 +90,7 @@ export interface CreateAiProviderInput {
   model_name: string;
   has_vision?: boolean;
   is_active?: boolean;
+  supports_tools?: boolean;
 }
 
 export async function createAiProvider(
@@ -108,6 +112,7 @@ export async function createAiProvider(
         modelName: input.model_name,
         hasVision: input.has_vision ?? false,
         isActive: input.is_active ?? true,
+        supportsTools: input.supports_tools ?? false,
       },
     });
 
@@ -132,6 +137,7 @@ export interface UpdateAiProviderInput {
   model_name?: string;
   has_vision?: boolean;
   is_active?: boolean;
+  supports_tools?: boolean;
 }
 
 export async function updateAiProvider(
@@ -163,6 +169,7 @@ export async function updateAiProvider(
     if (input.model_name !== undefined) data['modelName'] = input.model_name;
     if (input.has_vision !== undefined) data['hasVision'] = input.has_vision;
     if (input.is_active !== undefined) data['isActive'] = input.is_active;
+    if (input.supports_tools !== undefined) data['supportsTools'] = input.supports_tools;
 
     const updated = await prisma.aiProvider.update({
       where: { id: providerId },
