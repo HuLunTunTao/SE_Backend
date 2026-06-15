@@ -46,6 +46,7 @@ export const adminAiProvidersRoutes = new Elysia()
         model_name: t.String({ minLength: 1 }),
         has_vision: t.Optional(t.Boolean()),
         is_active: t.Optional(t.Boolean()),
+        supports_tools: t.Optional(t.Boolean()),
       }),
     },
   )
@@ -75,6 +76,7 @@ export const adminAiProvidersRoutes = new Elysia()
         model_name: t.Optional(t.String({ minLength: 1 })),
         has_vision: t.Optional(t.Boolean()),
         is_active: t.Optional(t.Boolean()),
+        supports_tools: t.Optional(t.Boolean()),
       }),
     },
   )
