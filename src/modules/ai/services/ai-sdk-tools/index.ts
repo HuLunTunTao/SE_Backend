@@ -1,0 +1,197 @@
+// AI SDK 工具适配层
+//
+// 将现有 5 个只读工具包装为 AI SDK Tool，供 streamText/generateText 使用。
+// 每个工具复用现有业务逻辑、校验和审计，不重写数据库查询和业务规则。
+//
+// 使用方式：每个请求调用 buildAgentTools(ctx) 创建带上下文闭包的工具集合。
+
+import type { Tool } from 'ai';
+import { zodSchema } from 'ai';
+
+import type { AgentExecutionContext, ToolResult, UiArtifact } from '../tools/types';
+
+import { searchItemsTool } from '../tools/search-items.tool';
+import { getItemDetailTool } from '../tools/get-item-detail.tool';
+import { compareItemsTool } from '../tools/compare-items.tool';
+import { calculateTool } from '../tools/calculate.tool';
+import { getPlatformHelpTool } from '../tools/get-platform-help.tool';
+
+import { prisma } from '../../../../database/db-client';
+import { logger } from '../../../../utils/logger';
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Zod v4 is imported for types; schemas are used as values
+import { z } from 'zod/v4';
+
+// ─── Zod Schemas ───────────────────────────────────────────────────────────
+
+const searchItemsSchema = z.object({
+  query: z.string().min(1).max(100).describe('搜索关键词或自然语言描述'),
+  category: z.string().max(50).optional().describe('商品分类'),
+  condition: z.enum(['new', 'like_new', 'good', 'fair']).optional().describe('成色'),
+  min_price: z.number().min(0).optional().describe('最低价（元）'),
+  max_price: z.number().min(0).optional().describe('最高价（元）'),
+  trade_locations: z.array(z.string()).max(5).optional().describe('交易地点'),
+  sort: z.enum(['relevance', 'price_asc', 'price_desc', 'newest']).optional().describe('排序'),
+  limit: z.number().int().min(1).max(10).optional().describe('返回数量，默认5'),
+});
+
+const getItemDetailSchema = z.object({
+  item_id: z.number().int().min(1).describe('商品 ID'),
+});
+
+const compareItemsSchema = z.object({
+  item_ids: z.array(z.number().int().min(1)).min(2).max(5).describe('要比较的商品 ID 列表（2-5 个）'),
+  dimensions: z.array(z.enum(['price', 'condition', 'location', 'category', 'description'])).min(1).max(5).describe('比较维度'),
+});
+
+const calculateSchema = z.object({
+  expression: z.string().min(1).max(200).describe('数学表达式，支持 + - * / % 和括号'),
+});
+
+const helpTopics = ['publishing', 'buying', 'payment_simulation', 'dispute', 'reporting', 'verification', 'image_search'] as const;
+const getPlatformHelpSchema = z.object({
+  topic: z.enum(helpTopics).describe('帮助主题'),
+});
+
+// ─── 工具工厂 ──────────────────────────────────────────────────────────────
+
+export interface AiSdkToolSet {
+  search_items: Tool;
+  get_item_detail: Tool;
+  compare_items: Tool;
+  calculate: Tool;
+  get_platform_help: Tool;
+}
+
+/**
+ * 为当前请求构建 AI SDK 工具集合。
+ * 每个工具的 execute 函数通过闭包持有 AgentExecutionContext。
+ */
+export function buildAgentTools(ctx: AgentExecutionContext): AiSdkToolSet {
+  return {
+    search_items: wrapExistingTool(searchItemsTool, searchItemsSchema, ctx, (output: unknown) => {
+      const o = output as Record<string, unknown> | null | undefined;
+      if (o === null || o === undefined || !o['ok']) return `搜索失败: ${String(o?.['message'] ?? '未知错误')}`;
+      const data = o['data'] as { items?: Array<{ item_id: number; name: string; price: string }>; total?: number } | undefined;
+      if (data === undefined || data.items === undefined || data.items.length === 0) return '未找到匹配的商品。';
+      const lines = data.items.map((it: { item_id: number; name: string; price: string }) => `item_id=${it.item_id}, ${it.name}, ¥${it.price}`);
+      return `找到 ${data.total ?? data.items.length} 件商品:\n${lines.join('\n')}`;
+    }),
+    get_item_detail: wrapExistingTool(getItemDetailTool, getItemDetailSchema, ctx),
+    compare_items: wrapExistingTool(compareItemsTool, compareItemsSchema, ctx),
+    calculate: wrapExistingTool(calculateTool, calculateSchema, ctx),
+    get_platform_help: wrapExistingTool(getPlatformHelpTool, getPlatformHelpSchema, ctx),
+  };
+}
+
+/**
+ * 获取工具对应的 UiArtifact 构建器（用于在 agent runtime 中提取商品卡片等 UI 元素）。
+ */
+export function getToolUiBuilder(toolName: string): ((result: ToolResult<unknown>) => UiArtifact[]) | null {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const map: Record<string, { buildUiArtifacts: (result: ToolResult<any>) => UiArtifact[] }> = {
+    search_items: searchItemsTool,
+    get_item_detail: getItemDetailTool,
+    compare_items: compareItemsTool,
+    calculate: calculateTool,
+    get_platform_help: getPlatformHelpTool,
+  };
+  const def = map[toolName];
+  if (def === undefined) return null;
+  return (result: ToolResult<unknown>) => def.buildUiArtifacts(result);
+}
+
+// ─── Tool 包装器 ───────────────────────────────────────────────────────────
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function wrapExistingTool(
+  def: { name: string; description: string; timeoutMs: number; validateArgs: (raw: unknown) => { ok: true; value: any } | { ok: false; error: string }; execute: (args: any, ctx: AgentExecutionContext) => Promise<ToolResult<unknown>> },
+  schema: ReturnType<typeof z.object>,
+  ctx: AgentExecutionContext,
+  toModelOutput?: (output: unknown) => string,
+): Tool {
+  const toolObj: Tool = {
+    description: def.description,
+    inputSchema: zodSchema(schema),
+    execute: async (input: unknown) => {
+      // 1. 用现有校验器验证
+      const validated = def.validateArgs(input);
+      if (!validated.ok) {
+        return { ok: false, error: 'INVALID_ARGS', message: validated.error, retryable: false };
+      }
+
+      // 2. 执行工具（带超时）
+      const startedAt = Date.now();
+      let result: ToolResult<unknown>;
+      try {
+        const timeoutSignal = AbortSignal.timeout(def.timeoutMs);
+        const combined = AbortSignal.any([timeoutSignal, ctx.signal]);
+        result = await Promise.race([
+          def.execute(validated.value, { ...ctx, signal: combined }),
+          new Promise<never>((_, reject) => {
+            const onAbort = () => reject(new DOMException('Aborted', 'AbortError'));
+            combined.addEventListener('abort', onAbort, { once: true });
+          }),
+        ]);
+      } catch (err) {
+        const code = err instanceof DOMException && err.name === 'AbortError' ? 'TIMEOUT' : 'EXECUTION_FAILED';
+        result = { ok: false, error: code, message: '工具执行失败', retryable: false };
+      }
+
+      const durationMs = Date.now() - startedAt;
+
+      // 3. 审计（含唯一计数器防并行碰撞）
+      const auditId = 'tool_' + def.name + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      void recordAudit(ctx.runId, auditId, def.name, validated.value, result.ok ? 'succeeded' : 'failed', result, result.ok ? undefined : result['error'], durationMs);
+
+      return result;
+    },
+  };
+
+  if (toModelOutput !== undefined) {
+    toolObj.toModelOutput = ({ output }: { toolCallId: string; input: unknown; output: unknown }) => {
+      const text = toModelOutput(output);
+      return { type: 'text' as const, value: text };
+    };
+  }
+
+  return toolObj;
+}
+
+// ─── 审计 ──────────────────────────────────────────────────────────────────
+
+async function recordAudit(
+  runId: number, toolCallId: string, toolName: string,
+  args: unknown, status: string, result: unknown, errorCode: string | undefined, durationMs: number,
+): Promise<void> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const data: Record<string, any> = {
+      runId, toolCallId, toolName,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      argumentsJson: (args ?? {}) as any,
+      status,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      resultSummaryJson: safeSummary(result) as any,
+      durationMs,
+      completedAt: new Date(),
+    };
+    if (errorCode !== undefined) {
+      data['errorCode'] = errorCode;
+    }
+    await prisma.aiToolExecution.create({ data: data as Parameters<typeof prisma.aiToolExecution.create>[0]['data'] });
+  } catch (err) {
+    logger.warn({ err, runId, toolCallId }, 'Failed to record AI SDK tool audit');
+  }
+}
+
+function safeSummary(result: unknown): Record<string, unknown> | null {
+  if (result === null || result === undefined || typeof result !== 'object') return null;
+  const r = result as Record<string, unknown>;
+  return {
+    ok: r['ok'],
+    error: r['error'],
+    message: r['message'],
+    data_type: r['data'] !== undefined ? typeof r['data'] : 'undefined',
+  };
+}

@@ -1,18 +1,22 @@
 // AI 会话路由 —— 用户端
 //
 // spec 第 11 节：全部要求登录
+//
+// 流式和非流式接口共享同一 Agent Runtime（runAiAgent / runAiAgentStreaming）。
+// Provider 的 supportsTools 字段控制是否注册工具，不再维护独立的非工具降级路径。
+// 路由不再直接调用模型或检索服务。
 
 import { Elysia, status, t } from 'elysia';
 import { createUserAuthPlugin, type AuthenticatedUser } from '../../../middleware/auth-user';
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond, respondEmpty } from '../../../utils/respond';
 import { logger } from '../../../utils/logger';
-import { executeAgentRun, executeAgentRunStream } from '../services/agent-orchestrator.service';
-import { runAgentLoop } from '../services/agent-loop.service';
-import { resolveProvider } from '../services/ai-provider-resolver.service';
-import { chatCompletion } from '../services/chat-completion-client.service';
+import {
+  runAiAgent,
+  runAiAgentStreaming,
+  type AgentEvent,
+} from '../services/ai-agent-runtime.service';
 import { checkRateLimit } from '../services/ai-rate-limit.service';
-import type { SearchPlan, GroundedItem } from '../services/query-intent.service';
 import {
   createConversation,
   listConversations,
@@ -20,9 +24,6 @@ import {
   deleteConversation,
   listMessages,
   createUserMessage,
-  createPendingAssistantMessage,
-  completeAssistantMessage,
-  failAssistantMessage,
   updateConversationTitle,
 } from '../services/ai-conversation.service';
 import { prisma } from '../../../database/db-client';
@@ -103,7 +104,7 @@ export const userAiRoutes = new Elysia()
     return respondEmpty(result);
   })
 
-  // ── 非流式发送消息 ──
+  // ── 非流式发送消息（统一 Agent Runtime）─────────────────────────────────
   .post(
     '/ai/conversations/:id/messages',
     async ({ authenticatedUser, params, body }) => {
@@ -130,104 +131,43 @@ export const userAiRoutes = new Elysia()
         return respond(rateLimit, { overrides: { rate_limited: 429 } });
       }
 
-      // 获取上一轮的搜索计划和结果
-      const lastRun = await prisma.aiAgentRun.findFirst({
-        where: { conversationId: convId, status: 'completed' },
-        orderBy: { createdAt: 'desc' },
-        select: { stateJson: true },
-      });
-
-      let previousSearchPlan = null;
-      let previousGroundedItems: GroundedItem[] = [];
-
-      if (lastRun?.stateJson !== null && lastRun?.stateJson !== undefined) {
-        const state = lastRun.stateJson as Record<string, unknown> | null;
-        if (state !== null) {
-          previousSearchPlan = (state['searchPlan'] as SearchPlan) ?? null;
-          previousGroundedItems = (state['groundedItems'] as GroundedItem[]) ?? [];
-        }
-      }
-
-      const requestKey = `${convId}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
-
-      // 创建用户消息和待定 assistant 消息
+      // 创建用户消息
       const userMsg = await createUserMessage(convId, body.content);
       if (!userMsg.ok) return respond(userMsg);
-      const pendingMsg = await createPendingAssistantMessage(convId);
-      if (!pendingMsg.ok) return respond(pendingMsg);
       void updateConversationTitle(convId, body.content);
 
-      const provider = await resolveProvider('user_agent_chat');
-      const useTools = provider !== null && provider.supportsTools;
+      // 统一 Agent Runtime（非流式）
+      const result = await runAiAgent({
+        conversationId: convId,
+        userId: user.userId,
+        userMessage: body.content,
+        userMessageId: userMsg.value.id,
+      });
 
-      let contentMarkdown: string;
-      let itemCards: Array<{ item_id: number; name: string; price: string; cover_image: string | null }> = [];
-
-      try {
-        if (useTools) {
-          // Tool Calling：LLM 自主决定是否搜商品、调哪个工具
-          const loopResult = await runAgentLoop({
-            userMessage: body.content,
-            conversationId: convId,
-            userId: user.userId,
-            runId: 0,
-            startedAt: Date.now(),
-            signal: new AbortController().signal,
-          });
-          contentMarkdown = loopResult.contentMarkdown;
-          itemCards = loopResult.artifacts
-            .filter((a) => a.type === 'item_card')
-            .map((a) => {
-              const card = a as { itemId: number; name: string; price: string; coverImage: string | null };
-              return { item_id: card.itemId, name: card.name, price: card.price, cover_image: card.coverImage };
-            });
-        } else {
-          // 不支持 tools：后端直接搜索 → 结果塞进上下文 → LLM 生成回复
-          const { retrieveItems } = await import('../services/item-retrieval.service');
-          const searchResult = await retrieveItems({
-            queryText: body.content, category: null, condition: null,
-            minPriceCents: null, maxPriceCents: null, tradeLocations: [],
-            sort: 'relevance', excludedItemIds: [], source: 'new',
-          });
-          const items = searchResult.items;
-          if (items.length > 0) {
-            const itemLines = items.map((it, idx) =>
-              `${idx + 1}. item_id=${it.itemId}; name=${it.name}; price=${(it.priceCents / 100).toFixed(2)};`
-            ).join('\n');
-            const searchPrompt = `用户问题：${body.content}\n\n[可信商品数据开始]\n${itemLines}\n[可信商品数据结束]\n\n请用不超过200字概括这些结果，指出它们如何符合用户需求。`;
-            const chatResult = await chatCompletion([{ role: 'user', content: searchPrompt }]);
-            contentMarkdown = chatResult.ok ? chatResult.value.content : '我根据你的条件找到了以下在售商品。';
-            itemCards = items.map((it) => ({ item_id: it.itemId, name: it.name, price: (it.priceCents / 100).toFixed(2), cover_image: null }));
-          } else {
-            const chatResult = await chatCompletion([{ role: 'user', content: body.content }]);
-            contentMarkdown = chatResult.ok ? chatResult.value.content : '抱歉，暂未找到相关商品，请稍后再试。';
-          }
-        }
-      } catch (_err) {
-        contentMarkdown = '抱歉，回复生成失败，请稍后重试。';
-        void failAssistantMessage(pendingMsg.value.id, 'internal_error');
+      // 检查 agent 是否实际失败
+      if (result.runId === 0 || result.stopReason === 'ai_provider_unavailable') {
+        return respond({ ok: false as const, error: 'ai_provider_unavailable' as const }, { overrides: { ai_provider_unavailable: 502 } });
       }
 
-      await completeAssistantMessage(
-        pendingMsg.value.id,
-        contentMarkdown,
-        itemCards.map((c) => c.item_id),
-      );
-
       logger.info(
-        { userId: user.userId, conversationId: convId, useTools },
-        'AI message processed',
+        { userId: user.userId, conversationId: convId, runId: result.runId, stopReason: result.stopReason },
+        'AI message processed (non-stream)',
       );
 
       return respond({
-        ok: true,
+        ok: true as const,
         value: {
-          run_id: 0,
+          run_id: result.runId,
           user_message_id: userMsg.value.id,
           assistant_message: {
-            message_id: pendingMsg.value.id,
-            content_markdown: contentMarkdown,
-            item_cards: itemCards,
+            message_id: result.assistantMessageId,
+            content_markdown: result.contentMarkdown,
+            item_cards: result.artifacts.map((a) => ({
+              item_id: a.itemId,
+              name: a.name,
+              price: a.price,
+              cover_image: a.coverImage,
+            })),
             status: 'completed',
           },
         },
@@ -242,7 +182,7 @@ export const userAiRoutes = new Elysia()
     },
   )
 
-  // ── 流式发送消息 ──
+  // ── 流式发送消息（真实模型增量）─────────────────────────────────────────
   .post(
     '/ai/conversations/:id/messages/stream',
     async ({ authenticatedUser, params, body }) => {
@@ -263,46 +203,88 @@ export const userAiRoutes = new Elysia()
       const rateLimit = await checkRateLimit(user.userId);
       if (!rateLimit.ok) return respond(rateLimit, { overrides: { rate_limited: 429 } });
 
-      const requestKey = `${convId}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
-
-      // 创建消息和 run（复用非流式逻辑）
+      // 创建用户消息
       const userMsg = await createUserMessage(convId, body.content);
       if (!userMsg.ok) return status(500, buildErrorResponse('internal_error'));
-      const pendingMsg = await createPendingAssistantMessage(convId);
-      if (!pendingMsg.ok) return status(500, buildErrorResponse('internal_error'));
-
       void updateConversationTitle(convId, body.content);
 
-      const lastRun = await prisma.aiAgentRun.findFirst({
-        where: { conversationId: convId, status: 'completed' },
-        orderBy: { createdAt: 'desc' },
-        select: { stateJson: true },
+      // 流式响应
+      const encoder = new TextEncoder();
+      const abortController = new AbortController();
+      let seq = 0;
+      let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+
+      const stream = new ReadableStream({
+        async start(controller) {
+          const emit = (event: StreamEvent): void => {
+            if (abortController.signal.aborted) return;
+            seq++;
+            const line = JSON.stringify({ ...event, seq }) + '\n';
+            try { controller.enqueue(encoder.encode(line)); } catch { /* closed */ }
+          };
+
+          // 心跳
+          heartbeatTimer = setInterval(() => {
+            if (abortController.signal.aborted) return;
+            try {
+              seq++;
+              controller.enqueue(encoder.encode(JSON.stringify({ seq, type: 'heartbeat' }) + '\n'));
+            } catch {
+              // 流已关闭
+            }
+          }, 15_000);
+
+          try {
+            await runAiAgentStreaming(
+              {
+                conversationId: convId,
+                userId: user.userId,
+                userMessage: body.content,
+                userMessageId: userMsg.value.id,
+                signal: abortController.signal,
+              },
+              (agentEvent) => emitAgentToStream(agentEvent, emit),
+            );
+          } catch (err) {
+            logger.error({ err, conversationId: convId, userId: user.userId }, 'AI streaming agent threw unexpectedly');
+            if (!abortController.signal.aborted) {
+              try {
+                seq++;
+                controller.enqueue(
+                  encoder.encode(
+                    JSON.stringify({
+                      seq,
+                      type: 'error',
+                      code: 'internal_error',
+                      recoverable: false,
+                    }) + '\n',
+                  ),
+                );
+              } catch {
+                // 流已关闭
+              }
+            }
+          } finally {
+            if (heartbeatTimer !== null) clearInterval(heartbeatTimer);
+            try {
+              controller.close();
+            } catch {
+              // already closed
+            }
+          }
+        },
+        cancel() {
+          abortController.abort();
+          if (heartbeatTimer !== null) clearInterval(heartbeatTimer);
+        },
       });
 
-      let previousSearchPlan = null;
-      let previousGroundedItems: GroundedItem[] = [];
-      if (lastRun?.stateJson !== null && lastRun?.stateJson !== undefined) {
-        const s = lastRun.stateJson as Record<string, unknown> | null;
-        if (s !== null) {
-          previousSearchPlan = (s['searchPlan'] as SearchPlan) ?? null;
-          previousGroundedItems = (s['groundedItems'] as GroundedItem[]) ?? [];
-        }
-      }
-
-      const { createStreamResponse } = await import('../services/stream.service');
-
-      return createStreamResponse(async (emit, signal) => {
-        await executeAgentRunStream(
-          convId,
-          user.userId,
-          body.content,
-          requestKey,
-          { previousSearchPlan, previousGroundedItems },
-          userMsg.value.id,
-          pendingMsg.value.id,
-          emit,
-          signal,
-        );
+      return new Response(stream, {
+        headers: {
+          'Content-Type': 'application/x-ndjson; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          'X-Accel-Buffering': 'no',
+        },
       });
     },
     {
@@ -314,7 +296,87 @@ export const userAiRoutes = new Elysia()
     },
   );
 
-// ─── 辅助 ────────────────────────────────────────────────────────────────
+// ─── NDJSON 事件类型（兼容前端）─────────────────────────────────────────────
+
+interface RunStartEvent {
+  seq: number;
+  type: 'run_start';
+  run_id: number;
+  assistant_message_id: number;
+}
+
+interface PhaseEvent {
+  seq: number;
+  type: 'phase';
+  phase: string;
+}
+
+interface ContentDeltaEvent {
+  seq: number;
+  type: 'content_delta';
+  delta: string;
+}
+
+interface ItemCardsEvent {
+  seq: number;
+  type: 'item_cards';
+  items: Array<{ item_id: number; name: string; price: string }>;
+}
+
+interface DoneEvent {
+  seq: number;
+  type: 'done';
+  content_markdown: string;
+  status: string;
+}
+
+interface ErrorEvent {
+  seq: number;
+  type: 'error';
+  code: string;
+  recoverable: boolean;
+}
+
+type StreamEvent =
+  | RunStartEvent
+  | PhaseEvent
+  | ContentDeltaEvent
+  | ItemCardsEvent
+  | DoneEvent
+  | ErrorEvent
+  | { seq: number; type: 'heartbeat' };
+
+// ─── 事件映射 ──────────────────────────────────────────────────────────────
+
+function emitAgentToStream(
+  event: AgentEvent,
+  emit: (e: StreamEvent) => void,
+): void {
+  switch (event.type) {
+    case 'run_started':
+      emit({ type: 'run_start', run_id: event.runId, assistant_message_id: event.assistantMessageId, seq: 0 });
+      break;
+    case 'phase_changed':
+      emit({ type: 'phase', phase: event.phase, seq: 0 });
+      break;
+    case 'text_delta':
+      emit({ type: 'content_delta', delta: event.delta, seq: 0 });
+      break;
+    case 'item_cards':
+      emit({ type: 'item_cards', items: event.items, seq: 0 });
+      break;
+    case 'completed':
+      emit({ type: 'done', content_markdown: event.contentMarkdown, status: 'completed', seq: 0 });
+      break;
+    case 'failed':
+      emit({ type: 'error', code: event.code, recoverable: event.recoverable, seq: 0 });
+      break;
+    default:
+      break;
+  }
+}
+
+// ─── 辅助 ──────────────────────────────────────────────────────────────────
 
 function authOrReject(auth: AuthenticatedUser | undefined): { userId: number } | null {
   if (auth === undefined) return null;
