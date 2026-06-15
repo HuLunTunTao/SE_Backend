@@ -30,6 +30,7 @@ import { adminBannedKeywordsRoutes } from './routes/banned-keywords.routes';
 import { adminAiProvidersRoutes } from './routes/ai-providers.routes';
 import { adminWalletsRoutes } from './routes/wallets.routes';
 import { adminGlmEmbeddingRoutes } from './routes/glm-embedding.routes';
+import { adminAiConversationsRoutes } from './routes/ai-conversations.routes';
 
 // ── Protected routes (auth + password policy applied once) ─────────────
 
@@ -51,7 +52,8 @@ const protectedAdminApp = new Elysia()
   .use(adminBannedKeywordsRoutes)
   .use(adminAiProvidersRoutes)
   .use(adminWalletsRoutes)
-  .use(adminGlmEmbeddingRoutes);
+  .use(adminGlmEmbeddingRoutes)
+  .use(adminAiConversationsRoutes);
 
 // ── App with public routes ─────────────────────────────────────────────
 

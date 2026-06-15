@@ -370,3 +370,47 @@ export interface RoleDto {
 // ─── Log export ────────────────────────────────────────────────────
 
 export type ExportFormat = 'csv' | 'json';
+
+// ─── AI Conversations (审计) ────────────────────────────────────────
+
+export interface AiConversationListItemDto {
+  conversation_id: number;
+  user_id: number;
+  user_nickname: string;
+  title: string;
+  status: string;
+  message_count: number;
+  last_message_at: number;
+  created_at: number;
+}
+
+export interface AiConversationMessageDto {
+  message_id: number;
+  role: 'user' | 'assistant';
+  content_markdown: string;
+  status: string;
+  retrieved_item_ids: number[];
+  error_code: string | null;
+  created_at: number;
+}
+
+export interface AiAgentRunSummaryDto {
+  run_id: number;
+  status: string;
+  model_name: string | null;
+  model_call_count: number;
+  tool_call_count: number;
+  stop_reason: string | null;
+  started_at: number | null;
+  completed_at: number | null;
+}
+
+export interface AiToolExecutionDto {
+  tool_execution_id: number;
+  tool_call_id: string;
+  tool_name: string;
+  arguments_json: unknown;
+  status: string;
+  result_summary_json: unknown | null;
+  duration_ms: number | null;
+}
