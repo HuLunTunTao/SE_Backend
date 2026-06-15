@@ -32,7 +32,7 @@ import type {
   ItemTradeLocation,
 } from '../dto';
 import { getImageUrlMap, getImageUrls } from './image.service';
-import { filterSemanticResults } from '../../ai/services/semantic-filter';
+import { filterSemanticResults, ABSOLUTE_MAX_DISTANCE } from '../../ai/services/semantic-filter';
 import { parseAmount, serializeAmount } from '../../../utils/amount';
 
 interface Paginated<T> {

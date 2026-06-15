@@ -8,7 +8,7 @@
 //       不相关的商品之间的距离差会突然变大，形成断崖。
 
 /** 绝对上限：余弦距离超过此值绝不算相关 */
-const ABSOLUTE_MAX_DISTANCE = 0.7;
+export const ABSOLUTE_MAX_DISTANCE = 0.7;
 /** 断崖检测后至少保留条数 */
 const MIN_RESULTS = 2;
 /** 断崖检测后最多保留条数 */
