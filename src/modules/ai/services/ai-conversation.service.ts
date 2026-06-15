@@ -19,11 +19,19 @@ export interface AiConversationDto {
   updated_at: number;
 }
 
+export interface AiItemCardDto {
+  item_id: number;
+  name: string;
+  price: string;
+  cover_image: string | null;
+}
+
 export interface AiMessageDto {
   id: number;
   role: string;
   content_markdown: string;
   status: string;
+  item_cards?: AiItemCardDto[];
   created_at: number;
 }
 
@@ -141,10 +149,32 @@ export async function listMessages(
       prisma.aiMessage.count({ where: { conversationId } }),
     ]);
 
+    // 收集所有 AI 消息引用的商品 ID，批量查库反查卡片数据
+    const allItemIds = [...new Set(msgs.flatMap((m) => (m.retrievedItemIds as number[]) ?? []))];
+    let cardMap = new Map<number, AiItemCardDto>();
+    if (allItemIds.length > 0) {
+      try {
+        const items = await prisma.item.findMany({
+          where: { id: { in: allItemIds } },
+          select: { id: true, name: true, price: true, imageIds: true },
+        });
+        for (const it of items) {
+          cardMap.set(it.id, {
+            item_id: it.id,
+            name: it.name,
+            price: (it.price / 100).toFixed(2),
+            cover_image: null, // 图片 ID 需走 getImageUrlMap，历史消息省略
+          });
+        }
+      } catch {
+        // 反查失败不影响消息列表返回
+      }
+    }
+
     return {
       ok: true,
       value: {
-        list: msgs.map(toMessageDto),
+        list: msgs.map((m) => toMessageDto(m, cardMap)),
         pagination: buildPagination(query, total),
       },
     };
@@ -158,14 +188,20 @@ export async function createUserMessage(
   content: string,
 ): Promise<Result<AiMessageDto, 'internal_error'>> {
   try {
-    const msg = await prisma.aiMessage.create({
-      data: {
-        conversationId,
-        role: 'user',
-        contentMarkdown: content,
-        status: 'completed',
-      },
-    });
+    const [msg] = await Promise.all([
+      prisma.aiMessage.create({
+        data: {
+          conversationId,
+          role: 'user',
+          contentMarkdown: content,
+          status: 'completed',
+        },
+      }),
+      prisma.aiConversation.update({
+        where: { id: conversationId },
+        data: { lastMessageAt: new Date() },
+      }),
+    ]);
     return { ok: true, value: toMessageDto(msg) };
   } catch {
     return { ok: false, error: 'internal_error' };
@@ -272,18 +308,31 @@ function toConversationDto(c: {
   };
 }
 
-function toMessageDto(m: {
-  id: number;
-  role: string;
-  contentMarkdown: string;
-  status: string;
-  createdAt: Date;
-}): AiMessageDto {
+function toMessageDto(
+  m: {
+    id: number;
+    role: string;
+    contentMarkdown: string;
+    status: string;
+    retrievedItemIds: number[];
+    createdAt: Date;
+  },
+  cardMap?: Map<number, AiItemCardDto>,
+): AiMessageDto {
+  const itemCards: AiItemCardDto[] = [];
+  if (cardMap && m.retrievedItemIds.length > 0) {
+    for (const id of m.retrievedItemIds as number[]) {
+      const card = cardMap.get(id);
+      if (card) itemCards.push(card);
+    }
+  }
+
   return {
     id: m.id,
     role: m.role,
     content_markdown: m.contentMarkdown,
     status: m.status,
+    item_cards: itemCards.length > 0 ? itemCards : undefined,
     created_at: Math.floor(m.createdAt.getTime() / 1000),
   };
 }
