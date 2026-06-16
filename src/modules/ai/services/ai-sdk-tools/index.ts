@@ -26,14 +26,30 @@ import { z } from 'zod/v4';
 // ─── Zod Schemas ───────────────────────────────────────────────────────────
 
 const searchItemsSchema = z.object({
-  query: z.string().min(1).max(100).describe('搜索关键词或自然语言描述'),
-  category: z.string().max(50).optional().describe('商品分类'),
-  condition: z.enum(['new', 'like_new', 'good', 'fair']).optional().describe('成色'),
-  min_price: z.number().min(0).optional().describe('最低价（元）'),
-  max_price: z.number().min(0).optional().describe('最高价（元）'),
-  trade_locations: z.array(z.string()).max(5).optional().describe('交易地点'),
-  sort: z.enum(['relevance', 'price_asc', 'price_desc', 'newest']).optional().describe('排序'),
-  limit: z.number().int().min(1).max(10).optional().describe('返回数量，默认5'),
+  '想找什么': z.string().min(1).max(120).describe(
+    '用户想找的核心商品名称或需求，使用中文，例如：水杯、台灯、高数教材、iPhone 13。不要把价格、地点、成色写进这里。',
+  ),
+  '分类': z.string().max(50).optional().describe(
+    '用户提到的商品分类中文原话，例如：教材、数码、宿舍用品、办公用品、运动户外。没有明确分类就不填。',
+  ),
+  '成色': z.string().max(30).optional().describe(
+    '用户要求的商品成色中文原话或近义词，例如：全新、未拆封、几乎全新、九五新、轻微使用、明显使用、有瑕疵、坏的。',
+  ),
+  '交易地点': z.array(z.string().max(30)).max(6).optional().describe(
+    '用户要求的交易地点中文词数组，例如：["东校区"]、["东区", "西区"]、["线上"]。没有明确地点就不填。',
+  ),
+  '最低价': z.number().min(0).optional().describe('最低价格，单位为元。'),
+  '最高价': z.number().min(0).optional().describe('最高价格，单位为元。'),
+  '排序': z.string().max(30).optional().describe(
+    '排序方式中文原话，例如：相关优先、最新发布、价格从低到高、价格从高到低、便宜优先、贵的优先。默认相关优先。',
+  ),
+  '数量': z.number().int().min(1).max(20).optional().describe('最多返回多少个商品，默认 5，上限 20。'),
+  '排除商品ID': z.array(z.number().int().positive()).max(50).optional().describe(
+    '不想重复返回的商品 ID，用于换一批或更多结果。',
+  ),
+  '严格筛选': z.boolean().optional().describe(
+    '是否严格执行成色、地点、价格等筛选。默认 true。',
+  ),
 });
 
 const getItemDetailSchema = z.object({
@@ -78,10 +94,27 @@ export function buildAgentTools(ctx: AgentExecutionContext): AiSdkToolSet {
     search_items: wrapExistingTool(searchItemsTool, searchItemsSchema, ctx, (output: unknown) => {
       const o = output as Record<string, unknown> | null | undefined;
       if (o === null || o === undefined || !o['ok']) return `搜索失败: ${String(o?.['message'] ?? '未知错误')}`;
-      const data = o['data'] as { items?: Array<{ item_id: number; name: string; price: string }>; total?: number } | undefined;
+      const data = o['data'] as {
+        items?: Array<{ item_id: number; name: string; price: string; condition_label: string; trade_location_labels: string[] }>;
+        total?: number;
+        normalized_query?: { condition_label?: string | null; trade_location_labels?: string[]; sort?: string };
+        warnings?: string[];
+      } | undefined;
       if (data === undefined || data.items === undefined || data.items.length === 0) return '未找到匹配的商品。';
-      const lines = data.items.map((it: { item_id: number; name: string; price: string }) => `item_id=${it.item_id}, ${it.name}, ¥${it.price}`);
-      return `找到 ${data.total ?? data.items.length} 件商品:\n${lines.join('\n')}`;
+      const lines = data.items.map((it) => {
+        const locs = it.trade_location_labels?.length ? it.trade_location_labels.join('、') : '';
+        return `item_id=${it.item_id}, ${it.name}, ¥${it.price}, ${it.condition_label}${locs ? ', ' + locs : ''}`;
+      });
+      let result = `找到 ${data.total ?? data.items.length} 件商品:\n${lines.join('\n')}`;
+      if (data.normalized_query) {
+        const nq = data.normalized_query;
+        const parts: string[] = [];
+        if (nq.condition_label) parts.push(`成色筛选: ${nq.condition_label}`);
+        if (nq.trade_location_labels?.length) parts.push(`地点筛选: ${nq.trade_location_labels.join('、')}`);
+        if (nq.sort) parts.push(`排序: ${nq.sort}`);
+        if (parts.length > 0) result += `\n[筛选条件: ${parts.join(' | ')}]`;
+      }
+      return result;
     }),
     get_item_detail: wrapExistingTool(getItemDetailTool, getItemDetailSchema, ctx),
     compare_items: wrapExistingTool(compareItemsTool, compareItemsSchema, ctx),
