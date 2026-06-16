@@ -9,7 +9,9 @@
 import { describe, expect, test, mock, beforeEach } from 'bun:test';
 
 // Mock Prisma
-const findManyMock = mock(() => Promise.resolve([] as { role: string; contentMarkdown: string | null }[]));
+const findManyMock = mock(() =>
+  Promise.resolve([] as { role: string; contentMarkdown: string | null }[]),
+);
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {
@@ -78,7 +80,10 @@ test('filters out empty assistant messages', async () => {
 test('trims by max count (12 messages)', async () => {
   const msgs = [];
   for (let i = 0; i < 20; i++) {
-    msgs.push({ role: (i % 2 === 0 ? 'user' : 'assistant') as string, contentMarkdown: `message ${i}` });
+    msgs.push({
+      role: (i % 2 === 0 ? 'user' : 'assistant') as string,
+      contentMarkdown: `message ${i}`,
+    });
   }
   findManyMock.mockResolvedValue(msgs);
 
@@ -110,9 +115,7 @@ test('trims by max chars (12000)', async () => {
 
 test('keeps at least one message even with very long content', async () => {
   const longText = 'x'.repeat(15000);
-  findManyMock.mockResolvedValue([
-    { role: 'user' as const, contentMarkdown: longText },
-  ]);
+  findManyMock.mockResolvedValue([{ role: 'user' as const, contentMarkdown: longText }]);
 
   const ctx = await loadConversationContext(1, 'hello');
 
@@ -149,9 +152,7 @@ test('user message with injection-like content is still processed', async () => 
 test('only loads completed messages', async () => {
   // findMany 已经加了 status=completed 的 where 条件
   // 这个测试验证返回的数据结构是预期的
-  findManyMock.mockResolvedValue([
-    { role: 'user', contentMarkdown: 'valid message' },
-  ]);
+  findManyMock.mockResolvedValue([{ role: 'user', contentMarkdown: 'valid message' }]);
 
   const ctx = await loadConversationContext(1, 'next');
 

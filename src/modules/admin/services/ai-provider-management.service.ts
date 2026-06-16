@@ -291,12 +291,10 @@ export async function testAiProvider(
     ? (choices[0] as Record<string, unknown> | undefined)
     : undefined;
   const message = firstChoice?.['message'] as Record<string, unknown> | undefined;
-  const content =
-    typeof message?.['content'] === 'string' ? (message['content']).trim() : '';
+  const content = typeof message?.['content'] === 'string' ? message['content'].trim() : '';
 
-  const finishReason = typeof firstChoice?.['finish_reason'] === 'string'
-    ? firstChoice['finish_reason']
-    : undefined;
+  const finishReason =
+    typeof firstChoice?.['finish_reason'] === 'string' ? firstChoice['finish_reason'] : undefined;
 
   if (content.length === 0) {
     // 推理模型可能把所有 token 花在 reasoning 上，正文为空但连通性正常
@@ -306,9 +304,10 @@ export async function testAiProvider(
         value: {
           model: provider.modelName,
           latency_ms: latencyMs,
-          response: finishReason === 'length'
-            ? '(模型无正文输出，可能被推理token消耗，连通性正常)'
-            : '(模型返回空内容，但连通性正常)',
+          response:
+            finishReason === 'length'
+              ? '(模型无正文输出，可能被推理token消耗，连通性正常)'
+              : '(模型返回空内容，但连通性正常)',
         },
       };
     }

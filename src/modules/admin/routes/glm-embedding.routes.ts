@@ -51,7 +51,9 @@ export const adminGlmEmbeddingRoutes = new Elysia()
     {
       body: t.Object({
         text: t.String({ minLength: 1 }),
-        dimensions: t.Optional(t.Union([t.Literal(256), t.Literal(512), t.Literal(1024), t.Literal(2048)])),
+        dimensions: t.Optional(
+          t.Union([t.Literal(256), t.Literal(512), t.Literal(1024), t.Literal(2048)]),
+        ),
       }),
     },
   );

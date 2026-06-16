@@ -43,22 +43,21 @@ export const userPublicRoutes = new Elysia()
     '/items',
     async ({ authenticatedUser, query }) => {
       const tradeLocations = parseTradeLocations(query.trade_location);
-      const result = await browseItems(
-        {
-          ...toPageQuery(query),
-          ...(query.category === undefined ? {} : { category: query.category }),
-          ...(query.condition === undefined ? {} : { condition: query.condition as ItemCondition }),
-          ...(query.min_price === undefined ? {} : { minPrice: query.min_price }),
-          ...(query.max_price === undefined ? {} : { maxPrice: query.max_price }),
-          ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
-          ...(query.sort === undefined ? {} : { sort: query.sort }),
-          ...(tradeLocations === undefined ? {} : { tradeLocations }),
-        },
-        {
-          actor: authenticatedUser,
-          feed: query.feed as 'recommend' | 'plain' | undefined ?? 'recommend',
-        },
-      );
+      const q = {
+        ...toPageQuery(query),
+        ...(query.category === undefined ? {} : { category: query.category }),
+        ...(query.condition === undefined ? {} : { condition: query.condition as ItemCondition }),
+        ...(query.min_price === undefined ? {} : { minPrice: query.min_price }),
+        ...(query.max_price === undefined ? {} : { maxPrice: query.max_price }),
+        ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
+        ...(query.sort === undefined ? {} : { sort: query.sort }),
+        ...(tradeLocations === undefined ? {} : { tradeLocations }),
+      };
+      const feedValue = (query.feed as 'recommend' | 'plain' | undefined) ?? 'recommend';
+      const result =
+        authenticatedUser !== undefined
+          ? await browseItems(q, { actor: authenticatedUser, feed: feedValue })
+          : await browseItems(q, { feed: feedValue });
       if (!result.ok) return respond(result);
       logger.info('Public browse items endpoint hit');
       return respond(result);

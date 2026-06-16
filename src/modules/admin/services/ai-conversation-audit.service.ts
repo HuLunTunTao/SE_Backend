@@ -16,7 +16,9 @@ export async function listAiConversations(
   page: number,
   pageSize: number,
   filters?: { status?: string; keyword?: string },
-): Promise<Result<{ list: AiConversationListItemDto[]; pagination: Pagination }, 'internal_error'>> {
+): Promise<
+  Result<{ list: AiConversationListItemDto[]; pagination: Pagination }, 'internal_error'>
+> {
   try {
     const query = normalizePageQuery({ page, pageSize });
     const { skip, take } = toPrismaPagination(query);
@@ -122,7 +124,12 @@ export async function listAiMessages(
   conversationId: number,
   page: number,
   pageSize: number,
-): Promise<Result<{ list: AiConversationMessageDto[]; pagination: Pagination }, 'not_found' | 'internal_error'>> {
+): Promise<
+  Result<
+    { list: AiConversationMessageDto[]; pagination: Pagination },
+    'not_found' | 'internal_error'
+  >
+> {
   try {
     const conv = await prisma.aiConversation.findUnique({
       where: { id: conversationId },

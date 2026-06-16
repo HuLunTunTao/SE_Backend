@@ -24,9 +24,7 @@ export interface ResolvedProvider {
  * 解析指定功能当前可用的 Provider。
  * 第一阶段每个功能只使用一个 Provider，不实现自动故障转移。
  */
-export async function resolveProvider(
-  feature: AiFeature,
-): Promise<ResolvedProvider | null> {
+export async function resolveProvider(feature: AiFeature): Promise<ResolvedProvider | null> {
   const binding = await prisma.aiProviderFeature.findFirst({
     where: {
       feature,
@@ -38,8 +36,12 @@ export async function resolveProvider(
       providerId: true,
       provider: {
         select: {
-          name: true, apiKey: true, baseUrl: true,
-          modelName: true, hasVision: true, supportsTools: true,
+          name: true,
+          apiKey: true,
+          baseUrl: true,
+          modelName: true,
+          hasVision: true,
+          supportsTools: true,
         },
       },
     },

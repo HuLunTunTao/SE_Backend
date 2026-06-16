@@ -51,7 +51,10 @@ export async function loadConversationContext(
   // 2. 滤掉空 assistant 消息，反转为时间正序
   const valid = rows
     .filter((r) => {
-      if (r.role === 'assistant' && (r.contentMarkdown === null || r.contentMarkdown.trim().length === 0)) {
+      if (
+        r.role === 'assistant' &&
+        (r.contentMarkdown === null || r.contentMarkdown.trim().length === 0)
+      ) {
         return false;
       }
       return true;
@@ -82,11 +85,7 @@ interface HistoryRow {
   contentMarkdown: string | null;
 }
 
-function trimHistory(
-  rows: HistoryRow[],
-  maxCount: number,
-  maxChars: number,
-): HistoryRow[] {
+function trimHistory(rows: HistoryRow[], maxCount: number, maxChars: number): HistoryRow[] {
   if (rows.length <= maxCount) {
     // 仍需检查字符数
     const totalChars = rows.reduce((sum, r) => sum + (r.contentMarkdown?.length ?? 0), 0);

@@ -246,9 +246,7 @@ export async function processUserInterestTasks(): Promise<void> {
         const contentHash = computeContentHash('embedding-3', 1024, text);
 
         // contentHash 未变化 → 跳过
-        const existing = await prisma.$queryRawUnsafe<
-          Array<{ contentHash: string }>
-        >(
+        const existing = await prisma.$queryRawUnsafe<Array<{ contentHash: string }>>(
           `SELECT "contentHash" FROM "UserInterestEmbedding" WHERE "userId" = $1`,
           task.userId,
         );
@@ -336,5 +334,8 @@ async function handleTaskFailure(
     error,
   );
 
-  logger.warn({ userId, attempts, backoffSec, error }, 'User interest task will retry after backoff');
+  logger.warn(
+    { userId, attempts, backoffSec, error },
+    'User interest task will retry after backoff',
+  );
 }

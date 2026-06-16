@@ -10,9 +10,21 @@ export type AgentIntent =
   | 'item_reference_detail'
   | 'unsupported_action';
 
-export type ItemCondition = 'brand_new' | 'like_new' | 'lightly_used' | 'visibly_used' | 'defective';
+export type ItemCondition =
+  | 'brand_new'
+  | 'like_new'
+  | 'lightly_used'
+  | 'visibly_used'
+  | 'defective';
 
-export type ItemTradeLocation = 'east_campus' | 'west_campus' | 'online' | 'peili' | 'yantai' | 'sanya' | 'other';
+export type ItemTradeLocation =
+  | 'east_campus'
+  | 'west_campus'
+  | 'online'
+  | 'peili'
+  | 'yantai'
+  | 'sanya'
+  | 'other';
 
 export type SearchSort = 'relevance' | 'newest' | 'price_asc' | 'price_desc';
 
@@ -56,46 +68,106 @@ export interface IntentResult {
 // ─── 关键词 ──────────────────────────────────────────────────────────────
 
 const UNSUPPORTED_KEYWORDS = [
-  '下单', '购买', '付款', '支付', '帮我买', '我要买', '帮我下单',
-  '联系卖家', '打电话', '发私信', '加微信',
-  '修改商品', '改价格', '改描述', '下架', '删除商品',
-  '投诉', '举报',
+  '下单',
+  '购买',
+  '付款',
+  '支付',
+  '帮我买',
+  '我要买',
+  '帮我下单',
+  '联系卖家',
+  '打电话',
+  '发私信',
+  '加微信',
+  '修改商品',
+  '改价格',
+  '改描述',
+  '下架',
+  '删除商品',
+  '投诉',
+  '举报',
 ];
 
 const SEARCH_MORE_KEYWORDS = [
-  '还有吗', '换一批', '再来几个', '更多', '别的', '其他的', '另外的', '重新找',
+  '还有吗',
+  '换一批',
+  '再来几个',
+  '更多',
+  '别的',
+  '其他的',
+  '另外的',
+  '重新找',
 ];
 
 const SEARCH_REFINE_PREFIXES = [
-  '便宜', '贵', '低价', '高价', '东区', '西区', '线上', '烟台',
-  '全新', '几乎全新', '轻微使用', '明显使用', '瑕疵',
-  '不要', '只要', '只要东区', '只要西区', '只要线上',
+  '便宜',
+  '贵',
+  '低价',
+  '高价',
+  '东区',
+  '西区',
+  '线上',
+  '烟台',
+  '全新',
+  '几乎全新',
+  '轻微使用',
+  '明显使用',
+  '瑕疵',
+  '不要',
+  '只要',
+  '只要东区',
+  '只要西区',
+  '只要线上',
 ];
 
 const ITEM_REFERENCE_KEYWORDS = [
-  '第一个', '第二个', '第三个', '第四个', '第五个',
-  '上一个', '最后一个', '这个商品', '那个', '这款', '那款',
+  '第一个',
+  '第二个',
+  '第三个',
+  '第四个',
+  '第五个',
+  '上一个',
+  '最后一个',
+  '这个商品',
+  '那个',
+  '这款',
+  '那款',
 ];
 
 const LOCATION_MAP: Record<string, ItemTradeLocation> = {
-  '东区': 'east_campus', '东校区': 'east_campus',
-  '西区': 'west_campus', '西校区': 'west_campus',
-  '线上': 'online', '网络': 'online',
-  '烟台': 'yantai', '烟台校区': 'yantai',
+  东区: 'east_campus',
+  东校区: 'east_campus',
+  西区: 'west_campus',
+  西校区: 'west_campus',
+  线上: 'online',
+  网络: 'online',
+  烟台: 'yantai',
+  烟台校区: 'yantai',
 };
 
 const CONDITION_MAP: Record<string, ItemCondition> = {
-  '几乎全新': 'like_new', '九五新': 'like_new', '九九新': 'like_new',
-  '全新': 'brand_new',
-  '轻微使用': 'lightly_used', '轻微': 'lightly_used',
-  '明显使用': 'visibly_used', '明显': 'visibly_used',
-  '瑕疵': 'defective', '有瑕疵': 'defective',
+  几乎全新: 'like_new',
+  九五新: 'like_new',
+  九九新: 'like_new',
+  全新: 'brand_new',
+  轻微使用: 'lightly_used',
+  轻微: 'lightly_used',
+  明显使用: 'visibly_used',
+  明显: 'visibly_used',
+  瑕疵: 'defective',
+  有瑕疵: 'defective',
 };
 
 const SORT_KEYWORDS: Record<string, SearchSort> = {
-  '便宜': 'price_asc', '低价': 'price_asc', '最便宜': 'price_asc',
-  '贵': 'price_desc', '高价': 'price_desc', '最贵': 'price_desc',
-  '最新': 'newest', '刚发布': 'newest', '最近': 'newest',
+  便宜: 'price_asc',
+  低价: 'price_asc',
+  最便宜: 'price_asc',
+  贵: 'price_desc',
+  高价: 'price_desc',
+  最贵: 'price_desc',
+  最新: 'newest',
+  刚发布: 'newest',
+  最近: 'newest',
 };
 
 // ─── 意图判定 ────────────────────────────────────────────────────────────
@@ -174,8 +246,15 @@ export function classifyIntent(ctx: IntentContext): IntentResult {
 function resolveReferenceIndex(keyword: string, totalItems: number): number | null {
   if (keyword === '上一个' || keyword === '最后一个') return totalItems - 1;
   const ordinals: Record<string, number> = {
-    '第一个': 0, '第二个': 1, '第三个': 2, '第四个': 3, '第五个': 4,
-    '这个商品': 0, '那个': 0, '这款': 0, '那款': 0,
+    第一个: 0,
+    第二个: 1,
+    第三个: 2,
+    第四个: 3,
+    第五个: 4,
+    这个商品: 0,
+    那个: 0,
+    这款: 0,
+    那款: 0,
   };
   const idx = ordinals[keyword];
   if (idx !== undefined && idx < totalItems) return idx;
@@ -207,12 +286,38 @@ function extractNewSearchPlan(input: string): SearchPlan | null {
 
 function isSearchSignal(input: string): boolean {
   const signals = [
-    '找', '搜', '推荐', '想买', '有没有', '商品', '二手',
-    '教材', '电子', '生活', '运动', '书籍', '课本', '手机', '电脑',
-    '多少钱', '价格', '便宜', '贵',
-    '东区', '西区', '东校区', '西校区', '线上', '烟台',
-    '全新', '几乎全新', '轻微使用', '明显使用', '瑕疵',
-    '适合', '想要',
+    '找',
+    '搜',
+    '推荐',
+    '想买',
+    '有没有',
+    '商品',
+    '二手',
+    '教材',
+    '电子',
+    '生活',
+    '运动',
+    '书籍',
+    '课本',
+    '手机',
+    '电脑',
+    '多少钱',
+    '价格',
+    '便宜',
+    '贵',
+    '东区',
+    '西区',
+    '东校区',
+    '西校区',
+    '线上',
+    '烟台',
+    '全新',
+    '几乎全新',
+    '轻微使用',
+    '明显使用',
+    '瑕疵',
+    '适合',
+    '想要',
   ];
   return signals.some((s) => input.includes(s));
 }
@@ -283,11 +388,7 @@ function extractSort(input: string): SearchSort {
 
 // ─── 细化合并 ────────────────────────────────────────────────────────────
 
-function mergeRefine(
-  prev: SearchPlan,
-  input: string,
-  groundedItems: GroundedItem[],
-): SearchPlan {
+function mergeRefine(prev: SearchPlan, input: string, groundedItems: GroundedItem[]): SearchPlan {
   const merged: SearchPlan = {
     ...prev,
     source: 'refine',

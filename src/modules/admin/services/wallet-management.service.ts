@@ -12,7 +12,15 @@ import type { Pagination } from '../../../utils/api-response';
 import { prisma } from '../../../database/db-client';
 import { parseAmount, serializeAmount } from '../../../utils/amount';
 import { writeLog } from './operation-log.service';
-import type { GlobalTransactionDto, WalletAdjustResultDto, WalletBalanceDto, WalletDetailDto, WalletListItemDto, WalletTransactionDto, WalletTransactionType } from '../dto';
+import type {
+  GlobalTransactionDto,
+  WalletAdjustResultDto,
+  WalletBalanceDto,
+  WalletDetailDto,
+  WalletListItemDto,
+  WalletTransactionDto,
+  WalletTransactionType,
+} from '../dto';
 
 interface Paginated<T> {
   list: T[];

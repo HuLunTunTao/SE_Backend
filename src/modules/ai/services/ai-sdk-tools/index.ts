@@ -20,36 +20,61 @@ import { displayItemsTool } from '../tools/display-items.tool';
 import { prisma } from '../../../../database/db-client';
 import { logger } from '../../../../utils/logger';
 
- 
 import { z } from 'zod/v4';
 
 // ─── Zod Schemas ───────────────────────────────────────────────────────────
 
 const searchItemsSchema = z.object({
-  '想找什么': z.string().min(1).max(120).describe(
-    '用户想找的核心商品名称或需求，使用中文，例如：水杯、台灯、高数教材、iPhone 13。不要把价格、地点、成色写进这里。',
-  ),
-  '分类': z.string().max(50).optional().describe(
-    '用户提到的商品分类中文原话，例如：教材、数码、宿舍用品、办公用品、运动户外。没有明确分类就不填。',
-  ),
-  '成色': z.string().max(30).optional().describe(
-    '用户要求的商品成色中文原话或近义词，例如：全新、未拆封、几乎全新、九五新、轻微使用、明显使用、有瑕疵、坏的。',
-  ),
-  '交易地点': z.array(z.string().max(30)).max(6).optional().describe(
-    '用户要求的交易地点中文词数组，例如：["东校区"]、["东区", "西区"]、["线上"]。没有明确地点就不填。',
-  ),
-  '最低价': z.number().min(0).optional().describe('最低价格，单位为元。'),
-  '最高价': z.number().min(0).optional().describe('最高价格，单位为元。'),
-  '排序': z.string().max(30).optional().describe(
-    '排序方式中文原话，例如：相关优先、最新发布、价格从低到高、价格从高到低、便宜优先、贵的优先。默认相关优先。',
-  ),
-  '数量': z.number().int().min(1).max(20).optional().describe('最多返回多少个商品，默认 5，上限 20。'),
-  '排除商品ID': z.array(z.number().int().positive()).max(50).optional().describe(
-    '不想重复返回的商品 ID，用于换一批或更多结果。',
-  ),
-  '严格筛选': z.boolean().optional().describe(
-    '是否严格执行成色、地点、价格等筛选。默认 true。',
-  ),
+  想找什么: z
+    .string()
+    .min(1)
+    .max(120)
+    .describe(
+      '用户想找的核心商品名称或需求，使用中文，例如：水杯、台灯、高数教材、iPhone 13。不要把价格、地点、成色写进这里。',
+    ),
+  分类: z
+    .string()
+    .max(50)
+    .optional()
+    .describe(
+      '用户提到的商品分类中文原话，例如：教材、数码、宿舍用品、办公用品、运动户外。没有明确分类就不填。',
+    ),
+  成色: z
+    .string()
+    .max(30)
+    .optional()
+    .describe(
+      '用户要求的商品成色中文原话或近义词，例如：全新、未拆封、几乎全新、九五新、轻微使用、明显使用、有瑕疵、坏的。',
+    ),
+  交易地点: z
+    .array(z.string().max(30))
+    .max(6)
+    .optional()
+    .describe(
+      '用户要求的交易地点中文词数组，例如：["东校区"]、["东区", "西区"]、["线上"]。没有明确地点就不填。',
+    ),
+  最低价: z.number().min(0).optional().describe('最低价格，单位为元。'),
+  最高价: z.number().min(0).optional().describe('最高价格，单位为元。'),
+  排序: z
+    .string()
+    .max(30)
+    .optional()
+    .describe(
+      '排序方式中文原话，例如：相关优先、最新发布、价格从低到高、价格从高到低、便宜优先、贵的优先。默认相关优先。',
+    ),
+  数量: z
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .optional()
+    .describe('最多返回多少个商品，默认 5，上限 20。'),
+  排除商品ID: z
+    .array(z.number().int().positive())
+    .max(50)
+    .optional()
+    .describe('不想重复返回的商品 ID，用于换一批或更多结果。'),
+  严格筛选: z.boolean().optional().describe('是否严格执行成色、地点、价格等筛选。默认 true。'),
 });
 
 const getItemDetailSchema = z.object({
@@ -57,8 +82,16 @@ const getItemDetailSchema = z.object({
 });
 
 const compareItemsSchema = z.object({
-  item_ids: z.array(z.number().int().min(1)).min(2).max(5).describe('要比较的商品 ID 列表（2-5 个）'),
-  dimensions: z.array(z.enum(['price', 'condition', 'location', 'category', 'description'])).min(1).max(5).describe('比较维度'),
+  item_ids: z
+    .array(z.number().int().min(1))
+    .min(2)
+    .max(5)
+    .describe('要比较的商品 ID 列表（2-5 个）'),
+  dimensions: z
+    .array(z.enum(['price', 'condition', 'location', 'category', 'description']))
+    .min(1)
+    .max(5)
+    .describe('比较维度'),
 });
 
 const calculateSchema = z.object({
@@ -66,10 +99,22 @@ const calculateSchema = z.object({
 });
 
 const displayItemsSchema = z.object({
-  item_ids: z.array(z.number().int().min(1)).min(1).max(5).describe('要展示的商品 ID 列表，建议 1-5 个'),
+  item_ids: z
+    .array(z.number().int().min(1))
+    .min(1)
+    .max(5)
+    .describe('要展示的商品 ID 列表，建议 1-5 个'),
 });
 
-const helpTopics = ['publishing', 'buying', 'payment_simulation', 'dispute', 'reporting', 'verification', 'image_search'] as const;
+const helpTopics = [
+  'publishing',
+  'buying',
+  'payment_simulation',
+  'dispute',
+  'reporting',
+  'verification',
+  'image_search',
+] as const;
 const getPlatformHelpSchema = z.object({
   topic: z.enum(helpTopics).describe('帮助主题'),
 });
@@ -94,12 +139,24 @@ export function buildAgentTools(ctx: AgentExecutionContext): AiSdkToolSet {
     search_items: wrapExistingTool(searchItemsTool, searchItemsSchema, ctx, (output: unknown) => {
       const o = output as Record<string, unknown> | null | undefined;
       if (!o?.['ok']) return `搜索失败: ${String(o?.['message'] ?? '未知错误')}`;
-      const data = o['data'] as {
-        items?: { item_id: number; name: string; price: string; condition_label: string; trade_location_labels: string[] }[];
-        total?: number;
-        normalized_query?: { condition_label?: string | null; trade_location_labels?: string[]; sort?: string };
-        warnings?: string[];
-      } | undefined;
+      const data = o['data'] as
+        | {
+            items?: {
+              item_id: number;
+              name: string;
+              price: string;
+              condition_label: string;
+              trade_location_labels: string[];
+            }[];
+            total?: number;
+            normalized_query?: {
+              condition_label?: string | null;
+              trade_location_labels?: string[];
+              sort?: string;
+            };
+            warnings?: string[];
+          }
+        | undefined;
       if (data?.items === undefined || data.items.length === 0) return '未找到匹配的商品。';
       const lines = data.items.map((it) => {
         const locs = it.trade_location_labels?.length ? it.trade_location_labels.join('、') : '';
@@ -110,7 +167,8 @@ export function buildAgentTools(ctx: AgentExecutionContext): AiSdkToolSet {
         const nq = data.normalized_query;
         const parts: string[] = [];
         if (nq.condition_label) parts.push(`成色筛选: ${nq.condition_label}`);
-        if (nq.trade_location_labels?.length) parts.push(`地点筛选: ${nq.trade_location_labels.join('、')}`);
+        if (nq.trade_location_labels?.length)
+          parts.push(`地点筛选: ${nq.trade_location_labels.join('、')}`);
         if (nq.sort) parts.push(`排序: ${nq.sort}`);
         if (parts.length > 0) result += `\n[筛选条件: ${parts.join(' | ')}]`;
       }
@@ -127,7 +185,9 @@ export function buildAgentTools(ctx: AgentExecutionContext): AiSdkToolSet {
 /**
  * 获取工具对应的 UiArtifact 构建器（用于在 agent runtime 中提取商品卡片等 UI 元素）。
  */
-export function getToolUiBuilder(toolName: string): ((result: ToolResult<unknown>) => UiArtifact[]) | null {
+export function getToolUiBuilder(
+  toolName: string,
+): ((result: ToolResult<unknown>) => UiArtifact[]) | null {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const map: Record<string, { buildUiArtifacts: (result: ToolResult<any>) => UiArtifact[] }> = {
     display_items: displayItemsTool,
@@ -139,9 +199,14 @@ export function getToolUiBuilder(toolName: string): ((result: ToolResult<unknown
 
 // ─── Tool 包装器 ───────────────────────────────────────────────────────────
 
- 
 function wrapExistingTool(
-  def: { name: string; description: string; timeoutMs: number; validateArgs: (raw: unknown) => { ok: true; value: any } | { ok: false; error: string }; execute: (args: any, ctx: AgentExecutionContext) => Promise<ToolResult<unknown>> },
+  def: {
+    name: string;
+    description: string;
+    timeoutMs: number;
+    validateArgs: (raw: unknown) => { ok: true; value: any } | { ok: false; error: string };
+    execute: (args: any, ctx: AgentExecutionContext) => Promise<ToolResult<unknown>>;
+  },
   schema: ReturnType<typeof z.object>,
   ctx: AgentExecutionContext,
   toModelOutput?: (output: unknown) => string,
@@ -170,22 +235,39 @@ function wrapExistingTool(
           }),
         ]);
       } catch (err) {
-        const code = err instanceof DOMException && err.name === 'AbortError' ? 'TIMEOUT' : 'EXECUTION_FAILED';
+        const code =
+          err instanceof DOMException && err.name === 'AbortError' ? 'TIMEOUT' : 'EXECUTION_FAILED';
         result = { ok: false, error: code, message: '工具执行失败', retryable: false };
       }
 
       const durationMs = Date.now() - startedAt;
 
       // 3. 审计（含唯一计数器防并行碰撞）
-      const auditId = 'tool_' + def.name + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      void recordAudit(ctx.runId, auditId, def.name, validated.value, result.ok ? 'succeeded' : 'failed', result, result.ok ? undefined : result.error, durationMs);
+      const auditId =
+        'tool_' + def.name + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      void recordAudit(
+        ctx.runId,
+        auditId,
+        def.name,
+        validated.value,
+        result.ok ? 'succeeded' : 'failed',
+        result,
+        result.ok ? undefined : result.error,
+        durationMs,
+      );
 
       return result;
     },
   };
 
   if (toModelOutput !== undefined) {
-    toolObj.toModelOutput = ({ output }: { toolCallId: string; input: unknown; output: unknown }) => {
+    toolObj.toModelOutput = ({
+      output,
+    }: {
+      toolCallId: string;
+      input: unknown;
+      output: unknown;
+    }) => {
       const text = toModelOutput(output);
       return { type: 'text' as const, value: text };
     };
@@ -197,13 +279,21 @@ function wrapExistingTool(
 // ─── 审计 ──────────────────────────────────────────────────────────────────
 
 async function recordAudit(
-  runId: number, toolCallId: string, toolName: string,
-  args: unknown, status: string, result: unknown, errorCode: string | undefined, durationMs: number,
+  runId: number,
+  toolCallId: string,
+  toolName: string,
+  args: unknown,
+  status: string,
+  result: unknown,
+  errorCode: string | undefined,
+  durationMs: number,
 ): Promise<void> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const data: Record<string, any> = {
-      runId, toolCallId, toolName,
+      runId,
+      toolCallId,
+      toolName,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       argumentsJson: (args ?? {}) as any,
       status,
@@ -215,7 +305,9 @@ async function recordAudit(
     if (errorCode !== undefined) {
       data['errorCode'] = errorCode;
     }
-    await prisma.aiToolExecution.create({ data: data as Parameters<typeof prisma.aiToolExecution.create>[0]['data'] });
+    await prisma.aiToolExecution.create({
+      data: data as Parameters<typeof prisma.aiToolExecution.create>[0]['data'],
+    });
   } catch (err) {
     logger.warn({ err, runId, toolCallId }, 'Failed to record AI SDK tool audit');
   }

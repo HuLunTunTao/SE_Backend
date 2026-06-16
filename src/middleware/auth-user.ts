@@ -1,19 +1,10 @@
 import { Elysia, status, t } from 'elysia';
 
 import { DEMO_WALLET_INITIAL_BALANCE } from '../config/demo-wallet';
-import {
-  AUTH_JWT_CONFIG,
-  DEV_AUTH_CONFIG,
-  WECHAT_MINI_PROGRAM_CONFIG,
-} from '../config/env';
+import { AUTH_JWT_CONFIG, DEV_AUTH_CONFIG, WECHAT_MINI_PROGRAM_CONFIG } from '../config/env';
 import { prisma } from '../database/db-client';
 import type { UserId } from '../utils/ids';
-import {
-  AuthJwt,
-  authJwtPlugin,
-  type AuthJwtAdapter,
-  type AuthJwtPayload,
-} from './auth-shared';
+import { AuthJwt, authJwtPlugin, type AuthJwtAdapter, type AuthJwtPayload } from './auth-shared';
 import { buildErrorResponse } from '../utils/api-response';
 import { logger } from '../utils/logger';
 import type { Result } from '../utils/result';

@@ -86,7 +86,7 @@ describe('buildItemText', () => {
       description: 'test',
       tradeLocations: [],
       templateFields: null,
-      customFields: {  ISBN: '978-7-04-123456-7' },
+      customFields: { ISBN: '978-7-04-123456-7' },
     });
 
     expect(text).toContain('978-7-04-123456-7');

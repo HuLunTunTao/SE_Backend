@@ -82,7 +82,11 @@ function collectFieldValues(
 ): string[] {
   const values: string[] = [];
 
-  if (templateFields !== null && typeof templateFields === 'object' && !Array.isArray(templateFields)) {
+  if (
+    templateFields !== null &&
+    typeof templateFields === 'object' &&
+    !Array.isArray(templateFields)
+  ) {
     for (const v of Object.values(templateFields as Record<string, unknown>)) {
       if (typeof v === 'string' && v.trim().length > 0) {
         values.push(v.trim());
@@ -183,9 +187,7 @@ export async function processEmbeddingTasks(): Promise<void> {
     }
 
     // FOR UPDATE SKIP LOCKED 领取任务
-    const tasks = await prisma.$queryRawUnsafe<
-      { id: number; itemId: number; attempts: number }[]
-    >(
+    const tasks = await prisma.$queryRawUnsafe<{ id: number; itemId: number; attempts: number }[]>(
       `UPDATE "ItemTextEmbeddingTask"
        SET "status" = 'processing',
            "lockedAt" = NOW(),
@@ -336,10 +338,7 @@ async function handleTaskFailure(
 ): Promise<void> {
   if (attempts >= MAX_ATTEMPTS) {
     await markTaskFailed(taskId, error);
-    logger.warn(
-      { itemId, attempts, error },
-      'Embedding task exhausted retries, marked failed',
-    );
+    logger.warn({ itemId, attempts, error }, 'Embedding task exhausted retries, marked failed');
     return;
   }
 
@@ -357,8 +356,5 @@ async function handleTaskFailure(
     error,
   );
 
-  logger.warn(
-    { itemId, attempts, backoffSec, error },
-    'Embedding task will retry after backoff',
-  );
+  logger.warn({ itemId, attempts, backoffSec, error }, 'Embedding task will retry after backoff');
 }

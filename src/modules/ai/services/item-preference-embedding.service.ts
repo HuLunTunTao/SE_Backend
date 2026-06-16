@@ -123,7 +123,11 @@ function collectFieldValues(
 ): string[] {
   const values: string[] = [];
 
-  if (templateFields !== null && typeof templateFields === 'object' && !Array.isArray(templateFields)) {
+  if (
+    templateFields !== null &&
+    typeof templateFields === 'object' &&
+    !Array.isArray(templateFields)
+  ) {
     for (const v of Object.values(templateFields as Record<string, unknown>)) {
       if (typeof v === 'string' && v.trim().length > 0) {
         values.push(v.trim());
@@ -210,9 +214,7 @@ export async function processPreferenceEmbeddingTasks(): Promise<void> {
     }
 
     // FOR UPDATE SKIP LOCKED 领取任务
-    const tasks = await prisma.$queryRawUnsafe<
-      { id: number; itemId: number; attempts: number }[]
-    >(
+    const tasks = await prisma.$queryRawUnsafe<{ id: number; itemId: number; attempts: number }[]>(
       `UPDATE "ItemPreferenceEmbeddingTask"
        SET "status" = 'processing',
            "lockedAt" = NOW(),

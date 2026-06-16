@@ -21,9 +21,7 @@ export const adminWalletsRoutes = new Elysia()
     async ({ query }) => {
       const result = await listWallets({
         ...toPageQuery(query),
-        ...(query.status === undefined || query.status === 'all'
-          ? {}
-          : { status: query.status }),
+        ...(query.status === undefined || query.status === 'all' ? {} : { status: query.status }),
         ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
       });
       if (!result.ok) return respond(result);

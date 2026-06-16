@@ -10,7 +10,10 @@
 
 import { prisma } from '../src/database/db-client';
 import { generateEmbedding } from '../src/utils/embedding';
-import { buildItemText, computeContentHash } from '../src/modules/ai/services/item-text-embedding.service';
+import {
+  buildItemText,
+  computeContentHash,
+} from '../src/modules/ai/services/item-text-embedding.service';
 import { logger } from '../src/utils/logger';
 
 interface CliOptions {
@@ -59,7 +62,6 @@ async function main(): Promise<void> {
   let skipped = 0;
   let cursor = opts.startId;
 
-   
   while (true) {
     const where: Record<string, unknown> = { id: { gt: cursor } };
 
@@ -108,7 +110,9 @@ async function main(): Promise<void> {
       }
 
       if (opts.dryRun) {
-        console.log(`  [DRY] item ${item.id}: would embed (${text.length} chars, hash=${hash.slice(0, 12)}…)`);
+        console.log(
+          `  [DRY] item ${item.id}: would embed (${text.length} chars, hash=${hash.slice(0, 12)}…)`,
+        );
         succeeded++;
         continue;
       }
@@ -140,7 +144,9 @@ async function main(): Promise<void> {
           text,
         );
         succeeded++;
-        console.log(`  [OK] item ${item.id}: embed dim=${embedding.length}, hash=${hash.slice(0, 12)}…`);
+        console.log(
+          `  [OK] item ${item.id}: embed dim=${embedding.length}, hash=${hash.slice(0, 12)}…`,
+        );
       } catch (err) {
         failed++;
         logger.warn({ err, itemId: item.id }, 'Failed to upsert embedding');

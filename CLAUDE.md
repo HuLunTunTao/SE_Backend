@@ -15,6 +15,7 @@ git worktree add -b <branch-name> /Users/hltt/projects/SWE_Project/code/worktree
 ```
 
 Remove when done:
+
 ```bash
 git worktree remove /Users/hltt/projects/SWE_Project/code/worktree/backend-<task>
 ```

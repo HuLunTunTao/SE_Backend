@@ -26,9 +26,8 @@ await mock.module('../../../database/db-client', () => ({
   },
 }));
 
-const { getSellerPublicProfile, getSellerAggregatedStats } = await import(
-  './seller-public.service'
-);
+const { getSellerPublicProfile, getSellerAggregatedStats } =
+  await import('./seller-public.service');
 
 beforeEach(() => {
   userFindUniqueMock.mockReset();

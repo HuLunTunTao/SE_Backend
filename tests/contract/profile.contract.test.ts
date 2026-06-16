@@ -29,9 +29,7 @@ const mockUser = {
   lastLoginAt: new Date('2025-06-01'),
 };
 
-const userFindUniqueMock = mock((): Promise<typeof mockUser | null> =>
-  Promise.resolve(mockUser),
-);
+const userFindUniqueMock = mock((): Promise<typeof mockUser | null> => Promise.resolve(mockUser));
 const userUpdateMock = mock((_args: unknown) => Promise.resolve(mockUser));
 
 await mock.module('../../src/database/db-client', () => ({
@@ -45,8 +43,8 @@ await mock.module('../../src/database/db-client', () => ({
 
 // Mock write guard
 await mock.module('../../src/modules/user/services/user-write-guard.service', () => ({
-  ensureUserCanWrite: mock((): Promise<{ ok: true; value: undefined }> =>
-    Promise.resolve({ ok: true, value: undefined }),
+  ensureUserCanWrite: mock(
+    (): Promise<{ ok: true; value: undefined }> => Promise.resolve({ ok: true, value: undefined }),
   ),
 }));
 
@@ -59,9 +57,8 @@ await mock.module('../../src/modules/user/services/image.service', () => ({
   ),
 }));
 
-const { getUserProfile, updateUserProfile } = await import(
-  '../../src/modules/user/services/user-account.service'
-);
+const { getUserProfile, updateUserProfile } =
+  await import('../../src/modules/user/services/user-account.service');
 
 // ── Test Actor ──────────────────────────────────────────────────────
 

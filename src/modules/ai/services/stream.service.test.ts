@@ -111,11 +111,15 @@ describe('typewriterStream', () => {
     const events: { type: string; delta?: string }[] = [];
     const controller = new AbortController();
 
-    await typewriterStream('hi', (e) => {
-      if (e.type === 'content_delta' && 'delta' in e) {
-        events.push({ type: e.type, delta: (e as { delta: string }).delta });
-      }
-    }, controller.signal);
+    await typewriterStream(
+      'hi',
+      (e) => {
+        if (e.type === 'content_delta' && 'delta' in e) {
+          events.push({ type: e.type, delta: (e as { delta: string }).delta });
+        }
+      },
+      controller.signal,
+    );
 
     expect(events.length).toBe(1);
     expect(events[0]!.delta).toBe('hi');
@@ -127,7 +131,9 @@ describe('typewriterStream', () => {
 
     const promise = typewriterStream(
       'x'.repeat(1000),
-      (e) => { events.push({ type: e.type }); },
+      (e) => {
+        events.push({ type: e.type });
+      },
       controller.signal,
     );
 
@@ -144,7 +150,13 @@ describe('typewriterStream', () => {
     const events: { type: string }[] = [];
     const controller = new AbortController();
 
-    await typewriterStream('', (e) => { events.push({ type: e.type }); }, controller.signal);
+    await typewriterStream(
+      '',
+      (e) => {
+        events.push({ type: e.type });
+      },
+      controller.signal,
+    );
 
     expect(events.length).toBe(0);
   });

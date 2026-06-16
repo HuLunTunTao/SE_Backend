@@ -10,10 +10,7 @@
 import { Elysia, status, t } from 'elysia';
 
 import { createUserAuthPlugin } from '../../middleware/auth-user';
-import {
-  buildApiResponse,
-  buildErrorResponse,
-} from '../../utils/api-response';
+import { buildApiResponse, buildErrorResponse } from '../../utils/api-response';
 import { respond } from '../../utils/respond';
 import { logger } from '../../utils/logger';
 import type { ImageId } from '../../utils/ids';

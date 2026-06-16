@@ -169,8 +169,12 @@ export function buildErrorResponse(message: 'forbidden'): ErrorResponse<403, 'fo
 export function buildErrorResponse(message: 'not_found'): ErrorResponse<404, 'not_found'>;
 export function buildErrorResponse(message: 'conflict'): ErrorResponse<409, 'conflict'>;
 export function buildErrorResponse(message: 'internal_error'): ErrorResponse<500, 'internal_error'>;
-export function buildErrorResponse(message: 'payload_too_large'): ErrorResponse<413, 'payload_too_large'>;
-export function buildErrorResponse(message: 'unsupported_media_type'): ErrorResponse<415, 'unsupported_media_type'>;
+export function buildErrorResponse(
+  message: 'payload_too_large',
+): ErrorResponse<413, 'payload_too_large'>;
+export function buildErrorResponse(
+  message: 'unsupported_media_type',
+): ErrorResponse<415, 'unsupported_media_type'>;
 export function buildErrorResponse(message: 'ai_test_failed'): ErrorResponse<502, 'ai_test_failed'>;
 export function buildErrorResponse(code: ApiErrorCode): ErrorResponse;
 export function buildErrorResponse(definition: {

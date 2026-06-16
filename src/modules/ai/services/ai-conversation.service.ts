@@ -56,9 +56,7 @@ export async function listConversations(
   userId: number,
   page: number,
   pageSize: number,
-): Promise<
-  Result<{ list: AiConversationDto[]; pagination: Pagination }, 'internal_error'>
-> {
+): Promise<Result<{ list: AiConversationDto[]; pagination: Pagination }, 'internal_error'>> {
   try {
     const query = normalizePageQuery({ page, pageSize });
     const { skip, take } = toPrismaPagination(query);
@@ -155,7 +153,7 @@ export async function listMessages(
     ]);
 
     // 收集所有 AI 消息引用的商品 ID，批量查库反查卡片数据
-    const allItemIds = [...new Set(msgs.flatMap((m) => (m.retrievedItemIds) ?? []))];
+    const allItemIds = [...new Set(msgs.flatMap((m) => m.retrievedItemIds ?? []))];
     const cardMap = new Map<number, AiItemCardDto>();
     if (allItemIds.length > 0) {
       try {
@@ -186,7 +184,10 @@ export async function listMessages(
               }
             }
           } catch (imgErr) {
-            logger.warn({ imgErr, conversationId }, 'listMessages cover image URL resolution failed');
+            logger.warn(
+              { imgErr, conversationId },
+              'listMessages cover image URL resolution failed',
+            );
           }
         }
       } catch (err) {

@@ -92,10 +92,7 @@ export function createNdjsonStream(
  * 通过 ReadableStream 创建 NDJSON 流式响应
  */
 export function createStreamResponse(
-  onStream: (
-    emit: (event: StreamEvent) => void,
-    signal: AbortSignal,
-  ) => Promise<void>,
+  onStream: (emit: (event: StreamEvent) => void, signal: AbortSignal) => Promise<void>,
 ): Response {
   const encoder = new TextEncoder();
   let heartbeatTimer: ReturnType<typeof setInterval> | null = null;

@@ -32,7 +32,10 @@ export type AgentEvent =
   | { type: 'text_delta'; delta: string }
   | { type: 'tool_call_started'; toolCallId: string; toolName: string }
   | { type: 'tool_call_completed'; toolCallId: string; toolName: string; artifacts: UiArtifact[] }
-  | { type: 'item_cards'; items: { item_id: number; name: string; price: string; cover_image: string | null }[] }
+  | {
+      type: 'item_cards';
+      items: { item_id: number; name: string; price: string; cover_image: string | null }[];
+    }
   | { type: 'completed'; contentMarkdown: string; artifacts: UiArtifact[]; runId: number }
   | { type: 'failed'; code: string; recoverable: boolean; runId: number };
 
@@ -83,8 +86,16 @@ export async function runAiAgentStreaming(
   const useTools = provider.supportsTools;
 
   // 2. 创建 AgentRun + assistant 消息
-  const lifecycle = await prepareRunLifecycle(input.conversationId, input.userId, input.userMessageId);
-  onEvent({ type: 'run_started', runId: lifecycle.runId, assistantMessageId: lifecycle.assistantMessageId });
+  const lifecycle = await prepareRunLifecycle(
+    input.conversationId,
+    input.userId,
+    input.userMessageId,
+  );
+  onEvent({
+    type: 'run_started',
+    runId: lifecycle.runId,
+    assistantMessageId: lifecycle.assistantMessageId,
+  });
 
   // 3. 加载上下文
   const ctx = await loadConversationContext(input.conversationId, input.userMessage);
@@ -145,9 +156,12 @@ export async function runAiAgentStreaming(
             }
 
             // 重复调用检查
-            const rawInput = 'input' in tc && tc.input !== undefined
-              ? (typeof tc.input === 'string' ? tc.input : JSON.stringify(tc.input))
-              : '{}';
+            const rawInput =
+              'input' in tc && tc.input !== undefined
+                ? typeof tc.input === 'string'
+                  ? tc.input
+                  : JSON.stringify(tc.input)
+                : '{}';
             const sig = toolCallSignature(tc.toolName, rawInput);
             const repeated = (callSignatures.get(sig) ?? 0) + 1;
             callSignatures.set(sig, repeated);
@@ -170,12 +184,20 @@ export async function runAiAgentStreaming(
                   if (built.length > 0) {
                     onEvent({
                       type: 'item_cards',
-                      items: built.map((a: UiArtifact) => ({ item_id: a.itemId, name: a.name, price: a.price, cover_image: a.coverImage })),
+                      items: built.map((a: UiArtifact) => ({
+                        item_id: a.itemId,
+                        name: a.name,
+                        price: a.price,
+                        cover_image: a.coverImage,
+                      })),
                     });
                   }
                 }
               } catch (artifactErr) {
-                logger.warn({ err: artifactErr, toolName: tr.toolName }, 'UI artifact build failed');
+                logger.warn(
+                  { err: artifactErr, toolName: tr.toolName },
+                  'UI artifact build failed',
+                );
               }
             }
           }
@@ -204,7 +226,8 @@ export async function runAiAgentStreaming(
   } catch (err) {
     runFailed = true;
     const msg = err instanceof Error ? err.message : String(err);
-    stopReason = msg.includes('abort') || msg.includes('AbortError') ? 'cancelled' : 'runtime_error';
+    stopReason =
+      msg.includes('abort') || msg.includes('AbortError') ? 'cancelled' : 'runtime_error';
     logger.warn({ err, runId: lifecycle.runId }, 'Agent run failed');
   }
 
@@ -214,9 +237,10 @@ export async function runAiAgentStreaming(
     onEvent({ type: 'failed', code, recoverable: code !== 'cancelled', runId: lifecycle.runId });
 
     if (contentMarkdown.length === 0) {
-      contentMarkdown = artifacts.length > 0
-        ? '抱歉，本次查询未能在限定时间内完成。以下是已找到的商品。'
-        : '抱歉，回复生成失败，请稍后重试。';
+      contentMarkdown =
+        artifacts.length > 0
+          ? '抱歉，本次查询未能在限定时间内完成。以下是已找到的商品。'
+          : '抱歉，回复生成失败，请稍后重试。';
     }
 
     await failRunLifecycle(lifecycle.assistantMessageId, lifecycle.runId, code);
@@ -225,9 +249,13 @@ export async function runAiAgentStreaming(
   // 7. 完成生命周期
   if (!runFailed) {
     await completeRunLifecycle(
-      lifecycle.assistantMessageId, lifecycle.runId,
-      contentMarkdown, artifacts,
-      stopReason, modelCallCount, toolCallCount,
+      lifecycle.assistantMessageId,
+      lifecycle.runId,
+      contentMarkdown,
+      artifacts,
+      stopReason,
+      modelCallCount,
+      toolCallCount,
       provider.modelName,
     );
 
@@ -252,9 +280,7 @@ export async function runAiAgentStreaming(
 
 // ─── 消息转换 ──────────────────────────────────────────────────────────────
 
-function convertToModelMessages(
-  messages: OpenAiMessage[],
-): ModelMessage[] {
+function convertToModelMessages(messages: OpenAiMessage[]): ModelMessage[] {
   return messages.map((m): ModelMessage => {
     if (m.role === 'system') {
       return { role: 'system', content: m.content };
@@ -267,15 +293,17 @@ function convertToModelMessages(
     }
     if (m.role === 'tool') {
       // 历史 tool 消息仅用于完整上下文，output 格式不重要
-       
+
       return {
         role: 'tool' as const,
-        content: [{
-          type: 'tool-result' as const,
-          toolCallId: m.tool_call_id,
-          toolName: '',
-          output: { type: 'text' as const, value: m.content },
-        } as any],
+        content: [
+          {
+            type: 'tool-result' as const,
+            toolCallId: m.tool_call_id,
+            toolName: '',
+            output: { type: 'text' as const, value: m.content },
+          } as any,
+        ],
       };
     }
     return { role: 'user', content: '' };
@@ -329,7 +357,6 @@ async function prepareRunLifecycle(
   });
 
   const run = await prisma.aiAgentRun.create({
-     
     data: {
       conversationId,
       userId,
@@ -367,7 +394,7 @@ async function completeRunLifecycle(
 
     await prisma.aiAgentRun.update({
       where: { id: runId },
-       
+
       data: {
         status: 'completed',
         stateJson: {

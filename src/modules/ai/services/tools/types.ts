@@ -46,10 +46,7 @@ export interface ToolDefinition<TArgs, TResult> {
   risk: ToolRiskLevel;
   timeoutMs: number;
   validateArgs: (raw: unknown) => { ok: true; value: TArgs } | { ok: false; error: string };
-  execute: (
-    args: TArgs,
-    context: AgentExecutionContext,
-  ) => Promise<ToolResult<TResult>>;
+  execute: (args: TArgs, context: AgentExecutionContext) => Promise<ToolResult<TResult>>;
   buildUiArtifacts: (result: ToolResult<TResult>) => UiArtifact[];
 }
 

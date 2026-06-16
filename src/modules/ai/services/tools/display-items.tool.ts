@@ -53,7 +53,8 @@ export const displayItemsTool: ToolDefinition<DisplayItemsArgs, DisplayItemsResu
     const ids = (a['item_ids'] as unknown[]).filter(
       (v): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0,
     );
-    if (ids.length === 0) return { ok: false, error: 'item_ids must contain valid positive integers' };
+    if (ids.length === 0)
+      return { ok: false, error: 'item_ids must contain valid positive integers' };
     return {
       ok: true,
       value: { item_ids: ids.slice(0, 5) },

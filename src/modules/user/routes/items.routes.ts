@@ -235,10 +235,7 @@ export const userItemsRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const result = await generateAiSuggestion(body);
-      logger.info(
-        { userId: authenticatedUser.userId, mode: body.mode },
-        'AI suggest endpoint hit',
-      );
+      logger.info({ userId: authenticatedUser.userId, mode: body.mode }, 'AI suggest endpoint hit');
       return respond(result);
     },
     {

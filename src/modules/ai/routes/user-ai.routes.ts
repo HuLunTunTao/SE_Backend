@@ -38,7 +38,10 @@ export const userAiRoutes = new Elysia()
 
     const result = await createConversation(user.userId);
     if (!result.ok) return respond(result);
-    logger.info({ userId: user.userId, conversationId: result.value.id }, 'AI conversation created');
+    logger.info(
+      { userId: user.userId, conversationId: result.value.id },
+      'AI conversation created',
+    );
     return respond(result);
   })
 
@@ -146,11 +149,19 @@ export const userAiRoutes = new Elysia()
 
       // 检查 agent 是否实际失败
       if (result.runId === 0 || result.stopReason === 'ai_provider_unavailable') {
-        return respond({ ok: false as const, error: 'ai_provider_unavailable' as const }, { overrides: { ai_provider_unavailable: 502 } });
+        return respond(
+          { ok: false as const, error: 'ai_provider_unavailable' as const },
+          { overrides: { ai_provider_unavailable: 502 } },
+        );
       }
 
       logger.info(
-        { userId: user.userId, conversationId: convId, runId: result.runId, stopReason: result.stopReason },
+        {
+          userId: user.userId,
+          conversationId: convId,
+          runId: result.runId,
+          stopReason: result.stopReason,
+        },
         'AI message processed (non-stream)',
       );
 
@@ -220,7 +231,11 @@ export const userAiRoutes = new Elysia()
             if (abortController.signal.aborted) return;
             seq++;
             const line = JSON.stringify({ ...event, seq }) + '\n';
-            try { controller.enqueue(encoder.encode(line)); } catch { /* closed */ }
+            try {
+              controller.enqueue(encoder.encode(line));
+            } catch {
+              /* closed */
+            }
           };
 
           // 心跳
@@ -246,7 +261,10 @@ export const userAiRoutes = new Elysia()
               (agentEvent) => emitAgentToStream(agentEvent, emit),
             );
           } catch (err) {
-            logger.error({ err, conversationId: convId, userId: user.userId }, 'AI streaming agent threw unexpectedly');
+            logger.error(
+              { err, conversationId: convId, userId: user.userId },
+              'AI streaming agent threw unexpectedly',
+            );
             if (!abortController.signal.aborted) {
               try {
                 seq++;
@@ -348,13 +366,15 @@ type StreamEvent =
 
 // ─── 事件映射 ──────────────────────────────────────────────────────────────
 
-function emitAgentToStream(
-  event: AgentEvent,
-  emit: (e: StreamEvent) => void,
-): void {
+function emitAgentToStream(event: AgentEvent, emit: (e: StreamEvent) => void): void {
   switch (event.type) {
     case 'run_started':
-      emit({ type: 'run_start', run_id: event.runId, assistant_message_id: event.assistantMessageId, seq: 0 });
+      emit({
+        type: 'run_start',
+        run_id: event.runId,
+        assistant_message_id: event.assistantMessageId,
+        seq: 0,
+      });
       break;
     case 'phase_changed':
       emit({ type: 'phase', phase: event.phase, seq: 0 });

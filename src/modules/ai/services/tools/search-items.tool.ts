@@ -2,7 +2,12 @@
 // 中文参数 → 内部 SearchPlan，模型不需要了解英文枚举。
 import type { ToolDefinition, UiArtifact, ToolResult } from './types';
 import { retrieveItems } from '../item-retrieval.service';
-import type { SearchPlan, ItemCondition, ItemTradeLocation, SearchSort } from '../query-intent.service';
+import type {
+  SearchPlan,
+  ItemCondition,
+  ItemTradeLocation,
+  SearchSort,
+} from '../query-intent.service';
 import { getImageUrlMap } from '../../../user/services/image.service';
 
 // ─── 中文参数类型 ────────────────────────────────────────────────────────
@@ -147,7 +152,11 @@ export function normalizeCondition(raw?: string): {
     }
   }
 
-  return { condition: null, conditionLabel: null, warning: `无法识别成色"${trimmed}"，将不限制成色` };
+  return {
+    condition: null,
+    conditionLabel: null,
+    warning: `无法识别成色"${trimmed}"，将不限制成色`,
+  };
 }
 
 // ─── 中文交易地点 → 后端枚举 ────────────────────────────────────────────
@@ -281,7 +290,9 @@ export function normalizeCategory(raw?: string): {
 
 // ─── 主规范化函数 ────────────────────────────────────────────────────────
 
-export function normalizeArgs(raw: SearchItemsChineseArgs): { ok: true; value: NormalizedArgs } | { ok: false; error: string } {
+export function normalizeArgs(
+  raw: SearchItemsChineseArgs,
+): { ok: true; value: NormalizedArgs } | { ok: false; error: string } {
   const warnings: string[] = [];
 
   const queryText = (raw['想找什么'] ?? '').trim();
@@ -296,20 +307,29 @@ export function normalizeArgs(raw: SearchItemsChineseArgs): { ok: true; value: N
   const minPrice = raw['最低价'];
   const maxPrice = raw['最高价'];
   if (
-    minPrice !== undefined && maxPrice !== undefined &&
-    typeof minPrice === 'number' && typeof maxPrice === 'number' &&
-    Number.isFinite(minPrice) && Number.isFinite(maxPrice) &&
+    minPrice !== undefined &&
+    maxPrice !== undefined &&
+    typeof minPrice === 'number' &&
+    typeof maxPrice === 'number' &&
+    Number.isFinite(minPrice) &&
+    Number.isFinite(maxPrice) &&
     minPrice > maxPrice
   ) {
     return { ok: false, error: '最低价不能大于最高价' };
   }
 
   const minPriceCents =
-    minPrice !== undefined && typeof minPrice === 'number' && Number.isFinite(minPrice) && minPrice > 0
+    minPrice !== undefined &&
+    typeof minPrice === 'number' &&
+    Number.isFinite(minPrice) &&
+    minPrice > 0
       ? Math.round(minPrice * 100)
       : null;
   const maxPriceCents =
-    maxPrice !== undefined && typeof maxPrice === 'number' && Number.isFinite(maxPrice) && maxPrice > 0
+    maxPrice !== undefined &&
+    typeof maxPrice === 'number' &&
+    Number.isFinite(maxPrice) &&
+    maxPrice > 0
       ? Math.round(maxPrice * 100)
       : null;
 
@@ -330,7 +350,9 @@ export function normalizeArgs(raw: SearchItemsChineseArgs): { ok: true; value: N
 
   // 排除ID
   const excludedItemIds = Array.isArray(raw['排除商品ID'])
-    ? (raw['排除商品ID']).filter((id) => typeof id === 'number' && Number.isInteger(id) && id > 0).slice(0, 50)
+    ? raw['排除商品ID']
+        .filter((id) => typeof id === 'number' && Number.isInteger(id) && id > 0)
+        .slice(0, 50)
     : [];
 
   const strictFilters = raw['严格筛选'] !== false; // 默认 true
@@ -364,56 +386,61 @@ export const searchItemsTool: ToolDefinition<SearchItemsChineseArgs, SearchItems
   parameters: {
     type: 'object',
     properties: {
-      '想找什么': {
+      想找什么: {
         type: 'string',
         minLength: 1,
         maxLength: 120,
-        description: '用户想找的核心商品名称或需求，使用中文，例如：水杯、台灯、高数教材、iPhone 13。不要把价格、地点、成色写进这里。',
+        description:
+          '用户想找的核心商品名称或需求，使用中文，例如：水杯、台灯、高数教材、iPhone 13。不要把价格、地点、成色写进这里。',
       },
-      '分类': {
+      分类: {
         type: 'string',
         maxLength: 50,
-        description: '用户提到的商品分类中文原话，例如：教材、数码、宿舍用品、办公用品、运动户外。没有明确分类就不填。',
+        description:
+          '用户提到的商品分类中文原话，例如：教材、数码、宿舍用品、办公用品、运动户外。没有明确分类就不填。',
       },
-      '成色': {
+      成色: {
         type: 'string',
         maxLength: 30,
-        description: '用户要求的商品成色中文原话或近义词，例如：全新、未拆封、几乎全新、九五新、轻微使用、明显使用、有瑕疵、坏的。',
+        description:
+          '用户要求的商品成色中文原话或近义词，例如：全新、未拆封、几乎全新、九五新、轻微使用、明显使用、有瑕疵、坏的。',
       },
-      '交易地点': {
+      交易地点: {
         type: 'array',
         items: { type: 'string' },
         maxItems: 6,
-        description: '用户要求的交易地点中文词数组，例如：["东校区"]、["东区", "西区"]、["线上"]。没有明确地点就不填。',
+        description:
+          '用户要求的交易地点中文词数组，例如：["东校区"]、["东区", "西区"]、["线上"]。没有明确地点就不填。',
       },
-      '最低价': {
+      最低价: {
         type: 'number',
         minimum: 0,
         description: '最低价格，单位为元。',
       },
-      '最高价': {
+      最高价: {
         type: 'number',
         minimum: 0,
         description: '最高价格，单位为元。',
       },
-      '排序': {
+      排序: {
         type: 'string',
         maxLength: 30,
-        description: '排序方式中文原话，例如：相关优先、最新发布、价格从低到高、价格从高到低、便宜优先、贵的优先。默认相关优先。',
+        description:
+          '排序方式中文原话，例如：相关优先、最新发布、价格从低到高、价格从高到低、便宜优先、贵的优先。默认相关优先。',
       },
-      '数量': {
+      数量: {
         type: 'integer',
         minimum: 1,
         maximum: 20,
         description: '最多返回多少个商品，默认 5，上限 20。',
       },
-      '排除商品ID': {
+      排除商品ID: {
         type: 'array',
         items: { type: 'integer' },
         maxItems: 50,
         description: '不想重复返回的商品 ID，用于换一批或更多结果。',
       },
-      '严格筛选': {
+      严格筛选: {
         type: 'boolean',
         description: '是否严格执行成色、地点、价格等筛选。默认 true。',
       },
@@ -424,7 +451,9 @@ export const searchItemsTool: ToolDefinition<SearchItemsChineseArgs, SearchItems
   risk: 'read_only',
   timeoutMs: 12000,
 
-  validateArgs(raw: unknown): { ok: true; value: SearchItemsChineseArgs } | { ok: false; error: string } {
+  validateArgs(
+    raw: unknown,
+  ): { ok: true; value: SearchItemsChineseArgs } | { ok: false; error: string } {
     if (typeof raw !== 'object' || raw === null) return { ok: false, error: '参数必须是对象' };
     const a = raw as Record<string, unknown>;
 
@@ -436,14 +465,16 @@ export const searchItemsTool: ToolDefinition<SearchItemsChineseArgs, SearchItems
     const limit = typeof a['数量'] === 'number' ? Math.floor(a['数量']) : 5;
 
     const value: SearchItemsChineseArgs = {
-      '想找什么': (query).trim().slice(0, 120),
-      '数量': Math.min(Math.max(1, limit), 20),
-      '严格筛选': a['严格筛选'] !== false,
+      想找什么: query.trim().slice(0, 120),
+      数量: Math.min(Math.max(1, limit), 20),
+      严格筛选: a['严格筛选'] !== false,
     };
     if (typeof a['分类'] === 'string') value['分类'] = a['分类'];
     if (typeof a['成色'] === 'string') value['成色'] = a['成色'];
     if (Array.isArray(a['交易地点'])) {
-      value['交易地点'] = (a['交易地点'] as string[]).filter((s) => typeof s === 'string').slice(0, 6);
+      value['交易地点'] = (a['交易地点'] as string[])
+        .filter((s) => typeof s === 'string')
+        .slice(0, 6);
     }
     if (typeof a['最低价'] === 'number') value['最低价'] = a['最低价'];
     if (typeof a['最高价'] === 'number') value['最高价'] = a['最高价'];

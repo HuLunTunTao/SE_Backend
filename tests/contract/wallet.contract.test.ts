@@ -39,9 +39,8 @@ await mock.module('../../src/database/db-client', () => ({
   },
 }));
 
-const { getWalletBalance, listWalletTransactions } = await import(
-  '../../src/modules/user/services/wallet.service'
-);
+const { getWalletBalance, listWalletTransactions } =
+  await import('../../src/modules/user/services/wallet.service');
 
 const actor: AuthenticatedUser = {
   userId: 1 as UserId,

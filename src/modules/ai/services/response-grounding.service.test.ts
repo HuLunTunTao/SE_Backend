@@ -131,7 +131,11 @@ describe('validateResponse', () => {
 
   test('markdown images always stripped regardless of protocol', () => {
     // Markdown 图片在链接协议检查之前先被整体清除
-    const r = validateResponse('图 ![x](http://x.com/1.png) 和图 ![y](https://y.com/2.png)', [], false);
+    const r = validateResponse(
+      '图 ![x](http://x.com/1.png) 和图 ![y](https://y.com/2.png)',
+      [],
+      false,
+    );
     expect(r.contentMarkdown).toMatch(/^图\s+和图$/);
     expect(r.contentMarkdown).not.toContain('![');
     expect(r.contentMarkdown).not.toContain('http');

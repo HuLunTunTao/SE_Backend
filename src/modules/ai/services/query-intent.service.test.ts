@@ -50,8 +50,13 @@ describe('classifyIntent', () => {
   test('item_search_more with previous plan', () => {
     const prevPlan = {
       queryText: '教材',
-      category: null, condition: null, minPriceCents: null, maxPriceCents: null,
-      tradeLocations: [] as never[], sort: 'relevance' as const, excludedItemIds: [],
+      category: null,
+      condition: null,
+      minPriceCents: null,
+      maxPriceCents: null,
+      tradeLocations: [] as never[],
+      sort: 'relevance' as const,
+      excludedItemIds: [],
       source: 'new' as const,
     };
     const ctx = {
@@ -67,8 +72,13 @@ describe('classifyIntent', () => {
   test('item_search_refine with previous plan', () => {
     const prevPlan = {
       queryText: '教材',
-      category: null, condition: null, minPriceCents: null, maxPriceCents: 3000,
-      tradeLocations: [] as never[], sort: 'relevance' as const, excludedItemIds: [],
+      category: null,
+      condition: null,
+      minPriceCents: null,
+      maxPriceCents: 3000,
+      tradeLocations: [] as never[],
+      sort: 'relevance' as const,
+      excludedItemIds: [],
       source: 'new' as const,
     };
     const ctx = {
@@ -186,10 +196,15 @@ describe('classifyIntent', () => {
 
   test('item_search_more adds previous items to excluded', () => {
     const prevPlan = {
-      queryText: '教材', category: null, condition: null,
-      minPriceCents: null, maxPriceCents: null,
-      tradeLocations: [] as never[], sort: 'relevance' as const,
-      excludedItemIds: [5, 6], source: 'new' as const,
+      queryText: '教材',
+      category: null,
+      condition: null,
+      minPriceCents: null,
+      maxPriceCents: null,
+      tradeLocations: [] as never[],
+      sort: 'relevance' as const,
+      excludedItemIds: [5, 6],
+      source: 'new' as const,
     };
     const ctx = {
       rawInput: '还有吗',
@@ -209,9 +224,13 @@ describe('classifyIntent', () => {
 
   test('excludedItemIds capped at 30', () => {
     const prevPlan = {
-      queryText: 'x', category: null, condition: null,
-      minPriceCents: null, maxPriceCents: null,
-      tradeLocations: [] as never[], sort: 'relevance' as const,
+      queryText: 'x',
+      category: null,
+      condition: null,
+      minPriceCents: null,
+      maxPriceCents: null,
+      tradeLocations: [] as never[],
+      sort: 'relevance' as const,
       excludedItemIds: Array.from({ length: 29 }, (_, i) => i + 1),
       source: 'new' as const,
     };
@@ -229,10 +248,15 @@ describe('classifyIntent', () => {
 
   test('"便宜一点" with no grounded items sets sort only', () => {
     const prevPlan = {
-      queryText: '教材', category: null, condition: null,
-      minPriceCents: null, maxPriceCents: 3000,
-      tradeLocations: [] as never[], sort: 'relevance' as const,
-      excludedItemIds: [], source: 'new' as const,
+      queryText: '教材',
+      category: null,
+      condition: null,
+      minPriceCents: null,
+      maxPriceCents: 3000,
+      tradeLocations: [] as never[],
+      sort: 'relevance' as const,
+      excludedItemIds: [],
+      source: 'new' as const,
     };
     const ctx = {
       rawInput: '便宜一点',
@@ -246,10 +270,15 @@ describe('classifyIntent', () => {
 
   test('"便宜一点" with free item sets maxPriceCents to 0', () => {
     const prevPlan = {
-      queryText: '教材', category: null, condition: null,
-      minPriceCents: null, maxPriceCents: 3000,
-      tradeLocations: [] as never[], sort: 'relevance' as const,
-      excludedItemIds: [], source: 'new' as const,
+      queryText: '教材',
+      category: null,
+      condition: null,
+      minPriceCents: null,
+      maxPriceCents: 3000,
+      tradeLocations: [] as never[],
+      sort: 'relevance' as const,
+      excludedItemIds: [],
+      source: 'new' as const,
     };
     const ctx = {
       rawInput: '便宜一点',
@@ -264,10 +293,15 @@ describe('classifyIntent', () => {
 
   test('"贵一点" with grounded items', () => {
     const prevPlan = {
-      queryText: '教材', category: null, condition: null,
-      minPriceCents: null, maxPriceCents: 3000,
-      tradeLocations: [] as never[], sort: 'relevance' as const,
-      excludedItemIds: [], source: 'new' as const,
+      queryText: '教材',
+      category: null,
+      condition: null,
+      minPriceCents: null,
+      maxPriceCents: 3000,
+      tradeLocations: [] as never[],
+      sort: 'relevance' as const,
+      excludedItemIds: [],
+      source: 'new' as const,
     };
     const ctx = {
       rawInput: '贵一点的',
@@ -282,10 +316,15 @@ describe('classifyIntent', () => {
 
   test('"不要东区" excluded in refine', () => {
     const prevPlan = {
-      queryText: '教材', category: null, condition: null,
-      minPriceCents: null, maxPriceCents: null,
+      queryText: '教材',
+      category: null,
+      condition: null,
+      minPriceCents: null,
+      maxPriceCents: null,
       tradeLocations: ['east_campus' as const, 'west_campus' as const],
-      sort: 'relevance' as const, excludedItemIds: [], source: 'new' as const,
+      sort: 'relevance' as const,
+      excludedItemIds: [],
+      source: 'new' as const,
     };
     const ctx = {
       rawInput: '不要东区',

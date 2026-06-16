@@ -140,9 +140,7 @@ async function browseItemsRecommended(
 ): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'> | null> {
   try {
     // 检查用户画像向量
-    const userEmbedding = await prisma.$queryRawUnsafe<
-      Array<{ embedding_text: string }>
-    >(
+    const userEmbedding = await prisma.$queryRawUnsafe<Array<{ embedding_text: string }>>(
       `SELECT "embedding"::text AS "embedding_text"
        FROM "UserInterestEmbedding"
        WHERE "userId" = $1
@@ -210,25 +208,27 @@ async function browseItemsRecommended(
        JOIN "ItemPreferenceEmbedding" e ON e."itemId" = i."id"
        JOIN "User" u ON u."id" = i."sellerId"
        WHERE i."status" = 'on_sale'
-         AND i."sellerId" <> ${actor.userId}
-         ${excludedIds.length > 0 ? `AND i."id" NOT IN (${excludedIds.join(',')})` : ''}
+         AND i."sellerId" <> $3
+         ${excludedIds.length > 0 ? `AND i."id" NOT IN (${excludedIds.map((_, idx) => `$${4 + idx}`).join(',')})` : ''}
        ORDER BY "preferenceSimilarity" DESC, i."createdAt" DESC
-       LIMIT ${RECOMMEND_POOL_SIZE}`,
+       LIMIT $${4 + excludedIds.length}`,
       vectorText,
       referenceDate,
+      actor.userId,
+      ...excludedIds,
+      RECOMMEND_POOL_SIZE,
     );
 
     // TypeScript 计算 stable_jitter 和 final_score
     interface RankedItem {
-      item: typeof rows[number];
+      item: (typeof rows)[number];
       finalScore: number;
     }
 
     const ranked: RankedItem[] = rows.map((row) => {
       const jitter = stableJitter(actor.userId, row.id, todayStr);
-      const finalScore = 0.8 * Number(row.preferenceSimilarity)
-        + 0.15 * Number(row.recencyScore)
-        + 0.05 * jitter;
+      const finalScore =
+        0.8 * Number(row.preferenceSimilarity) + 0.15 * Number(row.recencyScore) + 0.05 * jitter;
       return { item: row, finalScore };
     });
 
@@ -238,15 +238,17 @@ async function browseItemsRecommended(
       return b.item.createdAt.getTime() - a.item.createdAt.getTime();
     });
 
-    // 如果推荐池不足，用普通 on_sale 商品补足（排除已在推荐池中的 ID）
+    // 如果推荐池不足，用普通 on_sale 商品补足（排除已在推荐池中的 ID + 自己的商品）
     let poolItems = ranked.map((r) => r.item);
     if (poolItems.length < RECOMMEND_POOL_SIZE) {
       const poolIds = poolItems.map((r) => r.id);
       const supplementWhere = buildWhereClause(q, minCents, maxCents);
       supplementWhere.status = 'on_sale';
-      if (supplementWhere.id === undefined) {
-        supplementWhere.id = { notIn: [...excludedIds, actor.userId, ...poolIds] };
+      const supplementExcludeIds = [...excludedIds, ...poolIds];
+      if (supplementExcludeIds.length > 0) {
+        supplementWhere.id = { notIn: supplementExcludeIds };
       }
+      supplementWhere.sellerId = { not: actor.userId };
 
       const supplement = await prisma.item.findMany({
         where: supplementWhere,
@@ -281,6 +283,11 @@ async function browseItemsRecommended(
 
     const coverUrlMap = await getImageUrlMap(paged.flatMap((item) => item.imageIds.slice(0, 1)));
 
+    logger.info(
+      { userId: actor.userId, total, page: page.page, pageSize: page.pageSize },
+      'Recommended items served',
+    );
+
     return {
       ok: true,
       value: {
@@ -311,7 +318,7 @@ function stableJitter(userId: number, itemId: number, bucket: string): number {
   let hash = 0;
   for (let i = 0; i < input.length; i++) {
     const char = input.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
+    hash = (hash << 5) - hash + char;
     hash |= 0;
   }
   return (Math.abs(hash) % 1000) / 1000;
@@ -334,9 +341,16 @@ interface ScoredItem {
 }
 
 const ITEM_SELECT = {
-  id: true, name: true, category: true, condition: true,
-  price: true, tradeLocations: true, imageIds: true,
-  sellerId: true, createdAt: true, description: true,
+  id: true,
+  name: true,
+  category: true,
+  condition: true,
+  price: true,
+  tradeLocations: true,
+  imageIds: true,
+  sellerId: true,
+  createdAt: true,
+  description: true,
   seller: { select: { nickname: true } },
 } as const;
 
@@ -403,11 +417,7 @@ async function browseItemsHybrid(
 
 // ─── 评分函数 ────────────────────────────────────────────────────────────
 
-function scoreCandidate(
-  c: RetrievalCandidate,
-  _keyword: string,
-  keywordLower: string,
-): ScoredItem {
+function scoreCandidate(c: RetrievalCandidate, _keyword: string, keywordLower: string): ScoredItem {
   let score = 0;
   const nameLower = c.name.toLowerCase();
   const descLower = (c.description ?? '').toLowerCase();
@@ -477,9 +487,15 @@ function buildWhereClause(
 
 async function toDtoList(
   items: {
-    id: number; name: string; category: string; condition: string;
-    price: number; tradeLocations: string[]; imageIds: number[];
-    sellerId: number; createdAt: Date;
+    id: number;
+    name: string;
+    category: string;
+    condition: string;
+    price: number;
+    tradeLocations: string[];
+    imageIds: number[];
+    sellerId: number;
+    createdAt: Date;
     seller: { nickname: string };
   }[],
 ): Promise<BuyerItemListItemDto[]> {

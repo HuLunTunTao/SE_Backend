@@ -34,13 +34,9 @@ const mockItem = {
   orders: [],
 };
 
-const itemFindManyMock = mock((): Promise<typeof mockItem[]> =>
-  Promise.resolve([mockItem]),
-);
+const itemFindManyMock = mock((): Promise<(typeof mockItem)[]> => Promise.resolve([mockItem]));
 const itemCountMock = mock((): Promise<number> => Promise.resolve(1));
-const itemFindUniqueMock = mock((): Promise<typeof mockItem | null> =>
-  Promise.resolve(mockItem),
-);
+const itemFindUniqueMock = mock((): Promise<typeof mockItem | null> => Promise.resolve(mockItem));
 
 await mock.module('../../src/database/db-client', () => ({
   prisma: {
@@ -59,8 +55,7 @@ await mock.module('../../src/modules/user/services/image.service', () => ({
       Promise.resolve(new Map([[1, 'https://cos.example.com/item1.jpg']])),
   ),
   getImageUrls: mock(
-    (): Promise<string[]> =>
-      Promise.resolve(['https://cos.example.com/item1.jpg']),
+    (): Promise<string[]> => Promise.resolve(['https://cos.example.com/item1.jpg']),
   ),
   createImageUploadPolicy: mock(() => Promise.resolve({})),
   confirmUploadedImage: mock(() => Promise.resolve({})),
@@ -70,12 +65,8 @@ await mock.module('../../src/modules/user/services/image.service', () => ({
   validateOwnedProfileAvatarImageId: mock(() => Promise.resolve(true)),
 }));
 
-const { browseItems } = await import(
-  '../../src/modules/user/services/item-browse.service'
-);
-const { getMyItemDetail } = await import(
-  '../../src/modules/user/services/item-management.service'
-);
+const { browseItems } = await import('../../src/modules/user/services/item-browse.service');
+const { getMyItemDetail } = await import('../../src/modules/user/services/item-management.service');
 
 beforeEach(() => {
   itemFindManyMock.mockClear();

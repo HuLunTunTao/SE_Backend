@@ -61,7 +61,10 @@ export interface ChatCompletionResult {
 }
 
 // 向后兼容导出
-export interface ChatMessage { role: string; content: string }
+export interface ChatMessage {
+  role: string;
+  content: string;
+}
 
 export type ChatCompletionError =
   | 'chat_provider_unavailable'
@@ -71,9 +74,17 @@ export type ChatCompletionError =
 
 // ─── 公开 API（兼容旧签名）───────────────────────────────────────────────
 
-export async function chatCompletion(
-  messages: { role: string; content: string }[],
-): Promise<{ ok: true; value: { content: string; model: string; usage: { promptTokens: number; completionTokens: number; totalTokens: number } | undefined } } | { ok: false; error: ChatCompletionError }> {
+export async function chatCompletion(messages: { role: string; content: string }[]): Promise<
+  | {
+      ok: true;
+      value: {
+        content: string;
+        model: string;
+        usage: { promptTokens: number; completionTokens: number; totalTokens: number } | undefined;
+      };
+    }
+  | { ok: false; error: ChatCompletionError }
+> {
   const result = await chatCompletionWithTools({ messages: messages as OpenAiMessage[] });
   if (!result.ok) return result as { ok: false; error: ChatCompletionError };
   return {
@@ -138,7 +149,10 @@ export async function chatCompletionWithTools(
   }
 
   if (!response.ok) {
-    logger.warn({ providerId: provider.providerId, status: response.status }, 'Chat provider error');
+    logger.warn(
+      { providerId: provider.providerId, status: response.status },
+      'Chat provider error',
+    );
     return { ok: false, error: 'chat_model_error' };
   }
 
@@ -174,9 +188,8 @@ function parseChatResponse(
     return { ok: false, error: 'ai_provider_invalid_response' };
   }
 
-  const finishReason = typeof firstChoice['finish_reason'] === 'string'
-    ? firstChoice['finish_reason']
-    : 'stop';
+  const finishReason =
+    typeof firstChoice['finish_reason'] === 'string' ? firstChoice['finish_reason'] : 'stop';
 
   const content = typeof msg['content'] === 'string' ? msg['content'].trim() : null;
 

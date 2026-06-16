@@ -72,13 +72,7 @@ export async function generateEmbedding(
   input: EmbeddingInput,
   dimensions?: EmbeddingDimensions,
 ): Promise<Result<EmbeddingResult, GlmEmbeddingError>> {
-  return generateEmbeddingWithConfig(
-    input,
-    dimensions,
-    GLM_EMBEDDING_CONFIG,
-    fetch,
-    logger,
-  );
+  return generateEmbeddingWithConfig(input, dimensions, GLM_EMBEDDING_CONFIG, fetch, logger);
 }
 
 export async function generateEmbeddingWithConfig(

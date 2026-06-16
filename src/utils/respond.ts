@@ -33,31 +33,107 @@ function buildStatus(
   const msg = message ?? getDefaultMessage(code);
   // Elysia status() 的每个字面量分支返回不同精确类型，统一 as 到通用类型
   switch (code) {
-    case 400: return status(400, buildErrorResponse(msg as 'invalid_params' | 'email_required' | 'email_domain_not_allowed' | 'email_identity_format_not_allowed' | 'altcha_expired' | 'altcha_invalid' | 'invalid_code' | 'invalid_username')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 401: return status(401, buildErrorResponse(msg as 'unauthorized' | 'wechat_exchange_failed' | 'invalid_password')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 403: return status(403, buildErrorResponse(msg as 'forbidden' | 'user_banned')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 404: return status(404, buildErrorResponse(msg as 'not_found' | 'user_not_found' | 'wallet_not_found' | 'altcha_disabled' | 'dev_login_disabled')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 409: return status(409, buildErrorResponse(msg as 'conflict' | 'email_already_verified' | 'email_already_bound' | 'email_rate_limited' | 'altcha_replayed' | 'wallet_unavailable' | 'insufficient_balance')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 413: return status(413, buildErrorResponse(msg as 'payload_too_large')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 415: return status(415, buildErrorResponse(msg as 'unsupported_media_type')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 429: return status(429, buildErrorResponse(msg as 'altcha_rate_limited' | 'rate_limited')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 500: return status(500, buildErrorResponse(msg as 'internal_error' | 'email_send_failed')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
-    case 502: return status(502, buildErrorResponse(msg as 'ai_test_failed' | 'embedding_api_failed')) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 400:
+      return status(
+        400,
+        buildErrorResponse(
+          msg as
+            | 'invalid_params'
+            | 'email_required'
+            | 'email_domain_not_allowed'
+            | 'email_identity_format_not_allowed'
+            | 'altcha_expired'
+            | 'altcha_invalid'
+            | 'invalid_code'
+            | 'invalid_username',
+        ),
+      ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 401:
+      return status(
+        401,
+        buildErrorResponse(msg as 'unauthorized' | 'wechat_exchange_failed' | 'invalid_password'),
+      ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 403:
+      return status(
+        403,
+        buildErrorResponse(msg as 'forbidden' | 'user_banned'),
+      ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 404:
+      return status(
+        404,
+        buildErrorResponse(
+          msg as
+            | 'not_found'
+            | 'user_not_found'
+            | 'wallet_not_found'
+            | 'altcha_disabled'
+            | 'dev_login_disabled',
+        ),
+      ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 409:
+      return status(
+        409,
+        buildErrorResponse(
+          msg as
+            | 'conflict'
+            | 'email_already_verified'
+            | 'email_already_bound'
+            | 'email_rate_limited'
+            | 'altcha_replayed'
+            | 'wallet_unavailable'
+            | 'insufficient_balance',
+        ),
+      ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 413:
+      return status(
+        413,
+        buildErrorResponse(msg as 'payload_too_large'),
+      ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 415:
+      return status(
+        415,
+        buildErrorResponse(msg as 'unsupported_media_type'),
+      ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 429:
+      return status(
+        429,
+        buildErrorResponse(msg as 'altcha_rate_limited' | 'rate_limited'),
+      ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 500:
+      return status(
+        500,
+        buildErrorResponse(msg as 'internal_error' | 'email_send_failed'),
+      ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
+    case 502:
+      return status(
+        502,
+        buildErrorResponse(msg as 'ai_test_failed' | 'embedding_api_failed'),
+      ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
   }
 }
 
 function getDefaultMessage(code: ApiErrorCode): ApiErrorMessage {
   switch (code) {
-    case 400: return 'invalid_params';
-    case 401: return 'unauthorized';
-    case 403: return 'forbidden';
-    case 404: return 'not_found';
-    case 409: return 'conflict';
-    case 413: return 'payload_too_large';
-    case 415: return 'unsupported_media_type';
-    case 429: return 'altcha_rate_limited';
-    case 500: return 'internal_error';
-    case 502: return 'ai_test_failed';
+    case 400:
+      return 'invalid_params';
+    case 401:
+      return 'unauthorized';
+    case 403:
+      return 'forbidden';
+    case 404:
+      return 'not_found';
+    case 409:
+      return 'conflict';
+    case 413:
+      return 'payload_too_large';
+    case 415:
+      return 'unsupported_media_type';
+    case 429:
+      return 'altcha_rate_limited';
+    case 500:
+      return 'internal_error';
+    case 502:
+      return 'ai_test_failed';
   }
 }
 

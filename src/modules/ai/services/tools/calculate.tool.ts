@@ -2,8 +2,14 @@
 
 import type { ToolDefinition, ToolResult } from './types';
 
-interface CalcArgs { expression: string }
-interface CalcResult { expression: string; result: number; formatted: string }
+interface CalcArgs {
+  expression: string;
+}
+interface CalcResult {
+  expression: string;
+  result: number;
+  formatted: string;
+}
 
 // 小型递归下降解析器：数字 + - * / % ( )
 // 最多 50 token, 10 层括号
@@ -19,24 +25,37 @@ function safeEval(expr: string): number {
   return result;
 }
 
-type Token = { type: 'num'; value: number } | { type: 'op'; value: string } | { type: 'lparen' } | { type: 'rparen' };
+type Token =
+  | { type: 'num'; value: number }
+  | { type: 'op'; value: string }
+  | { type: 'lparen' }
+  | { type: 'rparen' };
 
 function tokenize(s: string): Token[] {
   const tokens: Token[] = [];
   let i = 0;
   while (i < s.length) {
     const ch = s[i]!;
-    if (ch === ' ') { i++; continue; }
-    if (ch >= '0' && ch <= '9' || ch === '.') {
+    if (ch === ' ') {
+      i++;
+      continue;
+    }
+    if ((ch >= '0' && ch <= '9') || ch === '.') {
       let num = '';
-      while (i < s.length && (s[i]! >= '0' && s[i]! <= '9' || s[i] === '.')) { num += s[i]; i++; }
+      while (i < s.length && ((s[i]! >= '0' && s[i]! <= '9') || s[i] === '.')) {
+        num += s[i];
+        i++;
+      }
       tokens.push({ type: 'num', value: parseFloat(num) });
     } else if ('+-*/%'.includes(ch)) {
-      tokens.push({ type: 'op', value: ch }); i++;
+      tokens.push({ type: 'op', value: ch });
+      i++;
     } else if (ch === '(') {
-      tokens.push({ type: 'lparen' }); i++;
+      tokens.push({ type: 'lparen' });
+      i++;
     } else if (ch === ')') {
-      tokens.push({ type: 'rparen' }); i++;
+      tokens.push({ type: 'rparen' });
+      i++;
     } else {
       throw new Error(`invalid char: ${ch}`);
     }
@@ -45,8 +64,11 @@ function tokenize(s: string): Token[] {
 }
 
 class Parser {
-  tokens: Token[]; pos = 0;
-  constructor(tokens: Token[]) { this.tokens = tokens; }
+  tokens: Token[];
+  pos = 0;
+  constructor(tokens: Token[]) {
+    this.tokens = tokens;
+  }
   depth = 0;
 
   parseExpression(minPrec: number): number {
@@ -59,11 +81,22 @@ class Parser {
       this.pos++;
       const right = this.parseExpression(prec + 1);
       switch (t.value) {
-        case '+': left += right; break;
-        case '-': left -= right; break;
-        case '*': left *= right; break;
-        case '/': if (right === 0) throw new Error('division by zero'); left /= right; break;
-        case '%': left %= right; break;
+        case '+':
+          left += right;
+          break;
+        case '-':
+          left -= right;
+          break;
+        case '*':
+          left *= right;
+          break;
+        case '/':
+          if (right === 0) throw new Error('division by zero');
+          left /= right;
+          break;
+        case '%':
+          left %= right;
+          break;
       }
     }
     return left;
@@ -72,16 +105,25 @@ class Parser {
   parsePrimary(): number {
     const t = this.tokens[this.pos];
     if (!t) throw new Error('unexpected end');
-    if (t.type === 'num') { this.pos++; return t.value; }
+    if (t.type === 'num') {
+      this.pos++;
+      return t.value;
+    }
     if (t.type === 'lparen') {
       this.depth++;
       if (this.depth > 10) throw new Error('too many parens');
-      this.pos++; const v = this.parseExpression(0);
+      this.pos++;
+      const v = this.parseExpression(0);
       const close = this.tokens[this.pos];
       if (close?.type !== 'rparen') throw new Error('missing )');
-      this.pos++; this.depth--; return v;
+      this.pos++;
+      this.depth--;
+      return v;
     }
-    if (t.type === 'op' && t.value === '-') { this.pos++; return -this.parsePrimary(); }
+    if (t.type === 'op' && t.value === '-') {
+      this.pos++;
+      return -this.parsePrimary();
+    }
     throw new Error('unexpected token');
   }
 }
@@ -113,7 +155,12 @@ export const calculateTool: ToolDefinition<CalcArgs, CalcResult> = {
     try {
       // 只允许数字、空格、小数点、括号和 + - * / %
       if (/[^0-9.+\-*/%()\s]/.test(args.expression)) {
-        return { ok: false, error: 'INVALID_EXPRESSION', message: '表达式包含非法字符。', retryable: false };
+        return {
+          ok: false,
+          error: 'INVALID_EXPRESSION',
+          message: '表达式包含非法字符。',
+          retryable: false,
+        };
       }
       const value = safeEval(args.expression);
       return {
@@ -123,10 +170,17 @@ export const calculateTool: ToolDefinition<CalcArgs, CalcResult> = {
       };
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'unknown';
-      return { ok: false, error: 'CALCULATION_FAILED', message: `计算失败：${msg}。`, retryable: false };
+      return {
+        ok: false,
+        error: 'CALCULATION_FAILED',
+        message: `计算失败：${msg}。`,
+        retryable: false,
+      };
     }
   },
-  buildUiArtifacts() { return []; },
+  buildUiArtifacts() {
+    return [];
+  },
 };
 
 function stripTrailingZeros(n: number): string {

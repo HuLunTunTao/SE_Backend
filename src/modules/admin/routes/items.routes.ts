@@ -8,7 +8,11 @@ import {
   restoreItem,
   reviewItem,
 } from '../services/item-moderation.service';
-import { buildApiResponse, buildEmptyApiResponse, buildErrorResponse } from '../../../utils/api-response';
+import {
+  buildApiResponse,
+  buildEmptyApiResponse,
+  buildErrorResponse,
+} from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
 import { logger } from '../../../utils/logger';
@@ -146,34 +150,37 @@ export const adminItemsRoutes = new Elysia()
     { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
   )
   // ── 一键生成全部文字向量 ──
-  .post('/items/reindex-all-text', async ({ authenticatedAdmin, body }) => {
-    if (authenticatedAdmin === undefined) {
-      return status(401, buildErrorResponse('unauthorized'));
-    }
+  .post(
+    '/items/reindex-all-text',
+    async ({ authenticatedAdmin, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
 
-    const statusFilter = (body as Record<string, unknown>)['status'] as string | undefined;
-    const where: Record<string, unknown> = statusFilter && statusFilter !== 'all'
-      ? { status: statusFilter }
-      : {};
+      const statusFilter = (body as Record<string, unknown>)['status'] as string | undefined;
+      const where: Record<string, unknown> =
+        statusFilter && statusFilter !== 'all' ? { status: statusFilter } : {};
 
-    const items = await prisma.item.findMany({
-      where,
-      select: { id: true },
-    });
+      const items = await prisma.item.findMany({
+        where,
+        select: { id: true },
+      });
 
-    let enqueued = 0;
-    for (const item of items) {
-      void enqueueEmbeddingTask(item.id);
-      enqueued++;
-    }
+      let enqueued = 0;
+      for (const item of items) {
+        void enqueueEmbeddingTask(item.id);
+        enqueued++;
+      }
 
-    logger.info({ enqueued, statusFilter }, 'Admin bulk reindex text triggered');
-    return buildApiResponse({ enqueued, total: items.length });
-  }, {
-    body: t.Object({
-      status: t.Optional(t.String()),
-    }),
-  })
+      logger.info({ enqueued, statusFilter }, 'Admin bulk reindex text triggered');
+      return buildApiResponse({ enqueued, total: items.length });
+    },
+    {
+      body: t.Object({
+        status: t.Optional(t.String()),
+      }),
+    },
+  )
   // ── 补全缺失向量 ──
   .post('/items/backfill-missing-embeddings', async ({ authenticatedAdmin }) => {
     if (authenticatedAdmin === undefined) {
@@ -196,7 +203,10 @@ export const adminItemsRoutes = new Elysia()
       enqueued++;
     }
 
-    logger.info({ enqueued, total: rows.length }, 'Admin backfill missing text embeddings triggered');
+    logger.info(
+      { enqueued, total: rows.length },
+      'Admin backfill missing text embeddings triggered',
+    );
     return buildApiResponse({ enqueued, total: rows.length });
   })
   // ── 重新生成偏好向量（单个商品）──
@@ -214,34 +224,37 @@ export const adminItemsRoutes = new Elysia()
     { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
   )
   // ── 一键重新生成商品偏好向量 ──
-  .post('/items/reindex-all-preference', async ({ authenticatedAdmin, body }) => {
-    if (authenticatedAdmin === undefined) {
-      return status(401, buildErrorResponse('unauthorized'));
-    }
+  .post(
+    '/items/reindex-all-preference',
+    async ({ authenticatedAdmin, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
 
-    const statusFilter = (body as Record<string, unknown>)['status'] as string | undefined;
-    const where: Record<string, unknown> = statusFilter && statusFilter !== 'all'
-      ? { status: statusFilter }
-      : {};
+      const statusFilter = (body as Record<string, unknown>)['status'] as string | undefined;
+      const where: Record<string, unknown> =
+        statusFilter && statusFilter !== 'all' ? { status: statusFilter } : {};
 
-    const items = await prisma.item.findMany({
-      where,
-      select: { id: true },
-    });
+      const items = await prisma.item.findMany({
+        where,
+        select: { id: true },
+      });
 
-    let enqueued = 0;
-    for (const item of items) {
-      void enqueuePreferenceEmbeddingTask(item.id);
-      enqueued++;
-    }
+      let enqueued = 0;
+      for (const item of items) {
+        void enqueuePreferenceEmbeddingTask(item.id);
+        enqueued++;
+      }
 
-    logger.info({ enqueued, statusFilter }, 'Admin bulk reindex preference triggered');
-    return buildApiResponse({ enqueued, total: items.length });
-  }, {
-    body: t.Object({
-      status: t.Optional(t.String()),
-    }),
-  })
+      logger.info({ enqueued, statusFilter }, 'Admin bulk reindex preference triggered');
+      return buildApiResponse({ enqueued, total: items.length });
+    },
+    {
+      body: t.Object({
+        status: t.Optional(t.String()),
+      }),
+    },
+  )
   // ── 一键重补齐缺失商品偏好向量 ──
   .post('/items/backfill-missing-preference-embeddings', async ({ authenticatedAdmin }) => {
     if (authenticatedAdmin === undefined) {
@@ -263,38 +276,44 @@ export const adminItemsRoutes = new Elysia()
       enqueued++;
     }
 
-    logger.info({ enqueued, total: rows.length }, 'Admin backfill missing preference embeddings triggered');
+    logger.info(
+      { enqueued, total: rows.length },
+      'Admin backfill missing preference embeddings triggered',
+    );
     return buildApiResponse({ enqueued, total: rows.length });
   })
   // ── 一键重新生成商品图片向量 ──
-  .post('/items/reindex-all-image', async ({ authenticatedAdmin, body }) => {
-    if (authenticatedAdmin === undefined) {
-      return status(401, buildErrorResponse('unauthorized'));
-    }
+  .post(
+    '/items/reindex-all-image',
+    async ({ authenticatedAdmin, body }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
 
-    const statusFilter = (body as Record<string, unknown>)['status'] as string | undefined;
-    const where: Record<string, unknown> = statusFilter && statusFilter !== 'all'
-      ? { status: statusFilter }
-      : {};
+      const statusFilter = (body as Record<string, unknown>)['status'] as string | undefined;
+      const where: Record<string, unknown> =
+        statusFilter && statusFilter !== 'all' ? { status: statusFilter } : {};
 
-    const items = await prisma.item.findMany({
-      where,
-      select: { id: true },
-    });
+      const items = await prisma.item.findMany({
+        where,
+        select: { id: true },
+      });
 
-    let enqueued = 0;
-    for (const item of items) {
-      void enqueueItemImageIndexTask(item.id);
-      enqueued++;
-    }
+      let enqueued = 0;
+      for (const item of items) {
+        void enqueueItemImageIndexTask(item.id);
+        enqueued++;
+      }
 
-    logger.info({ enqueued, statusFilter }, 'Admin bulk reindex image triggered');
-    return buildApiResponse({ enqueued, total: items.length });
-  }, {
-    body: t.Object({
-      status: t.Optional(t.String()),
-    }),
-  })
+      logger.info({ enqueued, statusFilter }, 'Admin bulk reindex image triggered');
+      return buildApiResponse({ enqueued, total: items.length });
+    },
+    {
+      body: t.Object({
+        status: t.Optional(t.String()),
+      }),
+    },
+  )
   // ── 一键重补齐缺失商品图片向量 ──
   .post('/items/backfill-missing-image-embeddings', async ({ authenticatedAdmin }) => {
     if (authenticatedAdmin === undefined) {
@@ -321,6 +340,9 @@ export const adminItemsRoutes = new Elysia()
       enqueued++;
     }
 
-    logger.info({ enqueued, total: rows.length }, 'Admin backfill missing image embeddings triggered');
+    logger.info(
+      { enqueued, total: rows.length },
+      'Admin backfill missing image embeddings triggered',
+    );
     return buildApiResponse({ enqueued, total: rows.length });
   });

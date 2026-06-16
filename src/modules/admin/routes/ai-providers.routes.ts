@@ -154,7 +154,12 @@ export const adminAiProvidersRoutes = new Elysia()
       const feature = body.feature;
       const result = await prisma.aiProviderFeature.upsert({
         where: { providerId_feature: { providerId, feature } },
-        create: { providerId, feature, isActive: body.is_active ?? true, priority: body.priority ?? 0 },
+        create: {
+          providerId,
+          feature,
+          isActive: body.is_active ?? true,
+          priority: body.priority ?? 0,
+        },
         update: { isActive: body.is_active ?? true, priority: body.priority ?? 0 },
       });
 

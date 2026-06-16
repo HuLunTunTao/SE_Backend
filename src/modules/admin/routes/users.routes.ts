@@ -10,7 +10,11 @@ import {
   listUsers,
   unbanUser,
 } from '../services/user-management.service';
-import { adjustWallet, getUserWallet, listWalletTransactions } from '../services/wallet-management.service';
+import {
+  adjustWallet,
+  getUserWallet,
+  listWalletTransactions,
+} from '../services/wallet-management.service';
 import { buildErrorResponse } from '../../../utils/api-response';
 import { respond } from '../../../utils/respond';
 import { toPageQuery } from '../../../utils/page-query';
@@ -37,9 +41,7 @@ export const adminUsersRoutes = new Elysia()
     async ({ query }) => {
       const result = await listUsers({
         ...toPageQuery(query),
-        ...(query.status === undefined || query.status === 'all'
-          ? {}
-          : { status: query.status }),
+        ...(query.status === undefined || query.status === 'all' ? {} : { status: query.status }),
         ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
       });
       if (!result.ok) return respond(result);

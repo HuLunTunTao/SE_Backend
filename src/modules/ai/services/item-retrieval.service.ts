@@ -135,10 +135,13 @@ async function retrieveByKeyword(plan: SearchPlan): Promise<RetrievalCandidate[]
   }
 
   const orderBy: Prisma.ItemOrderByWithRelationInput =
-    plan.sort === 'newest' ? { createdAt: 'desc' } :
-    plan.sort === 'price_asc' ? { price: 'asc' } :
-    plan.sort === 'price_desc' ? { price: 'desc' } :
-    { createdAt: 'desc' };
+    plan.sort === 'newest'
+      ? { createdAt: 'desc' }
+      : plan.sort === 'price_asc'
+        ? { price: 'asc' }
+        : plan.sort === 'price_desc'
+          ? { price: 'desc' }
+          : { createdAt: 'desc' };
 
   const items = await prisma.item.findMany({
     where,
@@ -200,16 +203,28 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
   let p = 4; // 下一个可用参数编号
 
   let excludedClause = '';
-  if (plan.excludedItemIds.length > 0) { excludedClause = `AND i."id" != ALL($${p++}::int[])`; params.push(plan.excludedItemIds); }
+  if (plan.excludedItemIds.length > 0) {
+    excludedClause = `AND i."id" != ALL($${p++}::int[])`;
+    params.push(plan.excludedItemIds);
+  }
 
   let locationsClause = '';
-  if (plan.tradeLocations.length > 0) { locationsClause = `AND i."tradeLocations" && $${p++}::text[]`; params.push(plan.tradeLocations); }
+  if (plan.tradeLocations.length > 0) {
+    locationsClause = `AND i."tradeLocations" && $${p++}::text[]`;
+    params.push(plan.tradeLocations);
+  }
 
   let conditionClause = '';
-  if (plan.condition !== null) { conditionClause = `AND i."condition" = $${p++}`; params.push(plan.condition); }
+  if (plan.condition !== null) {
+    conditionClause = `AND i."condition" = $${p++}`;
+    params.push(plan.condition);
+  }
 
   let categoryClause = '';
-  if (plan.category !== null) { categoryClause = `AND i."category" = $${p++}`; params.push(plan.category); }
+  if (plan.category !== null) {
+    categoryClause = `AND i."category" = $${p++}`;
+    params.push(plan.category);
+  }
 
   const rows = await prisma.$queryRawUnsafe<
     {

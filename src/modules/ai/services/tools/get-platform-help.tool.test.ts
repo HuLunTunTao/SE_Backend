@@ -14,7 +14,15 @@ describe('getPlatformHelpTool', () => {
   });
 
   test('all 7 topics return content', async () => {
-    const topics = ['publishing', 'buying', 'payment_simulation', 'dispute', 'reporting', 'verification', 'image_search'];
+    const topics = [
+      'publishing',
+      'buying',
+      'payment_simulation',
+      'dispute',
+      'reporting',
+      'verification',
+      'image_search',
+    ];
     for (const topic of topics) {
       const r = await getPlatformHelpTool.execute({ topic });
       expect(r.ok).toBe(true);

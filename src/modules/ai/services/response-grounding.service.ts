@@ -3,11 +3,7 @@
 // spec 第 10.5 节：清洗 Markdown、截断、金额/商品编号校验、模板降级
 
 import type { GroundedItem } from './query-intent.service';
-import {
-  SEARCH_FALLBACK_TEXT,
-  EMPTY_RESULT_TEXT,
-  AI_UNAVAILABLE_TEXT,
-} from './system-prompts';
+import { SEARCH_FALLBACK_TEXT, EMPTY_RESULT_TEXT, AI_UNAVAILABLE_TEXT } from './system-prompts';
 
 const MAX_CHARS = 4000;
 
@@ -24,9 +20,7 @@ export function validateResponse(
   isSearch: boolean,
 ): ValidatedResponse {
   // 1. 去除 HTML 标签和注释
-  let cleaned = rawContent
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<[^>]*>/g, '');
+  let cleaned = rawContent.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '');
 
   // 2. 去除 Markdown 图片
   cleaned = cleaned.replace(/!\[[^\]]*\]\([^)]*\)/g, '');

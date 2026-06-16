@@ -17,9 +17,7 @@ export interface AiModelInstance {
   provider: ResolvedProvider;
 }
 
-export type ModelFactoryError =
-  | 'ai_provider_unavailable'
-  | 'ai_model_creation_failed';
+export type ModelFactoryError = 'ai_provider_unavailable' | 'ai_model_creation_failed';
 
 // ─── 公开接口 ──────────────────────────────────────────────────────────────
 
@@ -77,9 +75,7 @@ export async function createUserAgentModel(): Promise<
  */
 export async function createModelForFeature(
   feature: 'user_agent_chat',
-): Promise<
-  { ok: true; value: AiModelInstance } | { ok: false; error: ModelFactoryError }
-> {
+): Promise<{ ok: true; value: AiModelInstance } | { ok: false; error: ModelFactoryError }> {
   if (feature === 'user_agent_chat') {
     return createUserAgentModel();
   }

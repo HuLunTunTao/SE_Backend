@@ -29,7 +29,9 @@ const { runAgentLoop } = await import('./agent-loop.service');
 
 const baseInput = {
   userMessage: '你好',
-  conversationId: 1, userId: 1, runId: 1,
+  conversationId: 1,
+  userId: 1,
+  runId: 1,
   startedAt: Date.now(),
   signal: new AbortController().signal,
 };
@@ -39,7 +41,13 @@ describe('runAgentLoop', () => {
     mockChatFn.mockClear();
     mockChatFn.mockImplementation(async () => ({
       ok: true as const,
-      value: { content: '你好！', toolCalls: [], model: 'test', finishReason: 'stop', usage: undefined },
+      value: {
+        content: '你好！',
+        toolCalls: [],
+        model: 'test',
+        finishReason: 'stop',
+        usage: undefined,
+      },
     }));
   });
 
@@ -62,12 +70,29 @@ describe('runAgentLoop', () => {
           ok: true as const,
           value: {
             content: null,
-            toolCalls: [{ id: 'call_1', type: 'function' as const, function: { name: 'calculate', arguments: '{"expression":"1+1"}' } }],
-            model: 'test', finishReason: 'tool_calls', usage: undefined,
+            toolCalls: [
+              {
+                id: 'call_1',
+                type: 'function' as const,
+                function: { name: 'calculate', arguments: '{"expression":"1+1"}' },
+              },
+            ],
+            model: 'test',
+            finishReason: 'tool_calls',
+            usage: undefined,
           },
         };
       }
-      return { ok: true as const, value: { content: '结果是 2', toolCalls: [], model: 'test', finishReason: 'stop', usage: undefined } };
+      return {
+        ok: true as const,
+        value: {
+          content: '结果是 2',
+          toolCalls: [],
+          model: 'test',
+          finishReason: 'stop',
+          usage: undefined,
+        },
+      };
     });
 
     const result = await runAgentLoop(baseInput);
@@ -85,13 +110,30 @@ describe('runAgentLoop', () => {
           ok: true as const,
           value: {
             content: null,
-            toolCalls: [{ id: `call_${idx}`, type: 'function' as const, function: { name: 'calculate', arguments: '{"expression":"1+1"}' } }],
-            model: 'test', finishReason: 'tool_calls', usage: undefined,
+            toolCalls: [
+              {
+                id: `call_${idx}`,
+                type: 'function' as const,
+                function: { name: 'calculate', arguments: '{"expression":"1+1"}' },
+              },
+            ],
+            model: 'test',
+            finishReason: 'tool_calls',
+            usage: undefined,
           },
         };
       }
       idx++;
-      return { ok: true as const, value: { content: 'done', toolCalls: [], model: 'test', finishReason: 'stop', usage: undefined } };
+      return {
+        ok: true as const,
+        value: {
+          content: 'done',
+          toolCalls: [],
+          model: 'test',
+          finishReason: 'stop',
+          usage: undefined,
+        },
+      };
     });
 
     const result = await runAgentLoop(baseInput);
@@ -102,7 +144,10 @@ describe('runAgentLoop', () => {
 
   // ── Chat 失败降级 ─────────────────────────────────────────────────
   test('chat failure → fallback text', async () => {
-    mockChatFn.mockImplementation(async () => ({ ok: false as const, error: 'chat_provider_unavailable' }));
+    mockChatFn.mockImplementation(async () => ({
+      ok: false as const,
+      error: 'chat_provider_unavailable',
+    }));
 
     const result = await runAgentLoop(baseInput);
     expect(result.stopReason).toBe('chat_failed');
@@ -118,13 +163,30 @@ describe('runAgentLoop', () => {
           ok: true as const,
           value: {
             content: null,
-            toolCalls: [{ id: `c_${num}`, type: 'function' as const, function: { name: 'calculate', arguments: `{"expression":"${num}+${num}"}` } }],
-            model: 'test', finishReason: 'tool_calls', usage: undefined,
+            toolCalls: [
+              {
+                id: `c_${num}`,
+                type: 'function' as const,
+                function: { name: 'calculate', arguments: `{"expression":"${num}+${num}"}` },
+              },
+            ],
+            model: 'test',
+            finishReason: 'tool_calls',
+            usage: undefined,
           },
         };
       }
       num++;
-      return { ok: true as const, value: { content: 'forced', toolCalls: [], model: 'test', finishReason: 'stop', usage: undefined } };
+      return {
+        ok: true as const,
+        value: {
+          content: 'forced',
+          toolCalls: [],
+          model: 'test',
+          finishReason: 'stop',
+          usage: undefined,
+        },
+      };
     });
 
     const result = await runAgentLoop(baseInput);

@@ -130,7 +130,7 @@ export const APP_CONFIG: AppConfig = loadAppConfig(APP_ENV);
 if (APP_CONFIG.glmEmbedding.defaultDimensions !== 1024) {
   throw new Error(
     'Invalid backend config: glmEmbedding.defaultDimensions must be 1024. ' +
-    'Item text embeddings use vector(1024); changing dimensions requires a new migration and full rebuild.',
+      'Item text embeddings use vector(1024); changing dimensions requires a new migration and full rebuild.',
   );
 }
 

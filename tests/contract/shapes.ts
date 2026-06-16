@@ -59,11 +59,7 @@ export const ITEM_DETAIL_SHAPE = [
 ] as const;
 
 /** GET /user/wallet → WalletBalance (前端 models.ts) */
-export const WALLET_BALANCE_SHAPE = [
-  'available_balance',
-  'frozen_balance',
-  'status',
-] as const;
+export const WALLET_BALANCE_SHAPE = ['available_balance', 'frozen_balance', 'status'] as const;
 
 // TODO: 按需添加 order / admin 端点 shape 并编写对应契约测试
 // 当前已覆盖：GET /user/profile · GET /user/items · GET /user/my/items/:id · GET /user/wallet
@@ -72,9 +68,6 @@ export const WALLET_BALANCE_SHAPE = [
  * 校验 object 包含 shape 中的所有字段。
  * 返回缺失字段列表；空数组表示全部通过。
  */
-export function missingFields(
-  obj: Record<string, unknown>,
-  shape: readonly string[],
-): string[] {
+export function missingFields(obj: Record<string, unknown>, shape: readonly string[]): string[] {
   return shape.filter((field) => !(field in obj));
 }

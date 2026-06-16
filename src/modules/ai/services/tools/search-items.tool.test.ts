@@ -225,7 +225,7 @@ describe('normalizeCategory', () => {
 
 describe('normalizeArgs', () => {
   test('全新的水杯 → condition=brand_new, queryText=水杯', () => {
-    const r = normalizeArgs({ '想找什么': '水杯', '成色': '全新' });
+    const r = normalizeArgs({ 想找什么: '水杯', 成色: '全新' });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.queryText).toBe('水杯');
@@ -236,9 +236,9 @@ describe('normalizeArgs', () => {
 
   test('东区 50 元以内台灯 → location + maxPrice', () => {
     const r = normalizeArgs({
-      '想找什么': '台灯',
-      '交易地点': ['东区'],
-      '最高价': 50,
+      想找什么: '台灯',
+      交易地点: ['东区'],
+      最高价: 50,
     });
     expect(r.ok).toBe(true);
     if (r.ok) {
@@ -249,7 +249,7 @@ describe('normalizeArgs', () => {
   });
 
   test('九五新的手机 → condition=like_new', () => {
-    const r = normalizeArgs({ '想找什么': '手机', '成色': '九五新' });
+    const r = normalizeArgs({ 想找什么: '手机', 成色: '九五新' });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.condition).toBe('like_new');
@@ -257,7 +257,7 @@ describe('normalizeArgs', () => {
   });
 
   test('有瑕疵的自行车 → condition=defective', () => {
-    const r = normalizeArgs({ '想找什么': '自行车', '成色': '有瑕疵' });
+    const r = normalizeArgs({ 想找什么: '自行车', 成色: '有瑕疵' });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.condition).toBe('defective');
@@ -265,7 +265,7 @@ describe('normalizeArgs', () => {
   });
 
   test('便宜的高数教材 → sort=price_asc', () => {
-    const r = normalizeArgs({ '想找什么': '高数教材', '排序': '便宜优先' });
+    const r = normalizeArgs({ 想找什么: '高数教材', 排序: '便宜优先' });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.sort).toBe('price_asc');
@@ -273,7 +273,7 @@ describe('normalizeArgs', () => {
   });
 
   test('分类=教材 能透传', () => {
-    const r = normalizeArgs({ '想找什么': '高数', '分类': '教材' });
+    const r = normalizeArgs({ 想找什么: '高数', 分类: '教材' });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.category).toBe('教材');
@@ -281,7 +281,7 @@ describe('normalizeArgs', () => {
   });
 
   test('最低价 > 最高价 → 错误', () => {
-    const r = normalizeArgs({ '想找什么': '台灯', '最低价': 100, '最高价': 50 });
+    const r = normalizeArgs({ 想找什么: '台灯', 最低价: 100, 最高价: 50 });
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.error).toContain('最低价');
@@ -289,17 +289,17 @@ describe('normalizeArgs', () => {
   });
 
   test('想找什么为空 → 错误', () => {
-    const r = normalizeArgs({ '想找什么': '' });
+    const r = normalizeArgs({ 想找什么: '' });
     expect(r.ok).toBe(false);
   });
 
   test('想找什么只有空格 → 错误', () => {
-    const r = normalizeArgs({ '想找什么': '   ' });
+    const r = normalizeArgs({ 想找什么: '   ' });
     expect(r.ok).toBe(false);
   });
 
   test('未识别地点只产生 warning', () => {
-    const r = normalizeArgs({ '想找什么': '台灯', '交易地点': ['火星校区'] });
+    const r = normalizeArgs({ 想找什么: '台灯', 交易地点: ['火星校区'] });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.tradeLocations).toEqual([]);
@@ -308,7 +308,7 @@ describe('normalizeArgs', () => {
   });
 
   test('数量截断 >20', () => {
-    const r = normalizeArgs({ '想找什么': '台灯', '数量': 100 });
+    const r = normalizeArgs({ 想找什么: '台灯', 数量: 100 });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.limit).toBe(20);
@@ -316,7 +316,7 @@ describe('normalizeArgs', () => {
   });
 
   test('数量默认 5', () => {
-    const r = normalizeArgs({ '想找什么': '台灯' });
+    const r = normalizeArgs({ 想找什么: '台灯' });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.limit).toBe(5);
@@ -324,7 +324,7 @@ describe('normalizeArgs', () => {
   });
 
   test('排除商品ID 正常传递', () => {
-    const r = normalizeArgs({ '想找什么': '水杯', '排除商品ID': [1, 2, 3] });
+    const r = normalizeArgs({ 想找什么: '水杯', 排除商品ID: [1, 2, 3] });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.excludedItemIds).toEqual([1, 2, 3]);
@@ -332,7 +332,7 @@ describe('normalizeArgs', () => {
   });
 
   test('strictFilters 默认 true', () => {
-    const r = normalizeArgs({ '想找什么': '水杯' });
+    const r = normalizeArgs({ 想找什么: '水杯' });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.strictFilters).toBe(true);
@@ -340,7 +340,7 @@ describe('normalizeArgs', () => {
   });
 
   test('价格 0 不转分（0 不是有效价格）', () => {
-    const r = normalizeArgs({ '想找什么': '台灯', '最低价': 0, '最高价': 0 });
+    const r = normalizeArgs({ 想找什么: '台灯', 最低价: 0, 最高价: 0 });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.minPriceCents).toBeNull();
@@ -349,7 +349,7 @@ describe('normalizeArgs', () => {
   });
 
   test('最低价/最高价转分为整数', () => {
-    const r = normalizeArgs({ '想找什么': '台灯', '最低价': 10.5, '最高价': 99.99 });
+    const r = normalizeArgs({ 想找什么: '台灯', 最低价: 10.5, 最高价: 99.99 });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.minPriceCents).toBe(1050);
@@ -377,12 +377,12 @@ describe('searchItemsTool.validateArgs', () => {
   });
 
   test('想找什么为空字符串 → 错误', () => {
-    const r = searchItemsTool.validateArgs({ '想找什么': '' });
+    const r = searchItemsTool.validateArgs({ 想找什么: '' });
     expect(r.ok).toBe(false);
   });
 
   test('最小有效参数 → ok', () => {
-    const r = searchItemsTool.validateArgs({ '想找什么': '水杯' });
+    const r = searchItemsTool.validateArgs({ 想找什么: '水杯' });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value['想找什么']).toBe('水杯');
@@ -392,16 +392,16 @@ describe('searchItemsTool.validateArgs', () => {
 
   test('完整中文参数 → ok', () => {
     const r = searchItemsTool.validateArgs({
-      '想找什么': '台灯',
-      '分类': '数码',
-      '成色': '全新',
-      '交易地点': ['东校区'],
-      '最低价': 10,
-      '最高价': 100,
-      '排序': '便宜优先',
-      '数量': 10,
-      '排除商品ID': [1, 2, 3],
-      '严格筛选': true,
+      想找什么: '台灯',
+      分类: '数码',
+      成色: '全新',
+      交易地点: ['东校区'],
+      最低价: 10,
+      最高价: 100,
+      排序: '便宜优先',
+      数量: 10,
+      排除商品ID: [1, 2, 3],
+      严格筛选: true,
     });
     expect(r.ok).toBe(true);
     if (r.ok) {

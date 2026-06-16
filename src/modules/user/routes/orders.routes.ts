@@ -55,9 +55,10 @@ export const userOrdersRoutes = new Elysia()
       }
       const orderId = params.order_id as OrderId;
       const result = await payOrder(authenticatedUser, orderId);
-      if (!result.ok) return respond(result, {
-        overrides: { wallet_not_found: 409, wallet_unavailable: 409, insufficient_balance: 409 },
-      });
+      if (!result.ok)
+        return respond(result, {
+          overrides: { wallet_not_found: 409, wallet_unavailable: 409, insufficient_balance: 409 },
+        });
       logger.info({ orderId }, 'Buyer pay order endpoint hit');
       return respond(result, '支付成功');
     },
@@ -76,7 +77,18 @@ export const userOrdersRoutes = new Elysia()
         ...(query.status === undefined ? {} : { status: query.status }),
       });
       if (!result.ok) return respond(result);
-      logger.info({ userId: authenticatedUser.userId, count: result.value.list.length, items: result.value.list.map(o => ({ orderId: o.order_id, role: o.role, status: o.status })) }, '[DEBUG] listMyOrders result');
+      logger.info(
+        {
+          userId: authenticatedUser.userId,
+          count: result.value.list.length,
+          items: result.value.list.map((o) => ({
+            orderId: o.order_id,
+            role: o.role,
+            status: o.status,
+          })),
+        },
+        '[DEBUG] listMyOrders result',
+      );
       return respond(result);
     },
     {

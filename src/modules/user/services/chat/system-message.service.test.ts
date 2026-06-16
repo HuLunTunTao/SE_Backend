@@ -80,7 +80,9 @@ describe('sendSystemMessage', () => {
       systemEvent: 'order_shipped',
     });
 
-    const updateArg = conversationUpdateMock.mock.calls[0]?.[0] as Record<string, unknown> | undefined;
+    const updateArg = conversationUpdateMock.mock.calls[0]?.[0] as
+      | Record<string, unknown>
+      | undefined;
     const updateData = updateArg?.data as Record<string, unknown>;
     expect(updateData['unreadCountB']).toEqual({ increment: 1 });
   });
@@ -96,7 +98,9 @@ describe('sendSystemMessage', () => {
       systemEvent: 'order_completed',
     });
 
-    const updateArg = conversationUpdateMock.mock.calls[0]?.[0] as Record<string, unknown> | undefined;
+    const updateArg = conversationUpdateMock.mock.calls[0]?.[0] as
+      | Record<string, unknown>
+      | undefined;
     const updateData = updateArg?.data as Record<string, unknown>;
     expect(updateData['unreadCountA']).toEqual({ increment: 1 });
   });
@@ -129,7 +133,9 @@ describe('findOrCreateConversation', () => {
   test('canonicalizes pair (larger id first)', async () => {
     await findOrCreateConversation(10, 5);
 
-    const createArg = conversationCreateMock.mock.calls[0]?.[0] as Record<string, unknown> | undefined;
+    const createArg = conversationCreateMock.mock.calls[0]?.[0] as
+      | Record<string, unknown>
+      | undefined;
     const createData = createArg?.data as Record<string, unknown>;
     expect(createData['userAId']).toBe(5);
     expect(createData['userBId']).toBe(10);
