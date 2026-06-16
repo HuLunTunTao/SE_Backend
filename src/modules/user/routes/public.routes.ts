@@ -8,6 +8,7 @@ import { logger } from '../../../utils/logger';
 import type { ItemId } from '../../../utils/ids';
 import type { ItemCondition, ItemTradeLocation } from '../dto';
 import { itemConditionSchema } from '../schemas';
+import { createOptionalUserAuthPlugin } from '../../../middleware/auth-user';
 
 const itemBrowseSortSchema = t.Union([
   t.Literal('newest'),
@@ -37,20 +38,27 @@ function parseTradeLocations(value: string | undefined): ItemTradeLocation[] | u
 }
 
 export const userPublicRoutes = new Elysia()
+  .use(createOptionalUserAuthPlugin())
   .get(
     '/items',
-    async ({ query }) => {
+    async ({ authenticatedUser, query }) => {
       const tradeLocations = parseTradeLocations(query.trade_location);
-      const result = await browseItems({
-        ...toPageQuery(query),
-        ...(query.category === undefined ? {} : { category: query.category }),
-        ...(query.condition === undefined ? {} : { condition: query.condition as ItemCondition }),
-        ...(query.min_price === undefined ? {} : { minPrice: query.min_price }),
-        ...(query.max_price === undefined ? {} : { maxPrice: query.max_price }),
-        ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
-        ...(query.sort === undefined ? {} : { sort: query.sort }),
-        ...(tradeLocations === undefined ? {} : { tradeLocations }),
-      });
+      const result = await browseItems(
+        {
+          ...toPageQuery(query),
+          ...(query.category === undefined ? {} : { category: query.category }),
+          ...(query.condition === undefined ? {} : { condition: query.condition as ItemCondition }),
+          ...(query.min_price === undefined ? {} : { minPrice: query.min_price }),
+          ...(query.max_price === undefined ? {} : { maxPrice: query.max_price }),
+          ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
+          ...(query.sort === undefined ? {} : { sort: query.sort }),
+          ...(tradeLocations === undefined ? {} : { tradeLocations }),
+        },
+        {
+          actor: authenticatedUser,
+          feed: query.feed as 'recommend' | 'plain' | undefined ?? 'recommend',
+        },
+      );
       if (!result.ok) return respond(result);
       logger.info('Public browse items endpoint hit');
       return respond(result);
@@ -64,6 +72,7 @@ export const userPublicRoutes = new Elysia()
         keyword: t.Optional(t.String()),
         sort: t.Optional(itemBrowseSortSchema),
         trade_location: t.Optional(t.String()),
+        feed: t.Optional(t.Union([t.Literal('recommend'), t.Literal('plain')])),
         page: t.Optional(t.Number()),
         pageSize: t.Optional(t.Number()),
         page_size: t.Optional(t.Number()),

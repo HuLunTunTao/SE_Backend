@@ -18,6 +18,7 @@ import { logger } from '../../../utils/logger';
 import type { MyOrderDetailDto } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
 import { sendOrderEvent, getMyOrderDetail } from './order.service';
+import { enqueueUserInterestTask } from '../../ai/services/user-interest-embedding.service';
 
 export type PayOrderError =
   | 'not_found'
@@ -192,6 +193,7 @@ export async function payOrder(
 
     if (result.ok) {
       void sendOrderEvent(orderId, actor.userId, 'order_paid');
+      void enqueueUserInterestTask(actor.userId);
       // 返回完整的订单详情，与前端期望的 MyOrderDetailDto 一致
       return getMyOrderDetail(actor, orderId);
     }

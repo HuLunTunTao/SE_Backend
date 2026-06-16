@@ -38,6 +38,7 @@ import { getImageUrlMap } from './image.service';
 import { serializeAmount } from '../../../utils/amount';
 import { sendSystemMessage, findOrCreateConversation } from './chat/system-message.service';
 import type { SystemEvent } from './chat/system-events';
+import { enqueueUserInterestTask } from '../../ai/services/user-interest-embedding.service';
 
 interface Paginated<T> {
   list: T[];
@@ -438,12 +439,14 @@ export async function confirmOrderBySeller(
       };
     }
 
+    let shipBuyerId = 0;
     const result = await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where: { id: orderId },
         select: {
           id: true,
           sellerId: true,
+          buyerId: true,
           itemId: true,
           status: true,
           paidAt: true,
@@ -453,6 +456,7 @@ export async function confirmOrderBySeller(
       if (order === null) {
         return { ok: false, error: 'not_found' } as const;
       }
+      shipBuyerId = order.buyerId;
       if (order.sellerId !== actor.userId) {
         return { ok: false, error: 'forbidden' } as const;
       }
@@ -492,6 +496,7 @@ export async function confirmOrderBySeller(
 
     if (result.ok) {
       void sendOrderEvent(orderId, actor.userId, 'order_shipped');
+      if (shipBuyerId > 0) void enqueueUserInterestTask(shipBuyerId);
       // 返回完整订单详情，包含 shipped_at
       return getMyOrderDetail(actor, orderId);
     }
@@ -528,6 +533,7 @@ export async function cancelOrder(
   input: CancelOrderInput,
 ): Promise<Result<OrderTransitionDto, 'not_found' | 'forbidden' | 'conflict' | 'internal_error'>> {
   try {
+    let cancelBuyerId = 0;
     const result = await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where: { id: orderId },
@@ -545,6 +551,7 @@ export async function cancelOrder(
       if (order === null) {
         return { ok: false, error: 'not_found' } as const;
       }
+      cancelBuyerId = order.buyerId;
       if (order.buyerId !== actor.userId && order.sellerId !== actor.userId) {
         return { ok: false, error: 'forbidden' } as const;
       }
@@ -602,6 +609,7 @@ export async function cancelOrder(
         actor.userId,
         status === 'refunded' ? 'order_refunded' : 'order_cancelled',
       );
+      if (cancelBuyerId > 0) void enqueueUserInterestTask(cancelBuyerId);
     }
 
     return result;
@@ -691,6 +699,7 @@ export async function completeOrderByBuyer(
 
     if (result.ok) {
       void sendOrderEvent(orderId, actor.userId, 'order_completed');
+      void enqueueUserInterestTask(actor.userId);
     }
 
     return result;

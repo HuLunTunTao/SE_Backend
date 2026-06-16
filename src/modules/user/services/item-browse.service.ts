@@ -51,10 +51,16 @@ export interface BrowseItemsQuery extends PageQuery {
   tradeLocations?: ItemTradeLocation[];
 }
 
+export interface BrowseItemsOptions {
+  actor?: AuthenticatedUser;
+  feed?: 'recommend' | 'plain';
+}
+
 // ─── 公开 API ────────────────────────────────────────────────────────────
 
 export async function browseItems(
   q: BrowseItemsQuery,
+  options?: BrowseItemsOptions,
 ): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'>> {
   let minCents: number | undefined;
   let maxCents: number | undefined;
@@ -75,13 +81,21 @@ export async function browseItems(
   try {
     const page = normalizePageQuery(q);
 
-    // ── 无关键字：普通浏览（保持原有行为）──
-    if (!hasKeyword) {
-      return browseItemsPlain(q, page, minCents, maxCents);
+    // ── 有关键字：混合搜索 ──
+    if (hasKeyword) {
+      return await browseItemsHybrid(q, page, keyword, minCents, maxCents);
     }
 
-    // ── 有关键字：混合搜索 ──
-    return await browseItemsHybrid(q, page, keyword, minCents, maxCents);
+    // ── 无关键字：推荐或普通浏览 ──
+    const feed = options?.feed ?? 'recommend';
+    const actor = options?.actor;
+
+    if (feed === 'recommend' && actor !== undefined && actor.token.role !== 'guest') {
+      const recResult = await browseItemsRecommended(actor, q, page, minCents, maxCents);
+      if (recResult !== null) return recResult;
+    }
+
+    return browseItemsPlain(q, page, minCents, maxCents);
   } catch (err) {
     logger.error({ err }, 'Failed to browse user items');
     return { ok: false, error: 'internal_error' };
@@ -110,6 +124,197 @@ async function browseItemsPlain(
 
   const result = await toDtoList(items);
   return { ok: true, value: { list: result, pagination: buildPagination(page, total) } };
+}
+
+// ─── 推荐浏览 ──────────────────────────────────────────────────────────
+
+const RECOMMEND_POOL_SIZE = 100;
+const ACTIVE_ORDER_STATUSES = ['pending_payment', 'escrowed', 'shipped', 'disputed'] as const;
+
+async function browseItemsRecommended(
+  actor: AuthenticatedUser,
+  q: BrowseItemsQuery,
+  page: PageQuery,
+  minCents?: number,
+  maxCents?: number,
+): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'> | null> {
+  try {
+    // 检查用户画像向量
+    const userEmbedding = await prisma.$queryRawUnsafe<
+      Array<{ embedding_text: string }>
+    >(
+      `SELECT "embedding"::text AS "embedding_text"
+       FROM "UserInterestEmbedding"
+       WHERE "userId" = $1
+       LIMIT 1`,
+      actor.userId,
+    );
+
+    if (userEmbedding.length === 0) return null; // 无画像，回退普通列表
+
+    const vectorText = userEmbedding[0]!.embedding_text;
+
+    // 收集需要排除的商品 ID（有效订单中的商品 + 自己发布的商品）
+    const activeOrderItemIds = await prisma.order.findMany({
+      where: {
+        buyerId: actor.userId,
+        status: { in: [...ACTIVE_ORDER_STATUSES] },
+      },
+      select: { itemId: true },
+    });
+    const excludedIds = [...new Set(activeOrderItemIds.map((o) => o.itemId))];
+
+    // 构建过滤条件
+    const where = buildWhereClause(q, minCents, maxCents);
+    where.sellerId = { not: actor.userId };
+    if (excludedIds.length > 0) {
+      where.id = { notIn: excludedIds };
+    }
+
+    const referenceDate = new Date();
+    const todayStr = referenceDate.toISOString().slice(0, 10); // YYYY-MM-DD
+
+    // SQL: 相似度 + 新鲜度，不包含 stable_jitter（TypeScript 计算）
+    const rows = await prisma.$queryRawUnsafe<
+      Array<{
+        id: number;
+        name: string;
+        category: string;
+        condition: string;
+        price: number;
+        tradeLocations: string[];
+        imageIds: number[];
+        sellerId: number;
+        sellerNickname: string;
+        createdAt: Date;
+        description: string;
+        preferenceSimilarity: number;
+        recencyScore: number;
+      }>
+    >(
+      `SELECT
+         i."id",
+         i."name",
+         i."category",
+         i."condition"::text,
+         i."price",
+         i."tradeLocations" AS "tradeLocations",
+         i."imageIds" AS "imageIds",
+         i."sellerId" AS "sellerId",
+         u."nickname" AS "sellerNickname",
+         i."createdAt" AS "createdAt",
+         i."description",
+         (1 - (e."embedding" <=> $1::vector)) AS "preferenceSimilarity",
+         GREATEST(0, 1 - (DATE_PART('day', $2::timestamp - i."createdAt") / 30.0)) AS "recencyScore"
+       FROM "Item" i
+       JOIN "ItemPreferenceEmbedding" e ON e."itemId" = i."id"
+       JOIN "User" u ON u."id" = i."sellerId"
+       WHERE i."status" = 'on_sale'
+         AND i."sellerId" <> ${actor.userId}
+         ${excludedIds.length > 0 ? `AND i."id" NOT IN (${excludedIds.join(',')})` : ''}
+       ORDER BY "preferenceSimilarity" DESC, i."createdAt" DESC
+       LIMIT ${RECOMMEND_POOL_SIZE}`,
+      vectorText,
+      referenceDate,
+    );
+
+    // TypeScript 计算 stable_jitter 和 final_score
+    interface RankedItem {
+      item: typeof rows[number];
+      finalScore: number;
+    }
+
+    const ranked: RankedItem[] = rows.map((row) => {
+      const jitter = stableJitter(actor.userId, row.id, todayStr);
+      const finalScore = 0.8 * Number(row.preferenceSimilarity)
+        + 0.15 * Number(row.recencyScore)
+        + 0.05 * jitter;
+      return { item: row, finalScore };
+    });
+
+    // 稳定排序
+    ranked.sort((a, b) => {
+      if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
+      return b.item.createdAt.getTime() - a.item.createdAt.getTime();
+    });
+
+    // 如果推荐池不足，用普通 on_sale 商品补足（排除已在推荐池中的 ID）
+    let poolItems = ranked.map((r) => r.item);
+    if (poolItems.length < RECOMMEND_POOL_SIZE) {
+      const poolIds = poolItems.map((r) => r.id);
+      const supplementWhere = buildWhereClause(q, minCents, maxCents);
+      supplementWhere.status = 'on_sale';
+      if (supplementWhere.id === undefined) {
+        supplementWhere.id = { notIn: [...excludedIds, actor.userId, ...poolIds] };
+      }
+
+      const supplement = await prisma.item.findMany({
+        where: supplementWhere,
+        orderBy: { createdAt: 'desc' },
+        take: RECOMMEND_POOL_SIZE - poolItems.length,
+        select: ITEM_SELECT,
+      });
+
+      const supplementRows = supplement.map((s) => ({
+        id: s.id,
+        name: s.name,
+        category: s.category,
+        condition: s.condition,
+        price: s.price,
+        tradeLocations: s.tradeLocations as string[],
+        imageIds: s.imageIds as number[],
+        sellerId: s.sellerId,
+        sellerNickname: s.seller.nickname,
+        createdAt: s.createdAt,
+        description: s.description,
+        preferenceSimilarity: 0,
+        recencyScore: 0,
+      }));
+
+      poolItems = [...poolItems, ...supplementRows];
+    }
+
+    // 分页截取
+    const total = poolItems.length;
+    const skip = (page.page - 1) * page.pageSize;
+    const paged = poolItems.slice(skip, skip + page.pageSize);
+
+    const coverUrlMap = await getImageUrlMap(paged.flatMap((item) => item.imageIds.slice(0, 1)));
+
+    return {
+      ok: true,
+      value: {
+        list: paged.map((item) => ({
+          item_id: item.id,
+          name: item.name,
+          category: item.category,
+          condition: item.condition as ItemCondition,
+          price: serializeAmount(item.price),
+          trade_locations: toItemTradeLocations(item.tradeLocations),
+          cover_image: getFirstImageUrl(item.imageIds, coverUrlMap),
+          status: 'on_sale' as const,
+          seller_id: item.sellerId,
+          seller_nickname: item.sellerNickname ?? '',
+          created_at: toUnixSeconds(item.createdAt),
+        })),
+        pagination: buildPagination(page, total),
+      },
+    };
+  } catch (err) {
+    logger.warn({ err, userId: actor.userId }, 'Recommendation browse failed, fallback to plain');
+    return null; // 推荐失败回退普通列表
+  }
+}
+
+function stableJitter(userId: number, itemId: number, bucket: string): number {
+  const input = `${userId}:${itemId}:${bucket}`;
+  let hash = 0;
+  for (let i = 0; i < input.length; i++) {
+    const char = input.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash |= 0;
+  }
+  return (Math.abs(hash) % 1000) / 1000;
 }
 
 // ─── 混合搜索 ────────────────────────────────────────────────────────────

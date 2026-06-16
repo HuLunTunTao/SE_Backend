@@ -13,6 +13,7 @@ import {
   listFavorites,
   unfavoriteItem,
 } from '../services/item-favorite.service';
+import { enqueueUserInterestTask } from '../../ai/services/user-interest-embedding.service';
 
 const favoriteStatusSchema = t.Union([
   t.Literal('all'),
@@ -38,6 +39,7 @@ export const userFavoritesRoutes = new Elysia()
       if (authenticatedUser === undefined) return status(401, buildErrorResponse('unauthorized'));
       const result = await favoriteItem(authenticatedUser, params.item_id as ItemId);
       if (!result.ok) return respond(result);
+      void enqueueUserInterestTask(authenticatedUser.userId);
       return respond(result, '已收藏');
     },
     { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
@@ -48,6 +50,7 @@ export const userFavoritesRoutes = new Elysia()
       if (authenticatedUser === undefined) return status(401, buildErrorResponse('unauthorized'));
       const result = await unfavoriteItem(authenticatedUser, params.item_id as ItemId);
       if (!result.ok) return respond(result);
+      void enqueueUserInterestTask(authenticatedUser.userId);
       return respond(result, '已取消收藏');
     },
     { params: t.Object({ item_id: t.Numeric({ minimum: 1 }) }) },
@@ -78,6 +81,7 @@ export const userFavoritesRoutes = new Elysia()
       if (authenticatedUser === undefined) return status(401, buildErrorResponse('unauthorized'));
       const result = await batchRemoveFavorites(authenticatedUser, body.item_ids as ItemId[]);
       if (!result.ok) return respond(result);
+      void enqueueUserInterestTask(authenticatedUser.userId);
       return respond(result, '已移除收藏');
     },
     {

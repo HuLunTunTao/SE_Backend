@@ -390,6 +390,29 @@ export function createUserAuthPlugin() {
       return status(401, buildErrorResponse('unauthorized'));
     });
 }
+
+/**
+ * 可选用户认证：有 token 时解析用户，无 token 时 authenticatedUser 为 undefined。
+ * 用于首页推荐等既支持游客又支持登录用户的端点。
+ */
+export function createOptionalUserAuthPlugin() {
+  return new Elysia({ name: 'optional-user-auth' })
+    .use(authJwtPlugin)
+    .resolve({ as: 'scoped' }, async ({ request, authJwt }) => {
+      const authHeader = request.headers.get('authorization');
+      if (authHeader === null || authHeader.length === 0) {
+        return { authenticatedUser: undefined };
+      }
+
+      const authorizationResult = await authorizeUserAccess(authHeader, authJwt);
+      if (authorizationResult.ok) {
+        return { authenticatedUser: authorizationResult.value };
+      }
+
+      // token 存在但无效：不报错，按游客处理
+      return { authenticatedUser: undefined };
+    });
+}
 /* eslint-enable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
 
 // ─── 登出 ────────────────────────────────────────────────────────────
