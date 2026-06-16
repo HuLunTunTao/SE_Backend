@@ -7,6 +7,7 @@ import { logger } from '../../../utils/logger';
 import type { Result } from '../../../utils/result';
 import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 import type { Pagination } from '../../../utils/api-response';
+import { getImageUrlMap } from '../../user/services/image.service';
 
 // ─── DTO ─────────────────────────────────────────────────────────────────
 
@@ -167,8 +168,26 @@ export async function listMessages(
             item_id: it.id,
             name: it.name,
             price: (it.price / 100).toFixed(2),
-            cover_image: null, // 图片 ID 需走 getImageUrlMap，历史消息省略
+            cover_image: null,
           });
+        }
+
+        // 解析封面图 URL（imageId → 公开 URL）
+        const coverImageIds = items.flatMap((it) => it.imageIds.slice(0, 1));
+        if (coverImageIds.length > 0) {
+          try {
+            const coverUrlMap = await getImageUrlMap(coverImageIds);
+            for (const it of items) {
+              const coverId = it.imageIds[0];
+              if (coverId !== undefined) {
+                const url = coverUrlMap.get(coverId) ?? null;
+                const card = cardMap.get(it.id);
+                if (card) card.cover_image = url;
+              }
+            }
+          } catch (imgErr) {
+            logger.warn({ imgErr, conversationId }, 'listMessages cover image URL resolution failed');
+          }
         }
       } catch (err) {
         logger.warn({ err, conversationId }, 'listMessages item card lookup failed');
