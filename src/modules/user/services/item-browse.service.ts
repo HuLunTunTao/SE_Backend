@@ -349,6 +349,23 @@ export async function getItemDetailForBuyer(
       return { ok: false, error: 'not_found' };
     }
 
+    // 并行查询卖家统计（评价均分 + 成交数）
+    const [reviewAgg, completedOrderCount] = await Promise.all([
+      prisma.review.aggregate({
+        where: { sellerId: item.seller.id, hiddenAt: null },
+        _avg: { descriptionScore: true, communicationScore: true, fulfillmentScore: true },
+        _count: true,
+      }),
+      prisma.order.count({ where: { sellerId: item.seller.id, status: 'completed' } }),
+    ]);
+
+    const reviewCount = reviewAgg._count;
+    const avgD = reviewAgg._avg.descriptionScore ?? 0;
+    const avgC = reviewAgg._avg.communicationScore ?? 0;
+    const avgF = reviewAgg._avg.fulfillmentScore ?? 0;
+    const sellerAvgRating =
+      reviewCount > 0 ? Math.round(((avgD + avgC + avgF) / 3) * 10) / 10 : null;
+
     const canSeeSellerContact =
       actor !== undefined && item.status !== 'on_sale' && item.orders.length > 0;
 
@@ -370,6 +387,8 @@ export async function getItemDetailForBuyer(
           avatar: item.seller.avatar,
           contact: canSeeSellerContact ? item.seller.contact : null,
         },
+        seller_avg_rating: sellerAvgRating,
+        seller_completed_order_count: completedOrderCount,
         created_at: toUnixSeconds(item.createdAt),
         updated_at: toUnixSeconds(item.updatedAt),
       },

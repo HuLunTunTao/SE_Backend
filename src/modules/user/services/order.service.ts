@@ -346,6 +346,16 @@ export async function getMyOrderDetail(
             contact: true,
           },
         },
+        review: {
+          select: {
+            id: true,
+            descriptionScore: true,
+            communicationScore: true,
+            fulfillmentScore: true,
+            content: true,
+            createdAt: true,
+          },
+        },
       },
     });
 
@@ -387,6 +397,17 @@ export async function getMyOrderDetail(
             ? null
             : serializeAmount(order.escrowAccount.amount),
         escrow_status: order.escrowAccount?.status ?? null,
+        review:
+          order.review === null
+            ? null
+            : {
+                review_id: order.review.id,
+                description_score: order.review.descriptionScore,
+                communication_score: order.review.communicationScore,
+                fulfillment_score: order.review.fulfillmentScore,
+                content: order.review.content,
+                created_at: toUnixSeconds(order.review.createdAt),
+              },
       },
     };
   } catch (err) {

@@ -28,6 +28,7 @@ import { userWalletRoutes } from './routes/wallet.routes';
 import { userConversationsRoutes } from './routes/conversations.routes';
 import { userAppealsRoutes } from './routes/appeals.routes';
 import { userPublicRoutes } from './routes/public.routes';
+import { userSellerPublicRoutes } from './routes/seller-public.routes';
 import { userStatisticsRoutes } from './routes/statistics.routes';
 import { userFavoritesRoutes } from './routes/favorites.routes';
 import { userAltchaRoutes } from './routes/altcha.routes';
@@ -74,6 +75,7 @@ const userApp = new Elysia({ prefix: '/user' }).use(authJwtPlugin).post(
 
 // Public browse routes (no auth required)
 userApp.use(userPublicRoutes);
+userApp.use(userSellerPublicRoutes);
 
 if (DEV_AUTH_CONFIG.enabled) {
   userApp.post(

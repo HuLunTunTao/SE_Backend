@@ -130,6 +130,8 @@ export interface BuyerItemDetailDto {
   images: string[];
   status: Extract<ItemStatus, 'on_sale' | 'reserved' | 'trading' | 'sold'>;
   seller: BuyerItemSellerDto;
+  seller_avg_rating: number | null;
+  seller_completed_order_count: number;
   created_at: number;
   updated_at: number;
 }
@@ -264,6 +266,8 @@ export interface MyOrderDetailDto extends MyOrderListItemDto {
   // 托管
   escrow_amount: string | null; // "18.50" 格式
   escrow_status: string | null;
+  // 评价
+  review: OrderReviewDto | null;
 }
 
 export interface OrderCreatedDto {
@@ -281,6 +285,17 @@ export interface OrderTransitionDto {
   status: OrderStatus;
   item_id: number;
   item_status: ItemStatus;
+}
+
+// ─── 订单评价 ────────────────────────────────────────────────────────
+
+export interface OrderReviewDto {
+  review_id: number;
+  description_score: number;
+  communication_score: number;
+  fulfillment_score: number;
+  content: string;
+  created_at: number;
 }
 
 // ─── 模拟支付 ────────────────────────────────────────────────────────
@@ -322,4 +337,42 @@ export interface SellerStatsDto {
   total_gmv: string; // "18.50" 格式
   /** pending + trading 之和，给卖家做工作流提醒。 */
   in_progress_order_count: number;
+}
+
+// ─── 卖家公开信息 ────────────────────────────────────────────────────
+
+export interface SellerPublicProfileDto {
+  user_id: number;
+  nickname: string;
+  avatar: string | null;
+  joined_at: number;
+  stats: SellerAggregatedStatsDto;
+}
+
+export interface SellerAggregatedStatsDto {
+  on_sale_count: number;
+  completed_order_count: number;
+  avg_rating: number;
+  avg_description_score: number;
+  avg_communication_score: number;
+  avg_fulfillment_score: number;
+  total_review_count: number;
+}
+
+export interface SellerPublicReviewDto {
+  review_id: number;
+  buyer: { user_id: number; nickname: string; avatar: string | null };
+  description_score: number;
+  communication_score: number;
+  fulfillment_score: number;
+  content: string;
+  created_at: number;
+}
+
+export interface SellerOnSaleItemDto {
+  item_id: number;
+  name: string;
+  price: string;
+  cover_image: string | null;
+  created_at: number;
 }
