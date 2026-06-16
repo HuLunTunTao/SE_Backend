@@ -238,10 +238,10 @@ await mock.module('../../../src/middleware/request-id', () => ({
 const adminApp = (await import('../../../src/modules/admin/admin-index')).default;
 const app = new Elysia({ prefix: '/api/v1' }).use(adminApp);
 
-type CallResult = {
+interface CallResult {
   status: number;
   body: { code: number; message: string; data: unknown; request_id: string };
-};
+}
 
 async function call(method: 'GET' | 'POST', path: string, body?: unknown): Promise<CallResult> {
   const headers = new Headers({ 'Content-Type': 'application/json' });

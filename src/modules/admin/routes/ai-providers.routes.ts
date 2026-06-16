@@ -151,7 +151,7 @@ export const adminAiProvidersRoutes = new Elysia()
         return status(400, buildErrorResponse('invalid_params'));
       }
 
-      const feature = body.feature as string;
+      const feature = body.feature;
       const result = await prisma.aiProviderFeature.upsert({
         where: { providerId_feature: { providerId, feature } },
         create: { providerId, feature, isActive: body.is_active ?? true, priority: body.priority ?? 0 },

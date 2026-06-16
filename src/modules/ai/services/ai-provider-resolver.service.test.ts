@@ -76,7 +76,7 @@ describe('resolveProvider', () => {
     await resolveProvider('user_agent_chat');
 
     const callArgs = findFirstMock.mock.calls[0]![0]! as Record<string, unknown>;
-    const orderBy = callArgs['orderBy'] as Array<Record<string, string>>;
+    const orderBy = callArgs['orderBy'] as Record<string, string>[];
     expect(orderBy[0]).toEqual({ priority: 'asc' });
     expect(orderBy[1]).toEqual({ providerId: 'asc' });
   });

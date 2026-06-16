@@ -56,7 +56,7 @@ describe('browseItems', () => {
     await browseItems({ page: 1, pageSize: 20, keyword: '自行车' });
     const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
       | {
-          where?: { OR?: Array<{ name?: { contains: string } }> };
+          where?: { OR?: { name?: { contains: string } }[] };
         }
       | undefined;
     expect(whereArg?.where?.OR).toBeDefined();

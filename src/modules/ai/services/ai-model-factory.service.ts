@@ -45,7 +45,7 @@ export async function createUserAgentModel(): Promise<
       apiKey: provider.apiKey,
     });
 
-    const model = p.languageModel(provider.modelName) as LanguageModelV3;
+    const model = p.languageModel(provider.modelName);
 
     logger.info(
       {

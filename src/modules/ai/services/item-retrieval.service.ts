@@ -212,7 +212,7 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
   if (plan.category !== null) { categoryClause = `AND i."category" = $${p++}`; params.push(plan.category); }
 
   const rows = await prisma.$queryRawUnsafe<
-    Array<{
+    {
       itemId: number;
       name: string;
       priceCents: number;
@@ -225,7 +225,7 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
       createdAt: Date;
       sellerNickname: string | null;
       cosineDistance: number;
-    }>
+    }[]
   >(
     `SELECT
        i."id" as "itemId",

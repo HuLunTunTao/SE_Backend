@@ -89,7 +89,7 @@ describe('createStreamResponse', () => {
 
 describe('typewriterStream', () => {
   test('emits content in chunks', async () => {
-    const events: Array<{ type: string; delta?: string }> = [];
+    const events: { type: string; delta?: string }[] = [];
     const controller = new AbortController();
 
     await typewriterStream(
@@ -108,7 +108,7 @@ describe('typewriterStream', () => {
   });
 
   test('short text emits single chunk', async () => {
-    const events: Array<{ type: string; delta?: string }> = [];
+    const events: { type: string; delta?: string }[] = [];
     const controller = new AbortController();
 
     await typewriterStream('hi', (e) => {
@@ -122,7 +122,7 @@ describe('typewriterStream', () => {
   });
 
   test('stops on abort signal', async () => {
-    const events: Array<{ type: string }> = [];
+    const events: { type: string }[] = [];
     const controller = new AbortController();
 
     const promise = typewriterStream(
@@ -141,7 +141,7 @@ describe('typewriterStream', () => {
   });
 
   test('empty text emits nothing', async () => {
-    const events: Array<{ type: string }> = [];
+    const events: { type: string }[] = [];
     const controller = new AbortController();
 
     await typewriterStream('', (e) => { events.push({ type: e.type }); }, controller.signal);

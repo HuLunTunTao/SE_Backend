@@ -92,7 +92,7 @@ describe('offShelfItem', () => {
     await offShelfItem(admin, itemId, { reason: '违规商品' });
 
     expect(writeLogMock).toHaveBeenCalledTimes(1);
-    const calls = writeLogMock.mock.calls as unknown as Array<[{ meta?: { reason?: string } }]>;
+    const calls = writeLogMock.mock.calls as unknown as [{ meta?: { reason?: string } }][];
     expect(calls[0]?.[0]?.meta?.reason).toBe('违规商品');
   });
 

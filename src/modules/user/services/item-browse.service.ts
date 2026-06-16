@@ -271,12 +271,12 @@ function buildWhereClause(
 }
 
 async function toDtoList(
-  items: Array<{
+  items: {
     id: number; name: string; category: string; condition: string;
     price: number; tradeLocations: string[]; imageIds: number[];
     sellerId: number; createdAt: Date;
     seller: { nickname: string };
-  }>,
+  }[],
 ): Promise<BuyerItemListItemDto[]> {
   const coverUrlMap = await getImageUrlMap(items.flatMap((item) => item.imageIds.slice(0, 1)));
   return items.map((item) => ({

@@ -59,7 +59,7 @@ async function main(): Promise<void> {
   let skipped = 0;
   let cursor = opts.startId;
 
-  // eslint-disable-next-line no-constant-condition
+   
   while (true) {
     const where: Record<string, unknown> = { id: { gt: cursor } };
 
@@ -97,7 +97,7 @@ async function main(): Promise<void> {
       const hash = computeContentHash('embedding-3', 1024, text);
 
       if (opts.missingOnly) {
-        const existing = await prisma.$queryRawUnsafe<Array<{ contentHash: string }>>(
+        const existing = await prisma.$queryRawUnsafe<{ contentHash: string }[]>(
           `SELECT "contentHash" FROM "ItemTextEmbedding" WHERE "itemId" = $1`,
           item.id,
         );

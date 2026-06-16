@@ -57,7 +57,7 @@ class Parser {
       const prec = precedence(t.value);
       if (prec < minPrec) break;
       this.pos++;
-      let right = this.parseExpression(prec + 1);
+      const right = this.parseExpression(prec + 1);
       switch (t.value) {
         case '+': left += right; break;
         case '-': left -= right; break;

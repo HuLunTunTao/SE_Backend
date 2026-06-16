@@ -9,6 +9,7 @@ import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../.
 import type { Prisma } from '../../../database/schema/client';
 import { writeLog } from './operation-log.service';
 import { enqueueEmbeddingTask } from '../../ai/services/item-text-embedding.service';
+import { enqueuePreferenceEmbeddingTask } from '../../ai/services/item-preference-embedding.service';
 import { getImageUrls } from '../../user/services/image.service';
 import { serializeAmount } from '../../../utils/amount';
 import {
@@ -169,6 +170,7 @@ export async function reviewItem(
 
   if (input.action === 'approve') {
     void enqueueEmbeddingTask(itemId);
+    void enqueuePreferenceEmbeddingTask(itemId);
   }
 
   return { ok: true, value: undefined };

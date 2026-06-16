@@ -292,7 +292,7 @@ export async function testAiProvider(
     : undefined;
   const message = firstChoice?.['message'] as Record<string, unknown> | undefined;
   const content =
-    typeof message?.['content'] === 'string' ? (message['content'] as string).trim() : '';
+    typeof message?.['content'] === 'string' ? (message['content']).trim() : '';
 
   const finishReason = typeof firstChoice?.['finish_reason'] === 'string'
     ? firstChoice['finish_reason']

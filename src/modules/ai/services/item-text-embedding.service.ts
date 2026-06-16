@@ -43,33 +43,29 @@ const CONDITION_LABELS: Record<string, string> = {
 export function buildItemText(item: ItemTextField): string {
   const parts: string[] = [];
 
-  parts.push(`商品名称：${item.name}`);
-  // 关键词行：重复标题 3 次提升标题在 embedding 中的权重
-  parts.push(`关键词：${item.name}，${item.name}，${item.name}`);
-  parts.push(`分类：${item.category}`);
-  parts.push(`成色：${CONDITION_LABELS[item.condition] ?? item.condition}`);
-  parts.push(`描述：${item.description}`);
+  // 商品名重复 3 次，提升标题在 embedding 中的权重
+  parts.push(item.name);
+  parts.push(item.name);
+  parts.push(item.name);
 
-  if (item.tradeLocations.length > 0) {
-    parts.push(`交易地点：${item.tradeLocations.join('、')}`);
+  // 分类
+  parts.push(item.category);
+
+  // 模板字段与自定义字段的值（不加 key），作为别名/关键词
+  const fieldValues = collectFieldValues(item.templateFields, item.customFields);
+  if (fieldValues.length > 0) {
+    parts.push(fieldValues.join(' '));
   }
 
-  if (item.templateFields !== null && typeof item.templateFields === 'object' && !Array.isArray(item.templateFields)) {
-    const obj = item.templateFields as Record<string, unknown>;
-    const keys = Object.keys(obj).sort();
-    if (keys.length > 0) {
-      const entries = keys.map((k) => `${k}: ${String(obj[k])}`);
-      parts.push(`模板字段：${entries.join('；')}`);
-    }
+  // 弱成色，最多一次，不加 Key
+  const condLabel = CONDITION_LABELS[item.condition];
+  if (condLabel) {
+    parts.push(condLabel);
   }
 
-  if (item.customFields !== null && typeof item.customFields === 'object' && !Array.isArray(item.customFields)) {
-    const obj = item.customFields as Record<string, unknown>;
-    const keys = Object.keys(obj).sort();
-    if (keys.length > 0) {
-      const entries = keys.map((k) => `${k}: ${String(obj[k])}`);
-      parts.push(`自定义字段：${entries.join('；')}`);
-    }
+  // 描述
+  if (item.description.length > 0) {
+    parts.push(item.description);
   }
 
   // 去除多余空白，限制长度
@@ -78,6 +74,35 @@ export function buildItemText(item: ItemTextField): string {
     text = text.slice(0, MAX_SOURCE_CHARS);
   }
   return text;
+}
+
+function collectFieldValues(
+  templateFields: Prisma.JsonValue,
+  customFields: Prisma.JsonValue,
+): string[] {
+  const values: string[] = [];
+
+  if (templateFields !== null && typeof templateFields === 'object' && !Array.isArray(templateFields)) {
+    for (const v of Object.values(templateFields as Record<string, unknown>)) {
+      if (typeof v === 'string' && v.trim().length > 0) {
+        values.push(v.trim());
+      } else if (typeof v === 'number' || typeof v === 'boolean') {
+        values.push(String(v));
+      }
+    }
+  }
+
+  if (customFields !== null && typeof customFields === 'object' && !Array.isArray(customFields)) {
+    for (const v of Object.values(customFields as Record<string, unknown>)) {
+      if (typeof v === 'string' && v.trim().length > 0) {
+        values.push(v.trim());
+      } else if (typeof v === 'number' || typeof v === 'boolean') {
+        values.push(String(v));
+      }
+    }
+  }
+
+  return values;
 }
 
 // ─── Content hash ────────────────────────────────────────────────────────
@@ -100,7 +125,7 @@ export function computeContentHash(
 export async function enqueueEmbeddingTask(itemId: number): Promise<void> {
   try {
     // 检查是否已有 active 任务
-    const existing = await prisma.$queryRawUnsafe<Array<{ id: number }>>(
+    const existing = await prisma.$queryRawUnsafe<{ id: number }[]>(
       `SELECT id FROM "ItemTextEmbeddingTask"
        WHERE "itemId" = $1 AND "status" IN ('pending', 'processing')
        LIMIT 1`,
@@ -159,7 +184,7 @@ export async function processEmbeddingTasks(): Promise<void> {
 
     // FOR UPDATE SKIP LOCKED 领取任务
     const tasks = await prisma.$queryRawUnsafe<
-      Array<{ id: number; itemId: number; attempts: number }>
+      { id: number; itemId: number; attempts: number }[]
     >(
       `UPDATE "ItemTextEmbeddingTask"
        SET "status" = 'processing',
@@ -202,7 +227,7 @@ export async function processEmbeddingTasks(): Promise<void> {
 
     // 构造文本（去重：相同文本只请求一次 embedding）
     const texts: string[] = [];
-    const textToItems: Map<string, number[]> = new Map();
+    const textToItems = new Map<string, number[]>();
 
     for (const task of tasks) {
       const item = itemMap.get(task.itemId);

@@ -103,7 +103,7 @@ const SORT_LABELS: Record<string, string> = {
 
 // ─── 中文成色 → 后端枚举 ────────────────────────────────────────────────
 
-const CONDITION_CN_MAP: Array<{ pattern: RegExp | string; value: ItemCondition }> = [
+const CONDITION_CN_MAP: { pattern: RegExp | string; value: ItemCondition }[] = [
   { pattern: /几乎全新|九九新|九五新|九成新|很新|成色很好|成色不错|近乎全新/, value: 'like_new' },
   { pattern: /未拆封|没用过|未使用|原装未拆/, value: 'brand_new' },
   { pattern: /全新|新的/, value: 'brand_new' },
@@ -152,7 +152,7 @@ export function normalizeCondition(raw?: string): {
 
 // ─── 中文交易地点 → 后端枚举 ────────────────────────────────────────────
 
-const LOCATION_CN_EXPAND: Array<{ patterns: RegExp[]; value: ItemTradeLocation }> = [
+const LOCATION_CN_EXPAND: { patterns: RegExp[]; value: ItemTradeLocation }[] = [
   { patterns: [/东校区/, /东区/, /^东$/], value: 'east_campus' },
   { patterns: [/西校区/, /西区/, /^西$/], value: 'west_campus' },
   { patterns: [/线上/, /在线/, /网盘/, /远程/, /网络/], value: 'online' },
@@ -224,7 +224,7 @@ export function normalizeLocations(raw?: string[]): {
 
 // ─── 中文排序 → 后端枚举 ────────────────────────────────────────────────
 
-const SORT_CN_MAP: Array<{ patterns: RegExp[]; value: SearchSort }> = [
+const SORT_CN_MAP: { patterns: RegExp[]; value: SearchSort }[] = [
   { patterns: [/相关优先/, /最相关/, /默认/], value: 'relevance' },
   { patterns: [/最新/, /最新发布/, /刚发布/, /最近发布/, /最近/], value: 'newest' },
   { patterns: [/便宜优先/, /价格从低到高/, /低价优先/, /便宜/, /价格低/], value: 'price_asc' },
@@ -254,7 +254,7 @@ export function normalizeSort(raw?: string): { sort: SearchSort; label: string }
 
 // ─── 中文分类 → 标准化分类名 ────────────────────────────────────────────
 
-const CATEGORY_ALIASES: Array<{ patterns: RegExp[]; target: string }> = [
+const CATEGORY_ALIASES: { patterns: RegExp[]; target: string }[] = [
   { patterns: [/教材/, /书/, /课本/, /资料/, /教辅/], target: '教材' },
   { patterns: [/数码/, /电子产品/, /电子/], target: '数码' },
   { patterns: [/宿舍/, /日用/, /生活用品/, /日用品/], target: '日用' },
@@ -330,7 +330,7 @@ export function normalizeArgs(raw: SearchItemsChineseArgs): { ok: true; value: N
 
   // 排除ID
   const excludedItemIds = Array.isArray(raw['排除商品ID'])
-    ? (raw['排除商品ID'] as number[]).filter((id) => typeof id === 'number' && Number.isInteger(id) && id > 0).slice(0, 50)
+    ? (raw['排除商品ID']).filter((id) => typeof id === 'number' && Number.isInteger(id) && id > 0).slice(0, 50)
     : [];
 
   const strictFilters = raw['严格筛选'] !== false; // 默认 true
@@ -433,21 +433,21 @@ export const searchItemsTool: ToolDefinition<SearchItemsChineseArgs, SearchItems
       return { ok: false, error: '想找什么 不能为空' };
     }
 
-    const limit = typeof a['数量'] === 'number' ? Math.floor(a['数量'] as number) : 5;
+    const limit = typeof a['数量'] === 'number' ? Math.floor(a['数量']) : 5;
 
     const value: SearchItemsChineseArgs = {
-      '想找什么': (query as string).trim().slice(0, 120),
+      '想找什么': (query).trim().slice(0, 120),
       '数量': Math.min(Math.max(1, limit), 20),
       '严格筛选': a['严格筛选'] !== false,
     };
-    if (typeof a['分类'] === 'string') value['分类'] = a['分类'] as string;
-    if (typeof a['成色'] === 'string') value['成色'] = a['成色'] as string;
+    if (typeof a['分类'] === 'string') value['分类'] = a['分类'];
+    if (typeof a['成色'] === 'string') value['成色'] = a['成色'];
     if (Array.isArray(a['交易地点'])) {
       value['交易地点'] = (a['交易地点'] as string[]).filter((s) => typeof s === 'string').slice(0, 6);
     }
-    if (typeof a['最低价'] === 'number') value['最低价'] = a['最低价'] as number;
-    if (typeof a['最高价'] === 'number') value['最高价'] = a['最高价'] as number;
-    if (typeof a['排序'] === 'string') value['排序'] = a['排序'] as string;
+    if (typeof a['最低价'] === 'number') value['最低价'] = a['最低价'];
+    if (typeof a['最高价'] === 'number') value['最高价'] = a['最高价'];
+    if (typeof a['排序'] === 'string') value['排序'] = a['排序'];
     if (Array.isArray(a['排除商品ID'])) {
       value['排除商品ID'] = (a['排除商品ID'] as number[])
         .filter((id) => typeof id === 'number' && Number.isInteger(id) && id > 0)

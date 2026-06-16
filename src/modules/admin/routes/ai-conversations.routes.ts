@@ -19,8 +19,8 @@ export const adminAiConversationsRoutes = new Elysia()
   .get('/ai/conversations', async ({ query }) => {
     const page = Number(query?.['page']) || 1;
     const pageSize = Number(query?.['page_size']) || 20;
-    const statusFilter = query?.['status'] as string | undefined;
-    const keyword = query?.['keyword'] as string | undefined;
+    const statusFilter = query?.['status'];
+    const keyword = query?.['keyword'];
 
     const filters: Record<string, string> = {};
     if (statusFilter) filters['status'] = statusFilter;

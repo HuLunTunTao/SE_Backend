@@ -391,7 +391,7 @@ async function downloadCommonsImage(
           string,
           {
             index?: number;
-            imageinfo?: Array<{ thumburl?: string; url?: string; mime?: string }>;
+            imageinfo?: { thumburl?: string; url?: string; mime?: string }[];
           }
         >;
       };
@@ -403,8 +403,7 @@ async function downloadCommonsImage(
     for (const candidate of candidates) {
       const info = candidate.imageinfo?.[0];
       if (
-        info === undefined ||
-        info.mime === undefined ||
+        info?.mime === undefined ||
         !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(info.mime)
       ) {
         continue;
@@ -638,7 +637,7 @@ async function approveItem(itemId: number): Promise<void> {
 async function main(): Promise<void> {
   const accounts = parseAccounts(readFileSync(accountsPath, 'utf8'));
   const sessions = await ensureUsers(accounts);
-  const created: Array<{ name: string; itemId: number; imageId: number; sellerId: number }> = [];
+  const created: { name: string; itemId: number; imageId: number; sellerId: number }[] = [];
 
   for (const item of items) {
     const session = sessions.get(item.sellerAccountId);

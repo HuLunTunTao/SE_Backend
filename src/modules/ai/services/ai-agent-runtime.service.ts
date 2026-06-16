@@ -32,7 +32,7 @@ export type AgentEvent =
   | { type: 'text_delta'; delta: string }
   | { type: 'tool_call_started'; toolCallId: string; toolName: string }
   | { type: 'tool_call_completed'; toolCallId: string; toolName: string; artifacts: UiArtifact[] }
-  | { type: 'item_cards'; items: Array<{ item_id: number; name: string; price: string; cover_image: string | null }> }
+  | { type: 'item_cards'; items: { item_id: number; name: string; price: string; cover_image: string | null }[] }
   | { type: 'completed'; contentMarkdown: string; artifacts: UiArtifact[]; runId: number }
   | { type: 'failed'; code: string; recoverable: boolean; runId: number };
 
@@ -267,7 +267,7 @@ function convertToModelMessages(
     }
     if (m.role === 'tool') {
       // 历史 tool 消息仅用于完整上下文，output 格式不重要
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       return {
         role: 'tool' as const,
         content: [{
@@ -329,7 +329,7 @@ async function prepareRunLifecycle(
   });
 
   const run = await prisma.aiAgentRun.create({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     data: {
       conversationId,
       userId,
@@ -367,7 +367,7 @@ async function completeRunLifecycle(
 
     await prisma.aiAgentRun.update({
       where: { id: runId },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       data: {
         status: 'completed',
         stateJson: {

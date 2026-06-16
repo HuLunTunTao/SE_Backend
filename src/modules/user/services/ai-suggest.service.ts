@@ -124,13 +124,13 @@ export async function generateAiSuggestion(
   // 2. 构建 messages
   const systemPrompt =
     input.mode === 'name' ? NAME_SYSTEM_PROMPT : DESCRIPTION_SYSTEM_PROMPT;
-  const messages: Array<Record<string, unknown>> = [{ role: 'system', content: systemPrompt }];
+  const messages: Record<string, unknown>[] = [{ role: 'system', content: systemPrompt }];
 
   const hasImages =
     provider.hasVision && input.image_ids !== undefined && input.image_ids.length > 0;
 
   if (hasImages) {
-    const content: Array<Record<string, unknown>> = [
+    const content: Record<string, unknown>[] = [
       { type: 'text', text: buildTextContent(input) },
     ];
 
@@ -193,7 +193,7 @@ export async function generateAiSuggestion(
       : undefined;
     const message = firstChoice?.['message'] as Record<string, unknown> | undefined;
     const content =
-      typeof message?.['content'] === 'string' ? (message['content'] as string).trim() : '';
+      typeof message?.['content'] === 'string' ? (message['content']).trim() : '';
 
     if (content.length === 0) {
       logger.warn({ providerId: provider.id }, 'AI returned empty content, using fallback');

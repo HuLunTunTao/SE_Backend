@@ -240,17 +240,17 @@ function extractCategory(_input: string): string | null {
 }
 
 function extractMaxPrice(input: string): number | null {
-  const m = input.match(/(不超过|以内|低于|小于|最多)\s*(\d+)/);
+  const m = /(不超过|以内|低于|小于|最多)\s*(\d+)/.exec(input);
   if (m !== null) return parseInt(m[2]!, 10) * 100;
-  const m2 = input.match(/(\d+)\s*元以内/);
+  const m2 = /(\d+)\s*元以内/.exec(input);
   if (m2 !== null) return parseInt(m2[1]!, 10) * 100;
-  const m3 = input.match(/(\d+)以内/);
+  const m3 = /(\d+)以内/.exec(input);
   if (m3 !== null) return parseInt(m3[1]!, 10) * 100;
   return null;
 }
 
 function extractMinPrice(input: string): number | null {
-  const m = input.match(/(至少|高于|大于)\s*(\d+)/);
+  const m = /(至少|高于|大于)\s*(\d+)/.exec(input);
   if (m !== null) return parseInt(m[2]!, 10) * 100;
   return null;
 }

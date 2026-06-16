@@ -47,7 +47,7 @@ export async function checkRateLimit(
 
     // Read back to check limits
     const counts = await prisma.$queryRawUnsafe<
-      Array<{ bucketType: string; requestCount: number }>
+      { bucketType: string; requestCount: number }[]
     >(
       `SELECT "bucketType", "requestCount" FROM "AiRateLimitBucket"
        WHERE "userId" = $1 AND "bucketStart" IN ($2, $3)`,

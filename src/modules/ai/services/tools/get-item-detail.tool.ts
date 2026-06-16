@@ -36,7 +36,7 @@ export const getItemDetailTool: ToolDefinition<DetailArgs, DetailResult> = {
         price: true, tradeLocations: true, description: true, imageIds: true, status: true,
       },
     });
-    if (!item || item.status !== 'on_sale') {
+    if (item?.status !== 'on_sale') {
       return { ok: false, error: 'ITEM_NOT_AVAILABLE', message: '商品不存在或已下架。', retryable: false };
     }
     const coverMap = await getImageUrlMap(item.imageIds.slice(0, 1));

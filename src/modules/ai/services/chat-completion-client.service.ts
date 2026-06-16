@@ -61,7 +61,7 @@ export interface ChatCompletionResult {
 }
 
 // 向后兼容导出
-export type ChatMessage = { role: string; content: string };
+export interface ChatMessage { role: string; content: string }
 
 export type ChatCompletionError =
   | 'chat_provider_unavailable'

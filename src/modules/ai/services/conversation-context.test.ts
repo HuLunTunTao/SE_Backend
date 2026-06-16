@@ -9,7 +9,7 @@
 import { describe, expect, test, mock, beforeEach } from 'bun:test';
 
 // Mock Prisma
-const findManyMock = mock(() => Promise.resolve([] as Array<{ role: string; contentMarkdown: string | null }>));
+const findManyMock = mock(() => Promise.resolve([] as { role: string; contentMarkdown: string | null }[]));
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {

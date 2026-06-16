@@ -20,7 +20,7 @@ import { displayItemsTool } from '../tools/display-items.tool';
 import { prisma } from '../../../../database/db-client';
 import { logger } from '../../../../utils/logger';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Zod v4 is imported for types; schemas are used as values
+ 
 import { z } from 'zod/v4';
 
 // ─── Zod Schemas ───────────────────────────────────────────────────────────
@@ -93,14 +93,14 @@ export function buildAgentTools(ctx: AgentExecutionContext): AiSdkToolSet {
   return {
     search_items: wrapExistingTool(searchItemsTool, searchItemsSchema, ctx, (output: unknown) => {
       const o = output as Record<string, unknown> | null | undefined;
-      if (o === null || o === undefined || !o['ok']) return `搜索失败: ${String(o?.['message'] ?? '未知错误')}`;
+      if (!o?.['ok']) return `搜索失败: ${String(o?.['message'] ?? '未知错误')}`;
       const data = o['data'] as {
-        items?: Array<{ item_id: number; name: string; price: string; condition_label: string; trade_location_labels: string[] }>;
+        items?: { item_id: number; name: string; price: string; condition_label: string; trade_location_labels: string[] }[];
         total?: number;
         normalized_query?: { condition_label?: string | null; trade_location_labels?: string[]; sort?: string };
         warnings?: string[];
       } | undefined;
-      if (data === undefined || data.items === undefined || data.items.length === 0) return '未找到匹配的商品。';
+      if (data?.items === undefined || data.items.length === 0) return '未找到匹配的商品。';
       const lines = data.items.map((it) => {
         const locs = it.trade_location_labels?.length ? it.trade_location_labels.join('、') : '';
         return `item_id=${it.item_id}, ${it.name}, ¥${it.price}, ${it.condition_label}${locs ? ', ' + locs : ''}`;
@@ -139,7 +139,7 @@ export function getToolUiBuilder(toolName: string): ((result: ToolResult<unknown
 
 // ─── Tool 包装器 ───────────────────────────────────────────────────────────
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 function wrapExistingTool(
   def: { name: string; description: string; timeoutMs: number; validateArgs: (raw: unknown) => { ok: true; value: any } | { ok: false; error: string }; execute: (args: any, ctx: AgentExecutionContext) => Promise<ToolResult<unknown>> },
   schema: ReturnType<typeof z.object>,
@@ -178,7 +178,7 @@ function wrapExistingTool(
 
       // 3. 审计（含唯一计数器防并行碰撞）
       const auditId = 'tool_' + def.name + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      void recordAudit(ctx.runId, auditId, def.name, validated.value, result.ok ? 'succeeded' : 'failed', result, result.ok ? undefined : result['error'], durationMs);
+      void recordAudit(ctx.runId, auditId, def.name, validated.value, result.ok ? 'succeeded' : 'failed', result, result.ok ? undefined : result.error, durationMs);
 
       return result;
     },

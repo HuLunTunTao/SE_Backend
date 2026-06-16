@@ -33,6 +33,7 @@ import { getImageUrlMap, getImageUrls, validateOwnedImageIds } from './image.ser
 import { parseAmount, serializeAmount } from '../../../utils/amount';
 import { enqueueItemImageIndexTask } from './image-search.service';
 import { enqueueEmbeddingTask as enqueueTextEmbeddingTask } from '../../ai/services/item-text-embedding.service';
+import { enqueuePreferenceEmbeddingTask } from '../../ai/services/item-preference-embedding.service';
 
 interface Paginated<T> {
   list: T[];
@@ -118,6 +119,7 @@ export async function publishItem(
     });
     await enqueueItemImageIndexTask(item.id);
     void enqueueTextEmbeddingTask(item.id);
+    void enqueuePreferenceEmbeddingTask(item.id);
 
     return {
       ok: true,
@@ -370,6 +372,7 @@ export async function editItem(
     });
     await enqueueItemImageIndexTask(updatedItem.id);
     void enqueueTextEmbeddingTask(updatedItem.id);
+    void enqueuePreferenceEmbeddingTask(updatedItem.id);
 
     return {
       ok: true,

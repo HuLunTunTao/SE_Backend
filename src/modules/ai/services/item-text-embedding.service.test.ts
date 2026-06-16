@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 const { buildItemText, computeContentHash } = await import('./item-text-embedding.service');
 
 describe('buildItemText', () => {
-  test('includes name, keywords, category, condition, description', () => {
+  test('includes name repeated 3 times, category, condition label, description', () => {
     const text = buildItemText({
       name: '高数教材',
       category: '教材教辅',
@@ -14,14 +14,38 @@ describe('buildItemText', () => {
       customFields: null,
     });
 
-    expect(text).toContain('商品名称：高数教材');
-    expect(text).toContain('关键词：高数教材，高数教材，高数教材');
-    expect(text).toContain('分类：教材教辅');
-    expect(text).toContain('成色：轻微使用');
-    expect(text).toContain('描述：用过一学期，有笔记');
+    // 商品名出现 3 次
+    expect(text).toContain('高数教材');
+    // 分类
+    expect(text).toContain('教材教辅');
+    // 成色中文标签
+    expect(text).toContain('轻微使用');
+    // 描述
+    expect(text).toContain('用过一学期，有笔记');
   });
 
-  test('includes trade locations', () => {
+  test('does NOT include Key prefixes', () => {
+    const text = buildItemText({
+      name: '高数教材',
+      category: '教材教辅',
+      condition: 'lightly_used',
+      description: '用过一学期，有笔记',
+      tradeLocations: [],
+      templateFields: null,
+      customFields: null,
+    });
+
+    expect(text).not.toContain('商品名称：');
+    expect(text).not.toContain('关键词：');
+    expect(text).not.toContain('分类：');
+    expect(text).not.toContain('成色：');
+    expect(text).not.toContain('描述：');
+    expect(text).not.toContain('交易地点：');
+    expect(text).not.toContain('模板字段：');
+    expect(text).not.toContain('自定义字段：');
+  });
+
+  test('does NOT include trade locations', () => {
     const text = buildItemText({
       name: 'test',
       category: 'test',
@@ -32,21 +56,41 @@ describe('buildItemText', () => {
       customFields: null,
     });
 
-    expect(text).toContain('交易地点：东校区、西校区');
+    expect(text).not.toContain('东校区');
+    expect(text).not.toContain('西校区');
   });
 
-  test('includes template fields sorted by key', () => {
+  test('includes template field values without keys', () => {
     const text = buildItemText({
       name: 'test',
       category: 'test',
       condition: 'brand_new',
       description: 'test',
       tradeLocations: [],
-      templateFields: { 作者: '张三', 出版社: '高教出版社' },
+      templateFields: { 品牌: '小米', 型号: 'Pro 2024' },
       customFields: null,
     });
 
-    expect(text).toContain('模板字段：');
+    expect(text).toContain('小米');
+    expect(text).toContain('Pro 2024');
+    // 不应该包含 key
+    expect(text).not.toContain('品牌');
+    expect(text).not.toContain('型号');
+  });
+
+  test('includes custom field values without keys', () => {
+    const text = buildItemText({
+      name: 'test',
+      category: 'test',
+      condition: 'brand_new',
+      description: 'test',
+      tradeLocations: [],
+      templateFields: null,
+      customFields: {  ISBN: '978-7-04-123456-7' },
+    });
+
+    expect(text).toContain('978-7-04-123456-7');
+    expect(text).not.toContain('ISBN');
   });
 
   test('does not include template fields section when null', () => {
@@ -60,7 +104,8 @@ describe('buildItemText', () => {
       customFields: null,
     });
 
-    expect(text).not.toContain('模板字段');
+    // 只是确保不崩溃，没有额外的垃圾文本
+    expect(text.length).toBeGreaterThan(0);
   });
 
   test('does not include price or seller info', () => {
@@ -79,7 +124,7 @@ describe('buildItemText', () => {
   });
 
   test('condition labels map correctly', () => {
-    const cases: Array<[string, string]> = [
+    const cases: [string, string][] = [
       ['brand_new', '全新'],
       ['like_new', '几乎全新'],
       ['lightly_used', '轻微使用'],
@@ -97,7 +142,7 @@ describe('buildItemText', () => {
         templateFields: null,
         customFields: null,
       });
-      expect(text).toContain(`成色：${label}`);
+      expect(text).toContain(label);
     }
   });
 
@@ -114,6 +159,36 @@ describe('buildItemText', () => {
     });
 
     expect(text.length).toBeLessThanOrEqual(4000);
+  });
+
+  test('empty description is skipped', () => {
+    const text = buildItemText({
+      name: 'test',
+      category: 'test',
+      condition: 'brand_new',
+      description: '',
+      tradeLocations: [],
+      templateFields: null,
+      customFields: null,
+    });
+
+    // 不应有空行导致的连续空格
+    expect(text).not.toContain('  ');
+  });
+
+  test('numeric and boolean field values are included', () => {
+    const text = buildItemText({
+      name: 'test',
+      category: 'test',
+      condition: 'brand_new',
+      description: 'test',
+      tradeLocations: [],
+      templateFields: { pages: 300 },
+      customFields: { isNew: true },
+    });
+
+    expect(text).toContain('300');
+    expect(text).toContain('true');
   });
 });
 

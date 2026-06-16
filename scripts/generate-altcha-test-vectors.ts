@@ -60,12 +60,12 @@ crypto.getRandomValues = detGetRandomValues as typeof crypto.getRandomValues;
 interface Sha256Vector { description: string; input_hex: string; expected_hex: string; }
 interface HmacSha256Vector { description: string; key_hex: string; data_hex: string; expected_hex: string; }
 interface Pbkdf2Sha256Vector { description: string; password_hex: string; salt_hex: string; iterations: number; keyLen: number; expected_hex: string; }
-interface AltchaSolveVector { description: string; cost: number; counter: number; keyLength: number; challenge: Challenge; expectedSolution: { counter: number; derivedKey: string } | null; intermediateKeys: Array<{ counter: number; derivedKeyHex: string }>; }
+interface AltchaSolveVector { description: string; cost: number; counter: number; keyLength: number; challenge: Challenge; expectedSolution: { counter: number; derivedKey: string } | null; intermediateKeys: { counter: number; derivedKeyHex: string }[]; }
 interface TestVectors { sha256: Sha256Vector[]; hmacSha256: HmacSha256Vector[]; pbkdf2Sha256: Pbkdf2Sha256Vector[]; altchaSolve: AltchaSolveVector[]; }
 
 // ── SHA-256 test vectors ──────────────────────────────────────────────
 
-const sha256Inputs: Array<{ desc: string; hex: string }> = [
+const sha256Inputs: { desc: string; hex: string }[] = [
   { desc: 'empty string', hex: '' },
   { desc: '"abc" (one block)', hex: '616263' },
   { desc: '"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq" (two blocks)', hex: '6162636462636465636465666465666765666768666768696768696a68696a6b696a6b6c6a6b6c6d6b6c6d6e6c6d6e6f6d6e6f706e6f7071' },

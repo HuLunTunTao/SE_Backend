@@ -155,8 +155,8 @@ export async function listMessages(
     ]);
 
     // 收集所有 AI 消息引用的商品 ID，批量查库反查卡片数据
-    const allItemIds = [...new Set(msgs.flatMap((m) => (m.retrievedItemIds as number[]) ?? []))];
-    let cardMap = new Map<number, AiItemCardDto>();
+    const allItemIds = [...new Set(msgs.flatMap((m) => (m.retrievedItemIds) ?? []))];
+    const cardMap = new Map<number, AiItemCardDto>();
     if (allItemIds.length > 0) {
       try {
         const items = await prisma.item.findMany({
@@ -349,7 +349,7 @@ function toMessageDto(
 ): AiMessageDto {
   const itemCards: AiItemCardDto[] = [];
   if (cardMap && m.retrievedItemIds.length > 0) {
-    for (const id of m.retrievedItemIds as number[]) {
+    for (const id of m.retrievedItemIds) {
       const card = cardMap.get(id);
       if (card) itemCards.push(card);
     }

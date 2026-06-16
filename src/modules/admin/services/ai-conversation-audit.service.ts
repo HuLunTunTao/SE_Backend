@@ -160,7 +160,7 @@ export async function listAiMessages(
           role: m.role as 'user' | 'assistant',
           content_markdown: m.contentMarkdown,
           status: m.status,
-          retrieved_item_ids: m.retrievedItemIds as number[],
+          retrieved_item_ids: m.retrievedItemIds,
           error_code: m.errorCode ?? null,
           created_at: Math.floor(m.createdAt.getTime() / 1000),
         })),

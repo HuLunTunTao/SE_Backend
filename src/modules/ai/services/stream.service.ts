@@ -33,7 +33,7 @@ interface ContentDeltaEvent {
 interface ItemCardsEvent {
   seq: number;
   type: 'item_cards';
-  items: Array<{ item_id: number; name: string; price: string; cover_image: string | null }>;
+  items: { item_id: number; name: string; price: string; cover_image: string | null }[];
 }
 
 interface DoneEvent {
