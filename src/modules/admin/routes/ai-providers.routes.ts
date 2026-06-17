@@ -12,6 +12,7 @@ import { buildErrorResponse } from '../../../utils/api-response';
 import { respond, respondEmpty } from '../../../utils/respond';
 import { logger } from '../../../utils/logger';
 import { prisma } from '../../../database/db-client';
+import { invalidateProviderCache } from '../../ai/services/ai-provider-resolver.service';
 
 export const adminAiProvidersRoutes = new Elysia()
   .use(createAdminAuthPlugin())
@@ -162,6 +163,9 @@ export const adminAiProvidersRoutes = new Elysia()
         },
         update: { isActive: body.is_active ?? true, priority: body.priority ?? 0 },
       });
+
+      // 改动了 feature 绑定，cached ResolvedProvider 必须立刻失效。
+      invalidateProviderCache();
 
       logger.info({ providerId, feature }, 'Admin set AI provider feature');
       return respond({ ok: true as const, value: result });

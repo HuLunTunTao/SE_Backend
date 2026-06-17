@@ -6,6 +6,7 @@ import { prisma } from '../../../database/db-client';
 import { writeLog } from './operation-log.service';
 import { logger } from '../../../utils/logger';
 import { normalizePageQuery, toPrismaPagination, buildPagination } from '../../../utils/pagination';
+import { invalidateProviderCache } from '../../ai/services/ai-provider-resolver.service';
 
 export interface AiProviderDto {
   id: number;
@@ -124,6 +125,9 @@ export async function createAiProvider(
       meta: { name: input.name, model_name: input.model_name },
     });
 
+    // 新增 Provider 可能立即被绑定到某 feature；保守起见直接清空整张缓存。
+    invalidateProviderCache();
+
     return { ok: true, value: toDto(created) };
   } catch {
     return { ok: false, error: 'internal_error' };
@@ -184,6 +188,9 @@ export async function updateAiProvider(
       meta: { changes: { ...input, api_key: input.api_key ? '(updated)' : undefined } },
     });
 
+    // apiKey/baseUrl/modelName/isActive 中任一变化都会让 cached ResolvedProvider 失真。
+    invalidateProviderCache();
+
     return { ok: true, value: toDto(updated) };
   } catch {
     return { ok: false, error: 'internal_error' };
@@ -210,6 +217,9 @@ export async function deleteAiProvider(
       targetId: providerId,
       meta: { name: provider.name },
     });
+
+    // 被删 Provider 可能仍在缓存中；同时 cascade 影响 aiProviderFeature 绑定。
+    invalidateProviderCache();
 
     return { ok: true, value: undefined };
   } catch {

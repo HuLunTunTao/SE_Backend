@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
 
-const findFirstMock = mock(async () => null);
+// 显式声明返回 Promise<unknown>，避免 Bun 从 `async () => null` 推导出 Promise<null>，
+// 进而让后续 mockResolvedValue 拒收非 null 对象。
+const findFirstMock = mock(async (..._args: unknown[]): Promise<unknown> => null);
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {
@@ -8,12 +10,14 @@ await mock.module('../../../database/db-client', () => ({
   },
 }));
 
-const { resolveProvider } = await import('./ai-provider-resolver.service');
+const { resolveProvider, invalidateProviderCache } = await import('./ai-provider-resolver.service');
 
 describe('resolveProvider', () => {
   beforeEach(() => {
     findFirstMock.mockClear();
     findFirstMock.mockResolvedValue(null);
+    // TTL 缓存跨用例残留会让 mock.calls 计数和返回值失真，每个用例前清空。
+    invalidateProviderCache();
   });
 
   test('returns null when no binding found', async () => {
@@ -79,5 +83,57 @@ describe('resolveProvider', () => {
     const orderBy = callArgs['orderBy'] as Record<string, string>[];
     expect(orderBy[0]).toEqual({ priority: 'asc' });
     expect(orderBy[1]).toEqual({ providerId: 'asc' });
+  });
+
+  test('caches result within TTL: second call skips DB', async () => {
+    findFirstMock.mockResolvedValue({
+      providerId: 7,
+      provider: {
+        name: 'Cached',
+        apiKey: 'sk-x',
+        baseUrl: 'https://api.example.com',
+        modelName: 'm1',
+        hasVision: false,
+        supportsTools: true,
+      },
+    });
+
+    const first = await resolveProvider('user_agent_chat');
+    const second = await resolveProvider('user_agent_chat');
+
+    expect(findFirstMock).toHaveBeenCalledTimes(1);
+    expect(first).not.toBeNull();
+    expect(second).toEqual(first);
+  });
+
+  test('invalidateProviderCache forces a fresh DB query on next call', async () => {
+    findFirstMock.mockResolvedValue(null);
+
+    await resolveProvider('user_agent_chat');
+    expect(findFirstMock).toHaveBeenCalledTimes(1);
+
+    // 缓存未失效时复用 cached null
+    await resolveProvider('user_agent_chat');
+    expect(findFirstMock).toHaveBeenCalledTimes(1);
+
+    invalidateProviderCache();
+
+    await resolveProvider('user_agent_chat');
+    expect(findFirstMock).toHaveBeenCalledTimes(2);
+  });
+
+  test('invalidateProviderCache(feature) only clears that feature', async () => {
+    findFirstMock.mockResolvedValue(null);
+
+    await resolveProvider('user_agent_chat');
+    await resolveProvider('item_suggest');
+    expect(findFirstMock).toHaveBeenCalledTimes(2);
+
+    invalidateProviderCache('user_agent_chat');
+
+    // user_agent_chat 重新查询，item_suggest 仍命中缓存
+    await resolveProvider('user_agent_chat');
+    await resolveProvider('item_suggest');
+    expect(findFirstMock).toHaveBeenCalledTimes(3);
   });
 });

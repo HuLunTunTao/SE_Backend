@@ -76,7 +76,7 @@ export async function runAiAgentStreaming(
   const startedAt = Date.now();
   const signal = input.signal ?? new AbortController().signal;
 
-  // 1. 创建模型
+  // 1. 创建模型（warm 命中 resolveProvider 内存缓存时近 0 ms；冷启动一次 DB 查询）
   const modelResult = await createUserAgentModel();
   if (!modelResult.ok) {
     onEvent({ type: 'failed', code: modelResult.error, recoverable: false, runId: 0 });
@@ -85,20 +85,19 @@ export async function runAiAgentStreaming(
   const { model, provider } = modelResult.value;
   const useTools = provider.supportsTools;
 
-  // 2. 创建 AgentRun + assistant 消息
-  const lifecycle = await prepareRunLifecycle(
-    input.conversationId,
-    input.userId,
-    input.userMessageId,
-  );
+  // 2 + 3. 并发：写 pending 行（aiMessage + aiAgentRun）与加载历史上下文。
+  // 二者互不依赖：lifecycle 内部 aiAgentRun.assistantMessageId FK 仍要求先写 aiMessage,
+  // 但 loadConversationContext 只查既往已 completed 的消息，跟本轮新生成的 pending 行无关。
+  // 节省 min(lifecycle, ctx) 的 DB 串行往返时间。
+  const [lifecycle, ctx] = await Promise.all([
+    prepareRunLifecycle(input.conversationId, input.userId, input.userMessageId),
+    loadConversationContext(input.conversationId, input.userMessage),
+  ]);
   onEvent({
     type: 'run_started',
     runId: lifecycle.runId,
     assistantMessageId: lifecycle.assistantMessageId,
   });
-
-  // 3. 加载上下文
-  const ctx = await loadConversationContext(input.conversationId, input.userMessage);
   onEvent({ type: 'phase_changed', phase: 'context_loaded' });
 
   // 4. 构建工具 + agent 上下文
