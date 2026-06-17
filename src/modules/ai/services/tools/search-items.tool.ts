@@ -22,7 +22,6 @@ interface SearchItemsChineseArgs {
   排序?: string;
   数量?: number;
   排除商品ID?: number[];
-  严格筛选?: boolean;
 }
 
 // ─── 内部参数（规范化后）─────────────────────────────────────────────────
@@ -39,7 +38,6 @@ interface NormalizedArgs {
   sort: SearchSort;
   limit: number;
   excludedItemIds: number[];
-  strictFilters: boolean;
   warnings: string[];
 }
 
@@ -68,7 +66,6 @@ interface NormalizedQuery {
   trade_locations: string[];
   trade_location_labels: string[];
   sort: string;
-  strict_filters: boolean;
 }
 
 interface SearchItemsResult {
@@ -288,6 +285,61 @@ export function normalizeCategory(raw?: string): {
   return { category: null, warning: `无法识别分类"${trimmed}"，将不限制分类` };
 }
 
+// ─── 泛词识别 ────────────────────────────────────────────────────────────
+//
+// 用户意图为"探索/推荐"时，AI 容易把 想找什么 填成"商品/东西/物品"等占位词。
+// 这种关键词进入混合检索后会让关键词分支几乎无命中、语义分支区分度趋零，
+// 最终退化为按 sort 排序的前 N 条 —— 与"推荐"语义完全脱节。
+// 工具签名层直接拒绝这类请求，把 LLM 推向反问澄清或调 recommend_for_me。
+
+const VAGUE_QUERY_TERMS: ReadonlySet<string> = new Set([
+  '商品',
+  '物品',
+  '东西',
+  '玩意',
+  '玩意儿',
+  '好东西',
+  '好货',
+  '随便',
+  '随便看看',
+  '看看',
+  '逛逛',
+  '推荐',
+  '推荐一下',
+  '任意',
+  '任意商品',
+  '所有',
+  '所有商品',
+  '都可以',
+  '都行',
+  '啥',
+  '啥都行',
+  '啥的',
+  '什么',
+  '什么的',
+  '什么都行',
+  '便宜的',
+  '便宜货',
+  '贵的',
+]);
+
+export const VAGUE_QUERY_ERROR =
+  '“想找什么”过于宽泛或缺少具体物品。请向用户反问类别（教材 / 数码 / 宿舍用品 / 运动户外 / 其他），或在用户没有具体目标时改用 recommend_for_me 工具进行个性化推荐。';
+
+/**
+ * 判断 query 是否为占位/泛词。仅对去除标点/空白后的整词做精确匹配，
+ * 不影响"热水壶""办公用品""iPhone 13"等正常物品名（即使包含"用品"等子串也安全）。
+ */
+export function isVagueQuery(raw: string): boolean {
+  // 去掉中英文标点和空白后再判断
+  const stripped = raw
+    .trim()
+    .replace(/[\s，。？！?!,.~～、…]+/g, '')
+    .toLowerCase();
+  if (stripped.length === 0) return true;
+  return VAGUE_QUERY_TERMS.has(stripped);
+}
+
 // ─── 主规范化函数 ────────────────────────────────────────────────────────
 
 export function normalizeArgs(
@@ -297,6 +349,7 @@ export function normalizeArgs(
 
   const queryText = (raw['想找什么'] ?? '').trim();
   if (queryText.length === 0) return { ok: false, error: '想找什么 不能为空' };
+  if (isVagueQuery(queryText)) return { ok: false, error: VAGUE_QUERY_ERROR };
 
   // 数量
   let limit = raw['数量'] ?? 5;
@@ -355,8 +408,6 @@ export function normalizeArgs(
         .slice(0, 50)
     : [];
 
-  const strictFilters = raw['严格筛选'] !== false; // 默认 true
-
   return {
     ok: true,
     value: {
@@ -371,7 +422,6 @@ export function normalizeArgs(
       sort: sortResult.sort,
       limit,
       excludedItemIds,
-      strictFilters,
       warnings,
     },
   };
@@ -440,10 +490,6 @@ export const searchItemsTool: ToolDefinition<SearchItemsChineseArgs, SearchItems
         maxItems: 50,
         description: '不想重复返回的商品 ID，用于换一批或更多结果。',
       },
-      严格筛选: {
-        type: 'boolean',
-        description: '是否严格执行成色、地点、价格等筛选。默认 true。',
-      },
     },
     required: ['想找什么'],
     additionalProperties: false,
@@ -461,13 +507,15 @@ export const searchItemsTool: ToolDefinition<SearchItemsChineseArgs, SearchItems
     if (typeof query !== 'string' || query.trim().length === 0) {
       return { ok: false, error: '想找什么 不能为空' };
     }
+    if (isVagueQuery(query)) {
+      return { ok: false, error: VAGUE_QUERY_ERROR };
+    }
 
     const limit = typeof a['数量'] === 'number' ? Math.floor(a['数量']) : 5;
 
     const value: SearchItemsChineseArgs = {
       想找什么: query.trim().slice(0, 120),
       数量: Math.min(Math.max(1, limit), 20),
-      严格筛选: a['严格筛选'] !== false,
     };
     if (typeof a['分类'] === 'string') value['分类'] = a['分类'];
     if (typeof a['成色'] === 'string') value['成色'] = a['成色'];
@@ -543,7 +591,6 @@ export const searchItemsTool: ToolDefinition<SearchItemsChineseArgs, SearchItems
         trade_locations: n.tradeLocations,
         trade_location_labels: n.tradeLocationLabels,
         sort: SORT_LABELS[n.sort] ?? n.sort,
-        strict_filters: n.strictFilters,
       };
 
       return {
