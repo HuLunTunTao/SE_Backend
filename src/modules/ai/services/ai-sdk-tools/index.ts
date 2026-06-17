@@ -16,6 +16,7 @@ import { compareItemsTool } from '../tools/compare-items.tool';
 import { calculateTool } from '../tools/calculate.tool';
 import { getPlatformHelpTool } from '../tools/get-platform-help.tool';
 import { displayItemsTool } from '../tools/display-items.tool';
+import { recommendForMeTool } from '../tools/recommend-for-me.tool';
 
 import { prisma } from '../../../../database/db-client';
 import { logger } from '../../../../utils/logger';
@@ -74,7 +75,6 @@ const searchItemsSchema = z.object({
     .max(50)
     .optional()
     .describe('不想重复返回的商品 ID，用于换一批或更多结果。'),
-  严格筛选: z.boolean().optional().describe('是否严格执行成色、地点、价格等筛选。默认 true。'),
 });
 
 const getItemDetailSchema = z.object({
@@ -106,6 +106,21 @@ const displayItemsSchema = z.object({
     .describe('要展示的商品 ID 列表，建议 1-5 个'),
 });
 
+const recommendForMeSchema = z.object({
+  数量: z
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .optional()
+    .describe('最多返回多少个商品，默认 5，上限 20。'),
+  排除商品ID: z
+    .array(z.number().int().positive())
+    .max(50)
+    .optional()
+    .describe('不想重复返回的商品 ID，用于"换一批"。'),
+});
+
 const helpTopics = [
   'publishing',
   'buying',
@@ -123,6 +138,7 @@ const getPlatformHelpSchema = z.object({
 
 export interface AiSdkToolSet {
   search_items: Tool;
+  recommend_for_me: Tool;
   get_item_detail: Tool;
   compare_items: Tool;
   calculate: Tool;
@@ -179,6 +195,51 @@ export function buildAgentTools(ctx: AgentExecutionContext): AiSdkToolSet {
     calculate: wrapExistingTool(calculateTool, calculateSchema, ctx),
     get_platform_help: wrapExistingTool(getPlatformHelpTool, getPlatformHelpSchema, ctx),
     display_items: wrapExistingTool(displayItemsTool, displayItemsSchema, ctx),
+    recommend_for_me: wrapExistingTool(
+      recommendForMeTool,
+      recommendForMeSchema,
+      ctx,
+      (output: unknown) => {
+        const o = output as Record<string, unknown> | null | undefined;
+        if (!o?.['ok']) {
+          const code = typeof o?.['error'] === 'string' ? o['error'] : '';
+          const msg = typeof o?.['message'] === 'string' ? o['message'] : '推荐失败';
+          if (code === 'cold_start') {
+            return `推荐失败 (cold_start): ${msg} 请反问用户具体类别后再调用 search_items 搜索。`;
+          }
+          return `推荐失败: ${msg}`;
+        }
+        const data = o['data'] as
+          | {
+              items?: {
+                item_id: number;
+                name: string;
+                price: string;
+                condition_label: string;
+                trade_location_labels: string[];
+              }[];
+              total?: number;
+              signal_summary?: {
+                favorite_count?: number;
+                purchase_count?: number;
+              } | null;
+            }
+          | undefined;
+        if (data?.items === undefined || data.items.length === 0) {
+          return '暂无符合偏好的在售商品。';
+        }
+        const lines = data.items.map((it) => {
+          const locs = it.trade_location_labels?.length ? it.trade_location_labels.join('、') : '';
+          return `item_id=${it.item_id}, ${it.name}, ¥${it.price}, ${it.condition_label}${locs ? ', ' + locs : ''}`;
+        });
+        let result = `基于偏好为你挑选了 ${data.total ?? data.items.length} 件商品:\n${lines.join('\n')}`;
+        const sig = data.signal_summary;
+        if (sig) {
+          result += `\n[兴趣信号: 收藏 ${sig.favorite_count ?? 0} 件 · 有效购买 ${sig.purchase_count ?? 0} 件]`;
+        }
+        return result;
+      },
+    ),
   };
 }
 
