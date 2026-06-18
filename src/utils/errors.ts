@@ -43,7 +43,8 @@ export type ApiErrorMessage =
   | 'user_not_found'
   | 'invalid_username'
   | 'invalid_password'
-  | 'rate_limited';
+  | 'rate_limited'
+  | 'content_blocked';
 
 export interface ApiErrorDefinition {
   code: ApiErrorCode;
@@ -182,5 +183,9 @@ export const apiErrorDefinitions = {
   rate_limited: {
     code: 429,
     message: 'rate_limited',
+  },
+  content_blocked: {
+    code: 400,
+    message: 'content_blocked',
   },
 } as const satisfies Record<ApiErrorMessage, ApiErrorDefinition>;

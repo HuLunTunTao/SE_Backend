@@ -10,6 +10,7 @@ import {
 } from '../../../utils/pagination';
 import type { Pagination } from '../../../utils/api-response';
 import { prisma } from '../../../database/db-client';
+import { reloadCache } from '../../../services/banned-word-checker.service';
 import { writeLog } from './operation-log.service';
 import type { BannedKeywordDto } from '../dto';
 
@@ -28,7 +29,7 @@ export async function listBannedKeywords(
   const page = normalizePageQuery(q);
   const where: Record<string, unknown> = {};
   if (q.keyword !== undefined && q.keyword.trim().length > 0) {
-    where.keyword = { contains: q.keyword.trim() };
+    where['keyword'] = { contains: q.keyword.trim() };
   }
 
   try {
@@ -82,6 +83,8 @@ export async function createBannedKeyword(
       meta: { keyword: input.keyword },
     });
 
+    reloadCache();
+
     return {
       ok: true,
       value: {
@@ -115,6 +118,8 @@ export async function deleteBannedKeyword(
       targetId: keywordId,
       meta: { keyword: keyword.keyword },
     });
+
+    reloadCache();
 
     return { ok: true, value: undefined };
   } catch {

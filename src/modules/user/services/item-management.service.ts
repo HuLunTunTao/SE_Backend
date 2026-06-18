@@ -28,7 +28,7 @@ import type {
   ItemTradeLocation,
 } from '../dto';
 import { ensureUserCanWrite } from './user-write-guard.service';
-import { findProhibitedWords } from '../../../utils/prohibited-words';
+import { findProhibitedWords } from '../../../services/banned-word-checker.service';
 import { getImageUrlMap, getImageUrls, validateOwnedImageIds } from './image.service';
 import { parseAmount, serializeAmount } from '../../../utils/amount';
 import { enqueueItemImageIndexTask } from './image-search.service';
@@ -55,22 +55,28 @@ interface Paginated<T> {
 export async function publishItem(
   actor: AuthenticatedUser,
   input: PublishItemInput,
-): Promise<Result<ItemPublishedDto, 'invalid_params' | 'forbidden' | 'internal_error'>> {
+): Promise<Result<ItemPublishedDto, 'invalid_params' | 'content_blocked' | 'forbidden' | 'internal_error'>> {
   const normalizedInput = normalizePublishItemInput(input);
   if (normalizedInput === null) {
     return { ok: false, error: 'invalid_params' };
   }
 
-  const prohibitedHit = detectProhibitedInItemFields({
-    name: normalizedInput.name,
-    description: normalizedInput.description,
-  });
+  let prohibitedHit: { field: 'name' | 'description'; words: readonly string[] } | null;
+  try {
+    prohibitedHit = await detectProhibitedInItemFields({
+      name: normalizedInput.name,
+      description: normalizedInput.description,
+    });
+  } catch (err) {
+    logger.error({ err, userId: actor.userId }, 'Failed to check prohibited words on publish');
+    return { ok: false, error: 'internal_error' };
+  }
   if (prohibitedHit !== null) {
     logger.warn(
       { userId: actor.userId, field: prohibitedHit.field, hitWords: prohibitedHit.words },
       'Prohibited words detected on publish',
     );
-    return { ok: false, error: 'invalid_params' };
+    return { ok: false, error: 'content_blocked' };
   }
 
   try {
@@ -301,7 +307,7 @@ export async function editItem(
 ): Promise<
   Result<
     ItemStatusChangedDto,
-    'invalid_params' | 'not_found' | 'forbidden' | 'conflict' | 'internal_error'
+    'invalid_params' | 'not_found' | 'forbidden' | 'conflict' | 'content_blocked' | 'internal_error'
   >
 > {
   const data = normalizeEditItemInput(input);
@@ -316,18 +322,24 @@ export async function editItem(
   if (typeof data.description === 'string') {
     fieldsToCheck.description = data.description;
   }
-  const prohibitedHit = detectProhibitedInItemFields(fieldsToCheck);
-  if (prohibitedHit !== null) {
+  let prohibitedHitEdit: { field: 'name' | 'description'; words: readonly string[] } | null;
+  try {
+    prohibitedHitEdit = await detectProhibitedInItemFields(fieldsToCheck);
+  } catch (err) {
+    logger.error({ err, userId: actor.userId, itemId }, 'Failed to check prohibited words on edit');
+    return { ok: false, error: 'internal_error' };
+  }
+  if (prohibitedHitEdit !== null) {
     logger.warn(
       {
         userId: actor.userId,
         itemId,
-        field: prohibitedHit.field,
-        hitWords: prohibitedHit.words,
+        field: prohibitedHitEdit.field,
+        hitWords: prohibitedHitEdit.words,
       },
       'Prohibited words detected on edit',
     );
-    return { ok: false, error: 'invalid_params' };
+    return { ok: false, error: 'content_blocked' };
   }
 
   try {
@@ -646,18 +658,18 @@ function normalizeEditItemInput(input: EditItemInput): Prisma.ItemUpdateInput | 
   return data;
 }
 
-function detectProhibitedInItemFields(fields: {
+async function detectProhibitedInItemFields(fields: {
   name?: string;
   description?: string;
-}): { field: 'name' | 'description'; words: readonly string[] } | null {
+}): Promise<{ field: 'name' | 'description'; words: readonly string[] } | null> {
   if (fields.name !== undefined) {
-    const hits = findProhibitedWords(fields.name);
+    const hits = await findProhibitedWords(fields.name);
     if (hits.length > 0) {
       return { field: 'name', words: hits };
     }
   }
   if (fields.description !== undefined) {
-    const hits = findProhibitedWords(fields.description);
+    const hits = await findProhibitedWords(fields.description);
     if (hits.length > 0) {
       return { field: 'description', words: hits };
     }

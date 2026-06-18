@@ -39,6 +39,7 @@ function buildStatus(
         buildErrorResponse(
           msg as
             | 'invalid_params'
+            | 'content_blocked'
             | 'email_required'
             | 'email_domain_not_allowed'
             | 'email_identity_format_not_allowed'

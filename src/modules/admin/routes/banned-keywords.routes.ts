@@ -17,9 +17,10 @@ export const adminBannedKeywordsRoutes = new Elysia()
   .get(
     '/banned_keywords',
     async ({ query }) => {
+      const pageQuery = toPageQuery(query);
       const result = await listBannedKeywords({
-        ...toPageQuery(query),
-        keyword: query.keyword,
+        ...pageQuery,
+        ...(query.keyword !== undefined && query.keyword !== '' ? { keyword: query.keyword } : {}),
       });
       if (!result.ok) return respond(result);
       logger.info('Admin list banned keywords endpoint hit');
@@ -49,8 +50,8 @@ export const adminBannedKeywordsRoutes = new Elysia()
       body: t.Object({ keyword: t.String({ minLength: 1 }) }),
     },
   )
-  .delete(
-    '/banned_keywords/:keyword_id',
+  .post(
+    '/banned_keywords/:keyword_id/delete',
     async ({ authenticatedAdmin, params }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));

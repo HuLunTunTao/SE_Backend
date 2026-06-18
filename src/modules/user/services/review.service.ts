@@ -13,12 +13,13 @@ import { logger } from '../../../utils/logger';
 import type { Result } from '../../../utils/result';
 import type { OrderId } from '../../../utils/ids';
 import type { Pagination } from '../../../utils/api-response';
-import { findProhibitedWords } from '../../../utils/prohibited-words';
+import { findProhibitedWords } from '../../../services/banned-word-checker.service';
 import { ensureUserCanWrite } from './user-write-guard.service';
 import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 
 export type SubmitReviewError =
   | 'invalid_params'
+  | 'content_blocked'
   | 'forbidden'
   | 'not_found'
   | 'conflict'
@@ -77,13 +78,19 @@ export async function submitReview(
     return { ok: false, error: 'invalid_params' };
   }
 
-  const prohibitedHits = findProhibitedWords(content);
+  let prohibitedHits: readonly string[];
+  try {
+    prohibitedHits = await findProhibitedWords(content);
+  } catch (err) {
+    logger.error({ err, userId: actor.userId, orderId }, 'Failed to check prohibited words in review');
+    return { ok: false, error: 'internal_error' };
+  }
   if (prohibitedHits.length > 0) {
     logger.warn(
       { userId: actor.userId, orderId, hitWords: prohibitedHits },
       'Prohibited words detected in review',
     );
-    return { ok: false, error: 'invalid_params' };
+    return { ok: false, error: 'content_blocked' };
   }
 
   try {

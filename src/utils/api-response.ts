@@ -79,6 +79,7 @@ export const apiErrorMessageSchema = t.Union([
   t.Literal('forbidden'),
   t.Literal('not_found'),
   t.Literal('conflict'),
+  t.Literal('content_blocked'),
   t.Literal('internal_error'),
 ]);
 
@@ -164,6 +165,9 @@ export function buildErrorResponse(code: 429): ErrorResponse<429, 'altcha_rate_l
 export function buildErrorResponse(code: 500): ErrorResponse<500, 'internal_error'>;
 export function buildErrorResponse(code: 502): ErrorResponse<502, 'ai_test_failed'>;
 export function buildErrorResponse(message: 'invalid_params'): ErrorResponse<400, 'invalid_params'>;
+export function buildErrorResponse(
+  message: 'content_blocked',
+): ErrorResponse<400, 'content_blocked'>;
 export function buildErrorResponse(message: 'unauthorized'): ErrorResponse<401, 'unauthorized'>;
 export function buildErrorResponse(message: 'forbidden'): ErrorResponse<403, 'forbidden'>;
 export function buildErrorResponse(message: 'not_found'): ErrorResponse<404, 'not_found'>;
@@ -274,6 +278,7 @@ export const errorResponseSchemas = {
   not_found: createErrorResponseSchema(apiErrorDefinitions.not_found),
   conflict: createErrorResponseSchema(apiErrorDefinitions.conflict),
   internal_error: createErrorResponseSchema(apiErrorDefinitions.internal_error),
+  content_blocked: createErrorResponseSchema(apiErrorDefinitions.content_blocked),
 } as const;
 
 function getRequestId(): RequestId {
