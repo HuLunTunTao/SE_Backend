@@ -234,7 +234,7 @@ export const userItemsRoutes = new Elysia()
       if (authenticatedUser === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
-      const result = await generateAiSuggestion(body);
+      const result = await generateAiSuggestion(authenticatedUser, body);
       logger.info({ userId: authenticatedUser.userId, mode: body.mode }, 'AI suggest endpoint hit');
       return respond(result);
     },
@@ -245,7 +245,7 @@ export const userItemsRoutes = new Elysia()
         name: t.Optional(t.String()),
         condition: t.Optional(t.String()),
         description: t.Optional(t.String()),
-        image_ids: t.Optional(t.Array(t.Integer({ minimum: 1 }))),
+        image_ids: t.Optional(t.Array(t.Integer({ minimum: 1 }), { maxItems: 9 })),
       }),
     },
   )

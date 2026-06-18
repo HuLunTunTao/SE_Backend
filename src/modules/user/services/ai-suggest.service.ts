@@ -4,6 +4,7 @@ import { prisma } from '../../../database/db-client';
 import { logger } from '../../../utils/logger';
 import { resolveProvider } from '../../ai/services/ai-provider-resolver.service';
 import type { Result } from '../../../utils/result';
+import type { AuthenticatedUser } from '../../../middleware/auth-user';
 
 export interface AiSuggestInput {
   mode: 'description' | 'name';
@@ -20,12 +21,12 @@ const DESCRIPTION_SYSTEM_PROMPT =
 const NAME_SYSTEM_PROMPT =
   '你是校园二手交易平台的商品命名助手。根据用户提供的商品图片或文字描述，生成一个简短、准确的中文商品名称。如果提供了图片，请以图片中的商品为主要依据；如果没有图片，则根据文字描述生成。名称应简洁明了，突出商品核心特征，控制在 30 字以内。不要编造信息。';
 
-const MAX_IMAGE_BYTES = 5_000_000; // 单张图片最大 5MB
+const MAX_IMAGE_COUNT = 9;
 const REQUEST_TIMEOUT_MS = 30_000;
 
 function buildDescriptionFallback(input: AiSuggestInput): string {
-  const name = input.name || '这件商品';
-  const condition = input.condition || '成色良好';
+  const name = input.name ?? '这件商品';
+  const condition = input.condition ?? '成色良好';
   return `${name}，${condition}。适合校园内同学自用，支持当面交易，欢迎咨询细节。`;
 }
 
@@ -51,29 +52,12 @@ function buildTextContent(input: AiSuggestInput): string {
   return `请为以下商品${task}。\n${parts.join('\n')}`;
 }
 
-async function fetchImageBase64(url: string): Promise<string | null> {
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-    if (!response.ok) return null;
-    const contentLength = response.headers.get('content-length');
-    if (contentLength && Number.parseInt(contentLength, 10) > MAX_IMAGE_BYTES) return null;
-
-    const buffer = await response.arrayBuffer();
-    if (buffer.byteLength > MAX_IMAGE_BYTES) return null;
-
-    const base64 = Buffer.from(buffer).toString('base64');
-    const contentType = response.headers.get('content-type') ?? 'image/jpeg';
-    return `data:${contentType};base64,${base64}`;
-  } catch {
-    return null;
-  }
-}
-
 export interface AiSuggestResult {
   suggestion: string;
 }
 
 export async function generateAiSuggestion(
+  actor: AuthenticatedUser,
   input: AiSuggestInput,
 ): Promise<Result<AiSuggestResult, 'invalid_params'>> {
   // ── 后端校验（防御性） ──
@@ -91,6 +75,33 @@ export async function generateAiSuggestion(
     if (!hasImages && !hasDescription) {
       logger.warn('AI suggest: name mode requires at least one image or a non-empty description');
       return { ok: false, error: 'invalid_params' };
+    }
+  }
+
+  const imageIds = input.image_ids ?? [];
+  const uniqueImageIds = [...new Set(imageIds)];
+  if (imageIds.length > MAX_IMAGE_COUNT || uniqueImageIds.length !== imageIds.length) {
+    return { ok: false, error: 'invalid_params' };
+  }
+
+  let imageUrlMap = new Map<number, string>();
+  if (uniqueImageIds.length > 0) {
+    try {
+      const images = await prisma.image.findMany({
+        where: {
+          id: { in: uniqueImageIds },
+          uploaderId: actor.userId,
+          deletedAt: null,
+        },
+        select: { id: true, url: true },
+      });
+      if (images.length !== uniqueImageIds.length) {
+        return { ok: false, error: 'invalid_params' };
+      }
+      imageUrlMap = new Map(images.map((image) => [image.id, image.url]));
+    } catch (err) {
+      logger.warn({ err, userId: actor.userId }, 'Failed to load AI suggestion images');
+      return { ok: true, value: { suggestion: buildFallback(input) } };
     }
   }
 
@@ -132,24 +143,12 @@ export async function generateAiSuggestion(
     const content: Record<string, unknown>[] = [{ type: 'text', text: buildTextContent(input) }];
 
     for (const imageId of input.image_ids!) {
-      let image: { url: string } | null = null;
-      try {
-        image = await prisma.image.findUnique({
-          where: { id: imageId },
-          select: { url: true },
-        });
-      } catch {
-        // skip on DB error
-      }
-      if (image === null) continue;
-
-      const dataUri = await fetchImageBase64(image.url);
-      if (dataUri !== null) {
-        content.push({
-          type: 'image_url',
-          image_url: { url: dataUri },
-        });
-      }
+      const imageUrl = imageUrlMap.get(imageId);
+      if (imageUrl === undefined) continue;
+      content.push({
+        type: 'image_url',
+        image_url: { url: imageUrl },
+      });
     }
 
     messages.push({ role: 'user', content });
