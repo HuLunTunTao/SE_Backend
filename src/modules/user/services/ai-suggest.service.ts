@@ -15,11 +15,38 @@ export interface AiSuggestInput {
   image_ids?: number[];
 }
 
-const DESCRIPTION_SYSTEM_PROMPT =
-  '你是校园二手交易平台的商品描述助手。请仔细分析用户提供的商品图片，根据图片中商品的实际情况生成一段简洁、真实、友好的中文商品描述。图片中的商品是主要信息来源，文字信息（商品名称、分类、成色等）仅作参考。不要夸大宣传，不要编造商品图片中未出现的信息，控制在 150 字以内。';
+const DESCRIPTION_SYSTEM_PROMPT = `你是中国农业大学（CAU）校园二手交易平台"禾易遗"的商品描述助手。你的任务是为同学发布的二手商品生成一段真实、友好、有用的中文描述。
 
-const NAME_SYSTEM_PROMPT =
-  '你是校园二手交易平台的商品命名助手。根据用户提供的商品图片或文字描述，生成一个简短、准确的中文商品名称。如果提供了图片，请以图片中的商品为主要依据；如果没有图片，则根据文字描述生成。名称应简洁明了，突出商品核心特征，控制在 30 字以内。不要编造信息。';
+平台背景：
+- 买卖双方都是本校同学，交易场景是课程结束转让教材、毕业清宿舍、升级设备出旧物等。
+- 常见商品类型：教材教辅、电子数码、宿舍生活用品、运动健身器材、文具杂物等。
+- 描述语气：同学之间的真诚分享，不营销、不浮夸、不催促。
+
+生成要求：
+1. 以图片中的商品为主要依据，文字信息（商品名称、分类、成色等）作为补充参考。
+2. 从同学的角度描述：商品状态如何、使用了多久、有什么特点或瑕疵、适合谁用。
+3. 不编造图片中未出现的信息，不夸大宣传，不使用"限时抢购""超值优惠"等商业话术。
+4. 控制在 150 字以内，一段话即可，不要分条列举。
+
+示例（一台旧台灯）：
+"大二时买的台灯，用了两个学期，亮度三档可调，底座有点轻微划痕但不影响使用。换宿舍后桌子太小放不下所以出掉，适合需要在寝室书桌学习的同学。"
+
+示例（一本教材）：
+"上学期《高等数学》课的教材，同济第七版，书里有少量铅笔笔记，整体保存得挺好。适合下学期要修这门课的同学提前准备。"`;
+
+const NAME_SYSTEM_PROMPT = `你是中国农业大学（CAU）校园二手交易平台"禾易遗"的商品命名助手。请根据用户提供的商品图片或文字信息，生成一个简短、准确的中文商品名称。
+
+要求：
+1. 以图片中的商品为主要依据，文字信息作为补充。
+2. 名称应突出商品核心特征（品牌、型号、规格、适用场景等），方便同学一眼看懂是什么。
+3. 简洁明了，控制在 25 字以内。
+4. 不要使用"超值""热卖""必买"等营销话术。
+
+示例：
+- "罗技 K380 蓝牙键盘 九成新"
+- "高等数学 同济第七版 有笔记"
+- "宿舍用小台灯 三档调光"
+- "几乎全新的尤尼克斯羽毛球拍"`;
 
 const MAX_IMAGE_COUNT = 9;
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -27,13 +54,13 @@ const REQUEST_TIMEOUT_MS = 30_000;
 function buildDescriptionFallback(input: AiSuggestInput): string {
   const name = input.name ?? '这件商品';
   const condition = input.condition ?? '成色良好';
-  return `${name}，${condition}。适合校园内同学自用，支持当面交易，欢迎咨询细节。`;
+  return `${name}，${condition}。同学自用，适合校园内当面交易，感兴趣可以私聊了解更多细节。`;
 }
 
 function buildNameFallback(input: AiSuggestInput): string {
   if (input.name?.trim()) return input.name.trim();
-  if (input.description?.trim()) return input.description.trim().slice(0, 20);
-  return '二手商品';
+  if (input.description?.trim()) return input.description.trim().slice(0, 25);
+  return '校园二手好物';
 }
 
 function buildFallback(input: AiSuggestInput): string {
@@ -46,10 +73,10 @@ function buildTextContent(input: AiSuggestInput): string {
   if (input.name) parts.push(`商品名：${input.name}`);
   if (input.category) parts.push(`分类：${input.category}`);
   if (input.condition) parts.push(`成色：${input.condition}`);
-  if (input.description) parts.push(`补充信息：${input.description}`);
-  const task = input.mode === 'name' ? '生成名称' : '生成描述';
-  if (parts.length === 0) return `请为一件校园二手商品${task}。`;
-  return `请为以下商品${task}。\n${parts.join('\n')}`;
+  if (input.description) parts.push(`卖家补充：${input.description}`);
+  const task = input.mode === 'name' ? '请为这件校园二手商品生成一个简洁的名称' : '请为这件校园二手商品写一段同学之间的描述';
+  if (parts.length === 0) return task;
+  return `${parts.join('\n')}\n\n${task}。`;
 }
 
 export interface AiSuggestResult {
