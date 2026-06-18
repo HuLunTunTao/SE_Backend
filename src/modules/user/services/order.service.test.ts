@@ -92,7 +92,10 @@ const orderCountMock = mock((): Promise<number> => Promise.resolve(0));
 await mock.module('../../../database/db-client', () => ({
   prisma: {
     $transaction: transactionMock,
+    $queryRawUnsafe: mock((): Promise<unknown[]> => Promise.resolve([])),
     order: { findUnique: orderFindUniqueMock, findMany: orderFindManyMock, count: orderCountMock },
+    conversation: { findFirst: mock((): Promise<unknown> => Promise.resolve(null)), findUnique: mock((): Promise<unknown> => Promise.resolve({ userAId: 3, userBId: 5 })), create: mock((): Promise<unknown> => Promise.resolve({ id: 1 })), update: mock((): Promise<unknown> => Promise.resolve({ id: 1 })) },
+    message: { create: mock((): Promise<unknown> => Promise.resolve({ id: 1 })) },
   },
 }));
 
@@ -119,6 +122,10 @@ await mock.module('./payment.service', () => ({
 
 await mock.module('./image.service', () => ({
   getImageUrlMap: (): Promise<Map<number, string>> => Promise.resolve(new Map()),
+}));
+
+await mock.module('../../ai/services/user-interest-embedding.service', () => ({
+  enqueueUserInterestTask: mock((): Promise<void> => Promise.resolve()),
 }));
 
 // ── Service under test ────────────────────────────────────────────────
@@ -178,6 +185,44 @@ const ALL_ORDER_MOCKS = [
   settleEscrowToSellerInTxMock,
   transactionMock,
 ];
+
+// ── Shared mock data for getMyOrderDetail ─────────────────────────────
+
+const BASE_ORDER_DETAIL = {
+  id: 42,
+  itemId: 100,
+  buyerId: 3,
+  sellerId: 5,
+  status: 'escrowed' as string,
+  endReason: null,
+  paidAt: new Date('2026-01-01'),
+  paymentTxnId: 'MOCK-PAY-xxx',
+  refundedAt: null,
+  priceAtOrder: 9900,
+  quantity: 1,
+  proposedPrice: null,
+  bargainNote: null,
+  handoverMethod: null,
+  handoverLocation: null,
+  remark: null,
+  sellerNote: null,
+  shippedAt: null as Date | null,
+  shippingMethod: null,
+  shippingLocation: null,
+  shippingNote: null,
+  shippingEvidenceImageIds: [] as number[],
+  disputeReason: null,
+  disputeDescription: null,
+  disputeEvidenceImageIds: [] as number[],
+  disputeResult: null,
+  createdAt: new Date('2026-01-01'),
+  updatedAt: new Date('2026-01-01'),
+  escrowAccount: null as { amount: number; status: string } | null,
+  item: { name: 'bike', category: 'sports', price: 9900, imageIds: [] as number[] },
+  buyer: { id: 3, nickname: 'Alice', contact: 'wechat:alice' },
+  seller: { id: 5, nickname: 'Bob', contact: null },
+  review: null,
+};
 
 beforeEach(() => {
   for (const m of ALL_ORDER_MOCKS) m.mockReset();
@@ -363,33 +408,14 @@ describe('getMyOrderDetail', () => {
   test('actor is neither buyer nor seller → not_found', async () => {
     orderFindUniqueMock.mockImplementation(() =>
       Promise.resolve({
-        id: 42,
-        itemId: 100,
+        ...BASE_ORDER_DETAIL,
         buyerId: 99,
         sellerId: 88,
         status: 'pending_payment',
-        endReason: null,
         paidAt: null,
         paymentTxnId: null,
-        refundedAt: null,
         priceAtOrder: 50,
-        quantity: 1,
-        proposedPrice: null,
-        bargainNote: null,
-        handoverMethod: null,
-        handoverLocation: null,
-        remark: null,
-        sellerNote: null,
-        shippedAt: null,
-        shippingMethod: null,
-        shippingLocation: null,
-        shippingNote: null,
-        disputeReason: null,
-        disputeDescription: null,
-        disputeResult: null,
-        createdAt: new Date('2026-01-01'),
-        updatedAt: new Date('2026-01-01'),
-        item: { name: 'bike', price: 5000, imageIds: [] },
+        item: { name: 'bike', category: 'sports', price: 5000, imageIds: [] },
         buyer: { id: 99, nickname: 'X', contact: null },
         seller: { id: 88, nickname: 'Y', contact: null },
       }),
@@ -401,35 +427,10 @@ describe('getMyOrderDetail', () => {
   test('returns detail when actor is buyer', async () => {
     orderFindUniqueMock.mockImplementation(() =>
       Promise.resolve({
-        id: 42,
-        itemId: 100,
-        buyerId: 3,
-        sellerId: 5,
+        ...BASE_ORDER_DETAIL,
         status: 'escrowed',
-        endReason: null,
-        paidAt: new Date('2026-01-01'),
-        paymentTxnId: 'MOCK-PAY-xxx',
-        refundedAt: null,
         priceAtOrder: 50,
-        quantity: 1,
-        proposedPrice: null,
-        bargainNote: null,
-        handoverMethod: null,
-        handoverLocation: null,
-        remark: null,
-        sellerNote: null,
-        shippedAt: null,
-        shippingMethod: null,
-        shippingLocation: null,
-        shippingNote: null,
-        disputeReason: null,
-        disputeDescription: null,
-        disputeResult: null,
-        createdAt: new Date('2026-01-01'),
-        updatedAt: new Date('2026-01-01'),
-        item: { name: 'bike', price: 5000, imageIds: [] },
-        buyer: { id: 3, nickname: 'Alice', contact: 'wechat:alice' },
-        seller: { id: 5, nickname: 'Bob', contact: null },
+        item: { name: 'bike', category: 'sports', price: 5000, imageIds: [] },
       }),
     );
     const result = await getMyOrderDetail(userActor, orderId);
@@ -491,13 +492,22 @@ describe('confirmOrderBySeller', () => {
       }),
     );
     txItemUpdate.mockImplementation(() => Promise.resolve({ status: 'trading' }));
+    // getMyOrderDetail is called after the transaction succeeds
+    orderFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({
+        ...BASE_ORDER_DETAIL,
+        status: 'shipped',
+        shippedAt: new Date(),
+        escrowAccount: { amount: 9900, status: 'held' },
+      }),
+    );
     const result = await confirmOrderBySeller(sellerActor, orderId);
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.status).toBe('shipped');
-      expect(result.value.item_status).toBe('trading');
+      expect(result.value.shipped_at).toBeGreaterThan(0);
     }
-    // 验证调用参数：shippedAt 必须在 data 中
+    // Verify transaction-side effects
     expect(txOrderUpdate).toHaveBeenCalledTimes(1);
     const callArgs = txOrderUpdate.mock.calls[0]?.[0] as {
       where?: { id?: number };
