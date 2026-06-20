@@ -376,3 +376,15 @@ export interface SellerOnSaleItemDto {
   cover_image: string | null;
   created_at: number;
 }
+
+// ─── 系统通知（平台 → 用户单向通知）────────────────────────────────────
+// 与私聊会话解耦：管理员/系统事件不再塞进 Conversation/Message，避免把非 User 当成 sender。
+
+export interface SystemNotificationDto {
+  notification_id: number;
+  event: string; // SystemEvent key：item_approved | item_rejected | item_off_shelf
+  content: string;
+  item_id: number | null;
+  is_read: boolean;
+  created_at: number; // Unix 秒
+}

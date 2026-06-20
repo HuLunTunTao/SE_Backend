@@ -66,6 +66,7 @@ export const ModelName = {
   Review: 'Review',
   Conversation: 'Conversation',
   Message: 'Message',
+  SystemNotification: 'SystemNotification',
   Wallet: 'Wallet',
   WalletTransaction: 'WalletTransaction',
   EscrowAccount: 'EscrowAccount',
@@ -351,6 +352,19 @@ export const MessageScalarFieldEnum = {
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const SystemNotificationScalarFieldEnum = {
+  id: 'id',
+  recipientId: 'recipientId',
+  event: 'event',
+  content: 'content',
+  itemId: 'itemId',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type SystemNotificationScalarFieldEnum = (typeof SystemNotificationScalarFieldEnum)[keyof typeof SystemNotificationScalarFieldEnum]
 
 
 export const WalletScalarFieldEnum = {
