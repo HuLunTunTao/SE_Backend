@@ -144,7 +144,17 @@ function resolveError(
 ): ElysiaCustomStatusResponse<number, ErrorResponse> {
   const overrideCode = overrides?.[error];
   if (overrideCode !== undefined) {
-    return buildStatus(overrideCode as ApiErrorCode);
+    // override 已显式指定 HTTP 状态码，直接据此构造响应体，保留原始错误字符串作为 message。
+    // 不走 buildStatus / apiErrorDefinitions 查表，原因有二：
+    //  1. 否则 message 会回退成该状态码的默认值（如 409 → 'conflict'），
+    //     前端会把 insufficient_balance 误判为状态冲突；
+    //  2. 部分 override 的 error（如 ai_provider_unavailable）并未注册在 apiErrorDefinitions，
+    //     查表会读到 undefined 而抛错。
+    // 这样 body.code 与 HTTP 状态码一致，且对未注册的 error 字符串也安全。
+    return status(
+      overrideCode,
+      buildEmptyApiResponse(error, overrideCode),
+    ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
   }
 
   const def = apiErrorDefinitions[error as ApiErrorMessage];

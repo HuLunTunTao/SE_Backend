@@ -92,6 +92,8 @@ describe('respond', () => {
   test('override takes priority over apiErrorDefinitions', () => {
     const b = bodyOf(respond({ ok: false, error: 'not_found' }, { overrides: { not_found: 400 } }));
     expect(b.code).toBe(400);
+    // override 只改 HTTP 状态码，message 必须保留原始错误字符串，不能回退成 400 默认值。
+    expect(b.message).toBe('not_found');
   });
 
   test('custom error with override → correct status', () => {
@@ -99,6 +101,31 @@ describe('respond', () => {
       respond({ ok: false, error: 'wallet_not_found' }, { overrides: { wallet_not_found: 409 } }),
     );
     expect(b.code).toBe(409);
+    expect(b.message).toBe('wallet_not_found');
+  });
+
+  test('override preserves the original error message (regression: insufficient_balance ≠ conflict)', () => {
+    // 回归用例：余额不足曾被错误地返回成 message='conflict'，导致前端误判为订单状态冲突。
+    const b = bodyOf(
+      respond(
+        { ok: false, error: 'insufficient_balance' },
+        { overrides: { insufficient_balance: 409 } },
+      ),
+    );
+    expect(b.code).toBe(409);
+    expect(b.message).toBe('insufficient_balance');
+  });
+
+  test('override with an error not registered in apiErrorDefinitions does not throw', () => {
+    // ai_provider_unavailable 未注册在 apiErrorDefinitions：override 分支不得查表，否则会读 undefined 抛错。
+    const b = bodyOf(
+      respond(
+        { ok: false, error: 'ai_provider_unavailable' },
+        { overrides: { ai_provider_unavailable: 502 } },
+      ),
+    );
+    expect(b.code).toBe(502);
+    expect(b.message).toBe('ai_provider_unavailable');
   });
 
   test('custom error without override → 500 fallback', () => {
@@ -109,12 +136,16 @@ describe('respond', () => {
 
   test('multiple overrides', () => {
     const overrides = { wallet_not_found: 409, wallet_unavailable: 409, insufficient_balance: 409 };
-    expect(bodyOf(respond({ ok: false, error: 'wallet_unavailable' }, { overrides })).code).toBe(
-      409,
+    const walletUnavailable = bodyOf(
+      respond({ ok: false, error: 'wallet_unavailable' }, { overrides }),
     );
-    expect(bodyOf(respond({ ok: false, error: 'insufficient_balance' }, { overrides })).code).toBe(
-      409,
+    expect(walletUnavailable.code).toBe(409);
+    expect(walletUnavailable.message).toBe('wallet_unavailable');
+    const insufficient = bodyOf(
+      respond({ ok: false, error: 'insufficient_balance' }, { overrides }),
     );
+    expect(insufficient.code).toBe(409);
+    expect(insufficient.message).toBe('insufficient_balance');
   });
 });
 
