@@ -149,10 +149,8 @@ export const userAiRoutes = new Elysia()
 
       // 检查 agent 是否实际失败
       if (result.runId === 0 || result.stopReason === 'ai_provider_unavailable') {
-        return respond(
-          { ok: false as const, error: 'ai_provider_unavailable' as const },
-          { overrides: { ai_provider_unavailable: 502 } },
-        );
+        // ai_provider_unavailable 已注册在 apiErrorDefinitions(502),走标准映射即可，无需 override。
+        return respond({ ok: false as const, error: 'ai_provider_unavailable' as const });
       }
 
       logger.info(

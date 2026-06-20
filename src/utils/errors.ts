@@ -36,6 +36,7 @@ export type ApiErrorMessage =
   | 'payload_too_large'
   | 'ai_test_failed'
   | 'embedding_api_failed'
+  | 'ai_provider_unavailable'
   | 'invalid_code'
   | 'wechat_exchange_failed'
   | 'user_banned'
@@ -151,6 +152,10 @@ export const apiErrorDefinitions = {
   embedding_api_failed: {
     code: 502,
     message: 'embedding_api_failed',
+  },
+  ai_provider_unavailable: {
+    code: 502,
+    message: 'ai_provider_unavailable',
   },
   invalid_code: {
     code: 400,

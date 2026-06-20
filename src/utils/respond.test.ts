@@ -117,15 +117,16 @@ describe('respond', () => {
   });
 
   test('override with an error not registered in apiErrorDefinitions does not throw', () => {
-    // ai_provider_unavailable 未注册在 apiErrorDefinitions：override 分支不得查表，否则会读 undefined 抛错。
+    // override 分支不得走 apiErrorDefinitions 查表，否则对未注册的 error 会读 undefined 抛错。
+    // 用一个故意未注册的 error 字符串验证健壮性（保留原始 message，按 override 返回状态码）。
     const b = bodyOf(
       respond(
-        { ok: false, error: 'ai_provider_unavailable' },
-        { overrides: { ai_provider_unavailable: 502 } },
+        { ok: false, error: 'totally_unregistered_error' },
+        { overrides: { totally_unregistered_error: 502 } },
       ),
     );
     expect(b.code).toBe(502);
-    expect(b.message).toBe('ai_provider_unavailable');
+    expect(b.message).toBe('totally_unregistered_error');
   });
 
   test('custom error without override → 500 fallback', () => {

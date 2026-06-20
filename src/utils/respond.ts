@@ -108,7 +108,9 @@ function buildStatus(
     case 502:
       return status(
         502,
-        buildErrorResponse(msg as 'ai_test_failed' | 'embedding_api_failed'),
+        buildErrorResponse(
+          msg as 'ai_test_failed' | 'embedding_api_failed' | 'ai_provider_unavailable',
+        ),
       ) as ElysiaCustomStatusResponse<number, ErrorResponse>;
   }
 }
