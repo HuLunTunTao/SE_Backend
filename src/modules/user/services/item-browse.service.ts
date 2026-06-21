@@ -90,8 +90,9 @@ export async function browseItems(
     const feed = options?.feed ?? 'recommend';
     const actor = options?.actor;
 
-    // 显式排序（最新 / 价格）视为退出自由探索模式，走普通浏览以尊重排序
-    if (feed === 'recommend' && q.sort === undefined) {
+    // feed 决定模式：recommend → 个性化 / 类别均衡冷启动（自带排序，忽略 sort）；
+    // plain → 普通排序浏览（尊重 sort）。前端默认会带 sortBy=latest，故此处不能用 sort 作为门槛。
+    if (feed === 'recommend') {
       if (actor !== undefined && actor.token.role !== 'guest') {
         const recResult = await browseItemsRecommended(actor, q, page, minCents, maxCents);
         if (recResult !== null) return recResult;
