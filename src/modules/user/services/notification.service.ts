@@ -15,6 +15,7 @@ import type { Result } from '../../../utils/result';
 import { toUnixSeconds } from '../../../utils/time';
 import type { SystemNotificationDto } from '../dto';
 import { getSystemEventText } from './chat/system-events';
+import { emitToUser } from '../../ws/connection-hub';
 
 interface Paginated<T> {
   list: T[];
@@ -46,6 +47,8 @@ export async function createSystemNotification(
         itemId: params.itemId ?? null,
       },
     });
+    // WS 推送:通知收件人有新系统通知(不带 data,客户端自行刷新未读数/列表)。
+    emitToUser(params.recipientId, { type: 'notification' });
   } catch (err) {
     logger.error({ err, ...params }, 'createSystemNotification failed');
   }

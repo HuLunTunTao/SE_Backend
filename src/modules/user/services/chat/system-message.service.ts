@@ -4,6 +4,7 @@ import { logger } from '../../../../utils/logger';
 import { canonicalizePair } from './chat-validation';
 import type { UserId } from '../../../../utils/ids';
 import { getSystemEventText, type SystemEvent } from './system-events';
+import { emitToUser } from '../../../ws/connection-hub';
 
 export interface SendSystemMessageParams {
   conversationId: number;
@@ -53,6 +54,10 @@ export async function sendSystemMessage(params: SendSystemMessageParams): Promis
       where: { id: params.conversationId },
       data: { lastMessageAt: new Date(), ...unreadUpdate },
     });
+
+    // WS 推送:通知对端"该会话有更新"(不带 data,客户端按 conversation_id 自行拉取最新)。
+    const peerId = peerIsA ? conversation.userAId : conversation.userBId;
+    emitToUser(peerId, { type: 'message', conversation_id: params.conversationId });
   } catch (err) {
     logger.error({ err, ...params }, 'sendSystemMessage failed');
   }
