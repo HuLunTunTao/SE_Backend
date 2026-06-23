@@ -21,7 +21,9 @@ import { toPageQuery } from '../../../utils/page-query';
 import { logger } from '../../../utils/logger';
 import type { UserId } from '../../../utils/ids';
 
-const userStatusSchema = t.Union([t.Literal('normal'), t.Literal('banned'), t.Literal('all')]);
+// 用户状态对齐 DB 枚举与 Spec(active/banned);此前误用 'normal' 既不通过类型检查,
+// 运行时也会查询 DB 中不存在的状态值导致筛选失效。
+const userStatusSchema = t.Union([t.Literal('active'), t.Literal('banned'), t.Literal('all')]);
 
 const userItemStatusSchema = t.Union([
   t.Literal('on_sale'),
