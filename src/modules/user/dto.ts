@@ -2,12 +2,12 @@
 // 字段名沿用 snake_case —— 对外 API 契约，见 docs/接口文档.md 第 2.7 节。
 
 import type { ItemStatus, OrderStatus, UserStatus } from '../admin/dto';
+// ItemCondition 从 Prisma 生成的枚举导入，避免与 schema.prisma 漂移
+import type { ItemCondition } from '../../database/schema/enums';
 
 // 复用 admin 模块对枚举的字面量声明，保证 user/admin 两侧不漂移。
 export type { ItemStatus, OrderStatus, UserStatus };
-
-// ItemCondition 从 Prisma 生成的枚举导入，避免与 schema.prisma 漂移
-export type { ItemCondition } from '../../../database/schema/enums';
+export type { ItemCondition };
 
 export type WalletStatus = 'active' | 'frozen';
 

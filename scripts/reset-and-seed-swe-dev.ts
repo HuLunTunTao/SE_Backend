@@ -169,9 +169,13 @@ function parseItems(): ItemSeed[] {
     status: readItemStatus(row['status']),
     imageRelativePath: readStringField(row, 'image_relative_path'),
     imageSha256: readStringField(row, 'image_sha256'),
-    recognitionConfidence:
-      typeof row['recognition_confidence'] === 'number' ? row['recognition_confidence'] : undefined,
-    recognitionWarnings: readOptionalStringArray(row['recognition_warnings']),
+    ...(typeof row['recognition_confidence'] === 'number'
+      ? { recognitionConfidence: row['recognition_confidence'] }
+      : {}),
+    ...((): { recognitionWarnings?: string[] } => {
+      const warnings = readOptionalStringArray(row['recognition_warnings']);
+      return warnings === undefined ? {} : { recognitionWarnings: warnings };
+    })(),
   }));
 }
 

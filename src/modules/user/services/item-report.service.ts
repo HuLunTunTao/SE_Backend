@@ -134,7 +134,11 @@ export async function listMyReports(
     'internal_error'
   >
 > {
-  const page = normalizePageQuery({ page: q.page, pageSize: q.pageSize ?? q.page_size });
+  const resolvedPageSize = q.pageSize ?? q.page_size;
+  const page = normalizePageQuery({
+    ...(q.page === undefined ? {} : { page: q.page }),
+    ...(resolvedPageSize === undefined ? {} : { pageSize: resolvedPageSize }),
+  });
   try {
     const where = { reporterId: actor.userId };
     const [total, reports] = await Promise.all([

@@ -107,7 +107,8 @@ export async function getSellerAggregatedStats(
 
 // ─── 卖家评价列表 ──────────────────────────────────────────────────────
 
-export interface ListSellerReviewsQuery extends PageQuery {
+export interface ListSellerReviewsQuery {
+  page?: number;
   pageSize?: number;
   page_size?: number;
 }
@@ -116,7 +117,11 @@ export async function listSellerReviews(
   sellerId: number,
   q: ListSellerReviewsQuery,
 ): Promise<Result<{ list: SellerPublicReviewDto[]; pagination: Pagination }, 'internal_error'>> {
-  const page = normalizePageQuery({ page: q.page, pageSize: q.pageSize ?? q.page_size });
+  const resolvedPageSize = q.pageSize ?? q.page_size;
+  const page = normalizePageQuery({
+    ...(q.page === undefined ? {} : { page: q.page }),
+    ...(resolvedPageSize === undefined ? {} : { pageSize: resolvedPageSize }),
+  });
   try {
     const where = { sellerId, hiddenAt: null };
     const [total, reviews] = await Promise.all([

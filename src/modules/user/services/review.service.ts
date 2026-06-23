@@ -82,7 +82,10 @@ export async function submitReview(
   try {
     prohibitedHits = await findProhibitedWords(content);
   } catch (err) {
-    logger.error({ err, userId: actor.userId, orderId }, 'Failed to check prohibited words in review');
+    logger.error(
+      { err, userId: actor.userId, orderId },
+      'Failed to check prohibited words in review',
+    );
     return { ok: false, error: 'internal_error' };
   }
   if (prohibitedHits.length > 0) {
@@ -154,7 +157,11 @@ export async function listMyReviews(
   actor: AuthenticatedUser,
   q: ListMyReviewsQuery,
 ): Promise<Result<{ list: ReviewDto[]; pagination: Pagination }, 'internal_error'>> {
-  const page = normalizePageQuery({ page: q.page, pageSize: q.pageSize ?? q.page_size });
+  const resolvedPageSize = q.pageSize ?? q.page_size;
+  const page = normalizePageQuery({
+    ...(q.page === undefined ? {} : { page: q.page }),
+    ...(resolvedPageSize === undefined ? {} : { pageSize: resolvedPageSize }),
+  });
   try {
     const where = { buyerId: actor.userId };
     const [total, reviews] = await Promise.all([
