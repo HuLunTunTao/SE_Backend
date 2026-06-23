@@ -236,7 +236,7 @@ export async function testAiProvider(
     apiKey: string;
     baseUrl: string;
     modelName: string;
-  } | null = null;
+  } | null;
 
   try {
     provider = await prisma.aiProvider.findUnique({

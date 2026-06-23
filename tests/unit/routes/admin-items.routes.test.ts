@@ -8,7 +8,7 @@ import type { AdminId } from '../../../src/utils/ids';
 // ── Mock auth middleware ────────────────────────────────────────────────
 
 await mock.module('../../../src/middleware/auth-admin', () => ({
-  createAdminAuthPlugin: () =>
+  createAdminAuthPlugin: (): Elysia =>
     new Elysia().resolve({ as: 'scoped' }, () => ({
       authenticatedAdmin: {
         adminId: 1 as AdminId,
@@ -16,11 +16,14 @@ await mock.module('../../../src/middleware/auth-admin', () => ({
         jwt: 'mock.jwt',
         token: { sub: '1', role: 'admin' as const, username: 'testadmin' },
       },
-    })),
-  createAdminLoginPayload: (v: unknown) => v,
+    })) as unknown as Elysia,
+  createAdminLoginPayload: (v: unknown): unknown => v,
   adminLoginBodySchema: t.Object({ username: t.String(), password: t.String() }),
-  loginAdminAndIssueToken: async () => ({ ok: true, value: { jwt: 'x', adminId: 1 } }),
-  logoutAdmin: () => ({ username: 'x' }),
+  loginAdminAndIssueToken: (): Promise<{
+    ok: true;
+    value: { jwt: string; adminId: number };
+  }> => Promise.resolve({ ok: true, value: { jwt: 'x', adminId: 1 } }),
+  logoutAdmin: (): { username: string } => ({ username: 'x' }),
 }));
 
 await mock.module('../../../src/middleware/auth-shared', () => ({
@@ -30,7 +33,7 @@ await mock.module('../../../src/middleware/auth-shared', () => ({
 }));
 
 await mock.module('../../../src/middleware/password-policy', () => ({
-  createPasswordPolicyPlugin: () => new Elysia(),
+  createPasswordPolicyPlugin: (): Elysia => new Elysia(),
 }));
 
 // ── Mock admin services ─────────────────────────────────────────────────
@@ -259,9 +262,19 @@ await mock.module('../../../src/modules/admin/services/banned-keyword-management
 }));
 
 await mock.module('../../../src/utils/logger', () => ({
-  logger: { info: () => {}, warn: () => {}, error: () => {} },
-  requestContext: { getStore: () => ({ requestId: 'req_test' }) },
-  runWithRequestId: (_id: string, fn: () => unknown) => fn(),
+  logger: {
+    info: (): void => {
+      /* no-op */
+    },
+    warn: (): void => {
+      /* no-op */
+    },
+    error: (): void => {
+      /* no-op */
+    },
+  },
+  requestContext: { getStore: (): { requestId: string } => ({ requestId: 'req_test' }) },
+  runWithRequestId: (_id: string, fn: () => unknown): unknown => fn(),
 }));
 
 await mock.module('../../../src/middleware/request-id', () => ({

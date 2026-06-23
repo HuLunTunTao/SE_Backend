@@ -113,7 +113,9 @@ export const adminOperationLogsRoutes = new Elysia()
         targetType: 'admin',
         targetId: authenticatedAdmin.adminId,
         meta: { format: body.format, count: logs.length },
-      }).catch(() => {});
+      }).catch(() => {
+        // 写日志失败不阻断主流程
+      });
 
       if (body.format === 'csv') {
         const header = 'log_id,admin_id,operation,target_type,target_id,meta,created_at';

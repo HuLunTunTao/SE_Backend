@@ -412,6 +412,6 @@ export interface AiToolExecutionDto {
   tool_name: string;
   arguments_json: unknown;
   status: string;
-  result_summary_json: unknown | null;
+  result_summary_json: unknown;
   duration_ms: number | null;
 }
