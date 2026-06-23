@@ -224,10 +224,10 @@ export const userAiRoutes = new Elysia()
       let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 
       const stream = new ReadableStream({
-        async start(controller) {
+        async start(controller): Promise<void> {
           const emit = (event: StreamEvent): void => {
             if (abortController.signal.aborted) return;
-            seq++;
+            seq += 1;
             const line = JSON.stringify({ ...event, seq }) + '\n';
             try {
               controller.enqueue(encoder.encode(line));
@@ -240,7 +240,7 @@ export const userAiRoutes = new Elysia()
           heartbeatTimer = setInterval(() => {
             if (abortController.signal.aborted) return;
             try {
-              seq++;
+              seq += 1;
               controller.enqueue(encoder.encode(JSON.stringify({ seq, type: 'heartbeat' }) + '\n'));
             } catch {
               // 流已关闭
@@ -265,7 +265,7 @@ export const userAiRoutes = new Elysia()
             );
             if (!abortController.signal.aborted) {
               try {
-                seq++;
+                seq += 1;
                 controller.enqueue(
                   encoder.encode(
                     JSON.stringify({
@@ -289,7 +289,7 @@ export const userAiRoutes = new Elysia()
             }
           }
         },
-        cancel() {
+        cancel(): void {
           abortController.abort();
           if (heartbeatTimer !== null) clearInterval(heartbeatTimer);
         },
