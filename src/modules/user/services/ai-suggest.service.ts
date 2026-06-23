@@ -74,7 +74,10 @@ function buildTextContent(input: AiSuggestInput): string {
   if (input.category) parts.push(`分类：${input.category}`);
   if (input.condition) parts.push(`成色：${input.condition}`);
   if (input.description) parts.push(`卖家补充：${input.description}`);
-  const task = input.mode === 'name' ? '请为这件校园二手商品生成一个简洁的名称' : '请为这件校园二手商品写一段同学之间的描述';
+  const task =
+    input.mode === 'name'
+      ? '请为这件校园二手商品生成一个简洁的名称'
+      : '请为这件校园二手商品写一段同学之间的描述';
   if (parts.length === 0) return task;
   return `${parts.join('\n')}\n\n${task}。`;
 }
@@ -195,7 +198,10 @@ export async function generateAiSuggestion(
       body: JSON.stringify({
         model: provider.modelName,
         messages,
-        max_tokens: 300,
+        // 部分 Provider 绑定的是带思考的推理模型，思维链(reasoning_content)会与正文共享
+        // token 预算。预算过小会导致正文被 finish_reason:"length" 截断到首字（如只剩"我"）。
+        // 故预算放宽到 1000，并在下方对可疑短内容做回退。
+        max_tokens: 1000,
         temperature: 0.7,
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -216,11 +222,41 @@ export async function generateAiSuggestion(
       : undefined;
     const message = firstChoice?.['message'] as Record<string, unknown> | undefined;
     const content = typeof message?.['content'] === 'string' ? message['content'].trim() : '';
+    const finishReason =
+      typeof firstChoice?.['finish_reason'] === 'string' ? firstChoice['finish_reason'] : '';
 
     if (content.length === 0) {
       logger.warn({ providerId: provider.id }, 'AI returned empty content, using fallback');
       return { ok: true, value: { suggestion: buildFallback(input) } };
     }
+
+    // 推理模型思维链耗尽预算时，正文会被截断成单字/极短片段（finish_reason 多为 "length"）。
+    // 这类内容长度 > 0 会绕过上面的空检查，因此单独判定并回退到模板，避免把"我"返回给用户。
+    const suspiciouslyShort =
+      content.length < 8 || (finishReason === 'length' && content.length < 30);
+    if (suspiciouslyShort) {
+      logger.warn(
+        {
+          providerId: provider.id,
+          mode: input.mode,
+          finishReason,
+          contentLength: content.length,
+          contentPreview: content.slice(0, 50),
+        },
+        'AI returned suspiciously short content, using fallback',
+      );
+      return { ok: true, value: { suggestion: buildFallback(input) } };
+    }
+
+    logger.info(
+      {
+        providerId: provider.id,
+        mode: input.mode,
+        finishReason,
+        contentLength: content.length,
+      },
+      'AI suggestion generated',
+    );
 
     return { ok: true, value: { suggestion: content } };
   } catch (err) {
