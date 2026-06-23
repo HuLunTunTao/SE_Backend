@@ -121,7 +121,7 @@ export async function listWalletTransactions(
         pagination: buildPagination(page, total),
       },
     };
-  } catch (err) {
+  } catch {
     return { ok: false, error: 'internal_error' };
   }
 }

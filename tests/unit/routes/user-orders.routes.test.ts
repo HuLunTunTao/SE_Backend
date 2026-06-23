@@ -7,32 +7,43 @@ import type { UserId } from '../../../src/utils/ids';
 
 // ── Mock auth middleware ────────────────────────────────────────────────
 
+// 预先构造插件实例,用 typeof 取其推断类型作为工厂返回类型:
+// 既满足 explicit-function-return-type,又保留 .resolve 注入的精确上下文类型(避免退化为裸 Elysia)。
+const userAuthPlugin = new Elysia().resolve({ as: 'scoped' }, () => ({
+  authenticatedUser: {
+    userId: 1 as UserId,
+    nickname: 'tester',
+    jwt: 'mock.jwt',
+    token: { sub: '1', role: 'user' as const, username: 'tester' },
+  },
+}));
+const optionalUserAuthPlugin = new Elysia().resolve({ as: 'scoped' }, () => ({
+  authenticatedUser: null,
+}));
+
 await mock.module('../../../src/middleware/auth-user', () => ({
-  createUserAuthPlugin: () =>
-    new Elysia().resolve({ as: 'scoped' }, () => ({
-      authenticatedUser: {
-        userId: 1 as UserId,
-        nickname: 'tester',
-        jwt: 'mock.jwt',
-        token: { sub: '1', role: 'user' as const, username: 'tester' },
-      },
-    })),
-  createOptionalUserAuthPlugin: () =>
-    new Elysia().resolve({ as: 'scoped' }, () => ({
-      authenticatedUser: null,
-    })),
-  createUserLoginPayload: (v: unknown) => v,
+  createUserAuthPlugin: (): typeof userAuthPlugin => userAuthPlugin,
+  createOptionalUserAuthPlugin: (): typeof optionalUserAuthPlugin => optionalUserAuthPlugin,
+  createUserLoginPayload: (v: unknown): unknown => v,
   userLoginBodySchema: t.Object({ code: t.String() }),
   devLoginBodySchema: t.Object({ user_id: t.Number() }),
-  loginUserAndIssueToken: async () => ({
-    ok: true,
-    value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' },
-  }),
-  loginDevUserAndIssueToken: async () => ({
-    ok: true,
-    value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' },
-  }),
-  logoutUser: () => ({ userId: 1 }),
+  loginUserAndIssueToken: (): Promise<{
+    ok: true;
+    value: { userId: number; jwt: string; isNewUser: boolean; role: string };
+  }> =>
+    Promise.resolve({
+      ok: true,
+      value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' },
+    }),
+  loginDevUserAndIssueToken: (): Promise<{
+    ok: true;
+    value: { userId: number; jwt: string; isNewUser: boolean; role: string };
+  }> =>
+    Promise.resolve({
+      ok: true,
+      value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' },
+    }),
+  logoutUser: (): { userId: number } => ({ userId: 1 }),
 }));
 
 await mock.module('../../../src/middleware/auth-shared', () => ({
@@ -42,9 +53,19 @@ await mock.module('../../../src/middleware/auth-shared', () => ({
 }));
 
 await mock.module('../../../src/utils/logger', () => ({
-  logger: { info: () => {}, warn: () => {}, error: () => {} },
-  requestContext: { getStore: () => ({ requestId: 'req_test' }) },
-  runWithRequestId: (_id: string, fn: () => unknown) => fn(),
+  logger: {
+    info: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+    warn: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+    error: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+  },
+  requestContext: { getStore: (): { requestId: string } => ({ requestId: 'req_test' }) },
+  runWithRequestId: (_id: string, fn: () => unknown): unknown => fn(),
 }));
 
 // ── Mock services ───────────────────────────────────────────────────────

@@ -5,17 +5,35 @@ import type { Result } from './result';
 
 // mock requestContext for getRequestId
 await mock.module('./logger', () => ({
-  logger: { info: () => {}, warn: () => {}, error: () => {} },
-  requestContext: { getStore: () => ({ requestId: 'req_test' }) },
-  runWithRequestId: () => {},
+  logger: {
+    info: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+    warn: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+    error: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+  },
+  requestContext: { getStore: (): { requestId: string } => ({ requestId: 'req_test' }) },
+  runWithRequestId: <T>(_requestId: string, fn: () => T): T => fn(),
 }));
 
 const { respond, respondEmpty } = await import('./respond');
 
 /** Elysia status() wraps the body in .response; extract it for assertions. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function bodyOf(resp: any): { code: number; message: string; data: unknown; request_id: string } {
-  return resp.response ?? resp;
+interface ResponseBody {
+  code: number;
+  message: string;
+  data: unknown;
+  request_id: string;
+}
+function bodyOf(resp: unknown): ResponseBody {
+  if (typeof resp === 'object' && resp !== null && 'response' in resp) {
+    return (resp as { response: ResponseBody }).response;
+  }
+  return resp as ResponseBody;
 }
 
 describe('respond', () => {
