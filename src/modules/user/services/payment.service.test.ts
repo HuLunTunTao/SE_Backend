@@ -62,7 +62,12 @@ await mock.module('../../../database/db-client', () => ({
     $transaction: transactionMock,
     $queryRawUnsafe: mock((): Promise<unknown[]> => Promise.resolve([])),
     order: { findUnique: orderFindUniqueMock, findMany: orderFindManyMock, count: orderCountMock },
-    conversation: { findFirst: mock((): Promise<unknown> => Promise.resolve(null)), findUnique: mock((): Promise<unknown> => Promise.resolve({ userAId: 3, userBId: 5 })), create: mock((): Promise<unknown> => Promise.resolve({ id: 1 })), update: mock((): Promise<unknown> => Promise.resolve({ id: 1 })) },
+    conversation: {
+      findFirst: mock((): Promise<unknown> => Promise.resolve(null)),
+      findUnique: mock((): Promise<unknown> => Promise.resolve({ userAId: 3, userBId: 5 })),
+      create: mock((): Promise<unknown> => Promise.resolve({ id: 1 })),
+      update: mock((): Promise<unknown> => Promise.resolve({ id: 1 })),
+    },
     message: { create: mock((): Promise<unknown> => Promise.resolve({ id: 1 })) },
   },
 }));
@@ -98,6 +103,9 @@ await mock.module('../../ai/services/user-interest-embedding.service', () => ({
 
 const { payOrder, refundPaidOrderInTx, settleEscrowToSellerInTx } =
   await import('./payment.service');
+
+// 测试用事务客户端 mock 仅实现被测分支用到的方法,转换为函数所需的事务客户端类型。
+const TX_CLIENT = TX as unknown as Parameters<typeof refundPaidOrderInTx>[0];
 
 // ── Fixtures ────────────────────────────────────────────────────────────
 
@@ -426,7 +434,7 @@ describe('settleEscrowToSellerInTx', () => {
     txEscrowFindUnique.mockImplementation(() =>
       Promise.resolve({ id: 1, sellerId: 5, amount: 9900, status: 'refunded' }),
     );
-    const result = await settleEscrowToSellerInTx(TX, orderId);
+    const result = await settleEscrowToSellerInTx(TX_CLIENT, orderId);
     expect(result).toEqual({ ok: false, error: 'conflict' });
   });
 
@@ -435,7 +443,7 @@ describe('settleEscrowToSellerInTx', () => {
       Promise.resolve({ id: 1, sellerId: 5, amount: 9900, status: 'held' }),
     );
     txWalletFindUnique.mockImplementation(() => Promise.resolve(null));
-    const result = await settleEscrowToSellerInTx(TX, orderId);
+    const result = await settleEscrowToSellerInTx(TX_CLIENT, orderId);
     expect(result).toEqual({ ok: false, error: 'wallet_not_found' });
   });
 
@@ -446,7 +454,7 @@ describe('settleEscrowToSellerInTx', () => {
     txWalletFindUnique.mockImplementation(() =>
       Promise.resolve({ userId: 5, availableBalance: 20000, status: 'frozen' }),
     );
-    const result = await settleEscrowToSellerInTx(TX, orderId);
+    const result = await settleEscrowToSellerInTx(TX_CLIENT, orderId);
     expect(result).toEqual({ ok: false, error: 'wallet_unavailable' });
   });
 
@@ -457,11 +465,11 @@ describe('settleEscrowToSellerInTx', () => {
     txWalletFindUnique.mockImplementation(() =>
       Promise.resolve({ userId: 5, availableBalance: 20000, status: 'active' }),
     );
-    const result = await settleEscrowToSellerInTx(TX, orderId);
+    const result = await settleEscrowToSellerInTx(TX_CLIENT, orderId);
     expect(result).toEqual({ ok: true, value: undefined });
     expect(txWalletUpdate).toHaveBeenCalledTimes(1);
     expect(txEscrowUpdate).toHaveBeenCalledTimes(1);
-    const txnArgs = txWalletTransactionCreate.mock.calls[0]?.[0] as
+    const txnArgs = (txWalletTransactionCreate.mock.calls[0] as unknown[] | undefined)?.[0] as
       | { data?: { type?: string } }
       | undefined;
     expect(txnArgs?.data?.type).toBe('settlement');
@@ -478,18 +486,18 @@ describe('refundPaidOrderInTx', () => {
     txWalletFindUnique.mockImplementation(() =>
       Promise.resolve({ userId: 3, availableBalance: 10000, status: 'active' }),
     );
-    await refundPaidOrderInTx(TX, orderId);
+    await refundPaidOrderInTx(TX_CLIENT, orderId);
     expect(txWalletUpdate).toHaveBeenCalledTimes(1);
     expect(txEscrowUpdate).toHaveBeenCalledTimes(1);
     expect(txOrderUpdate).toHaveBeenCalledTimes(1);
-    const txnArgs = txWalletTransactionCreate.mock.calls[0]?.[0] as
+    const txnArgs = (txWalletTransactionCreate.mock.calls[0] as unknown[] | undefined)?.[0] as
       | { data?: { type?: string } }
       | undefined;
     expect(txnArgs?.data?.type).toBe('refund');
   });
 
   test('escrow not found → skips refund, still sets refundedAt', async () => {
-    await refundPaidOrderInTx(TX, orderId);
+    await refundPaidOrderInTx(TX_CLIENT, orderId);
     expect(txWalletUpdate).not.toHaveBeenCalled();
     expect(txEscrowUpdate).not.toHaveBeenCalled();
     expect(txOrderUpdate).toHaveBeenCalledTimes(1);
@@ -499,7 +507,7 @@ describe('refundPaidOrderInTx', () => {
     txEscrowFindUnique.mockImplementation(() =>
       Promise.resolve({ id: 1, buyerId: 3, amount: 9900, status: 'refunded' }),
     );
-    await refundPaidOrderInTx(TX, orderId);
+    await refundPaidOrderInTx(TX_CLIENT, orderId);
     expect(txWalletTransactionCreate).not.toHaveBeenCalled();
     expect(txOrderUpdate).toHaveBeenCalledTimes(1);
   });
@@ -509,7 +517,7 @@ describe('refundPaidOrderInTx', () => {
       Promise.resolve({ id: 1, buyerId: 3, amount: 9900, status: 'held' }),
     );
     txWalletFindUnique.mockImplementation(() => Promise.resolve(null));
-    await refundPaidOrderInTx(TX, orderId);
+    await refundPaidOrderInTx(TX_CLIENT, orderId);
     expect(txWalletUpdate).not.toHaveBeenCalled();
     expect(txEscrowUpdate).toHaveBeenCalledTimes(1);
     expect(txOrderUpdate).toHaveBeenCalledTimes(1);

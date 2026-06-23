@@ -40,37 +40,66 @@ await mock.module('../../../src/middleware/auth-shared', () => ({
 await mock.module('../../../src/utils/logger', () => ({
   logger: { info: () => {}, warn: () => {}, error: () => {} },
   requestContext: { getStore: () => ({ requestId: 'req_test' }) },
-  runWithRequestId: (id: string, fn: () => unknown) => fn(),
+  runWithRequestId: (_id: string, fn: () => unknown) => fn(),
 }));
 
 // ── Mock services ───────────────────────────────────────────────────────
 
-const createOrderMock = mock(() =>
-  Promise.resolve({
-    ok: true,
-    value: {
-      order_id: 1,
-      item_id: 100,
-      buyer_id: 1,
-      seller_id: 2,
-      status: 'pending_payment',
-      price_at_order: '99.00',
-      created_at: 1_700_000_000,
-    },
-  }),
+const createOrderMock = mock(
+  (): Promise<
+    | {
+        ok: true;
+        value: {
+          order_id: number;
+          item_id: number;
+          buyer_id: number;
+          seller_id: number;
+          status: string;
+          price_at_order: string;
+          created_at: number;
+        };
+      }
+    | { ok: false; error: string }
+  > =>
+    Promise.resolve({
+      ok: true,
+      value: {
+        order_id: 1,
+        item_id: 100,
+        buyer_id: 1,
+        seller_id: 2,
+        status: 'pending_payment',
+        price_at_order: '99.00',
+        created_at: 1_700_000_000,
+      },
+    }),
 );
-const payOrderMock = mock(() =>
-  Promise.resolve({
-    ok: true,
-    value: {
-      order_id: 1,
-      status: 'escrowed',
-      paid_at: 1,
-      payment_txn_id: 'MOCK-PAY-xxx',
-      wallet_balance: '9.01',
-      escrow_amount: '0.99',
-    },
-  }),
+const payOrderMock = mock(
+  (): Promise<
+    | {
+        ok: true;
+        value: {
+          order_id: number;
+          status: string;
+          paid_at: number;
+          payment_txn_id: string;
+          wallet_balance: string;
+          escrow_amount: string;
+        };
+      }
+    | { ok: false; error: string }
+  > =>
+    Promise.resolve({
+      ok: true,
+      value: {
+        order_id: 1,
+        status: 'escrowed',
+        paid_at: 1,
+        payment_txn_id: 'MOCK-PAY-xxx',
+        wallet_balance: '9.01',
+        escrow_amount: '0.99',
+      },
+    }),
 );
 const listMyOrdersMock = mock(() =>
   Promise.resolve({
@@ -85,17 +114,31 @@ const confirmOrderBySellerMock = mock(() =>
     value: { order_id: 1, status: 'shipped', item_id: 100, item_status: 'trading' },
   }),
 );
-const cancelOrderMock = mock(() =>
-  Promise.resolve({
-    ok: true,
-    value: { order_id: 1, status: 'cancelled', item_id: 100, item_status: 'on_sale' },
-  }),
+const cancelOrderMock = mock(
+  (): Promise<
+    | {
+        ok: true;
+        value: { order_id: number; status: string; item_id: number; item_status: string };
+      }
+    | { ok: false; error: string }
+  > =>
+    Promise.resolve({
+      ok: true,
+      value: { order_id: 1, status: 'cancelled', item_id: 100, item_status: 'on_sale' },
+    }),
 );
-const completeOrderByBuyerMock = mock(() =>
-  Promise.resolve({
-    ok: true,
-    value: { order_id: 1, status: 'completed', item_id: 100, item_status: 'sold' },
-  }),
+const completeOrderByBuyerMock = mock(
+  (): Promise<
+    | {
+        ok: true;
+        value: { order_id: number; status: string; item_id: number; item_status: string };
+      }
+    | { ok: false; error: string }
+  > =>
+    Promise.resolve({
+      ok: true,
+      value: { order_id: 1, status: 'completed', item_id: 100, item_status: 'sold' },
+    }),
 );
 
 await mock.module('../../../src/modules/user/services/order.service', () => ({
@@ -254,6 +297,9 @@ await mock.module('../../../src/config/env', () => ({
   DEV_AUTH_CONFIG: { enabled: false },
   AUTH_JWT_CONFIG: { secret: 't', expiresIn: '2h', issuer: 'x', audience: 'x' },
   IMAGE_STORAGE_CONFIG: { cacheMaxAgeSeconds: 3600 },
+  IMAGE_SEARCH_CONFIG: { enabled: false },
+  ALTCHA_CONFIG: { enabled: false },
+  GLM_EMBEDDING_CONFIG: { defaultDimensions: 1024 },
   WECHAT_MINI_PROGRAM_CONFIG: { appId: '', appSecret: '' },
   EMAIL_SENDER_CONFIG: { host: 'localhost', port: 587, user: '', pass: '', from: 'test@test.com' },
   EMAIL_VERIFICATION_CONFIG: { codeLength: 6, codeTTLSeconds: 600, sendCooldownSeconds: 60 },
@@ -323,8 +369,8 @@ beforeEach(() => {
         status: 'escrowed',
         paid_at: 1,
         payment_txn_id: 'MOCK-PAY-xxx',
-        wallet_balance: 901,
-        escrow_amount: 99,
+        wallet_balance: '9.01',
+        escrow_amount: '0.99',
       },
     }),
   );
