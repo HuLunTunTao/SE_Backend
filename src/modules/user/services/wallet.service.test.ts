@@ -126,7 +126,7 @@ describe('listWalletTransactions', () => {
     await listWalletTransactions(actor, { type: 'payment_hold' });
 
     expect(walletTxnCountMock).toHaveBeenCalledTimes(1);
-    const countArgs = walletTxnCountMock.mock.calls[0]?.[0] as {
+    const countArgs = (walletTxnCountMock.mock.calls[0] as unknown[] | undefined)?.[0] as {
       where?: { walletUserId?: number; type?: string };
     };
     expect(countArgs?.where?.type).toBe('payment_hold');
@@ -136,7 +136,7 @@ describe('listWalletTransactions', () => {
   test('does not apply type filter when not provided', async () => {
     await listWalletTransactions(actor, {});
 
-    const countArgs = walletTxnCountMock.mock.calls[0]?.[0] as {
+    const countArgs = (walletTxnCountMock.mock.calls[0] as unknown[] | undefined)?.[0] as {
       where?: { walletUserId?: number; type?: string };
     };
     expect(countArgs?.where?.type).toBeUndefined();
@@ -185,7 +185,7 @@ describe('listWalletTransactions', () => {
     await listWalletTransactions(actor, { page: 2, pageSize: 10 });
 
     expect(walletTxnFindManyMock).toHaveBeenCalledTimes(1);
-    const args = walletTxnFindManyMock.mock.calls[0]?.[0] as {
+    const args = (walletTxnFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as {
       skip?: number;
       take?: number;
     };

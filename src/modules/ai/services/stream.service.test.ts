@@ -16,8 +16,6 @@ describe('createStreamResponse', () => {
   });
 
   test('emits NDJSON lines', async () => {
-    const events: string[] = [];
-
     const response = createStreamResponse(async (emit) => {
       emit({ type: 'run_start', seq: 0, run_id: 1, assistant_message_id: 2 });
       emit({ type: 'content_delta', seq: 0, delta: 'hello' });

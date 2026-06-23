@@ -50,7 +50,7 @@ beforeEach(() => {
 // ── Tests ───────────────────────────────────────────────────────────
 describe('Notification 契约：GET /user/notifications', () => {
   test('列表项包含前端 NotificationItem 全部字段', async () => {
-    const result = await listNotifications(actor, {});
+    const result = await listNotifications(actor, { page: 1, pageSize: 20 });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected ok');
     expect(result.value.list.length).toBeGreaterThan(0);
@@ -59,20 +59,20 @@ describe('Notification 契约：GET /user/notifications', () => {
   });
 
   test('readAt 为 null 时 is_read 为 false', async () => {
-    const result = await listNotifications(actor, {});
+    const result = await listNotifications(actor, { page: 1, pageSize: 20 });
     if (!result.ok) throw new Error('expected ok');
     expect(result.value.list[0]?.is_read).toBe(false);
   });
 
   test('readAt 非空时 is_read 为 true', async () => {
     findManyMock.mockResolvedValueOnce([{ ...mockNotification, readAt: new Date() }]);
-    const result = await listNotifications(actor, {});
+    const result = await listNotifications(actor, { page: 1, pageSize: 20 });
     if (!result.ok) throw new Error('expected ok');
     expect(result.value.list[0]?.is_read).toBe(true);
   });
 
   test('包含分页信息', async () => {
-    const result = await listNotifications(actor, {});
+    const result = await listNotifications(actor, { page: 1, pageSize: 20 });
     if (!result.ok) throw new Error('expected ok');
     expect(result.value.pagination).toMatchObject({ page: 1, total: 1 });
   });

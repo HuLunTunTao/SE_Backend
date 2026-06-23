@@ -29,7 +29,16 @@ const mockUser = {
   lastLoginAt: new Date('2025-06-01'),
 };
 
-const userFindUniqueMock = mock((): Promise<typeof mockUser | null> => Promise.resolve(mockUser));
+const userFindUniqueMock = mock(
+  (): Promise<
+    | (Omit<typeof mockUser, 'status' | 'bannedReason' | 'bannedUntil'> & {
+        status: 'active' | 'banned';
+        bannedReason: string | null;
+        bannedUntil: Date | null;
+      })
+    | null
+  > => Promise.resolve(mockUser),
+);
 const userUpdateMock = mock((_args: unknown) => Promise.resolve(mockUser));
 
 await mock.module('../../src/database/db-client', () => ({

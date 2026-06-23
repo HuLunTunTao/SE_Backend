@@ -29,7 +29,11 @@ describe('normalizePageQuery', () => {
   });
 
   test('handles undefined and NaN gracefully', () => {
-    expect(normalizePageQuery({ page: undefined, pageSize: NaN })).toEqual({
+    expect(
+      normalizePageQuery({ page: undefined, pageSize: NaN } as unknown as Parameters<
+        typeof normalizePageQuery
+      >[0]),
+    ).toEqual({
       page: 1,
       pageSize: 20,
     });

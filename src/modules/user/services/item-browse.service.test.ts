@@ -46,7 +46,7 @@ describe('browseItems', () => {
 
   test('applies category filter', async () => {
     await browseItems({ page: 1, pageSize: 20, category: '电子' });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+    const whereArg = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | { where?: { category?: string } }
       | undefined;
     expect(whereArg?.where?.category).toBe('电子');
@@ -54,7 +54,7 @@ describe('browseItems', () => {
 
   test('applies keyword filter with OR', async () => {
     await browseItems({ page: 1, pageSize: 20, keyword: '自行车' });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+    const whereArg = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | {
           where?: { OR?: { name?: { contains: string } }[] };
         }
@@ -65,7 +65,7 @@ describe('browseItems', () => {
 
   test('applies price range (string input → cents int filter)', async () => {
     await browseItems({ page: 1, pageSize: 20, minPrice: '10.00', maxPrice: '100.00' });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+    const whereArg = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | {
           where?: { price?: { gte?: number; lte?: number } };
         }
@@ -76,7 +76,7 @@ describe('browseItems', () => {
 
   test('applies sort newest (default)', async () => {
     await browseItems({ page: 1, pageSize: 20, sort: 'newest' });
-    const orderBy = itemFindManyMock.mock.calls[0]?.[0] as
+    const orderBy = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | { orderBy?: { createdAt?: string } }
       | undefined;
     expect(orderBy?.orderBy?.createdAt).toBe('desc');
@@ -84,7 +84,7 @@ describe('browseItems', () => {
 
   test('applies sort price_asc', async () => {
     await browseItems({ page: 1, pageSize: 20, sort: 'price_asc' });
-    const orderBy = itemFindManyMock.mock.calls[0]?.[0] as
+    const orderBy = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | { orderBy?: { price?: string } }
       | undefined;
     expect(orderBy?.orderBy?.price).toBe('asc');
@@ -92,7 +92,7 @@ describe('browseItems', () => {
 
   test('applies trade locations filter', async () => {
     await browseItems({ page: 1, pageSize: 20, tradeLocations: ['east_campus', 'online'] });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+    const whereArg = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | {
           where?: { tradeLocations?: { hasSome?: string[] } };
         }

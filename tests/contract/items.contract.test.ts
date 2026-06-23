@@ -6,7 +6,7 @@
  */
 
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
-import type { UserId } from '../../src/utils/ids';
+import type { ItemId, UserId } from '../../src/utils/ids';
 import type { AuthenticatedUser } from '../../src/middleware/auth-user';
 import { ITEM_SUMMARY_SHAPE, ITEM_DETAIL_SHAPE, missingFields } from './shapes';
 
@@ -78,7 +78,7 @@ beforeEach(() => {
 
 describe('Item 契约：GET /user/items (browse)', () => {
   test('列表项包含前端 ItemSummary 全部字段', async () => {
-    const result = await browseItems({ sort: 'newest' });
+    const result = await browseItems({ sort: 'newest', page: 1, pageSize: 20 });
 
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected ok');
@@ -99,7 +99,7 @@ describe('Item 契约：GET /user/my/items/:id (卖家商品详情)', () => {
       jwt: 'fake.jwt',
       token: { sub: '2', role: 'user', username: 'seller' },
     };
-    const result = await getMyItemDetail(seller, 1 as UserId);
+    const result = await getMyItemDetail(seller, 1 as ItemId);
 
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected ok');

@@ -68,7 +68,9 @@ describe('generateAiSuggestion', () => {
       select: { id: true, url: true },
     });
 
-    const requestInit = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
+    const requestInit = (fetchMock.mock.calls[0] as unknown[] | undefined)?.[1] as
+      | RequestInit
+      | undefined;
     const requestBodyText = requestInit?.body;
     expect(typeof requestBodyText).toBe('string');
     if (typeof requestBodyText !== 'string') throw new Error('Expected JSON request body');

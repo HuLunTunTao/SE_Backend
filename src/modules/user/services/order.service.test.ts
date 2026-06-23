@@ -20,13 +20,13 @@ const txItemUpdate = mock(
 const txOrderFindUnique = mock(
   (): Promise<{
     id: number;
-    buyerId: number;
-    sellerId: number;
+    buyerId?: number;
+    sellerId?: number;
     itemId: number;
     status: string;
-    paidAt: Date | null;
-    refundedAt: Date | null;
-    priceAtOrder: number | null;
+    paidAt?: Date | null;
+    refundedAt?: Date | null;
+    priceAtOrder?: number | null;
     item: { status: string };
   } | null> => Promise.resolve(null),
 );
@@ -94,7 +94,12 @@ await mock.module('../../../database/db-client', () => ({
     $transaction: transactionMock,
     $queryRawUnsafe: mock((): Promise<unknown[]> => Promise.resolve([])),
     order: { findUnique: orderFindUniqueMock, findMany: orderFindManyMock, count: orderCountMock },
-    conversation: { findFirst: mock((): Promise<unknown> => Promise.resolve(null)), findUnique: mock((): Promise<unknown> => Promise.resolve({ userAId: 3, userBId: 5 })), create: mock((): Promise<unknown> => Promise.resolve({ id: 1 })), update: mock((): Promise<unknown> => Promise.resolve({ id: 1 })) },
+    conversation: {
+      findFirst: mock((): Promise<unknown> => Promise.resolve(null)),
+      findUnique: mock((): Promise<unknown> => Promise.resolve({ userAId: 3, userBId: 5 })),
+      create: mock((): Promise<unknown> => Promise.resolve({ id: 1 })),
+      update: mock((): Promise<unknown> => Promise.resolve({ id: 1 })),
+    },
     message: { create: mock((): Promise<unknown> => Promise.resolve({ id: 1 })) },
   },
 }));
@@ -345,7 +350,7 @@ describe('createOrder', () => {
       where: { id: 100, status: 'on_sale' },
       data: { status: 'reserved' },
     });
-    const createArgs = txOrderCreate.mock.calls[0]?.[0] as
+    const createArgs = (txOrderCreate.mock.calls[0] as unknown[] | undefined)?.[0] as
       | { data?: { status?: string } }
       | undefined;
     expect(createArgs?.data?.status).toBe('pending_payment');
@@ -384,7 +389,7 @@ describe('listMyOrders', () => {
 
   test('filters by status', async () => {
     await listMyOrders(userActor, { page: 1, pageSize: 20, status: 'completed' });
-    const args = orderFindManyMock.mock.calls[0]?.[0] as
+    const args = (orderFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | { where?: { status?: string } }
       | undefined;
     expect(args?.where?.status).toBe('completed');
@@ -509,7 +514,7 @@ describe('confirmOrderBySeller', () => {
     }
     // Verify transaction-side effects
     expect(txOrderUpdate).toHaveBeenCalledTimes(1);
-    const callArgs = txOrderUpdate.mock.calls[0]?.[0] as {
+    const callArgs = (txOrderUpdate.mock.calls[0] as unknown[] | undefined)?.[0] as {
       where?: { id?: number };
       data?: { status?: string; shippedAt?: Date };
     };
