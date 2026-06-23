@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, mock, test } from 'bun:test';
 
 // 显式声明返回 Promise<unknown>，避免 Bun 从 `async () => null` 推导出 Promise<null>，
 // 进而让后续 mockResolvedValue 拒收非 null 对象。
-const findFirstMock = mock(async (..._args: unknown[]): Promise<unknown> => null);
+const findFirstMock = mock((..._args: unknown[]): Promise<unknown> => Promise.resolve(null));
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {
