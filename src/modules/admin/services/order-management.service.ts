@@ -389,7 +389,7 @@ export async function resolveDispute(
           status: orderStatus as 'escrowed' | 'completed' | 'refunded' | 'closed',
           disputeResult: input.dispute_result,
           endReason: input.admin_note ?? null,
-          closedByAdminId: input.dispute_result === 'platform_closed' ? actor.adminId : undefined,
+          ...(input.dispute_result === 'platform_closed' ? { closedByAdminId: actor.adminId } : {}),
         },
       });
 

@@ -31,12 +31,12 @@ export async function listImages(
   const page = normalizePageQuery(q);
   const where: Record<string, unknown> = {};
 
-  if (q.uploader_id !== undefined) where.uploaderId = q.uploader_id;
-  if (q.mime_type !== undefined) where.mime = { startsWith: q.mime_type };
+  if (q.uploader_id !== undefined) where['uploaderId'] = q.uploader_id;
+  if (q.mime_type !== undefined) where['mime'] = { startsWith: q.mime_type };
   if (q.status === 'deleted') {
-    where.deletedAt = { not: null };
+    where['deletedAt'] = { not: null };
   } else if (q.status === 'normal') {
-    where.deletedAt = null;
+    where['deletedAt'] = null;
   }
 
   try {

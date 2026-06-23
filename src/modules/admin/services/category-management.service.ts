@@ -116,9 +116,9 @@ export async function updateCategory(
     }
 
     const data: Record<string, unknown> = {};
-    if (input.name !== undefined) data.name = input.name;
-    if (input.parent_id !== undefined) data.parentId = input.parent_id;
-    if (input.sort_order !== undefined) data.sortOrder = input.sort_order;
+    if (input.name !== undefined) data['name'] = input.name;
+    if (input.parent_id !== undefined) data['parentId'] = input.parent_id;
+    if (input.sort_order !== undefined) data['sortOrder'] = input.sort_order;
 
     const updated = await prisma.category.update({
       where: { id: categoryId },
@@ -131,7 +131,7 @@ export async function updateCategory(
       action: 'category_update',
       targetType: 'category',
       targetId: categoryId,
-      meta: { changes: input },
+      meta: { changes: { ...input } },
     });
 
     return {

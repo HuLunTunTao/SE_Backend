@@ -85,12 +85,12 @@ export const adminOperationLogsRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const where: Record<string, unknown> = {};
-      where.createdAt = {
+      where['createdAt'] = {
         gte: new Date(body.start_time * 1000),
         lte: new Date(body.end_time * 1000),
       };
-      if (body.action !== undefined) where.operation = body.action;
-      if (body.target_type !== undefined) where.targetType = body.target_type;
+      if (body.action !== undefined) where['operation'] = body.action;
+      if (body.target_type !== undefined) where['targetType'] = body.target_type;
 
       const logs = await prisma.adminOperationLog.findMany({
         where,

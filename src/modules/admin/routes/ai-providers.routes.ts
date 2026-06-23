@@ -12,6 +12,7 @@ import { buildErrorResponse } from '../../../utils/api-response';
 import { respond, respondEmpty } from '../../../utils/respond';
 import { logger } from '../../../utils/logger';
 import { prisma } from '../../../database/db-client';
+import type { AiFeature } from '../../../database/schema/enums';
 import { invalidateProviderCache } from '../../ai/services/ai-provider-resolver.service';
 
 export const adminAiProvidersRoutes = new Elysia()
@@ -152,7 +153,7 @@ export const adminAiProvidersRoutes = new Elysia()
         return status(400, buildErrorResponse('invalid_params'));
       }
 
-      const feature = body.feature;
+      const feature = body.feature as AiFeature;
       const result = await prisma.aiProviderFeature.upsert({
         where: { providerId_feature: { providerId, feature } },
         create: {

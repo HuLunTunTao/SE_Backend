@@ -15,10 +15,10 @@ export const adminImagesRoutes = new Elysia()
     async ({ query }) => {
       const result = await listImages({
         ...toPageQuery(query),
-        uploader_id: query.uploader_id,
-        mime_type: query.mime_type,
-        status: query.status,
-        is_orphan: query.is_orphan,
+        ...(query.uploader_id !== undefined ? { uploader_id: query.uploader_id } : {}),
+        ...(query.mime_type !== undefined ? { mime_type: query.mime_type } : {}),
+        ...(query.status !== undefined ? { status: query.status } : {}),
+        ...(query.is_orphan !== undefined ? { is_orphan: query.is_orphan } : {}),
       });
       if (!result.ok) return respond(result);
       logger.info('Admin list images endpoint hit');
