@@ -34,9 +34,7 @@ export const getItemDetailTool: ToolDefinition<DetailArgs, DetailResult> = {
     const a = raw as Record<string, unknown>;
     const rawId = a['item_id'];
     const id =
-      typeof rawId === 'number'
-        ? rawId
-        : parseInt(typeof rawId === 'string' ? rawId : '', 10);
+      typeof rawId === 'number' ? rawId : parseInt(typeof rawId === 'string' ? rawId : '', 10);
     if (!Number.isInteger(id) || id < 1) return { ok: false, error: 'invalid item_id' };
     return { ok: true, value: { item_id: id } };
   },

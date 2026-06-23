@@ -205,9 +205,7 @@ export async function processUserInterestTasks(): Promise<void> {
     }
 
     // FOR UPDATE SKIP LOCKED 领取到期任务
-    const tasks = await prisma.$queryRawUnsafe<
-      { id: number; userId: number; attempts: number }[]
-    >(
+    const tasks = await prisma.$queryRawUnsafe<{ id: number; userId: number; attempts: number }[]>(
       `UPDATE "UserInterestEmbeddingTask"
        SET "status" = 'processing',
            "lockedAt" = NOW(),

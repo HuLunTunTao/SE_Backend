@@ -35,8 +35,7 @@ await mock.module('../../../database/db-client', () => ({
 }));
 
 await mock.module('./image.service', () => ({
-  getImageUrlMap: (): Promise<Map<number, string>> =>
-    Promise.resolve(new Map<number, string>()),
+  getImageUrlMap: (): Promise<Map<number, string>> => Promise.resolve(new Map<number, string>()),
   getImageUrls: (): Promise<string[]> => Promise.resolve([]),
   validateOwnedImageIds: (): Promise<boolean> => Promise.resolve(true),
 }));
@@ -51,9 +50,13 @@ const actor: AuthenticatedUser = {
 };
 
 beforeEach(() => {
-  [itemCountMock, itemFindManyMock, itemFindUniqueMock, reviewAggregateMock, orderCountMock].forEach(
-    (m) => m.mockReset(),
-  );
+  [
+    itemCountMock,
+    itemFindManyMock,
+    itemFindUniqueMock,
+    reviewAggregateMock,
+    orderCountMock,
+  ].forEach((m) => m.mockReset());
   itemCountMock.mockImplementation(() => Promise.resolve(0));
   itemFindManyMock.mockImplementation(() => Promise.resolve([]));
   itemFindUniqueMock.mockImplementation(() => Promise.resolve(null));

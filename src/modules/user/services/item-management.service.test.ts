@@ -54,7 +54,12 @@ const transactionMock = mock(
 
 const bannedKeywordFindManyMock = mock(
   (): Promise<{ keyword: string }[]> =>
-    Promise.resolve([{ keyword: 'hello' }, { keyword: 'forbiddenword' }, { keyword: 'badword' }, { keyword: '禁词' }]),
+    Promise.resolve([
+      { keyword: 'hello' },
+      { keyword: 'forbiddenword' },
+      { keyword: 'badword' },
+      { keyword: '禁词' },
+    ]),
 );
 
 await mock.module('../../../database/db-client', () => ({

@@ -15,9 +15,7 @@ let cache: WordCache | null = null;
 async function ensureCache(): Promise<WordCache> {
   if (cache !== null) return cache;
   const rows = await prisma.bannedKeyword.findMany({ select: { keyword: true } });
-  cache = rows
-    .map((r) => r.keyword.toLowerCase())
-    .filter((k) => k.length > 0);
+  cache = rows.map((r) => r.keyword.toLowerCase()).filter((k) => k.length > 0);
   return cache;
 }
 

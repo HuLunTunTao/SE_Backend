@@ -55,7 +55,9 @@ interface Paginated<T> {
 export async function publishItem(
   actor: AuthenticatedUser,
   input: PublishItemInput,
-): Promise<Result<ItemPublishedDto, 'invalid_params' | 'content_blocked' | 'forbidden' | 'internal_error'>> {
+): Promise<
+  Result<ItemPublishedDto, 'invalid_params' | 'content_blocked' | 'forbidden' | 'internal_error'>
+> {
   const normalizedInput = normalizePublishItemInput(input);
   if (normalizedInput === null) {
     return { ok: false, error: 'invalid_params' };
