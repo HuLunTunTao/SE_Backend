@@ -6,6 +6,8 @@ export const SYSTEM_EVENTS = {
   order_paid: { text: '买家已付款，等待卖家发货' },
   order_shipped: { text: '卖家已发货' },
   order_completed: { text: '买家已确认收货，交易完成' },
+  // 价格协商
+  order_price_changed: { text: '卖家已修改价格，请按新价格付款' },
   // 取消与退款
   order_cancelled: { text: '订单已取消' },
   order_refunded: { text: '已协商退款' },

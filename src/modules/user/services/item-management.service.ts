@@ -34,6 +34,7 @@ import { parseAmount, serializeAmount } from '../../../utils/amount';
 import { enqueueItemImageIndexTask } from './image-search.service';
 import { enqueueEmbeddingTask as enqueueTextEmbeddingTask } from '../../ai/services/item-text-embedding.service';
 import { enqueuePreferenceEmbeddingTask } from '../../ai/services/item-preference-embedding.service';
+import { sendOrderEvent } from './order.service';
 
 interface Paginated<T> {
   list: T[];
@@ -478,12 +479,11 @@ export async function changeItemPrice(
       };
     }
 
-    return await prisma.$transaction(async (tx) => {
+    const priceChangeResult = await prisma.$transaction(async (tx) => {
       const item = await tx.item.findUnique({
         where: { id: itemId },
         select: { id: true, sellerId: true, status: true },
       });
-
       if (item === null) return { ok: false, error: 'not_found' } as const;
       if (item.sellerId !== actor.userId) return { ok: false, error: 'forbidden' } as const;
 
@@ -536,6 +536,12 @@ export async function changeItemPrice(
         },
       } as const;
     });
+
+    if (priceChangeResult.ok && priceChangeResult.value.order_id !== null) {
+      // 卖家改了「待付款」订单的价格 → 给买家发系统消息,提示按新价付款
+      void sendOrderEvent(priceChangeResult.value.order_id, actor.userId, 'order_price_changed');
+    }
+    return priceChangeResult;
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2034') {
       return { ok: false, error: 'conflict' };
