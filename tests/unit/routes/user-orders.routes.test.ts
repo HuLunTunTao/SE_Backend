@@ -17,6 +17,10 @@ await mock.module('../../../src/middleware/auth-user', () => ({
         token: { sub: '1', role: 'user' as const, username: 'tester' },
       },
     })),
+  createOptionalUserAuthPlugin: () =>
+    new Elysia().resolve({ as: 'scoped' }, () => ({
+      authenticatedUser: null,
+    })),
   createUserLoginPayload: (v: unknown) => v,
   userLoginBodySchema: t.Object({ code: t.String() }),
   devLoginBodySchema: t.Object({ user_id: t.Number() }),
@@ -148,6 +152,7 @@ await mock.module('../../../src/modules/user/services/order.service', () => ({
   confirmOrderBySeller: confirmOrderBySellerMock,
   cancelOrder: cancelOrderMock,
   completeOrderByBuyer: completeOrderByBuyerMock,
+  sendOrderEvent: mock(() => Promise.resolve()),
 }));
 
 await mock.module('../../../src/modules/user/services/payment.service', () => ({
@@ -296,7 +301,27 @@ await mock.module('../../../src/config/env', () => ({
   DATABASE_URL: 'postgresql://localhost:5432/swe_test',
   DEV_AUTH_CONFIG: { enabled: false },
   AUTH_JWT_CONFIG: { secret: 't', expiresIn: '2h', issuer: 'x', audience: 'x' },
-  IMAGE_STORAGE_CONFIG: { cacheMaxAgeSeconds: 3600 },
+  IMAGE_STORAGE_CONFIG: {
+    maxBytes: 5_000_000,
+    allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
+    cacheMaxAgeSeconds: 3600,
+    storage: {
+      provider: 'cos',
+      cos: {
+        bucket: '',
+        region: '',
+        secretId: '',
+        secretKey: '',
+        prefix: '',
+        publicBaseUrl: '',
+        storageClass: 'STANDARD',
+        uploadPolicyTtlSeconds: 600,
+        orphanRetentionHours: 24,
+        orphanCleanupIntervalHours: 6,
+        orphanCleanupBatchSize: 100,
+      },
+    },
+  },
   IMAGE_SEARCH_CONFIG: { enabled: false },
   ALTCHA_CONFIG: { enabled: false },
   GLM_EMBEDDING_CONFIG: { defaultDimensions: 1024 },
