@@ -75,7 +75,7 @@ export function createNdjsonStream(
 
   const emit = (event: StreamEvent): void => {
     if (signal.aborted) return;
-    seq++;
+    seq += 1;
     emitEvent({ ...event, seq });
   };
 
@@ -98,9 +98,9 @@ export function createStreamResponse(
   const abortController = new AbortController();
 
   const stream = new ReadableStream({
-    async start(controller) {
+    async start(controller): Promise<void> {
       const emit = (event: StreamEvent): void => {
-        seq++;
+        seq += 1;
         const line = JSON.stringify({ ...event, seq }) + '\n';
         controller.enqueue(encoder.encode(line));
       };
@@ -108,7 +108,7 @@ export function createStreamResponse(
       // 心跳
       heartbeatTimer = setInterval(() => {
         try {
-          seq++;
+          seq += 1;
           controller.enqueue(encoder.encode(JSON.stringify({ seq, type: 'heartbeat' }) + '\n'));
         } catch {
           // 流已关闭
@@ -119,7 +119,7 @@ export function createStreamResponse(
         await onStream(emit, abortController.signal);
       } catch (err) {
         try {
-          seq++;
+          seq += 1;
           controller.enqueue(
             encoder.encode(
               JSON.stringify({
@@ -143,7 +143,7 @@ export function createStreamResponse(
         }
       }
     },
-    cancel() {
+    cancel(): void {
       abortController.abort();
       if (heartbeatTimer !== null) clearInterval(heartbeatTimer);
     },

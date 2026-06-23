@@ -4,9 +4,10 @@ const { createStreamResponse, typewriterStream } = await import('./stream.servic
 
 describe('createStreamResponse', () => {
   test('returns a Response with correct headers', () => {
-    const response = createStreamResponse(async (emit) => {
+    const response = createStreamResponse((emit): Promise<void> => {
       emit({ type: 'run_start', seq: 0, run_id: 1, assistant_message_id: 2 });
       emit({ type: 'done', seq: 0, content_markdown: 'ok', status: 'completed' });
+      return Promise.resolve();
     });
 
     expect(response.headers.get('Content-Type')).toBe('application/x-ndjson; charset=utf-8');
@@ -16,13 +17,14 @@ describe('createStreamResponse', () => {
   });
 
   test('emits NDJSON lines', async () => {
-    const response = createStreamResponse(async (emit) => {
+    const response = createStreamResponse((emit): Promise<void> => {
       emit({ type: 'run_start', seq: 0, run_id: 1, assistant_message_id: 2 });
       emit({ type: 'content_delta', seq: 0, delta: 'hello' });
       emit({ type: 'done', seq: 0, content_markdown: 'hello', status: 'completed' });
+      return Promise.resolve();
     });
 
-    const reader = response.body!.getReader();
+    const reader = response.body!.getReader() as ReadableStreamDefaultReader<Uint8Array>;
     const decoder = new TextDecoder();
     let fullText = '';
 
@@ -37,18 +39,19 @@ describe('createStreamResponse', () => {
     expect(lines.length).toBeGreaterThanOrEqual(3);
 
     for (const line of lines) {
-      const parsed = JSON.parse(line);
+      const parsed = JSON.parse(line) as { seq: unknown; type: unknown };
       expect(typeof parsed.seq).toBe('number');
       expect(typeof parsed.type).toBe('string');
     }
   });
 
   test('stream with only done event', async () => {
-    const response = createStreamResponse(async (emit) => {
+    const response = createStreamResponse((emit): Promise<void> => {
       emit({ type: 'done', seq: 0, content_markdown: 'test', status: 'completed' });
+      return Promise.resolve();
     });
 
-    const reader = response.body!.getReader();
+    const reader = response.body!.getReader() as ReadableStreamDefaultReader<Uint8Array>;
     const decoder = new TextDecoder();
     let fullText = '';
     while (true) {
@@ -63,12 +66,13 @@ describe('createStreamResponse', () => {
   });
 
   test('error event serialized correctly', async () => {
-    const response = createStreamResponse(async (emit) => {
+    const response = createStreamResponse((emit): Promise<void> => {
       emit({ type: 'error', seq: 0, code: 'chat_provider_timeout', recoverable: true });
       emit({ type: 'done', seq: 0, content_markdown: 'fallback', status: 'failed' });
+      return Promise.resolve();
     });
 
-    const reader = response.body!.getReader();
+    const reader = response.body!.getReader() as ReadableStreamDefaultReader<Uint8Array>;
     const decoder = new TextDecoder();
     let fullText = '';
     while (true) {
@@ -79,7 +83,7 @@ describe('createStreamResponse', () => {
     fullText += decoder.decode();
 
     const lines = fullText.trim().split('\n');
-    const errorLine = JSON.parse(lines[0]!);
+    const errorLine = JSON.parse(lines[0]!) as { type: unknown; code: unknown };
     expect(errorLine.type).toBe('error');
     expect(errorLine.code).toBe('chat_provider_timeout');
   });

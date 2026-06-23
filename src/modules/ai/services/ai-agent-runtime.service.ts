@@ -18,6 +18,7 @@ import { buildAgentTools, getToolUiBuilder } from './ai-sdk-tools/index';
 import type { OpenAiMessage } from './chat-completion-client.service';
 import type { AgentExecutionContext, UiArtifact, ToolResult } from './tools/types';
 import { prisma } from '../../../database/db-client';
+import { Prisma } from '../../../database/schema/client';
 import { logger } from '../../../utils/logger';
 
 // ─── 配置 ──────────────────────────────────────────────────────────────────
@@ -64,7 +65,9 @@ export type AgentEventCallback = (event: AgentEvent) => void;
 // ─── 非流式入口 ────────────────────────────────────────────────────────────
 
 export async function runAiAgent(input: AgentRunInput): Promise<AgentRunResult> {
-  return runAiAgentStreaming(input, () => {});
+  return runAiAgentStreaming(input, () => {
+    /* 非流式入口:忽略流事件 */
+  });
 }
 
 // ─── 流式入口（统一核心）───────────────────────────────────────────────────
@@ -206,15 +209,15 @@ export async function runAiAgentStreaming(
 
     // 条件添加 tools（避免 exactOptionalPropertyTypes 报错）
     if (toolSet !== undefined) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      streamOptions.tools = toolSet as any;
+      // AiSdkToolSet 与 AI SDK 的 ToolSet 结构兼容,但缺少索引签名,经 unknown 中转再断言
+      streamOptions.tools = toolSet as unknown as NonNullable<typeof streamOptions.tools>;
     }
 
     const result = streamText(streamOptions);
 
     // 消费 fullStream 以驱动整个流程
-    for await (const _part of result.fullStream) {
-      void _part;
+    for await (const part of result.fullStream) {
+      void part;
     }
 
     // 获取最终文本
@@ -301,7 +304,7 @@ function convertToModelMessages(messages: OpenAiMessage[]): ModelMessage[] {
             toolCallId: m.tool_call_id,
             toolName: '',
             output: { type: 'text' as const, value: m.content },
-          } as any,
+          } as Extract<ModelMessage, { role: 'tool' }>['content'][number],
         ],
       };
     }
@@ -313,7 +316,7 @@ function convertToModelMessages(messages: OpenAiMessage[]): ModelMessage[] {
 
 function toolCallSignature(name: string, argsJson: string): string {
   try {
-    const parsed = JSON.parse(argsJson);
+    const parsed: unknown = JSON.parse(argsJson);
     const sorted = sortKeys(parsed);
     return `${name}:${JSON.stringify(sorted)}`;
   } catch {
@@ -365,7 +368,7 @@ async function prepareRunLifecycle(
       status: 'running',
       stateJson: {},
       startedAt: new Date(),
-    } as any,
+    } satisfies Prisma.AiAgentRunUncheckedCreateInput,
   });
 
   return { runId: run.id, assistantMessageId: pending.id, requestKey };
@@ -403,7 +406,7 @@ async function completeRunLifecycle(
           modelName,
           completedAt: Date.now(),
         },
-      } as any,
+      } satisfies Prisma.AiAgentRunUncheckedUpdateInput,
     });
 
     const msg = await prisma.aiMessage.findUnique({
@@ -436,8 +439,10 @@ export async function failRunLifecycle(
     if (runId > 0) {
       await prisma.aiAgentRun.update({
         where: { id: runId },
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        data: { status: 'failed', stateJson: { error: errorCode, failedAt: Date.now() } } as any,
+        data: {
+          status: 'failed',
+          stateJson: { error: errorCode, failedAt: Date.now() },
+        } satisfies Prisma.AiAgentRunUncheckedUpdateInput,
       });
     }
   } catch (err) {

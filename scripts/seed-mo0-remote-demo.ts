@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- CLI 种子脚本,需向操作者输出执行进度到 stdout */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -433,8 +434,8 @@ async function tryDownloadImage(url: string): Promise<{ bytes: Uint8Array; mime:
     if (!response.ok) {
       return null;
     }
-    const mime =
-      response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() || 'image/jpeg';
+    const parsedMime = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+    const mime = parsedMime !== undefined && parsedMime.length > 0 ? parsedMime : 'image/jpeg';
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(mime)) {
       return null;
     }
