@@ -37,7 +37,9 @@ export const adminConversationRoutes = new Elysia()
         action: 'conversation_view',
         targetType: 'conversation',
         targetId: orderId,
-      }).catch(() => {});
+      }).catch(() => {
+        // 写日志失败不阻断主流程
+      });
 
       logger.info({ orderId }, 'Admin list order conversations endpoint hit');
       return respond(result);
