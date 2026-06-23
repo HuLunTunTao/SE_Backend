@@ -562,6 +562,11 @@ export async function cancelOrder(
       ) {
         return { ok: false, error: 'conflict' } as const;
       }
+      // Spec(05/03):shipped 时买家不可单方取消(只能确认收货或发起争议),
+      // 仅卖家可主动取消并认定退款。前端虽已隐藏买家入口,此处补后端强校验防绕过。
+      if (order.status === 'shipped' && order.sellerId !== actor.userId) {
+        return { ok: false, error: 'forbidden' } as const;
+      }
 
       const endReason = normalizeClosedReason(input.reason);
       const nextOrderStatus: OrderStatus =

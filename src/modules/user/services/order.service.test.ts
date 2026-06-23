@@ -614,6 +614,50 @@ describe('cancelOrder', () => {
     }
     expect(refundPaidOrderInTxMock).toHaveBeenCalledTimes(1);
   });
+
+  test('buyer cannot cancel shipped order → forbidden', async () => {
+    // Spec:shipped 时买家不可单方取消,只能确认收货或发起争议
+    txOrderFindUnique.mockImplementation(() =>
+      Promise.resolve({
+        id: 42,
+        buyerId: 3,
+        sellerId: 5,
+        itemId: 100,
+        status: 'shipped',
+        paidAt: new Date(),
+        refundedAt: null,
+        item: { status: 'trading' },
+      }),
+    );
+    const result = await cancelOrder(userActor, orderId, {});
+    expect(result).toEqual({ ok: false, error: 'forbidden' });
+    expect(refundPaidOrderInTxMock).not.toHaveBeenCalled();
+  });
+
+  test('seller can cancel shipped order → refunded', async () => {
+    txOrderFindUnique.mockImplementation(() =>
+      Promise.resolve({
+        id: 42,
+        buyerId: 3,
+        sellerId: 5,
+        itemId: 100,
+        status: 'shipped',
+        paidAt: new Date(),
+        refundedAt: null,
+        item: { status: 'trading' },
+      }),
+    );
+    txOrderUpdate.mockImplementation(() =>
+      Promise.resolve({ id: 42, status: 'refunded', itemId: 100 }),
+    );
+    const result = await cancelOrder(sellerActor, orderId, { reason: '主动退款' });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.status).toBe('refunded');
+      expect(result.value.item_status).toBe('on_sale');
+    }
+    expect(refundPaidOrderInTxMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 // ── completeOrderByBuyer ──────────────────────────────────────────────
