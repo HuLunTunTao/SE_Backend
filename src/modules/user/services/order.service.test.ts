@@ -126,7 +126,7 @@ await mock.module('./payment.service', () => ({
 }));
 
 await mock.module('./image.service', () => ({
-  getImageUrlMap: (): Promise<Map<number, string>> => Promise.resolve(new Map()),
+  getImageUrlMap: (): Promise<Map<number, string>> => Promise.resolve(new Map<number, string>()),
 }));
 
 await mock.module('../../ai/services/user-interest-embedding.service', () => ({
