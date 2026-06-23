@@ -37,25 +37,25 @@ function tokenize(s: string): Token[] {
   while (i < s.length) {
     const ch = s[i]!;
     if (ch === ' ') {
-      i++;
+      i += 1;
       continue;
     }
     if ((ch >= '0' && ch <= '9') || ch === '.') {
       let num = '';
       while (i < s.length && ((s[i]! >= '0' && s[i]! <= '9') || s[i] === '.')) {
         num += s[i];
-        i++;
+        i += 1;
       }
       tokens.push({ type: 'num', value: parseFloat(num) });
     } else if ('+-*/%'.includes(ch)) {
       tokens.push({ type: 'op', value: ch });
-      i++;
+      i += 1;
     } else if (ch === '(') {
       tokens.push({ type: 'lparen' });
-      i++;
+      i += 1;
     } else if (ch === ')') {
       tokens.push({ type: 'rparen' });
-      i++;
+      i += 1;
     } else {
       throw new Error(`invalid char: ${ch}`);
     }
@@ -78,7 +78,7 @@ class Parser {
       if (t?.type !== 'op') break;
       const prec = precedence(t.value);
       if (prec < minPrec) break;
-      this.pos++;
+      this.pos += 1;
       const right = this.parseExpression(prec + 1);
       switch (t.value) {
         case '+':
@@ -106,22 +106,22 @@ class Parser {
     const t = this.tokens[this.pos];
     if (!t) throw new Error('unexpected end');
     if (t.type === 'num') {
-      this.pos++;
+      this.pos += 1;
       return t.value;
     }
     if (t.type === 'lparen') {
-      this.depth++;
+      this.depth += 1;
       if (this.depth > 10) throw new Error('too many parens');
-      this.pos++;
+      this.pos += 1;
       const v = this.parseExpression(0);
       const close = this.tokens[this.pos];
       if (close?.type !== 'rparen') throw new Error('missing )');
-      this.pos++;
-      this.depth--;
+      this.pos += 1;
+      this.depth -= 1;
       return v;
     }
     if (t.type === 'op' && t.value === '-') {
-      this.pos++;
+      this.pos += 1;
       return -this.parsePrimary();
     }
     throw new Error('unexpected token');
@@ -151,6 +151,7 @@ export const calculateTool: ToolDefinition<CalcArgs, CalcResult> = {
     if (typeof a['expression'] !== 'string') return { ok: false, error: 'expression required' };
     return { ok: true, value: { expression: a['expression'] } };
   },
+  // eslint-disable-next-line @typescript-eslint/require-await -- ToolDefinition.execute 签名要求返回 Promise,去掉 async 会改变对外类型
   async execute(args): Promise<ToolResult<CalcResult>> {
     try {
       // 只允许数字、空格、小数点、括号和 + - * / %

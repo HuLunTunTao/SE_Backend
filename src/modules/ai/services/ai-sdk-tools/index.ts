@@ -19,6 +19,7 @@ import { displayItemsTool } from '../tools/display-items.tool';
 import { recommendForMeTool } from '../tools/recommend-for-me.tool';
 
 import { prisma } from '../../../../database/db-client';
+import { Prisma } from '../../../../database/schema/client';
 import { logger } from '../../../../utils/logger';
 
 import { z } from 'zod/v4';
@@ -154,7 +155,10 @@ export function buildAgentTools(ctx: AgentExecutionContext): AiSdkToolSet {
   return {
     search_items: wrapExistingTool(searchItemsTool, searchItemsSchema, ctx, (output: unknown) => {
       const o = output as Record<string, unknown> | null | undefined;
-      if (!o?.['ok']) return `搜索失败: ${String(o?.['message'] ?? '未知错误')}`;
+      if (!o?.['ok']) {
+        const msg = o?.['message'];
+        return `搜索失败: ${typeof msg === 'string' ? msg : '未知错误'}`;
+      }
       const data = o['data'] as
         | {
             items?: {
@@ -260,13 +264,13 @@ export function getToolUiBuilder(
 
 // ─── Tool 包装器 ───────────────────────────────────────────────────────────
 
-function wrapExistingTool(
+function wrapExistingTool<TArgs>(
   def: {
     name: string;
     description: string;
     timeoutMs: number;
-    validateArgs: (raw: unknown) => { ok: true; value: any } | { ok: false; error: string };
-    execute: (args: any, ctx: AgentExecutionContext) => Promise<ToolResult<unknown>>;
+    validateArgs: (raw: unknown) => { ok: true; value: TArgs } | { ok: false; error: string };
+    execute: (args: TArgs, ctx: AgentExecutionContext) => Promise<ToolResult<unknown>>;
   },
   schema: ReturnType<typeof z.object>,
   ctx: AgentExecutionContext,
@@ -275,7 +279,7 @@ function wrapExistingTool(
   const toolObj: Tool = {
     description: def.description,
     inputSchema: zodSchema(schema),
-    execute: async (input: unknown) => {
+    execute: async (input: unknown): Promise<ToolResult<unknown>> => {
       // 1. 用现有校验器验证
       const validated = def.validateArgs(input);
       if (!validated.ok) {
@@ -291,7 +295,7 @@ function wrapExistingTool(
         result = await Promise.race([
           def.execute(validated.value, { ...ctx, signal: combined }),
           new Promise<never>((_, reject) => {
-            const onAbort = () => reject(new DOMException('Aborted', 'AbortError'));
+            const onAbort = (): void => reject(new DOMException('Aborted', 'AbortError'));
             combined.addEventListener('abort', onAbort, { once: true });
           }),
         ]);
@@ -328,7 +332,7 @@ function wrapExistingTool(
       toolCallId: string;
       input: unknown;
       output: unknown;
-    }) => {
+    }): { type: 'text'; value: string } => {
       const text = toModelOutput(output);
       return { type: 'text' as const, value: text };
     };
@@ -350,25 +354,23 @@ async function recordAudit(
   durationMs: number,
 ): Promise<void> {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const data: Record<string, any> = {
+    const summary = safeSummary(result);
+    const data: Prisma.AiToolExecutionUncheckedCreateInput = {
       runId,
       toolCallId,
       toolName,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      argumentsJson: (args ?? {}) as any,
+      argumentsJson: (args ?? {}) as Prisma.InputJsonValue,
       status,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      resultSummaryJson: safeSummary(result) as any,
+      resultSummaryJson: (summary ?? Prisma.JsonNull) as
+        | Prisma.InputJsonValue
+        | Prisma.NullableJsonNullValueInput,
       durationMs,
       completedAt: new Date(),
     };
     if (errorCode !== undefined) {
-      data['errorCode'] = errorCode;
+      data.errorCode = errorCode;
     }
-    await prisma.aiToolExecution.create({
-      data: data as Parameters<typeof prisma.aiToolExecution.create>[0]['data'],
-    });
+    await prisma.aiToolExecution.create({ data });
   } catch (err) {
     logger.warn({ err, runId, toolCallId }, 'Failed to record AI SDK tool audit');
   }

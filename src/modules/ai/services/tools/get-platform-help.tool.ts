@@ -46,6 +46,7 @@ export const getPlatformHelpTool: ToolDefinition<HelpArgs, HelpResult> = {
     if (!(topic in HELP_CONTENTS)) return { ok: false, error: `unknown topic: ${topic}` };
     return { ok: true, value: { topic } };
   },
+  // eslint-disable-next-line @typescript-eslint/require-await -- ToolDefinition.execute 签名要求返回 Promise,去掉 async 会改变对外类型
   async execute(args): Promise<ToolResult<HelpResult>> {
     return {
       ok: true,
