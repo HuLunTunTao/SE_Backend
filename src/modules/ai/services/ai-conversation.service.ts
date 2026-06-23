@@ -361,7 +361,7 @@ function toMessageDto(
     role: m.role,
     content_markdown: m.contentMarkdown,
     status: m.status,
-    item_cards: itemCards.length > 0 ? itemCards : undefined,
+    ...(itemCards.length > 0 ? { item_cards: itemCards } : {}),
     created_at: Math.floor(m.createdAt.getTime() / 1000),
   };
 }

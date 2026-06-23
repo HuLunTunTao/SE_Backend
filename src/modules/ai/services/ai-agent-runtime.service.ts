@@ -368,7 +368,7 @@ async function prepareRunLifecycle(
     } as any,
   });
 
-  return { runId: run.id, assistantMessageId: pending.id };
+  return { runId: run.id, assistantMessageId: pending.id, requestKey };
 }
 
 async function completeRunLifecycle(

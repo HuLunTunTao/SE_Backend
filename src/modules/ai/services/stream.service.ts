@@ -71,13 +71,11 @@ export function createNdjsonStream(
   signal: AbortSignal,
   onCancel?: () => void,
 ): { emit: (event: StreamEvent) => void; writerClose: () => void } {
-  const encoder = new TextEncoder();
   let seq = 0;
 
   const emit = (event: StreamEvent): void => {
     if (signal.aborted) return;
     seq++;
-    const line = JSON.stringify({ ...event, seq }) + '\n';
     emitEvent({ ...event, seq });
   };
 
@@ -97,6 +95,7 @@ export function createStreamResponse(
   const encoder = new TextEncoder();
   let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   let seq = 0;
+  const abortController = new AbortController();
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -117,7 +116,7 @@ export function createStreamResponse(
       }, HEARTBEAT_INTERVAL_MS);
 
       try {
-        await onStream(emit, controller.signal);
+        await onStream(emit, abortController.signal);
       } catch (err) {
         try {
           seq++;
@@ -145,6 +144,7 @@ export function createStreamResponse(
       }
     },
     cancel() {
+      abortController.abort();
       if (heartbeatTimer !== null) clearInterval(heartbeatTimer);
     },
   });

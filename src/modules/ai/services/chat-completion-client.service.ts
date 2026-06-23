@@ -85,7 +85,15 @@ export async function chatCompletion(messages: { role: string; content: string }
     }
   | { ok: false; error: ChatCompletionError }
 > {
-  const result = await chatCompletionWithTools({ messages: messages as OpenAiMessage[] });
+  const result = await chatCompletionWithTools({
+    messages: messages as OpenAiMessage[],
+    tools: undefined,
+    toolChoice: undefined,
+    parallelToolCalls: undefined,
+    temperature: undefined,
+    maxTokens: undefined,
+    signal: undefined,
+  });
   if (!result.ok) return result as { ok: false; error: ChatCompletionError };
   return {
     ok: true,

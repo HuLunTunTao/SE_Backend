@@ -1,5 +1,5 @@
 // get_item_detail 工具
-import type { ToolDefinition, ToolResult } from './types';
+import type { ToolDefinition, UiArtifact, ToolResult } from './types';
 import { prisma } from '../../../../database/db-client';
 import { getImageUrlMap } from '../../../user/services/image.service';
 
