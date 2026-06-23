@@ -106,7 +106,7 @@ export async function browseItems(
       }
     }
 
-    return browseItemsPlain(q, page, minCents, maxCents);
+    return await browseItemsPlain(q, page, minCents, maxCents);
   } catch (err) {
     logger.error({ err }, 'Failed to browse user items');
     return { ok: false, error: 'internal_error' };
@@ -155,7 +155,7 @@ async function browseItemsRecommended(
 ): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'> | null> {
   try {
     // 检查用户画像向量
-    const userEmbedding = await prisma.$queryRawUnsafe<Array<{ embedding_text: string }>>(
+    const userEmbedding = await prisma.$queryRawUnsafe<{ embedding_text: string }[]>(
       `SELECT "embedding"::text AS "embedding_text"
        FROM "UserInterestEmbedding"
        WHERE "userId" = $1
@@ -189,7 +189,7 @@ async function browseItemsRecommended(
 
     // SQL: 相似度 + 新鲜度，不包含 stable_jitter（TypeScript 计算）
     const rows = await prisma.$queryRawUnsafe<
-      Array<{
+      {
         id: number;
         name: string;
         category: string;
@@ -203,7 +203,7 @@ async function browseItemsRecommended(
         description: string;
         preferenceSimilarity: number;
         recencyScore: number;
-      }>
+      }[]
     >(
       `SELECT
          i."id",
@@ -287,8 +287,8 @@ async function browseItemsRecommended(
         category: s.category,
         condition: s.condition,
         price: s.price,
-        tradeLocations: s.tradeLocations as string[],
-        imageIds: s.imageIds as number[],
+        tradeLocations: s.tradeLocations,
+        imageIds: s.imageIds,
         sellerId: s.sellerId,
         sellerNickname: s.seller.nickname,
         createdAt: s.createdAt,
@@ -570,6 +570,8 @@ async function browseItemsHybrid(
   // 1. 构建 SearchPlan，调用统一混合检索
   const plan: SearchPlan = {
     queryText: keyword,
+    // 此处需用 || 而非 ??:trim() 后的空字符串也应归一化为 null(无类别筛选),?? 会保留空串
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     category: q.category?.trim() || null,
     condition: (q.condition as SearchPlan['condition']) ?? null,
     minPriceCents: minCents ?? null,
