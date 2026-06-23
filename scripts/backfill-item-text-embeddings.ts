@@ -1,5 +1,6 @@
 // 商品文本向量回填脚本
 //
+/* eslint-disable no-console -- CLI 回填脚本,需向操作者输出执行进度到 stdout */
 // 用法：bun run scripts/backfill-item-text-embeddings.ts [--batch-size 20] [--missing-only]
 //
 // 选项：
@@ -30,7 +31,8 @@ function parseArgs(): CliOptions {
   for (let i = 0; i < args.length; i++) {
     switch (args[i]) {
       case '--batch-size':
-        options.batchSize = parseInt(args[++i]!, 10);
+        i += 1;
+        options.batchSize = parseInt(args[i]!, 10);
         break;
       case '--missing-only':
         options.missingOnly = true;
@@ -39,7 +41,8 @@ function parseArgs(): CliOptions {
         options.dryRun = true;
         break;
       case '--start-id':
-        options.startId = parseInt(args[++i]!, 10);
+        i += 1;
+        options.startId = parseInt(args[i]!, 10);
         break;
     }
   }
@@ -86,12 +89,12 @@ async function main(): Promise<void> {
     cursor = items[items.length - 1]!.id;
 
     for (const item of items) {
-      processed++;
+      processed += 1;
 
       const text = buildItemText(item);
 
       if (text.length === 0) {
-        skipped++;
+        skipped += 1;
         console.log(`  [SKIP] item ${item.id}: empty source text`);
         continue;
       }
@@ -104,7 +107,7 @@ async function main(): Promise<void> {
           item.id,
         );
         if (existing.length > 0 && existing[0]!.contentHash === hash) {
-          skipped++;
+          skipped += 1;
           continue;
         }
       }
@@ -113,13 +116,13 @@ async function main(): Promise<void> {
         console.log(
           `  [DRY] item ${item.id}: would embed (${text.length} chars, hash=${hash.slice(0, 12)}…)`,
         );
-        succeeded++;
+        succeeded += 1;
         continue;
       }
 
       const result = await generateEmbedding(text);
       if (!result.ok) {
-        failed++;
+        failed += 1;
         console.error(`  [FAIL] item ${item.id}: embedding API failed`);
         continue;
       }
@@ -143,12 +146,12 @@ async function main(): Promise<void> {
           hash,
           text,
         );
-        succeeded++;
+        succeeded += 1;
         console.log(
           `  [OK] item ${item.id}: embed dim=${embedding.length}, hash=${hash.slice(0, 12)}…`,
         );
       } catch (err) {
-        failed++;
+        failed += 1;
         logger.warn({ err, itemId: item.id }, 'Failed to upsert embedding');
         console.error(`  [FAIL] item ${item.id}: DB upsert failed`);
       }

@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- CLI 种子脚本,需向操作者输出执行进度到 stdout */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
@@ -320,7 +321,7 @@ function normalizeEtag(value: string | null): string | null {
 }
 
 async function truncateBusinessTables(): Promise<void> {
-  const existingRows = await prisma.$queryRaw<Array<{ table_name: string }>>`
+  const existingRows = await prisma.$queryRaw<{ table_name: string }[]>`
     SELECT table_name
     FROM information_schema.tables
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
@@ -638,10 +639,10 @@ async function main(): Promise<void> {
     orders: await prisma.order.count(),
     escrows: await prisma.escrowAccount.count(),
     walletTransactions: await prisma.walletTransaction.count(),
-    imageSearchTasks: await prisma.$queryRaw<Array<{ count: bigint }>>`
+    imageSearchTasks: await prisma.$queryRaw<{ count: bigint }[]>`
       SELECT COUNT(*)::bigint AS count FROM "ImageSearchTask"
     `,
-    itemImageEmbeddings: await prisma.$queryRaw<Array<{ count: bigint }>>`
+    itemImageEmbeddings: await prisma.$queryRaw<{ count: bigint }[]>`
       SELECT COUNT(*)::bigint AS count FROM "ItemImageEmbedding"
     `,
   };
