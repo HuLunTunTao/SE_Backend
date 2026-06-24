@@ -643,10 +643,11 @@ function scoreCandidate(c: RetrievalCandidate, _keyword: string, keywordLower: s
     score += 1;
   }
   // 语义相似度：仅对语义来源且关键词未得分的结果
-  // 文本语义距离经过滤后落在 [0, 0.6]，乘 12 后高置信匹配（距离≤0.3）可达 8.4+，
-  // 能与「商品名包含」(8) 竞争���而非恒被字面匹配埋没；商品名完全匹配 (100) 仍优先。
+  // 经线上真实距离标定：高置信语义匹配的余弦距离约 0.43（如「计算机」命中台式电脑主机）。
+  // 乘 15 后 (1-0.43)*15≈8.5 > 商品名包含的 8，使这类强语义结果浮到字面匹配之上；
+  // 中等语义（距离≥0.47）仍低于 8 不会乱入；商品名完全匹配 (100) 始终优先。
   if (c.source === 'semantic' && c.cosineDistance !== undefined && score === 0) {
-    score = (1 - c.cosineDistance) * 12;
+    score = (1 - c.cosineDistance) * 15;
   }
   // 新鲜度加分
   const ageDays = (Date.now() - c.createdAt.getTime()) / (1000 * 60 * 60 * 24);

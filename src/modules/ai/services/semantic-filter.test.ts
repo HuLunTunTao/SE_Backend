@@ -41,27 +41,27 @@ describe('filterSemanticResults — 默认行为（图片搜索沿用）', () =>
   });
 });
 
-describe('filterSemanticResults — 文本检索专属阈值', () => {
-  const textOpts = { maxDistance: 0.6, minResults: 1 };
+describe('filterSemanticResults — 文本检索专属阈值（线上标定值）', () => {
+  const textOpts = { maxDistance: 0.55, minResults: 2 };
 
-  test('收紧上限：丢弃 0.6 与 0.7 之间的弱相关噪声', () => {
-    // 0.62 在默认 0.7 内但超过文本 0.6 → 被丢弃
-    expect(filterSemanticResults(rows(0.2, 0.62), textOpts)).toEqual(rows(0.2));
+  test('收紧上限：丢弃 0.55 以上的弱相关噪声', () => {
+    // 0.56 超过文本上限 0.55 → 被丢弃，仅余 0.2
+    expect(filterSemanticResults(rows(0.2, 0.56), textOpts)).toEqual(rows(0.2));
   });
 
-  test('宁缺毋滥：只有 1 条紧密候选、其后断崖时不强行凑数', () => {
-    // 模拟「饮料」：0.3 强相关，0.55 弱相关且断崖明显 → 只保留 0.3
-    expect(filterSemanticResults(rows(0.3, 0.55), textOpts)).toEqual(rows(0.3));
+  test('噪声整体超过上限时返回空（模拟「饮料」，线上最近距离 0.563）', () => {
+    // 全部 > 0.55 → 全部丢弃，返回空(优于展示收纳柜假阳性)
+    expect(filterSemanticResults(rows(0.563, 0.564, 0.57), textOpts)).toEqual([]);
   });
 
-  test('全部为弱相关噪声时召回收敛而非凑满（模拟「喝水」）', () => {
-    // 0.66/0.68 都超过文本上限 0.6 → 全部丢弃，返回空
-    expect(filterSemanticResults(rows(0.66, 0.68), textOpts)).toEqual([]);
+  test('minResults=2：范围内有多条时不塌成单条（平坡分布保护）', () => {
+    // 两条都 ≤0.55；断崖在首项(keep=1) < 2 → 凑满 2,避免只返回 1 条
+    expect(filterSemanticResults(rows(0.4, 0.52), textOpts)).toEqual(rows(0.4, 0.52));
   });
 
   test('真正的紧密大簇仍完整保留（不误伤「杯子」「咖啡」）', () => {
-    // 16 条紧密候选（0.25..0.325）后接一个 0.59 弱点形成断崖 → 完整保留 16 条
-    const cluster = Array.from({ length: 16 }, (_, i) => 0.25 + i * 0.005);
-    expect(filterSemanticResults(rows(...cluster, 0.59), textOpts)).toHaveLength(16);
+    // 16 条紧密候选（0.30..0.375）后接一个 0.54 弱点形成断崖 → 完整保留 16 条
+    const cluster = Array.from({ length: 16 }, (_, i) => 0.3 + i * 0.005);
+    expect(filterSemanticResults(rows(...cluster, 0.54), textOpts)).toHaveLength(16);
   });
 });

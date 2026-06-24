@@ -22,11 +22,15 @@ const KEYWORD_TAKE = 100;
 const SEMANTIC_TAKE = 100;
 const MAX_CARDS = 5;
 
-// 文本检索专属语义阈值（不影响图片搜索沿用的默认值）：
-// - 文本 embedding 的相关簇通常落在 0.5 以内，0.7 会放进明显无关项（如「饮料」召回收纳柜）。
-const TEXT_MAX_DISTANCE = 0.6;
-// 宁缺毋滥：仅有弱相关候选时不强行凑满 2 条（如「喝水」召回水利教材）。
-const TEXT_MIN_RESULTS = 1;
+// 文本检索专属语义阈值（不影响图片搜索沿用的默认值）。
+// 经线上 swe_dev 真实距离标定（2026-06-25，5 个查询）：
+// - 查询↔商品文本的余弦距离系统性偏高，真正相关项落在 0.43~0.52，噪声从 ~0.53 起；
+//   0.55 落在二者天然间隙：使「饮料」（最近 0.563）整体被滤为空、去掉收纳柜假阳性，
+//   同时不伤「杯子/咖啡/计算机」（其相关项远在 0.52 内）。
+const TEXT_MAX_DISTANCE = 0.55;
+// 保留至少 2 条（实测平坡分布下 minResults=1 会在无断崖时塌成单条最差项）。
+// 真正的噪声过滤由 TEXT_MAX_DISTANCE 承担。
+const TEXT_MIN_RESULTS = 2;
 
 export interface RetrievalCandidate {
   itemId: number;
