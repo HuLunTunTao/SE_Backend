@@ -633,16 +633,20 @@ function scoreCandidate(c: RetrievalCandidate, _keyword: string, keywordLower: s
     score += 100;
   }
   // 商品名包含匹配
+  // 关键词分支是整串子串匹配，命中本就偏字面；此前恒定 +10 会让任意弱字面匹配
+  // 永远压过强语义匹配。下调为 8，使高置信语义结果（见下）得以与之交错排序。
   else if (nameLower.includes(keywordLower)) {
-    score += 10;
+    score += 8;
   }
   // 描述包含匹配
   if (descLower.includes(keywordLower)) {
     score += 1;
   }
   // 语义相似度：仅对语义来源且关键词未得分的结果
+  // 文本语义距离经过滤后落在 [0, 0.6]，乘 12 后高置信匹配（距离≤0.3）可达 8.4+，
+  // 能与「商品名包含」(8) 竞争���而非恒被字面匹配埋没；商品名完全匹配 (100) 仍优先。
   if (c.source === 'semantic' && c.cosineDistance !== undefined && score === 0) {
-    score = (1 - c.cosineDistance) * 10;
+    score = (1 - c.cosineDistance) * 12;
   }
   // 新鲜度加分
   const ageDays = (Date.now() - c.createdAt.getTime()) / (1000 * 60 * 60 * 24);

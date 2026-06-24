@@ -3,7 +3,7 @@
 // spec 第 9 节：
 // - 关键词搜索复用 item-browse 公共查询逻辑
 // - 语义搜索使用 pgvector cosine distance
-// - RRF: K=60, keywordWeight=1.2, semanticWeight=1.0
+// - RRF: K=60, keywordWeight=1.0, semanticWeight=1.0
 // - 任一分支失败，另一分支仍返回结果
 
 import { prisma } from '../../../database/db-client';
@@ -11,14 +11,22 @@ import { generateEmbedding } from '../../../utils/embedding';
 import { logger } from '../../../utils/logger';
 import type { SearchPlan, GroundedItem } from './query-intent.service';
 import { Prisma } from '../../../database/schema/client';
-import { filterSemanticResults, ABSOLUTE_MAX_DISTANCE } from './semantic-filter';
+import { filterSemanticResults } from './semantic-filter';
 
 const K = 60;
-const KEYWORD_WEIGHT = 1.2;
+// 关键词与语义同权：关键词分支只做整串子串匹配（contains），命中本就偏字面，
+// 此前 1.2 的偏置会让弱字面匹配恒压过强语义匹配，降低关键词统治力。
+const KEYWORD_WEIGHT = 1.0;
 const SEMANTIC_WEIGHT = 1.0;
 const KEYWORD_TAKE = 100;
 const SEMANTIC_TAKE = 100;
 const MAX_CARDS = 5;
+
+// 文本检索专属语义阈值（不影响图片搜索沿用的默认值）：
+// - 文本 embedding 的相关簇通常落在 0.5 以内，0.7 会放进明显无关项（如「饮料」召回收纳柜）。
+const TEXT_MAX_DISTANCE = 0.6;
+// 宁缺毋滥：仅有弱相关候选时不强行凑满 2 条（如「喝水」召回水利教材）。
+const TEXT_MIN_RESULTS = 1;
 
 export interface RetrievalCandidate {
   itemId: number;
@@ -265,7 +273,7 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
      WHERE i."status" = 'on_sale'
        AND i."price" >= $2
        AND i."price" <= $3
-       AND e."embedding" <=> $1::vector < ${ABSOLUTE_MAX_DISTANCE}
+       AND e."embedding" <=> $1::vector < ${TEXT_MAX_DISTANCE}
        ${excludedClause}
        ${locationsClause}
        ${conditionClause}
@@ -275,8 +283,11 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
     ...params,
   );
 
-  // 断崖检测过滤
-  const filtered = filterSemanticResults(rows);
+  // 断崖检测过滤（文本专属阈值，不影响图片搜索默认值）
+  const filtered = filterSemanticResults(rows, {
+    maxDistance: TEXT_MAX_DISTANCE,
+    minResults: TEXT_MIN_RESULTS,
+  });
 
   return filtered.map((row, rank) => ({
     itemId: row.itemId,
