@@ -249,7 +249,8 @@ export async function unbanUser(
 }
 
 /**
- * 撤销用户邮箱验证状态(调试用):置空 email + emailVerifiedAt。
+ * 撤销用户邮箱验证状态(调试用):置空 email + emailVerifiedAt,并删除该用户的全部
+ * 认证申诉记录(否则曾申诉通过的账号撤销后,前端查最近申诉仍显示"已申诉",无法重新认证)。
  * 幂等——用户不存在返回 not_found,否则始终成功(即便本就未验证)。
  * 注意:JWT 无状态,用户当前 token 仍为 'user' 角色直到过期/重新登录;
  * 重新登录时会按 emailVerifiedAt 重新判定为 'guest'。
@@ -263,15 +264,19 @@ export async function revokeEmailVerification(
     if (user === null) {
       return { ok: false, error: 'not_found' };
     }
-    await prisma.user.update({
-      where: { id: userId },
-      data: { email: null, emailVerifiedAt: null },
-    });
+    const [, deletedAppeals] = await prisma.$transaction([
+      prisma.user.update({
+        where: { id: userId },
+        data: { email: null, emailVerifiedAt: null },
+      }),
+      prisma.verificationAppeal.deleteMany({ where: { userId } }),
+    ]);
     await writeLog({
       adminId: actor.adminId,
       action: 'user_email_unverify',
       targetType: 'user',
       targetId: userId,
+      meta: { deletedAppeals: deletedAppeals.count },
     });
     return {
       ok: true,
