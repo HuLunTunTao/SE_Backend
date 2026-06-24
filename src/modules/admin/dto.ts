@@ -154,6 +154,7 @@ export interface OverviewStatsDto {
   new_items: number;
   completed_orders: number;
   gmv: string; // "18.50" 格式
+  active_users: number; // 登录活跃:lastLoginAt 落在区间的用户数
 }
 
 export interface TrendPointDto {

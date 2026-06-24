@@ -55,9 +55,10 @@ describe('getOverviewStats', () => {
         new_items: 340,
         completed_orders: 210,
         gmv: '350.50',
+        active_users: 120, // userCountMock 对两次调用(new_users + active_users)均返回 120
       });
     }
-    expect(userCountMock).toHaveBeenCalledTimes(1);
+    expect(userCountMock).toHaveBeenCalledTimes(2); // new_users + active_users
     expect(itemCountMock).toHaveBeenCalledTimes(1);
     expect(orderCountMock).toHaveBeenCalledTimes(1);
     expect(orderFindManyMock).toHaveBeenCalledTimes(1);
@@ -155,6 +156,24 @@ describe('getTrends', () => {
     if (result.ok) {
       expect(result.value[0]?.value).toBe(12345);
     }
+  });
+
+  test('returns trend points for active_users (login-active, bigint count)', async () => {
+    const bucket = new Date('2026-01-03T00:00:00Z');
+    queryRawMock.mockImplementation(() => Promise.resolve([{ bucket, value: 9n }] as unknown[]));
+
+    const result = await getTrends({
+      metric: 'active_users',
+      granularity: 'week',
+      ...VALID_RANGE,
+    });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value[0]?.value).toBe(9);
+      expect(result.value[0]?.ts).toBe(Math.floor(bucket.getTime() / 1000));
+    }
+    expect(queryRawMock).toHaveBeenCalledTimes(1);
   });
 });
 
