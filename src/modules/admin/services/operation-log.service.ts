@@ -17,6 +17,7 @@ interface Paginated<T> {
 export type OperationAction =
   | 'user_ban'
   | 'user_unban'
+  | 'user_email_unverify'
   | 'item_review'
   | 'item_off_shelf'
   | 'item_restore'

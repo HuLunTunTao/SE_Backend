@@ -107,6 +107,7 @@ await mock.module('../../../src/modules/admin/services/user-management.service',
   getUserDetail: mock(() => Promise.resolve({ ok: true, value: {} })),
   banUser: mock(() => Promise.resolve({ ok: true, value: {} })),
   unbanUser: mock(() => Promise.resolve({ ok: true, value: {} })),
+  revokeEmailVerification: mock(() => Promise.resolve({ ok: true, value: {} })),
   listUserPunishments: mock(() =>
     Promise.resolve({
       ok: true,

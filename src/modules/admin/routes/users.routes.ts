@@ -8,6 +8,7 @@ import {
   listUserOrders,
   listUserPunishments,
   listUsers,
+  revokeEmailVerification,
   unbanUser,
 } from '../services/user-management.service';
 import {
@@ -98,6 +99,20 @@ export const adminUsersRoutes = new Elysia()
       const result = await unbanUser(authenticatedAdmin, userId);
       if (!result.ok) return respond(result);
       logger.info({ userId }, 'Admin unban user endpoint hit');
+      return respond(result);
+    },
+    { params: t.Object({ user_id: t.Numeric({ minimum: 1 }) }) },
+  )
+  .post(
+    '/users/:user_id/revoke-email-verification',
+    async ({ authenticatedAdmin, params }) => {
+      if (authenticatedAdmin === undefined) {
+        return status(401, buildErrorResponse('unauthorized'));
+      }
+      const userId = params.user_id as UserId;
+      const result = await revokeEmailVerification(authenticatedAdmin, userId);
+      if (!result.ok) return respond(result);
+      logger.info({ userId }, 'Admin revoke email verification endpoint hit');
       return respond(result);
     },
     { params: t.Object({ user_id: t.Numeric({ minimum: 1 }) }) },
