@@ -30,14 +30,14 @@ export async function listReviews(
   const where: Record<string, unknown> = {};
 
   if (q.status === 'hidden') {
-    where.hiddenAt = { not: null };
+    where['hiddenAt'] = { not: null };
   } else if (q.status === 'normal') {
-    where.hiddenAt = null;
+    where['hiddenAt'] = null;
   }
 
   if (q.keyword !== undefined && q.keyword.trim().length > 0) {
     const kw = q.keyword.trim();
-    where.OR = [{ content: { contains: kw } }, { buyer: { nickname: { contains: kw } } }];
+    where['OR'] = [{ content: { contains: kw } }, { buyer: { nickname: { contains: kw } } }];
   }
 
   try {

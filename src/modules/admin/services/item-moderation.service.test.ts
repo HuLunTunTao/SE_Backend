@@ -5,6 +5,9 @@ import type { AdminId, ItemId } from '../../../utils/ids';
 
 const itemFindUniqueMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve(null));
 const itemUpdateMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve({}));
+const systemNotificationCreateMock = mock(
+  (_args?: unknown): Promise<unknown> => Promise.resolve({}),
+);
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {
@@ -13,6 +16,9 @@ await mock.module('../../../database/db-client', () => ({
       update: itemUpdateMock,
       count: mock((): Promise<number> => Promise.resolve(0)),
       findMany: mock((): Promise<unknown[]> => Promise.resolve([])),
+    },
+    systemNotification: {
+      create: systemNotificationCreateMock,
     },
   },
 }));
@@ -40,14 +46,33 @@ beforeEach(() => {
   itemFindUniqueMock.mockReset();
   itemUpdateMock.mockReset();
   writeLogMock.mockReset();
+  systemNotificationCreateMock.mockReset();
   itemFindUniqueMock.mockImplementation(() => Promise.resolve(null));
   itemUpdateMock.mockImplementation(() => Promise.resolve({}));
+  systemNotificationCreateMock.mockImplementation(() => Promise.resolve({}));
 });
 
 // ─── offShelfItem ─────────────────────────────────────────────────────
 
 describe('offShelfItem', () => {
   const itemId = 100 as ItemId;
+
+  test('下架后向卖家写入系统通知（item_off_shelf），不再走私聊会话', async () => {
+    itemFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 100, status: 'on_sale', sellerId: 200 }),
+    );
+
+    await offShelfItem(admin, itemId, {});
+
+    // createSystemNotification 在 offShelfItem 返回前已同步触发 prisma.systemNotification.create
+    expect(systemNotificationCreateMock).toHaveBeenCalledTimes(1);
+    const createArg = systemNotificationCreateMock.mock.calls[0]?.[0] as {
+      data?: { recipientId?: number; event?: string; itemId?: number };
+    };
+    expect(createArg?.data?.recipientId).toBe(200); // 收件人=卖家，不是 adminId
+    expect(createArg?.data?.event).toBe('item_off_shelf');
+    expect(createArg?.data?.itemId).toBe(100);
+  });
 
   test('writes admin_violation reason and offShelfPreviousStatus for on_sale item', async () => {
     itemFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 100, status: 'on_sale' }));

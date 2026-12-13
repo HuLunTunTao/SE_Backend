@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- CLI 工具脚本,需向操作者输出生成结果到 stdout */
 /**
  * Generates test vectors for the pure-JS ALTCHA PoW solver.
  *
@@ -307,7 +308,7 @@ async function generateAltchaSolveVectors(): Promise<AltchaSolveVector[]> {
       cost: config.cost,
       counter: config.counter,
       keyLength: config.keyLength,
-      challenge: JSON.parse(JSON.stringify(challenge)),
+      challenge: JSON.parse(JSON.stringify(challenge)) as Challenge,
       expectedSolution: solution
         ? { counter: solution.counter, derivedKey: solution.derivedKey }
         : null,

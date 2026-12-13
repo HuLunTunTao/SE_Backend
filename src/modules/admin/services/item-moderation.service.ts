@@ -12,10 +12,7 @@ import { enqueueEmbeddingTask } from '../../ai/services/item-text-embedding.serv
 import { enqueuePreferenceEmbeddingTask } from '../../ai/services/item-preference-embedding.service';
 import { getImageUrls } from '../../user/services/image.service';
 import { serializeAmount } from '../../../utils/amount';
-import {
-  findOrCreateConversation,
-  sendSystemMessage,
-} from '../../user/services/chat/system-message.service';
+import { createSystemNotification } from '../../user/services/notification.service';
 
 interface Paginated<T> {
   list: T[];
@@ -162,7 +159,6 @@ export async function reviewItem(
   });
 
   void sendItemEvent(
-    actor.adminId,
     item.sellerId,
     itemId,
     input.action === 'approve' ? 'item_approved' : 'item_rejected',
@@ -177,18 +173,13 @@ export async function reviewItem(
 }
 
 async function sendItemEvent(
-  adminId: number,
   sellerId: number,
   itemId: number,
   event: 'item_approved' | 'item_rejected' | 'item_off_shelf',
 ): Promise<void> {
-  try {
-    const convId = await findOrCreateConversation(adminId, sellerId, itemId);
-    if (convId === null) return;
-    void sendSystemMessage({ conversationId: convId, senderId: adminId, systemEvent: event });
-  } catch {
-    // silently ignore
-  }
+  // 写入系统通知（收件人=卖家），不再走私聊会话。
+  // 此前的实现把 adminId 当成 userId 塞进 Conversation/Message，导致显示成同号普通用户。
+  await createSystemNotification({ recipientId: sellerId, event, itemId });
 }
 
 // ─── 下架 / 恢复 ──────────────────────────────────────────────────────
@@ -229,7 +220,7 @@ export async function offShelfItem(
     ...(input.reason === undefined ? {} : { meta: { reason: input.reason } }),
   });
 
-  void sendItemEvent(actor.adminId, item.sellerId, itemId, 'item_off_shelf');
+  void sendItemEvent(item.sellerId, itemId, 'item_off_shelf');
 
   return { ok: true, value: undefined };
 }

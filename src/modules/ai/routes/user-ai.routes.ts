@@ -149,10 +149,8 @@ export const userAiRoutes = new Elysia()
 
       // 检查 agent 是否实际失败
       if (result.runId === 0 || result.stopReason === 'ai_provider_unavailable') {
-        return respond(
-          { ok: false as const, error: 'ai_provider_unavailable' as const },
-          { overrides: { ai_provider_unavailable: 502 } },
-        );
+        // ai_provider_unavailable 已注册在 apiErrorDefinitions(502),走标准映射即可，无需 override。
+        return respond({ ok: false as const, error: 'ai_provider_unavailable' as const });
       }
 
       logger.info(
@@ -226,10 +224,10 @@ export const userAiRoutes = new Elysia()
       let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 
       const stream = new ReadableStream({
-        async start(controller) {
+        async start(controller): Promise<void> {
           const emit = (event: StreamEvent): void => {
             if (abortController.signal.aborted) return;
-            seq++;
+            seq += 1;
             const line = JSON.stringify({ ...event, seq }) + '\n';
             try {
               controller.enqueue(encoder.encode(line));
@@ -242,7 +240,7 @@ export const userAiRoutes = new Elysia()
           heartbeatTimer = setInterval(() => {
             if (abortController.signal.aborted) return;
             try {
-              seq++;
+              seq += 1;
               controller.enqueue(encoder.encode(JSON.stringify({ seq, type: 'heartbeat' }) + '\n'));
             } catch {
               // 流已关闭
@@ -267,7 +265,7 @@ export const userAiRoutes = new Elysia()
             );
             if (!abortController.signal.aborted) {
               try {
-                seq++;
+                seq += 1;
                 controller.enqueue(
                   encoder.encode(
                     JSON.stringify({
@@ -291,7 +289,7 @@ export const userAiRoutes = new Elysia()
             }
           }
         },
-        cancel() {
+        cancel(): void {
           abortController.abort();
           if (heartbeatTimer !== null) clearInterval(heartbeatTimer);
         },

@@ -86,16 +86,27 @@ export async function browseItems(
       return await browseItemsHybrid(q, page, keyword, minCents, maxCents);
     }
 
-    // ── 无关键字：推荐或普通浏览 ──
+    // ── 无关键字：推荐 / 冷启动 / 普通浏览 ──
     const feed = options?.feed ?? 'recommend';
     const actor = options?.actor;
 
-    if (feed === 'recommend' && actor !== undefined && actor.token.role !== 'guest') {
-      const recResult = await browseItemsRecommended(actor, q, page, minCents, maxCents);
-      if (recResult !== null) return recResult;
+    // feed 决定模式：recommend → 个性化 / 类别均衡冷启动（自带排序，忽略 sort）；
+    // plain → 普通排序浏览（尊重 sort）。前端默认会带 sortBy=latest，故此处不能用 sort 作为门槛。
+    if (feed === 'recommend') {
+      if (actor !== undefined && actor.token.role !== 'guest') {
+        const recResult = await browseItemsRecommended(actor, q, page, minCents, maxCents);
+        if (recResult !== null) return recResult;
+        // 无画像：类别均衡冷启动
+        const coldResult = await browseItemsColdStart(q, page, minCents, maxCents, actor);
+        if (coldResult !== null) return coldResult;
+      } else {
+        // 游客 / 无 actor：类别均衡冷启动
+        const coldResult = await browseItemsColdStart(q, page, minCents, maxCents);
+        if (coldResult !== null) return coldResult;
+      }
     }
 
-    return browseItemsPlain(q, page, minCents, maxCents);
+    return await browseItemsPlain(q, page, minCents, maxCents);
   } catch (err) {
     logger.error({ err }, 'Failed to browse user items');
     return { ok: false, error: 'internal_error' };
@@ -129,6 +140,10 @@ async function browseItemsPlain(
 // ─── 推荐浏览 ──────────────────────────────────────────────────────────
 
 const RECOMMEND_POOL_SIZE = 100;
+// 候选拉取量（> 最终池，留出多样化 / 探索空间）
+const CANDIDATE_FETCH_SIZE = 300;
+// 有画像推荐池中，保留给低相关类别的探索名额
+const EXPLORATION_SLOTS = 10;
 const ACTIVE_ORDER_STATUSES = ['pending_payment', 'escrowed', 'shipped', 'disputed'] as const;
 
 async function browseItemsRecommended(
@@ -140,7 +155,7 @@ async function browseItemsRecommended(
 ): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'> | null> {
   try {
     // 检查用户画像向量
-    const userEmbedding = await prisma.$queryRawUnsafe<Array<{ embedding_text: string }>>(
+    const userEmbedding = await prisma.$queryRawUnsafe<{ embedding_text: string }[]>(
       `SELECT "embedding"::text AS "embedding_text"
        FROM "UserInterestEmbedding"
        WHERE "userId" = $1
@@ -174,7 +189,7 @@ async function browseItemsRecommended(
 
     // SQL: 相似度 + 新鲜度，不包含 stable_jitter（TypeScript 计算）
     const rows = await prisma.$queryRawUnsafe<
-      Array<{
+      {
         id: number;
         name: string;
         category: string;
@@ -188,7 +203,7 @@ async function browseItemsRecommended(
         description: string;
         preferenceSimilarity: number;
         recencyScore: number;
-      }>
+      }[]
     >(
       `SELECT
          i."id",
@@ -216,30 +231,39 @@ async function browseItemsRecommended(
       referenceDate,
       actor.userId,
       ...excludedIds,
-      RECOMMEND_POOL_SIZE,
+      CANDIDATE_FETCH_SIZE,
     );
 
-    // TypeScript 计算 stable_jitter 和 final_score
-    interface RankedItem {
-      item: (typeof rows)[number];
-      finalScore: number;
-    }
+    // TypeScript 计算 stable_jitter 和 final_score（扁平挂在候选行上）
+    type ScoredRow = (typeof rows)[number] & { finalScore: number };
 
-    const ranked: RankedItem[] = rows.map((row) => {
+    const ranked: ScoredRow[] = rows.map((row) => {
       const jitter = stableJitter(actor.userId, row.id, todayStr);
       const finalScore =
         0.8 * Number(row.preferenceSimilarity) + 0.15 * Number(row.recencyScore) + 0.05 * jitter;
-      return { item: row, finalScore };
+      return { ...row, finalScore };
     });
 
-    // 稳定排序
+    // 按 final_score 稳定降序（同分按新鲜度）
     ranked.sort((a, b) => {
       if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
-      return b.item.createdAt.getTime() - a.item.createdAt.getTime();
+      return b.createdAt.getTime() - a.createdAt.getTime();
     });
 
+    // 组装推荐池：相关主体（90）+ 少量探索（10，偏向缺席/稀少类别）
+    const mainCount = Math.max(0, RECOMMEND_POOL_SIZE - EXPLORATION_SLOTS);
+    const main = ranked.slice(0, mainCount);
+    const rest = ranked.slice(mainCount);
+    const exploration = selectExplorationItems(main, rest, EXPLORATION_SLOTS);
+
+    // 合并后整体按 final_score 降序，再按类别均匀交错（避免主类长串霸屏）
+    const composed = [...main, ...exploration].sort((a, b) => {
+      if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
+    let poolItems: ScoredRow[] = interleaveByCategory(composed);
+
     // 如果推荐池不足，用普通 on_sale 商品补足（排除已在推荐池中的 ID + 自己的商品）
-    let poolItems = ranked.map((r) => r.item);
     if (poolItems.length < RECOMMEND_POOL_SIZE) {
       const poolIds = poolItems.map((r) => r.id);
       const supplementWhere = buildWhereClause(q, minCents, maxCents);
@@ -257,20 +281,21 @@ async function browseItemsRecommended(
         select: ITEM_SELECT,
       });
 
-      const supplementRows = supplement.map((s) => ({
+      const supplementRows: ScoredRow[] = supplement.map((s) => ({
         id: s.id,
         name: s.name,
         category: s.category,
         condition: s.condition,
         price: s.price,
-        tradeLocations: s.tradeLocations as string[],
-        imageIds: s.imageIds as number[],
+        tradeLocations: s.tradeLocations,
+        imageIds: s.imageIds,
         sellerId: s.sellerId,
         sellerNickname: s.seller.nickname,
         createdAt: s.createdAt,
         description: s.description,
         preferenceSimilarity: 0,
         recencyScore: 0,
+        finalScore: 0,
       }));
 
       poolItems = [...poolItems, ...supplementRows];
@@ -324,6 +349,185 @@ function stableJitter(userId: number, itemId: number, bucket: string): number {
   return (Math.abs(hash) % 1000) / 1000;
 }
 
+/**
+ * 探索名额挑选：从 `rest`（已按分数降序）中，优先补足在 `main` 里缺席 / 稀少的类别，
+ * 同类内取最高分。用于把低相关类别（如该用户几乎不感兴趣的教材）少量带入推荐池。
+ * 纯函数、确定性，便于单测。
+ */
+export function selectExplorationItems<T extends { category: string }>(
+  main: readonly T[],
+  rest: readonly T[],
+  slots: number,
+): T[] {
+  if (slots <= 0 || rest.length === 0) return [];
+
+  const categoryCount = new Map<string, number>();
+  for (const item of main) {
+    categoryCount.set(item.category, (categoryCount.get(item.category) ?? 0) + 1);
+  }
+
+  const pool = [...rest]; // 已按分数降序
+  const chosen: T[] = [];
+
+  while (chosen.length < slots && pool.length > 0) {
+    // 当前 pool 中各候选所属类别的最小已选计数
+    let minCount = Infinity;
+    for (const item of pool) {
+      const count = categoryCount.get(item.category) ?? 0;
+      if (count < minCount) minCount = count;
+    }
+    // 取该最小计数类别里分数最高（pool 已降序，故 findIndex 命中即最高）的一条
+    const idx = pool.findIndex((item) => (categoryCount.get(item.category) ?? 0) === minCount);
+    const [picked] = pool.splice(idx, 1);
+    if (picked === undefined) break;
+    chosen.push(picked);
+    categoryCount.set(picked.category, (categoryCount.get(picked.category) ?? 0) + 1);
+  }
+
+  return chosen;
+}
+
+/**
+ * 类别均匀交错：输入已按分数降序。把每个类别的条目（组内保持分数序）按「分数次序内的相对位置」
+ * `(组内序号 + 0.5) / 组大小` 映射到 [0,1) 后整体升序排列，使每个类别在结果中尽量均匀铺开。
+ *
+ * 相比「连续到上限再打断」的贪心做法，本方法不会把主类低分项全部堆到尾部，而是让主类与少数类
+ * 在整池中规律穿插：主类仍占多数（强偏相关），但任何位置都不会出现一长串同类（在数学可行范围内
+ * 连续数最小化）。纯函数、确定性。
+ */
+export function interleaveByCategory<T extends { category: string }>(items: readonly T[]): T[] {
+  if (items.length <= 2) return [...items];
+
+  // 按类别分组，保留输入（分数降序）顺序；记录类别首次出现次序（= 该类最高分次序）
+  const groups = new Map<string, T[]>();
+  const categoryRank = new Map<string, number>();
+  for (const item of items) {
+    let group = groups.get(item.category);
+    if (group === undefined) {
+      group = [];
+      groups.set(item.category, group);
+      categoryRank.set(item.category, categoryRank.size);
+    }
+    group.push(item);
+  }
+
+  interface Keyed {
+    item: T;
+    key: number;
+    rank: number;
+    within: number;
+  }
+  const keyed: Keyed[] = [];
+  for (const [category, group] of groups) {
+    const size = group.length;
+    const rank = categoryRank.get(category) ?? 0;
+    for (let i = 0; i < size; i++) {
+      keyed.push({ item: group[i]!, key: (i + 0.5) / size, rank, within: i });
+    }
+  }
+
+  keyed.sort((a, b) => {
+    if (a.key !== b.key) return a.key - b.key;
+    if (a.rank !== b.rank) return a.rank - b.rank; // 同位次按类别相关性
+    return a.within - b.within;
+  });
+
+  return keyed.map((k) => k.item);
+}
+
+/**
+ * 类别均衡轮流：输入已按 createdAt 降序（组内最新优先）。按类别分组后，类别顺序取各组首项
+ * （即各类最新商品）出现先后，逐轮每类取一件，直至填满 `limit` 或候选耗尽。
+ * 纯函数、确定性，避免任何单批 / 单类别霸屏。
+ */
+export function categoryRoundRobin<T extends { category: string }>(
+  items: readonly T[],
+  limit: number,
+): T[] {
+  if (limit <= 0) return [];
+
+  const groups = new Map<string, T[]>();
+  const order: string[] = [];
+  for (const item of items) {
+    let group = groups.get(item.category);
+    if (group === undefined) {
+      group = [];
+      groups.set(item.category, group);
+      order.push(item.category);
+    }
+    group.push(item);
+  }
+
+  const result: T[] = [];
+  let round = 0;
+  let added = true;
+  while (result.length < limit && added) {
+    added = false;
+    for (const category of order) {
+      const group = groups.get(category)!;
+      const item = group[round];
+      if (item !== undefined) {
+        result.push(item);
+        added = true;
+        if (result.length >= limit) break;
+      }
+    }
+    round += 1;
+  }
+
+  return result;
+}
+
+// ─── 冷启动浏览（无画像 / 游客）──────────────────────────────────────────
+
+async function browseItemsColdStart(
+  q: BrowseItemsQuery,
+  page: PageQuery,
+  minCents?: number,
+  maxCents?: number,
+  actor?: AuthenticatedUser,
+): Promise<Result<Paginated<BuyerItemListItemDto>, 'invalid_params' | 'internal_error'> | null> {
+  try {
+    const where = buildWhereClause(q, minCents, maxCents);
+
+    if (actor !== undefined) {
+      where.sellerId = { not: actor.userId };
+      const activeOrderItemIds = await prisma.order.findMany({
+        where: { buyerId: actor.userId, status: { in: [...ACTIVE_ORDER_STATUSES] } },
+        select: { itemId: true },
+      });
+      const excludedIds = [...new Set(activeOrderItemIds.map((o) => o.itemId))];
+      if (excludedIds.length > 0) {
+        where.id = { notIn: excludedIds };
+      }
+    }
+
+    const candidates = await prisma.item.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: CANDIDATE_FETCH_SIZE,
+      select: ITEM_SELECT,
+    });
+
+    const pool = categoryRoundRobin(candidates, RECOMMEND_POOL_SIZE);
+
+    const total = pool.length;
+    const skip = (page.page - 1) * page.pageSize;
+    const paged = pool.slice(skip, skip + page.pageSize);
+    const list = await toDtoList(paged);
+
+    logger.info(
+      { userId: actor?.userId ?? null, total, page: page.page, pageSize: page.pageSize },
+      'Cold-start items served',
+    );
+
+    return { ok: true, value: { list, pagination: buildPagination(page, total) } };
+  } catch (err) {
+    logger.warn({ err }, 'Cold-start browse failed, fallback to plain');
+    return null;
+  }
+}
+
 // ─── 混合搜索 ────────────────────────────────────────────────────────────
 
 interface ScoredItem {
@@ -366,6 +570,8 @@ async function browseItemsHybrid(
   // 1. 构建 SearchPlan，调用统一混合检索
   const plan: SearchPlan = {
     queryText: keyword,
+    // 此处需用 || 而非 ??:trim() 后的空字符串也应归一化为 null(无类别筛选),?? 会保留空串
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     category: q.category?.trim() || null,
     condition: (q.condition as SearchPlan['condition']) ?? null,
     minPriceCents: minCents ?? null,
@@ -427,16 +633,21 @@ function scoreCandidate(c: RetrievalCandidate, _keyword: string, keywordLower: s
     score += 100;
   }
   // 商品名包含匹配
+  // 关键词分支是整串子串匹配，命中本就偏字面；此前恒定 +10 会让任意弱字面匹配
+  // 永远压过强语义匹配。下调为 8，使高置信语义结果（见下）得以与之交错排序。
   else if (nameLower.includes(keywordLower)) {
-    score += 10;
+    score += 8;
   }
   // 描述包含匹配
   if (descLower.includes(keywordLower)) {
     score += 1;
   }
   // 语义相似度：仅对语义来源且关键词未得分的结果
+  // 经线上真实距离标定：高置信语义匹配的余弦距离约 0.43（如「计算机」命中台式电脑主机）。
+  // 乘 15 后 (1-0.43)*15≈8.5 > 商品名包含的 8，使这类强语义结果浮到字面匹配之上；
+  // 中等语义（距离≥0.47）仍低于 8 不会乱入；商品名完全匹配 (100) 始终优先。
   if (c.source === 'semantic' && c.cosineDistance !== undefined && score === 0) {
-    score = (1 - c.cosineDistance) * 10;
+    score = (1 - c.cosineDistance) * 15;
   }
   // 新鲜度加分
   const ageDays = (Date.now() - c.createdAt.getTime()) / (1000 * 60 * 60 * 24);

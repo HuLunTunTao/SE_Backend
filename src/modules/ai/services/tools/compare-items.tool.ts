@@ -1,5 +1,5 @@
 // compare_items 工具 —— 确定性比较 2-5 个商品
-import type { ToolDefinition, ToolResult } from './types';
+import type { ToolDefinition, UiArtifact, ToolResult } from './types';
 import { prisma } from '../../../../database/db-client';
 import { getImageUrlMap } from '../../../user/services/image.service';
 

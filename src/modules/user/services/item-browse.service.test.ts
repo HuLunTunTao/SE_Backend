@@ -2,18 +2,40 @@ import { beforeEach, describe, expect, mock, test } from 'bun:test';
 import type { AuthenticatedUser } from '../../../middleware/auth-user';
 import type { ItemId, UserId } from '../../../utils/ids';
 
+process.env['APP_ENV'] = 'test';
+
+interface ReviewAggregate {
+  _count: number;
+  _avg: {
+    descriptionScore: number | null;
+    communicationScore: number | null;
+    fulfillmentScore: number | null;
+  };
+}
+
+const emptyReviewAggregate: ReviewAggregate = {
+  _count: 0,
+  _avg: { descriptionScore: null, communicationScore: null, fulfillmentScore: null },
+};
+
 const itemCountMock = mock((): Promise<number> => Promise.resolve(0));
 const itemFindManyMock = mock((): Promise<unknown[]> => Promise.resolve([]));
 const itemFindUniqueMock = mock((): Promise<unknown> => Promise.resolve(null));
+const reviewAggregateMock = mock(
+  (): Promise<ReviewAggregate> => Promise.resolve(emptyReviewAggregate),
+);
+const orderCountMock = mock((): Promise<number> => Promise.resolve(0));
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {
     item: { count: itemCountMock, findMany: itemFindManyMock, findUnique: itemFindUniqueMock },
+    review: { aggregate: reviewAggregateMock },
+    order: { count: orderCountMock },
   },
 }));
 
 await mock.module('./image.service', () => ({
-  getImageUrlMap: (): Promise<Map<number, string>> => Promise.resolve(new Map()),
+  getImageUrlMap: (): Promise<Map<number, string>> => Promise.resolve(new Map<number, string>()),
   getImageUrls: (): Promise<string[]> => Promise.resolve([]),
   validateOwnedImageIds: (): Promise<boolean> => Promise.resolve(true),
 }));
@@ -28,10 +50,18 @@ const actor: AuthenticatedUser = {
 };
 
 beforeEach(() => {
-  [itemCountMock, itemFindManyMock, itemFindUniqueMock].forEach((m) => m.mockReset());
+  [
+    itemCountMock,
+    itemFindManyMock,
+    itemFindUniqueMock,
+    reviewAggregateMock,
+    orderCountMock,
+  ].forEach((m) => m.mockReset());
   itemCountMock.mockImplementation(() => Promise.resolve(0));
   itemFindManyMock.mockImplementation(() => Promise.resolve([]));
   itemFindUniqueMock.mockImplementation(() => Promise.resolve(null));
+  reviewAggregateMock.mockImplementation(() => Promise.resolve(emptyReviewAggregate));
+  orderCountMock.mockImplementation(() => Promise.resolve(0));
 });
 
 describe('browseItems', () => {
@@ -46,7 +76,7 @@ describe('browseItems', () => {
 
   test('applies category filter', async () => {
     await browseItems({ page: 1, pageSize: 20, category: '电子' });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+    const whereArg = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | { where?: { category?: string } }
       | undefined;
     expect(whereArg?.where?.category).toBe('电子');
@@ -54,7 +84,7 @@ describe('browseItems', () => {
 
   test('applies keyword filter with OR', async () => {
     await browseItems({ page: 1, pageSize: 20, keyword: '自行车' });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+    const whereArg = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | {
           where?: { OR?: { name?: { contains: string } }[] };
         }
@@ -65,7 +95,7 @@ describe('browseItems', () => {
 
   test('applies price range (string input → cents int filter)', async () => {
     await browseItems({ page: 1, pageSize: 20, minPrice: '10.00', maxPrice: '100.00' });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+    const whereArg = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | {
           where?: { price?: { gte?: number; lte?: number } };
         }
@@ -76,15 +106,16 @@ describe('browseItems', () => {
 
   test('applies sort newest (default)', async () => {
     await browseItems({ page: 1, pageSize: 20, sort: 'newest' });
-    const orderBy = itemFindManyMock.mock.calls[0]?.[0] as
+    const orderBy = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | { orderBy?: { createdAt?: string } }
       | undefined;
     expect(orderBy?.orderBy?.createdAt).toBe('desc');
   });
 
   test('applies sort price_asc', async () => {
-    await browseItems({ page: 1, pageSize: 20, sort: 'price_asc' });
-    const orderBy = itemFindManyMock.mock.calls[0]?.[0] as
+    // 默认 feed='recommend' 自带排序、忽略 sort;price_asc 仅在普通浏览(feed='plain')下生效
+    await browseItems({ page: 1, pageSize: 20, sort: 'price_asc' }, { feed: 'plain' });
+    const orderBy = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | { orderBy?: { price?: string } }
       | undefined;
     expect(orderBy?.orderBy?.price).toBe('asc');
@@ -92,7 +123,7 @@ describe('browseItems', () => {
 
   test('applies trade locations filter', async () => {
     await browseItems({ page: 1, pageSize: 20, tradeLocations: ['east_campus', 'online'] });
-    const whereArg = itemFindManyMock.mock.calls[0]?.[0] as
+    const whereArg = (itemFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | {
           where?: { tradeLocations?: { hasSome?: string[] } };
         }
@@ -111,8 +142,9 @@ describe('browseItems', () => {
   });
 
   test('returns internal_error when Prisma throws', async () => {
+    // feed='plain' 时 count 在关键路径上;recommend/冷启动会吞掉异常回退,无法触发 internal_error
     itemCountMock.mockImplementation(() => Promise.reject(new Error('db down')));
-    const result = await browseItems({ page: 1, pageSize: 20 });
+    const result = await browseItems({ page: 1, pageSize: 20 }, { feed: 'plain' });
     expect(result).toEqual({ ok: false, error: 'internal_error' });
   });
 

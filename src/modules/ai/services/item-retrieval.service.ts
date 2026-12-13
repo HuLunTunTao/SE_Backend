@@ -3,7 +3,7 @@
 // spec 第 9 节：
 // - 关键词搜索复用 item-browse 公共查询逻辑
 // - 语义搜索使用 pgvector cosine distance
-// - RRF: K=60, keywordWeight=1.2, semanticWeight=1.0
+// - RRF: K=60, keywordWeight=1.0, semanticWeight=1.0
 // - 任一分支失败，另一分支仍返回结果
 
 import { prisma } from '../../../database/db-client';
@@ -11,14 +11,26 @@ import { generateEmbedding } from '../../../utils/embedding';
 import { logger } from '../../../utils/logger';
 import type { SearchPlan, GroundedItem } from './query-intent.service';
 import { Prisma } from '../../../database/schema/client';
-import { filterSemanticResults, ABSOLUTE_MAX_DISTANCE } from './semantic-filter';
+import { filterSemanticResults } from './semantic-filter';
 
 const K = 60;
-const KEYWORD_WEIGHT = 1.2;
+// 关键词与语义同权：关键词分支只做整串子串匹配（contains），命中本就偏字面，
+// 此前 1.2 的偏置会让弱字面匹配恒压过强语义匹配，降低关键词统治力。
+const KEYWORD_WEIGHT = 1.0;
 const SEMANTIC_WEIGHT = 1.0;
 const KEYWORD_TAKE = 100;
 const SEMANTIC_TAKE = 100;
 const MAX_CARDS = 5;
+
+// 文本检索专属语义阈值（不影响图片搜索沿用的默认值）。
+// 经线上 swe_dev 真实距离标定（2026-06-25，5 个查询）：
+// - 查询↔商品文本的余弦距离系统性偏高，真正相关项落在 0.43~0.52，噪声从 ~0.53 起；
+//   0.55 落在二者天然间隙：使「饮料」（最近 0.563）整体被滤为空、去掉收纳柜假阳性，
+//   同时不伤「杯子/咖啡/计算机」（其相关项远在 0.52 内）。
+const TEXT_MAX_DISTANCE = 0.55;
+// 保留至少 2 条（实测平坡分布下 minResults=1 会在无断崖时塌成单条最差项）。
+// 真正的噪声过滤由 TEXT_MAX_DISTANCE 承担。
+const TEXT_MIN_RESULTS = 2;
 
 export interface RetrievalCandidate {
   itemId: number;
@@ -204,26 +216,30 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
 
   let excludedClause = '';
   if (plan.excludedItemIds.length > 0) {
-    excludedClause = `AND i."id" != ALL($${p++}::int[])`;
+    excludedClause = `AND i."id" != ALL($${p}::int[])`;
     params.push(plan.excludedItemIds);
+    p += 1;
   }
 
   let locationsClause = '';
   if (plan.tradeLocations.length > 0) {
-    locationsClause = `AND i."tradeLocations" && $${p++}::text[]`;
+    locationsClause = `AND i."tradeLocations" && $${p}::text[]`;
     params.push(plan.tradeLocations);
+    p += 1;
   }
 
   let conditionClause = '';
   if (plan.condition !== null) {
-    conditionClause = `AND i."condition" = $${p++}`;
+    conditionClause = `AND i."condition" = $${p}`;
     params.push(plan.condition);
+    p += 1;
   }
 
   let categoryClause = '';
   if (plan.category !== null) {
-    categoryClause = `AND i."category" = $${p++}`;
+    categoryClause = `AND i."category" = $${p}`;
     params.push(plan.category);
+    // p 在此后不再被引用，无需自增
   }
 
   const rows = await prisma.$queryRawUnsafe<
@@ -261,7 +277,7 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
      WHERE i."status" = 'on_sale'
        AND i."price" >= $2
        AND i."price" <= $3
-       AND e."embedding" <=> $1::vector < ${ABSOLUTE_MAX_DISTANCE}
+       AND e."embedding" <=> $1::vector < ${TEXT_MAX_DISTANCE}
        ${excludedClause}
        ${locationsClause}
        ${conditionClause}
@@ -271,8 +287,11 @@ async function retrieveBySemantic(plan: SearchPlan): Promise<RetrievalCandidate[
     ...params,
   );
 
-  // 断崖检测过滤
-  const filtered = filterSemanticResults(rows);
+  // 断崖检测过滤（文本专属阈值，不影响图片搜索默认值）
+  const filtered = filterSemanticResults(rows, {
+    maxDistance: TEXT_MAX_DISTANCE,
+    minResults: TEXT_MIN_RESULTS,
+  });
 
   return filtered.map((row, rank) => ({
     itemId: row.itemId,

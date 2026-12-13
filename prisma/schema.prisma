@@ -151,6 +151,7 @@ model User {
   aiConversations     AiConversation[]
   aiAgentRuns         AiAgentRun[]
   aiRateLimitBuckets  AiRateLimitBucket[]
+  systemNotifications SystemNotification[] @relation("UserSystemNotifications")
 }
 
 model EmailVerification {
@@ -256,6 +257,7 @@ model Item {
   reports                Report[]
   conversations          Conversation[]
   favorites              ItemFavorite[]
+  systemNotifications    SystemNotification[] @relation("ItemSystemNotifications")
 }
 
 model ItemFavorite {
@@ -406,6 +408,23 @@ model Message {
 
   @@index([conversationId, createdAt(sort: Desc)])
   @@index([senderId])
+}
+
+// 系统通知（平台 → 用户的单向通知）。与私聊会话解耦，避免把管理员/系统当成 User 塞进会话。
+// 目前承载商品审核事件（item_approved/item_rejected/item_off_shelf），收件人为卖家。
+model SystemNotification {
+  id          Int       @id @default(autoincrement())
+  recipientId Int
+  recipient   User      @relation("UserSystemNotifications", fields: [recipientId], references: [id], onDelete: Cascade)
+  event       String // SystemEvent key：item_approved | item_rejected | item_off_shelf
+  content     String // 文案快照（getSystemEventText 结果）
+  itemId      Int?
+  item        Item?     @relation("ItemSystemNotifications", fields: [itemId], references: [id], onDelete: SetNull)
+  readAt      DateTime? // null = 未读
+  createdAt   DateTime  @default(now())
+
+  @@index([recipientId, createdAt(sort: Desc)])
+  @@index([recipientId, readAt])
 }
 
 // ─── 模拟钱包（课程演示用，非真实支付）────────────────────────────────

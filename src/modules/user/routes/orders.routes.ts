@@ -136,14 +136,16 @@ export const userOrdersRoutes = new Elysia()
         return status(401, buildErrorResponse('unauthorized'));
       }
       const orderId = params.order_id as OrderId;
-      const result = await cancelOrder(authenticatedUser, orderId, body);
+      const result = await cancelOrder(authenticatedUser, orderId, body ?? {});
       if (!result.ok) return respond(result);
       logger.info({ orderId }, 'User cancel order endpoint hit');
       return respond(result, '订单已取消');
     },
     {
       params: t.Object({ order_id: t.Numeric({ minimum: 1 }) }),
-      body: t.Object({ reason: t.Optional(t.String({ maxLength: 200 })) }),
+      // body 整体可选:取消/退款允许不带备注。前端不传 reason 时发空请求体,
+      // 若声明为必传 t.Object 会被 Elysia 校验拒绝(422),故改为 Optional 并在上方兜底 {}。
+      body: t.Optional(t.Object({ reason: t.Optional(t.String({ maxLength: 200 })) })),
     },
   )
   .post(

@@ -100,7 +100,7 @@ export async function buildUserInterestText(
     const text = buildItemPreferenceText(item);
     if (text.length === 0) continue;
 
-    let weight = 1;
+    let weight: number;
     if (i < FAVORITE_LIMITS[0]) weight = FAVORITE_WEIGHTS[0];
     else if (i < FAVORITE_LIMITS[1]) weight = FAVORITE_WEIGHTS[1];
     else weight = FAVORITE_WEIGHTS[2];
@@ -116,7 +116,7 @@ export async function buildUserInterestText(
     const text = buildItemPreferenceText(item);
     if (text.length === 0) continue;
 
-    let weight = 1;
+    let weight: number;
     if (i < PURCHASE_LIMITS[0]) weight = PURCHASE_WEIGHTS[0];
     else weight = PURCHASE_WEIGHTS[1];
 
@@ -145,7 +145,7 @@ export async function buildUserInterestText(
 export async function enqueueUserInterestTask(userId: number): Promise<void> {
   try {
     // 检查是否已有 active 任务
-    const existing = await prisma.$queryRawUnsafe<Array<{ id: number }>>(
+    const existing = await prisma.$queryRawUnsafe<{ id: number }[]>(
       `SELECT id FROM "UserInterestEmbeddingTask"
        WHERE "userId" = $1 AND "status" IN ('pending', 'processing')
        LIMIT 1`,
@@ -205,9 +205,7 @@ export async function processUserInterestTasks(): Promise<void> {
     }
 
     // FOR UPDATE SKIP LOCKED 领取到期任务
-    const tasks = await prisma.$queryRawUnsafe<
-      Array<{ id: number; userId: number; attempts: number }>
-    >(
+    const tasks = await prisma.$queryRawUnsafe<{ id: number; userId: number; attempts: number }[]>(
       `UPDATE "UserInterestEmbeddingTask"
        SET "status" = 'processing',
            "lockedAt" = NOW(),
@@ -246,7 +244,7 @@ export async function processUserInterestTasks(): Promise<void> {
         const contentHash = computeContentHash('embedding-3', 1024, text);
 
         // contentHash 未变化 → 跳过
-        const existing = await prisma.$queryRawUnsafe<Array<{ contentHash: string }>>(
+        const existing = await prisma.$queryRawUnsafe<{ contentHash: string }[]>(
           `SELECT "contentHash" FROM "UserInterestEmbedding" WHERE "userId" = $1`,
           task.userId,
         );

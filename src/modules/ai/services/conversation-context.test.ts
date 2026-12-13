@@ -6,7 +6,7 @@
 // - 注入防护
 // - 空 assistant 消息过滤
 
-import { describe, expect, test, mock, beforeEach } from 'bun:test';
+import { expect, test, mock, beforeEach } from 'bun:test';
 
 // Mock Prisma
 const findManyMock = mock(() =>

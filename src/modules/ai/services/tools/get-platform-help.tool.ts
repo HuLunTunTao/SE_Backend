@@ -21,7 +21,7 @@ const HELP_CONTENTS: Record<string, string> = {
   reporting:
     '举报流程：1. 用户可举报违规商品。2. 选择举报类型并描述原因。3. 管理员审核举报。4. 举报成立后商品可能被下架。',
   verification:
-    '邮箱认证：用户需使用学校邮箱完成认证后才能发布商品和进行交易。认证流程：输入学校邮箱 → 接收验证码 → 填写验证码完成认证。',
+    '邮箱认证：用户需使用学校邮箱完成认证后才能发布商品和进行交易。认证流程：输入学校邮箱 → 接收验证码 → 填写验证码完成认证。注意，必须使用cau学工号邮箱（如202x307120335@cau.edu.cn），不能使用别名邮箱。如果有平台不能识别的特殊情况，请提交申述，等待管理员手动审核。',
   image_search:
     '识图搜索：用户上传图片后，系统使用图像向量技术搜索外观相似的在售商品。注意：当前 AI Agent 暂不接入识图搜索功能，请使用首页的识图按钮。',
 };
@@ -46,6 +46,7 @@ export const getPlatformHelpTool: ToolDefinition<HelpArgs, HelpResult> = {
     if (!(topic in HELP_CONTENTS)) return { ok: false, error: `unknown topic: ${topic}` };
     return { ok: true, value: { topic } };
   },
+  // eslint-disable-next-line @typescript-eslint/require-await -- ToolDefinition.execute 签名要求返回 Promise,去掉 async 会改变对外类型
   async execute(args): Promise<ToolResult<HelpResult>> {
     return {
       ok: true,

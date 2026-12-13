@@ -10,6 +10,11 @@ import { serializeAmount } from '../../../utils/amount';
 import type { ImageId, ItemId } from '../../../utils/ids';
 import type { ItemTradeLocation } from '../dto';
 import { getImageUrlMap } from './image.service';
+import { filterSemanticResults, ABSOLUTE_MAX_DISTANCE } from '../../ai/services/semantic-filter';
+
+// 召回候选池大小:先取一批最近邻(带绝对距离上限),再交给断崖检测动态截断。
+// 取值需明显大于最终展示条数,断崖才检测得出来。
+const SEMANTIC_CANDIDATE_POOL = 100;
 
 interface Paginated<T> {
   list: T[];
@@ -58,6 +63,8 @@ interface SearchItemRow {
   seller_id: number;
   seller_nickname: string;
   created_at: Date;
+  // 查询向量与该商品图片向量的余弦距离(pgvector `<=>`),供断崖检测使用。
+  cosineDistance: number;
 }
 
 export type ImageSearchError =
@@ -228,7 +235,10 @@ async function waitForQueryTask(taskId: number): Promise<QueryTaskRow | null> {
 
 async function searchSimilarItems(embeddingText: string, topK: number): Promise<SearchItemRow[]> {
   const vectorLiteral = sanitizeVectorText(embeddingText);
-  return await prisma.$queryRawUnsafe<SearchItemRow[]>(
+  // 先按余弦距离召回一个较大的候选池(带 0.7 绝对上限,滤掉完全无关项),
+  // 再用断崖检测(filterSemanticResults)动态截断到真正相似的那一簇,
+  // 最后用 topK 作为硬上限。复用文本向量检索的同一套过滤逻辑(semantic-filter)。
+  const rows = await prisma.$queryRawUnsafe<SearchItemRow[]>(
     `
       SELECT
         i."id" AS "item_id",
@@ -240,7 +250,8 @@ async function searchSimilarItems(embeddingText: string, topK: number): Promise<
         i."imageIds" AS "image_ids",
         i."sellerId" AS "seller_id",
         u."nickname" AS "seller_nickname",
-        i."createdAt" AS "created_at"
+        i."createdAt" AS "created_at",
+        (e."embedding" <=> '${vectorLiteral}'::vector) AS "cosineDistance"
       FROM "ItemImageEmbedding" e
       INNER JOIN "Item" i ON i."id" = e."itemId"
       INNER JOIN "User" u ON u."id" = i."sellerId"
@@ -248,13 +259,15 @@ async function searchSimilarItems(embeddingText: string, topK: number): Promise<
         i."status" = 'on_sale'
         AND e."modelProfile" = $1
         AND e."modelSha256" = $2
-      ORDER BY e."embedding" <=> '${vectorLiteral}'::vector
+        AND (e."embedding" <=> '${vectorLiteral}'::vector) < ${ABSOLUTE_MAX_DISTANCE}
+      ORDER BY e."embedding" <=> '${vectorLiteral}'::vector ASC
       LIMIT $3
     `,
     IMAGE_SEARCH_CONFIG.modelProfile,
     IMAGE_SEARCH_CONFIG.modelSha256,
-    topK,
+    SEMANTIC_CANDIDATE_POOL,
   );
+  return filterSemanticResults(rows).slice(0, topK);
 }
 
 function sanitizeVectorText(value: string): string {

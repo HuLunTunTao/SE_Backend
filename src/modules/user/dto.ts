@@ -2,12 +2,12 @@
 // 字段名沿用 snake_case —— 对外 API 契约，见 docs/接口文档.md 第 2.7 节。
 
 import type { ItemStatus, OrderStatus, UserStatus } from '../admin/dto';
+// ItemCondition 从 Prisma 生成的枚举导入，避免与 schema.prisma 漂移
+import type { ItemCondition } from '../../database/schema/enums';
 
 // 复用 admin 模块对枚举的字面量声明，保证 user/admin 两侧不漂移。
 export type { ItemStatus, OrderStatus, UserStatus };
-
-// ItemCondition 从 Prisma 生成的枚举导入，避免与 schema.prisma 漂移
-export type { ItemCondition } from '../../../database/schema/enums';
+export type { ItemCondition };
 
 export type WalletStatus = 'active' | 'frozen';
 
@@ -375,4 +375,16 @@ export interface SellerOnSaleItemDto {
   price: string;
   cover_image: string | null;
   created_at: number;
+}
+
+// ─── 系统通知（平台 → 用户单向通知）────────────────────────────────────
+// 与私聊会话解耦：管理员/系统事件不再塞进 Conversation/Message，避免把非 User 当成 sender。
+
+export interface SystemNotificationDto {
+  notification_id: number;
+  event: string; // SystemEvent key：item_approved | item_rejected | item_off_shelf
+  content: string;
+  item_id: number | null;
+  is_read: boolean;
+  created_at: number; // Unix 秒
 }

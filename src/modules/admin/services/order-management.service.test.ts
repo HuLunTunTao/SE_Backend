@@ -5,6 +5,8 @@ import type { AdminId, OrderId } from '../../../utils/ids';
 
 const orderFindUniqueMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve(null));
 const orderUpdateMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve({}));
+// 关闭 pending_payment 订单时,service 会调用 prisma.item.update 恢复商品 reserved → on_sale
+const itemUpdateMock = mock((_args?: unknown): Promise<unknown> => Promise.resolve({}));
 
 await mock.module('../../../database/db-client', () => ({
   prisma: {
@@ -13,6 +15,9 @@ await mock.module('../../../database/db-client', () => ({
       update: orderUpdateMock,
       count: mock((): Promise<number> => Promise.resolve(0)),
       findMany: mock((): Promise<unknown[]> => Promise.resolve([])),
+    },
+    item: {
+      update: itemUpdateMock,
     },
   },
 }));
@@ -35,9 +40,11 @@ const admin: AuthenticatedAdmin = {
 beforeEach(() => {
   orderFindUniqueMock.mockReset();
   orderUpdateMock.mockReset();
+  itemUpdateMock.mockReset();
   writeLogMock.mockReset();
   orderFindUniqueMock.mockImplementation(() => Promise.resolve(null));
   orderUpdateMock.mockImplementation(() => Promise.resolve({}));
+  itemUpdateMock.mockImplementation(() => Promise.resolve({}));
 });
 
 // ─── closeOrder ───────────────────────────────────────────────────────
@@ -47,11 +54,16 @@ describe('closeOrder', () => {
 
   test('pending_payment order → close success', async () => {
     orderFindUniqueMock.mockImplementation(() =>
-      Promise.resolve({ id: 1, status: 'pending_payment' }),
+      Promise.resolve({ id: 1, status: 'pending_payment', itemId: 7 }),
     );
     let updateArgs: unknown;
     orderUpdateMock.mockImplementation((args) => {
       updateArgs = args;
+      return Promise.resolve({});
+    });
+    let itemArgs: unknown;
+    itemUpdateMock.mockImplementation((args) => {
+      itemArgs = args;
       return Promise.resolve({});
     });
 
@@ -63,11 +75,18 @@ describe('closeOrder', () => {
     expect(args?.data?.['status']).toBe('closed');
     expect(args?.data?.['endReason']).toBe('违规订单');
     expect(args?.data?.['closedByAdminId']).toBe(admin.adminId);
+    // 关闭 pending_payment 订单后商品 reserved → on_sale(Spec 04 §277 / §217)
+    expect(itemUpdateMock).toHaveBeenCalledTimes(1);
+    const item = itemArgs as { where?: { id?: number }; data?: Record<string, unknown> };
+    expect(item?.where?.id).toBe(7);
+    expect(item?.data?.['status']).toBe('on_sale');
     expect(writeLogMock).toHaveBeenCalledTimes(1);
   });
 
   test('disputed order → close success (admin intervention)', async () => {
-    orderFindUniqueMock.mockImplementation(() => Promise.resolve({ id: 1, status: 'disputed' }));
+    orderFindUniqueMock.mockImplementation(() =>
+      Promise.resolve({ id: 1, status: 'disputed', itemId: 7 }),
+    );
     let updateArgs: unknown;
     orderUpdateMock.mockImplementation((args) => {
       updateArgs = args;
@@ -80,6 +99,8 @@ describe('closeOrder', () => {
     expect(orderUpdateMock).toHaveBeenCalledTimes(1);
     const args = updateArgs as { where?: { id?: number }; data?: Record<string, unknown> };
     expect(args?.data?.['status']).toBe('closed');
+    // 争议订单关闭时商品保持 trading,不恢复在售(Spec 04 §233)
+    expect(itemUpdateMock).not.toHaveBeenCalled();
     expect(writeLogMock).toHaveBeenCalledTimes(1);
   });
 

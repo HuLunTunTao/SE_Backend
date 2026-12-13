@@ -5,17 +5,35 @@ import type { Result } from './result';
 
 // mock requestContext for getRequestId
 await mock.module('./logger', () => ({
-  logger: { info: () => {}, warn: () => {}, error: () => {} },
-  requestContext: { getStore: () => ({ requestId: 'req_test' }) },
-  runWithRequestId: () => {},
+  logger: {
+    info: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+    warn: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+    error: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+  },
+  requestContext: { getStore: (): { requestId: string } => ({ requestId: 'req_test' }) },
+  runWithRequestId: <T>(_requestId: string, fn: () => T): T => fn(),
 }));
 
 const { respond, respondEmpty } = await import('./respond');
 
 /** Elysia status() wraps the body in .response; extract it for assertions. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function bodyOf(resp: any): { code: number; message: string; data: unknown; request_id: string } {
-  return resp.response ?? resp;
+interface ResponseBody {
+  code: number;
+  message: string;
+  data: unknown;
+  request_id: string;
+}
+function bodyOf(resp: unknown): ResponseBody {
+  if (typeof resp === 'object' && resp !== null && 'response' in resp) {
+    return (resp as { response: ResponseBody }).response;
+  }
+  return resp as ResponseBody;
 }
 
 describe('respond', () => {
@@ -92,6 +110,8 @@ describe('respond', () => {
   test('override takes priority over apiErrorDefinitions', () => {
     const b = bodyOf(respond({ ok: false, error: 'not_found' }, { overrides: { not_found: 400 } }));
     expect(b.code).toBe(400);
+    // override 只改 HTTP 状态码，message 必须保留原始错误字符串，不能回退成 400 默认值。
+    expect(b.message).toBe('not_found');
   });
 
   test('custom error with override → correct status', () => {
@@ -99,6 +119,32 @@ describe('respond', () => {
       respond({ ok: false, error: 'wallet_not_found' }, { overrides: { wallet_not_found: 409 } }),
     );
     expect(b.code).toBe(409);
+    expect(b.message).toBe('wallet_not_found');
+  });
+
+  test('override preserves the original error message (regression: insufficient_balance ≠ conflict)', () => {
+    // 回归用例：余额不足曾被错误地返回成 message='conflict'，导致前端误判为订单状态冲突。
+    const b = bodyOf(
+      respond(
+        { ok: false, error: 'insufficient_balance' },
+        { overrides: { insufficient_balance: 409 } },
+      ),
+    );
+    expect(b.code).toBe(409);
+    expect(b.message).toBe('insufficient_balance');
+  });
+
+  test('override with an error not registered in apiErrorDefinitions does not throw', () => {
+    // override 分支不得走 apiErrorDefinitions 查表，否则对未注册的 error 会读 undefined 抛错。
+    // 用一个故意未注册的 error 字符串验证健壮性（保留原始 message，按 override 返回状态码）。
+    const b = bodyOf(
+      respond(
+        { ok: false, error: 'totally_unregistered_error' },
+        { overrides: { totally_unregistered_error: 502 } },
+      ),
+    );
+    expect(b.code).toBe(502);
+    expect(b.message).toBe('totally_unregistered_error');
   });
 
   test('custom error without override → 500 fallback', () => {
@@ -109,12 +155,16 @@ describe('respond', () => {
 
   test('multiple overrides', () => {
     const overrides = { wallet_not_found: 409, wallet_unavailable: 409, insufficient_balance: 409 };
-    expect(bodyOf(respond({ ok: false, error: 'wallet_unavailable' }, { overrides })).code).toBe(
-      409,
+    const walletUnavailable = bodyOf(
+      respond({ ok: false, error: 'wallet_unavailable' }, { overrides }),
     );
-    expect(bodyOf(respond({ ok: false, error: 'insufficient_balance' }, { overrides })).code).toBe(
-      409,
+    expect(walletUnavailable.code).toBe(409);
+    expect(walletUnavailable.message).toBe('wallet_unavailable');
+    const insufficient = bodyOf(
+      respond({ ok: false, error: 'insufficient_balance' }, { overrides }),
     );
+    expect(insufficient.code).toBe(409);
+    expect(insufficient.message).toBe('insufficient_balance');
   });
 });
 

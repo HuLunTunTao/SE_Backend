@@ -43,7 +43,7 @@ export type EmailVerificationError =
   | 'internal_error';
 
 const CODE_TTL_SECONDS = 600;
-const COOLDOWN_SECONDS = 60;
+const COOLDOWN_SECONDS = 10;
 const PER_USER_HOURLY_LIMIT = 5;
 const PER_EMAIL_HOURLY_LIMIT = 3;
 const HOUR_SECONDS = 3600;

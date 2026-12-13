@@ -320,6 +320,7 @@ export type UserWhereInput = {
   aiConversations?: Prisma.AiConversationListRelationFilter
   aiAgentRuns?: Prisma.AiAgentRunListRelationFilter
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketListRelationFilter
+  systemNotifications?: Prisma.SystemNotificationListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -358,6 +359,7 @@ export type UserOrderByWithRelationInput = {
   aiConversations?: Prisma.AiConversationOrderByRelationAggregateInput
   aiAgentRuns?: Prisma.AiAgentRunOrderByRelationAggregateInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketOrderByRelationAggregateInput
+  systemNotifications?: Prisma.SystemNotificationOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -399,6 +401,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   aiConversations?: Prisma.AiConversationListRelationFilter
   aiAgentRuns?: Prisma.AiAgentRunListRelationFilter
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketListRelationFilter
+  systemNotifications?: Prisma.SystemNotificationListRelationFilter
 }, "id" | "openId" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -479,6 +482,7 @@ export type UserCreateInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -516,6 +520,7 @@ export type UserUncheckedCreateInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUpdateInput = {
@@ -552,6 +557,7 @@ export type UserUpdateInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -589,6 +595,7 @@ export type UserUncheckedUpdateInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -990,6 +997,20 @@ export type UserUpdateOneRequiredWithoutSentMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSentMessagesInput, Prisma.UserUpdateWithoutSentMessagesInput>, Prisma.UserUncheckedUpdateWithoutSentMessagesInput>
 }
 
+export type UserCreateNestedOneWithoutSystemNotificationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSystemNotificationsInput, Prisma.UserUncheckedCreateWithoutSystemNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSystemNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSystemNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSystemNotificationsInput, Prisma.UserUncheckedCreateWithoutSystemNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSystemNotificationsInput
+  upsert?: Prisma.UserUpsertWithoutSystemNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSystemNotificationsInput, Prisma.UserUpdateWithoutSystemNotificationsInput>, Prisma.UserUncheckedUpdateWithoutSystemNotificationsInput>
+}
+
 export type UserCreateNestedOneWithoutWalletInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutWalletInput, Prisma.UserUncheckedCreateWithoutWalletInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutWalletInput
@@ -1079,6 +1100,7 @@ export type UserCreateWithoutEmailVerificationsInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutEmailVerificationsInput = {
@@ -1115,6 +1137,7 @@ export type UserUncheckedCreateWithoutEmailVerificationsInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutEmailVerificationsInput = {
@@ -1166,6 +1189,7 @@ export type UserUpdateWithoutEmailVerificationsInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
@@ -1202,6 +1226,7 @@ export type UserUncheckedUpdateWithoutEmailVerificationsInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutVerificationAppealsInput = {
@@ -1237,6 +1262,7 @@ export type UserCreateWithoutVerificationAppealsInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutVerificationAppealsInput = {
@@ -1273,6 +1299,7 @@ export type UserUncheckedCreateWithoutVerificationAppealsInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutVerificationAppealsInput = {
@@ -1324,6 +1351,7 @@ export type UserUpdateWithoutVerificationAppealsInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerificationAppealsInput = {
@@ -1360,6 +1388,7 @@ export type UserUncheckedUpdateWithoutVerificationAppealsInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutUploadedImagesInput = {
@@ -1395,6 +1424,7 @@ export type UserCreateWithoutUploadedImagesInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutUploadedImagesInput = {
@@ -1431,6 +1461,7 @@ export type UserUncheckedCreateWithoutUploadedImagesInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutUploadedImagesInput = {
@@ -1471,6 +1502,7 @@ export type UserCreateWithoutAvatarImageInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutAvatarImageInput = {
@@ -1507,6 +1539,7 @@ export type UserUncheckedCreateWithoutAvatarImageInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutAvatarImageInput = {
@@ -1563,6 +1596,7 @@ export type UserUpdateWithoutUploadedImagesInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedImagesInput = {
@@ -1599,6 +1633,7 @@ export type UserUncheckedUpdateWithoutUploadedImagesInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutAvatarImageInput = {
@@ -1671,6 +1706,7 @@ export type UserCreateWithoutImageUploadGrantsInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutImageUploadGrantsInput = {
@@ -1707,6 +1743,7 @@ export type UserUncheckedCreateWithoutImageUploadGrantsInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutImageUploadGrantsInput = {
@@ -1758,6 +1795,7 @@ export type UserUpdateWithoutImageUploadGrantsInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutImageUploadGrantsInput = {
@@ -1794,6 +1832,7 @@ export type UserUncheckedUpdateWithoutImageUploadGrantsInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutPunishmentsInput = {
@@ -1829,6 +1868,7 @@ export type UserCreateWithoutPunishmentsInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutPunishmentsInput = {
@@ -1865,6 +1905,7 @@ export type UserUncheckedCreateWithoutPunishmentsInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutPunishmentsInput = {
@@ -1916,6 +1957,7 @@ export type UserUpdateWithoutPunishmentsInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPunishmentsInput = {
@@ -1952,6 +1994,7 @@ export type UserUncheckedUpdateWithoutPunishmentsInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutItemsInput = {
@@ -1987,6 +2030,7 @@ export type UserCreateWithoutItemsInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutItemsInput = {
@@ -2023,6 +2067,7 @@ export type UserUncheckedCreateWithoutItemsInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutItemsInput = {
@@ -2074,6 +2119,7 @@ export type UserUpdateWithoutItemsInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemsInput = {
@@ -2110,6 +2156,7 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutItemFavoritesInput = {
@@ -2145,6 +2192,7 @@ export type UserCreateWithoutItemFavoritesInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutItemFavoritesInput = {
@@ -2181,6 +2229,7 @@ export type UserUncheckedCreateWithoutItemFavoritesInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutItemFavoritesInput = {
@@ -2232,6 +2281,7 @@ export type UserUpdateWithoutItemFavoritesInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemFavoritesInput = {
@@ -2268,6 +2318,7 @@ export type UserUncheckedUpdateWithoutItemFavoritesInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutBoughtOrdersInput = {
@@ -2303,6 +2354,7 @@ export type UserCreateWithoutBoughtOrdersInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutBoughtOrdersInput = {
@@ -2339,6 +2391,7 @@ export type UserUncheckedCreateWithoutBoughtOrdersInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutBoughtOrdersInput = {
@@ -2379,6 +2432,7 @@ export type UserCreateWithoutSoldOrdersInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutSoldOrdersInput = {
@@ -2415,6 +2469,7 @@ export type UserUncheckedCreateWithoutSoldOrdersInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutSoldOrdersInput = {
@@ -2466,6 +2521,7 @@ export type UserUpdateWithoutBoughtOrdersInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBoughtOrdersInput = {
@@ -2502,6 +2558,7 @@ export type UserUncheckedUpdateWithoutBoughtOrdersInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUpsertWithoutSoldOrdersInput = {
@@ -2548,6 +2605,7 @@ export type UserUpdateWithoutSoldOrdersInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSoldOrdersInput = {
@@ -2584,6 +2642,7 @@ export type UserUncheckedUpdateWithoutSoldOrdersInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutSubmittedReportsInput = {
@@ -2619,6 +2678,7 @@ export type UserCreateWithoutSubmittedReportsInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutSubmittedReportsInput = {
@@ -2655,6 +2715,7 @@ export type UserUncheckedCreateWithoutSubmittedReportsInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutSubmittedReportsInput = {
@@ -2706,6 +2767,7 @@ export type UserUpdateWithoutSubmittedReportsInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
@@ -2742,6 +2804,7 @@ export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutBuyerReviewsInput = {
@@ -2777,6 +2840,7 @@ export type UserCreateWithoutBuyerReviewsInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutBuyerReviewsInput = {
@@ -2813,6 +2877,7 @@ export type UserUncheckedCreateWithoutBuyerReviewsInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutBuyerReviewsInput = {
@@ -2853,6 +2918,7 @@ export type UserCreateWithoutSellerReviewsInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutSellerReviewsInput = {
@@ -2889,6 +2955,7 @@ export type UserUncheckedCreateWithoutSellerReviewsInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutSellerReviewsInput = {
@@ -2940,6 +3007,7 @@ export type UserUpdateWithoutBuyerReviewsInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBuyerReviewsInput = {
@@ -2976,6 +3044,7 @@ export type UserUncheckedUpdateWithoutBuyerReviewsInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUpsertWithoutSellerReviewsInput = {
@@ -3022,6 +3091,7 @@ export type UserUpdateWithoutSellerReviewsInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSellerReviewsInput = {
@@ -3058,6 +3128,7 @@ export type UserUncheckedUpdateWithoutSellerReviewsInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutConversationsAsAInput = {
@@ -3093,6 +3164,7 @@ export type UserCreateWithoutConversationsAsAInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutConversationsAsAInput = {
@@ -3129,6 +3201,7 @@ export type UserUncheckedCreateWithoutConversationsAsAInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutConversationsAsAInput = {
@@ -3169,6 +3242,7 @@ export type UserCreateWithoutConversationsAsBInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutConversationsAsBInput = {
@@ -3205,6 +3279,7 @@ export type UserUncheckedCreateWithoutConversationsAsBInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutConversationsAsBInput = {
@@ -3256,6 +3331,7 @@ export type UserUpdateWithoutConversationsAsAInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsAsAInput = {
@@ -3292,6 +3368,7 @@ export type UserUncheckedUpdateWithoutConversationsAsAInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUpsertWithoutConversationsAsBInput = {
@@ -3338,6 +3415,7 @@ export type UserUpdateWithoutConversationsAsBInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsAsBInput = {
@@ -3374,6 +3452,7 @@ export type UserUncheckedUpdateWithoutConversationsAsBInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutSentMessagesInput = {
@@ -3409,6 +3488,7 @@ export type UserCreateWithoutSentMessagesInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -3445,6 +3525,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -3496,6 +3577,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -3525,6 +3607,169 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
   conversationsAsA?: Prisma.ConversationUncheckedUpdateManyWithoutUserANestedInput
   conversationsAsB?: Prisma.ConversationUncheckedUpdateManyWithoutUserBNestedInput
+  wallet?: Prisma.WalletUncheckedUpdateOneWithoutUserNestedInput
+  buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
+  sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
+  itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
+}
+
+export type UserCreateWithoutSystemNotificationsInput = {
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  avatarImage?: Prisma.ImageCreateNestedOneWithoutAvatarUsersInput
+  punishments?: Prisma.PunishmentCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationCreateNestedManyWithoutUserInput
+  verificationAppeals?: Prisma.VerificationAppealCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageCreateNestedManyWithoutUploaderInput
+  imageUploadGrants?: Prisma.ImageUploadGrantCreateNestedManyWithoutUserInput
+  submittedReports?: Prisma.ReportCreateNestedManyWithoutReporterInput
+  conversationsAsA?: Prisma.ConversationCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationCreateNestedManyWithoutUserBInput
+  sentMessages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  wallet?: Prisma.WalletCreateNestedOneWithoutUserInput
+  buyerReviews?: Prisma.ReviewCreateNestedManyWithoutBuyerInput
+  sellerReviews?: Prisma.ReviewCreateNestedManyWithoutSellerInput
+  itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSystemNotificationsInput = {
+  id?: number
+  openId: string
+  nickname: string
+  avatar?: string | null
+  contact?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  passwordHash?: string | null
+  status?: $Enums.UserStatus
+  bannedReason?: string | null
+  bannedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  avatarImageId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  punishments?: Prisma.PunishmentUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutSellerInput
+  boughtOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  soldOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedCreateNestedManyWithoutUserInput
+  verificationAppeals?: Prisma.VerificationAppealUncheckedCreateNestedManyWithoutUserInput
+  uploadedImages?: Prisma.ImageUncheckedCreateNestedManyWithoutUploaderInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUncheckedCreateNestedManyWithoutUserInput
+  submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutReporterInput
+  conversationsAsA?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserAInput
+  conversationsAsB?: Prisma.ConversationUncheckedCreateNestedManyWithoutUserBInput
+  sentMessages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutUserInput
+  buyerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBuyerInput
+  sellerReviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutSellerInput
+  itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSystemNotificationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSystemNotificationsInput, Prisma.UserUncheckedCreateWithoutSystemNotificationsInput>
+}
+
+export type UserUpsertWithoutSystemNotificationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSystemNotificationsInput, Prisma.UserUncheckedUpdateWithoutSystemNotificationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSystemNotificationsInput, Prisma.UserUncheckedCreateWithoutSystemNotificationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSystemNotificationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSystemNotificationsInput, Prisma.UserUncheckedUpdateWithoutSystemNotificationsInput>
+}
+
+export type UserUpdateWithoutSystemNotificationsInput = {
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatarImage?: Prisma.ImageUpdateOneWithoutAvatarUsersNestedInput
+  punishments?: Prisma.PunishmentUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUpdateManyWithoutUserNestedInput
+  verificationAppeals?: Prisma.VerificationAppealUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUpdateManyWithoutUploaderNestedInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUpdateManyWithoutUserNestedInput
+  submittedReports?: Prisma.ReportUpdateManyWithoutReporterNestedInput
+  conversationsAsA?: Prisma.ConversationUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUpdateManyWithoutUserBNestedInput
+  sentMessages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  wallet?: Prisma.WalletUpdateOneWithoutUserNestedInput
+  buyerReviews?: Prisma.ReviewUpdateManyWithoutBuyerNestedInput
+  sellerReviews?: Prisma.ReviewUpdateManyWithoutSellerNestedInput
+  itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSystemNotificationsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  openId?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  bannedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  avatarImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  punishments?: Prisma.PunishmentUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutSellerNestedInput
+  boughtOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  soldOrders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  emailVerifications?: Prisma.EmailVerificationUncheckedUpdateManyWithoutUserNestedInput
+  verificationAppeals?: Prisma.VerificationAppealUncheckedUpdateManyWithoutUserNestedInput
+  uploadedImages?: Prisma.ImageUncheckedUpdateManyWithoutUploaderNestedInput
+  imageUploadGrants?: Prisma.ImageUploadGrantUncheckedUpdateManyWithoutUserNestedInput
+  submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutReporterNestedInput
+  conversationsAsA?: Prisma.ConversationUncheckedUpdateManyWithoutUserANestedInput
+  conversationsAsB?: Prisma.ConversationUncheckedUpdateManyWithoutUserBNestedInput
+  sentMessages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutUserNestedInput
   buyerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutBuyerNestedInput
   sellerReviews?: Prisma.ReviewUncheckedUpdateManyWithoutSellerNestedInput
@@ -3567,6 +3812,7 @@ export type UserCreateWithoutWalletInput = {
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutWalletInput = {
@@ -3603,6 +3849,7 @@ export type UserUncheckedCreateWithoutWalletInput = {
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutWalletInput = {
@@ -3654,6 +3901,7 @@ export type UserUpdateWithoutWalletInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWalletInput = {
@@ -3690,6 +3938,7 @@ export type UserUncheckedUpdateWithoutWalletInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutAiConversationsInput = {
@@ -3725,6 +3974,7 @@ export type UserCreateWithoutAiConversationsInput = {
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutAiConversationsInput = {
@@ -3761,6 +4011,7 @@ export type UserUncheckedCreateWithoutAiConversationsInput = {
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutAiConversationsInput = {
@@ -3812,6 +4063,7 @@ export type UserUpdateWithoutAiConversationsInput = {
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiConversationsInput = {
@@ -3848,6 +4100,7 @@ export type UserUncheckedUpdateWithoutAiConversationsInput = {
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutAiAgentRunsInput = {
@@ -3883,6 +4136,7 @@ export type UserCreateWithoutAiAgentRunsInput = {
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutAiAgentRunsInput = {
@@ -3919,6 +4173,7 @@ export type UserUncheckedCreateWithoutAiAgentRunsInput = {
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutAiAgentRunsInput = {
@@ -3970,6 +4225,7 @@ export type UserUpdateWithoutAiAgentRunsInput = {
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiAgentRunsInput = {
@@ -4006,6 +4262,7 @@ export type UserUncheckedUpdateWithoutAiAgentRunsInput = {
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateWithoutAiRateLimitBucketsInput = {
@@ -4041,6 +4298,7 @@ export type UserCreateWithoutAiRateLimitBucketsInput = {
   itemFavorites?: Prisma.ItemFavoriteCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationCreateNestedManyWithoutRecipientInput
 }
 
 export type UserUncheckedCreateWithoutAiRateLimitBucketsInput = {
@@ -4077,6 +4335,7 @@ export type UserUncheckedCreateWithoutAiRateLimitBucketsInput = {
   itemFavorites?: Prisma.ItemFavoriteUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedCreateNestedManyWithoutRecipientInput
 }
 
 export type UserCreateOrConnectWithoutAiRateLimitBucketsInput = {
@@ -4128,6 +4387,7 @@ export type UserUpdateWithoutAiRateLimitBucketsInput = {
   itemFavorites?: Prisma.ItemFavoriteUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiRateLimitBucketsInput = {
@@ -4164,6 +4424,7 @@ export type UserUncheckedUpdateWithoutAiRateLimitBucketsInput = {
   itemFavorites?: Prisma.ItemFavoriteUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserCreateManyAvatarImageInput = {
@@ -4216,6 +4477,7 @@ export type UserUpdateWithoutAvatarImageInput = {
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAvatarImageInput = {
@@ -4252,6 +4514,7 @@ export type UserUncheckedUpdateWithoutAvatarImageInput = {
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   aiRateLimitBuckets?: Prisma.AiRateLimitBucketUncheckedUpdateManyWithoutUserNestedInput
+  systemNotifications?: Prisma.SystemNotificationUncheckedUpdateManyWithoutRecipientNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutAvatarImageInput = {
@@ -4295,6 +4558,7 @@ export type UserCountOutputType = {
   aiConversations: number
   aiAgentRuns: number
   aiRateLimitBuckets: number
+  systemNotifications: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4316,6 +4580,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   aiConversations?: boolean | UserCountOutputTypeCountAiConversationsArgs
   aiAgentRuns?: boolean | UserCountOutputTypeCountAiAgentRunsArgs
   aiRateLimitBuckets?: boolean | UserCountOutputTypeCountAiRateLimitBucketsArgs
+  systemNotifications?: boolean | UserCountOutputTypeCountSystemNotificationsArgs
 }
 
 /**
@@ -4454,6 +4719,13 @@ export type UserCountOutputTypeCountAiRateLimitBucketsArgs<ExtArgs extends runti
   where?: Prisma.AiRateLimitBucketWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSystemNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SystemNotificationWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4491,6 +4763,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   aiConversations?: boolean | Prisma.User$aiConversationsArgs<ExtArgs>
   aiAgentRuns?: boolean | Prisma.User$aiAgentRunsArgs<ExtArgs>
   aiRateLimitBuckets?: boolean | Prisma.User$aiRateLimitBucketsArgs<ExtArgs>
+  systemNotifications?: boolean | Prisma.User$systemNotificationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -4572,6 +4845,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   aiConversations?: boolean | Prisma.User$aiConversationsArgs<ExtArgs>
   aiAgentRuns?: boolean | Prisma.User$aiAgentRunsArgs<ExtArgs>
   aiRateLimitBuckets?: boolean | Prisma.User$aiRateLimitBucketsArgs<ExtArgs>
+  systemNotifications?: boolean | Prisma.User$systemNotificationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4604,6 +4878,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     aiConversations: Prisma.$AiConversationPayload<ExtArgs>[]
     aiAgentRuns: Prisma.$AiAgentRunPayload<ExtArgs>[]
     aiRateLimitBuckets: Prisma.$AiRateLimitBucketPayload<ExtArgs>[]
+    systemNotifications: Prisma.$SystemNotificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -5035,6 +5310,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   aiConversations<T extends Prisma.User$aiConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiAgentRuns<T extends Prisma.User$aiAgentRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiAgentRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiAgentRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiRateLimitBuckets<T extends Prisma.User$aiRateLimitBucketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiRateLimitBucketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiRateLimitBucketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  systemNotifications<T extends Prisma.User$systemNotificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$systemNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SystemNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5947,6 +6223,30 @@ export type User$aiRateLimitBucketsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.AiRateLimitBucketScalarFieldEnum | Prisma.AiRateLimitBucketScalarFieldEnum[]
+}
+
+/**
+ * User.systemNotifications
+ */
+export type User$systemNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SystemNotification
+   */
+  select?: Prisma.SystemNotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SystemNotification
+   */
+  omit?: Prisma.SystemNotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemNotificationInclude<ExtArgs> | null
+  where?: Prisma.SystemNotificationWhereInput
+  orderBy?: Prisma.SystemNotificationOrderByWithRelationInput | Prisma.SystemNotificationOrderByWithRelationInput[]
+  cursor?: Prisma.SystemNotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SystemNotificationScalarFieldEnum | Prisma.SystemNotificationScalarFieldEnum[]
 }
 
 /**

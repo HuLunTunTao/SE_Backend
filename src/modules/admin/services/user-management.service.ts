@@ -8,6 +8,7 @@ import type {
   UserDetailDto,
   UserBanResultDto,
   UserUnbanResultDto,
+  UserEmailUnverifyResultDto,
   PunishmentDto,
   ItemListItemDto,
   UserOrderListItemDto,
@@ -21,6 +22,7 @@ import { unixSecondsFromNow } from '../../../utils/time';
 import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 import type { Prisma } from '../../../database/schema/client';
 import { writeLog } from './operation-log.service';
+import { logger } from '../../../utils/logger';
 import { serializeAmount } from '../../../utils/amount';
 
 interface Paginated<T> {
@@ -244,6 +246,46 @@ export async function unbanUser(
     });
   }
   return result;
+}
+
+/**
+ * 撤销用户邮箱验证状态(调试用):置空 email + emailVerifiedAt,并删除该用户的全部
+ * 认证申诉记录(否则曾申诉通过的账号撤销后,前端查最近申诉仍显示"已申诉",无法重新认证)。
+ * 幂等——用户不存在返回 not_found,否则始终成功(即便本就未验证)。
+ * 注意:JWT 无状态,用户当前 token 仍为 'user' 角色直到过期/重新登录;
+ * 重新登录时会按 emailVerifiedAt 重新判定为 'guest'。
+ */
+export async function revokeEmailVerification(
+  actor: AuthenticatedAdmin,
+  userId: UserId,
+): Promise<Result<UserEmailUnverifyResultDto, 'not_found' | 'internal_error'>> {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+    if (user === null) {
+      return { ok: false, error: 'not_found' };
+    }
+    const [, deletedAppeals] = await prisma.$transaction([
+      prisma.user.update({
+        where: { id: userId },
+        data: { email: null, emailVerifiedAt: null },
+      }),
+      prisma.verificationAppeal.deleteMany({ where: { userId } }),
+    ]);
+    await writeLog({
+      adminId: actor.adminId,
+      action: 'user_email_unverify',
+      targetType: 'user',
+      targetId: userId,
+      meta: { deletedAppeals: deletedAppeals.count },
+    });
+    return {
+      ok: true,
+      value: { user_id: userId, email: null, email_verified_at: null },
+    };
+  } catch (err) {
+    logger.error({ err, userId }, 'Failed to revoke email verification');
+    return { ok: false, error: 'internal_error' };
+  }
 }
 
 // ─── 处罚 / 商品 / 订单 列表 ──────────────────────────────────────────

@@ -399,6 +399,7 @@ export const ModelName = {
   Review: 'Review',
   Conversation: 'Conversation',
   Message: 'Message',
+  SystemNotification: 'SystemNotification',
   Wallet: 'Wallet',
   WalletTransaction: 'WalletTransaction',
   EscrowAccount: 'EscrowAccount',
@@ -427,7 +428,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "admin" | "adminOperationLog" | "user" | "emailVerification" | "verificationAppeal" | "image" | "imageUploadGrant" | "punishment" | "item" | "itemFavorite" | "order" | "report" | "review" | "conversation" | "message" | "wallet" | "walletTransaction" | "escrowAccount" | "bannedKeyword" | "aiProvider" | "category" | "aiProviderFeature" | "aiConversation" | "aiMessage" | "aiAgentRun" | "aiAgentRunEvent" | "aiRateLimitBucket" | "aiToolExecution"
+    modelProps: "admin" | "adminOperationLog" | "user" | "emailVerification" | "verificationAppeal" | "image" | "imageUploadGrant" | "punishment" | "item" | "itemFavorite" | "order" | "report" | "review" | "conversation" | "message" | "systemNotification" | "wallet" | "walletTransaction" | "escrowAccount" | "bannedKeyword" | "aiProvider" | "category" | "aiProviderFeature" | "aiConversation" | "aiMessage" | "aiAgentRun" | "aiAgentRunEvent" | "aiRateLimitBucket" | "aiToolExecution"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1538,6 +1539,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MessageCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MessageCountAggregateOutputType> | number
+        }
+      }
+    }
+    SystemNotification: {
+      payload: Prisma.$SystemNotificationPayload<ExtArgs>
+      fields: Prisma.SystemNotificationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SystemNotificationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SystemNotificationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload>
+        }
+        findFirst: {
+          args: Prisma.SystemNotificationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SystemNotificationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload>
+        }
+        findMany: {
+          args: Prisma.SystemNotificationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload>[]
+        }
+        create: {
+          args: Prisma.SystemNotificationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload>
+        }
+        createMany: {
+          args: Prisma.SystemNotificationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SystemNotificationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload>[]
+        }
+        delete: {
+          args: Prisma.SystemNotificationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload>
+        }
+        update: {
+          args: Prisma.SystemNotificationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload>
+        }
+        deleteMany: {
+          args: Prisma.SystemNotificationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SystemNotificationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SystemNotificationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload>[]
+        }
+        upsert: {
+          args: Prisma.SystemNotificationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemNotificationPayload>
+        }
+        aggregate: {
+          args: Prisma.SystemNotificationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSystemNotification>
+        }
+        groupBy: {
+          args: Prisma.SystemNotificationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SystemNotificationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SystemNotificationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SystemNotificationCountAggregateOutputType> | number
         }
       }
     }
@@ -2798,6 +2873,19 @@ export const MessageScalarFieldEnum = {
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
 
 
+export const SystemNotificationScalarFieldEnum = {
+  id: 'id',
+  recipientId: 'recipientId',
+  event: 'event',
+  content: 'content',
+  itemId: 'itemId',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type SystemNotificationScalarFieldEnum = (typeof SystemNotificationScalarFieldEnum)[keyof typeof SystemNotificationScalarFieldEnum]
+
+
 export const WalletScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -3392,6 +3480,7 @@ export type GlobalOmitConfig = {
   review?: Prisma.ReviewOmit
   conversation?: Prisma.ConversationOmit
   message?: Prisma.MessageOmit
+  systemNotification?: Prisma.SystemNotificationOmit
   wallet?: Prisma.WalletOmit
   walletTransaction?: Prisma.WalletTransactionOmit
   escrowAccount?: Prisma.EscrowAccountOmit

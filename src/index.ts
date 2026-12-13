@@ -7,6 +7,7 @@ import userApp from './modules/user/user-index';
 import aiApp from './modules/ai/ai-index';
 import imageApp from './modules/image/image-index';
 import altchaApp from './modules/altcha/altcha-index';
+import wsApp from './modules/ws/ws-index';
 import { requestIdPlugin } from './middleware/request-id';
 import { APP_ENV, IMAGE_STORAGE_CONFIG } from './config/env';
 import { logger } from './utils/logger';
@@ -24,6 +25,7 @@ const app = new Elysia({ prefix: '/api/v1' })
   .use(aiApp)
   .use(imageApp)
   .use(altchaApp)
+  .use(wsApp)
   .get('/', () => 'Hello Elysia')
   .get('/health', () => ({ status: 'ok' }))
   // 公开运行时配置：返回非敏感字段，便于前端动态适配（例如 AI Markdown 的 COS 图片白名单）。

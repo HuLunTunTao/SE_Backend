@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, mock, test } from 'bun:test';
 
 // Mock Prisma client
 const messageCreateMock = mock(() => Promise.resolve({}));
-const conversationFindUniqueMock = mock(() => Promise.resolve({ userAId: 1, userBId: 2 }));
-const conversationFindFirstMock = mock(() => Promise.resolve(null));
+const conversationFindUniqueMock = mock(
+  (): Promise<{ userAId: number; userBId: number } | null> =>
+    Promise.resolve({ userAId: 1, userBId: 2 }),
+);
+const conversationFindFirstMock = mock((): Promise<{ id: number } | null> => Promise.resolve(null));
 const conversationCreateMock = mock(() => Promise.resolve({ id: 99 }));
 const conversationUpdateMock = mock(() => Promise.resolve({}));
 
@@ -47,9 +50,11 @@ describe('sendSystemMessage', () => {
     });
 
     expect(messageCreateMock).toHaveBeenCalledTimes(1);
-    const callArg = messageCreateMock.mock.calls[0]?.[0] as Record<string, unknown> | undefined;
-    expect(callArg?.data).toBeDefined();
-    const data = callArg?.data as Record<string, unknown>;
+    const callArg = (messageCreateMock.mock.calls[0] as unknown[] | undefined)?.[0] as
+      | Record<string, unknown>
+      | undefined;
+    expect(callArg?.['data']).toBeDefined();
+    const data = callArg?.['data'] as Record<string, unknown>;
     expect(data['kind']).toBe('system');
     expect(data['systemEvent']).toBe('order_paid');
     expect(data['orderId']).toBe(42);
@@ -80,10 +85,10 @@ describe('sendSystemMessage', () => {
       systemEvent: 'order_shipped',
     });
 
-    const updateArg = conversationUpdateMock.mock.calls[0]?.[0] as
+    const updateArg = (conversationUpdateMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | Record<string, unknown>
       | undefined;
-    const updateData = updateArg?.data as Record<string, unknown>;
+    const updateData = updateArg?.['data'] as Record<string, unknown>;
     expect(updateData['unreadCountB']).toEqual({ increment: 1 });
   });
 
@@ -98,10 +103,10 @@ describe('sendSystemMessage', () => {
       systemEvent: 'order_completed',
     });
 
-    const updateArg = conversationUpdateMock.mock.calls[0]?.[0] as
+    const updateArg = (conversationUpdateMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | Record<string, unknown>
       | undefined;
-    const updateData = updateArg?.data as Record<string, unknown>;
+    const updateData = updateArg?.['data'] as Record<string, unknown>;
     expect(updateData['unreadCountA']).toEqual({ increment: 1 });
   });
 });
@@ -133,10 +138,10 @@ describe('findOrCreateConversation', () => {
   test('canonicalizes pair (larger id first)', async () => {
     await findOrCreateConversation(10, 5);
 
-    const createArg = conversationCreateMock.mock.calls[0]?.[0] as
+    const createArg = (conversationCreateMock.mock.calls[0] as unknown[] | undefined)?.[0] as
       | Record<string, unknown>
       | undefined;
-    const createData = createArg?.data as Record<string, unknown>;
+    const createData = createArg?.['data'] as Record<string, unknown>;
     expect(createData['userAId']).toBe(5);
     expect(createData['userBId']).toBe(10);
   });

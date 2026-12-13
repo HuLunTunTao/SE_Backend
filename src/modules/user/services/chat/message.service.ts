@@ -19,6 +19,7 @@ import { toUnixSeconds } from '../../../../utils/time';
 import { getParticipantSide, MAX_TEXT_LENGTH } from './chat-validation';
 import type { MessageDto, SendMessageInput } from './dto';
 import { ensureUserCanWrite } from '../user-write-guard.service';
+import { emitToUser } from '../../../ws/connection-hub';
 
 export type SendMessageError = 'invalid_params' | 'forbidden' | 'not_found' | 'internal_error';
 
@@ -45,7 +46,8 @@ export async function sendMessage(
   }
 
   try {
-    return await prisma.$transaction(async (tx) => {
+    let peerId: number | null = null;
+    const result = await prisma.$transaction(async (tx) => {
       const conversation = await tx.conversation.findUnique({
         where: { id: conversationId },
         select: { id: true, userAId: true, userBId: true },
@@ -103,11 +105,24 @@ export async function sendMessage(
         },
       });
 
+      // 记录对端 userId，事务提交后用于 WS 推送。
+      peerId = side === 'A' ? conversation.userBId : conversation.userAId;
+
       return {
         ok: true,
         value: messageRowToDto(created),
       } as const;
     });
+
+    // 事务成功提交后再推送(失败/回滚则不推);fire-and-forget,不影响返回。
+    if (result.ok && peerId !== null) {
+      emitToUser(peerId, {
+        type: 'message',
+        conversation_id: Number(conversationId),
+        data: result.value,
+      });
+    }
+    return result;
   } catch (err) {
     logger.error({ err, conversationId, userId: actor.userId }, 'sendMessage failed');
     return { ok: false, error: 'internal_error' };

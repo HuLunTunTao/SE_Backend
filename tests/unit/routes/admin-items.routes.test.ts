@@ -8,7 +8,7 @@ import type { AdminId } from '../../../src/utils/ids';
 // ── Mock auth middleware ────────────────────────────────────────────────
 
 await mock.module('../../../src/middleware/auth-admin', () => ({
-  createAdminAuthPlugin: () =>
+  createAdminAuthPlugin: (): Elysia =>
     new Elysia().resolve({ as: 'scoped' }, () => ({
       authenticatedAdmin: {
         adminId: 1 as AdminId,
@@ -16,11 +16,14 @@ await mock.module('../../../src/middleware/auth-admin', () => ({
         jwt: 'mock.jwt',
         token: { sub: '1', role: 'admin' as const, username: 'testadmin' },
       },
-    })),
-  createAdminLoginPayload: (v: unknown) => v,
+    })) as unknown as Elysia,
+  createAdminLoginPayload: (v: unknown): unknown => v,
   adminLoginBodySchema: t.Object({ username: t.String(), password: t.String() }),
-  loginAdminAndIssueToken: async () => ({ ok: true, value: { jwt: 'x', adminId: 1 } }),
-  logoutAdmin: () => ({ username: 'x' }),
+  loginAdminAndIssueToken: (): Promise<{
+    ok: true;
+    value: { jwt: string; adminId: number };
+  }> => Promise.resolve({ ok: true, value: { jwt: 'x', adminId: 1 } }),
+  logoutAdmin: (): { username: string } => ({ username: 'x' }),
 }));
 
 await mock.module('../../../src/middleware/auth-shared', () => ({
@@ -30,22 +33,47 @@ await mock.module('../../../src/middleware/auth-shared', () => ({
 }));
 
 await mock.module('../../../src/middleware/password-policy', () => ({
-  createPasswordPolicyPlugin: () => new Elysia(),
+  createPasswordPolicyPlugin: (): Elysia => new Elysia(),
 }));
 
 // ── Mock admin services ─────────────────────────────────────────────────
 
-const reviewItemMock = mock(() => Promise.resolve({ ok: true, value: undefined }));
-const offShelfItemMock = mock(() => Promise.resolve({ ok: true, value: undefined }));
-const restoreItemMock = mock(() => Promise.resolve({ ok: true, value: undefined }));
-const listItemsForAdminMock = mock(() =>
-  Promise.resolve({
-    ok: true,
-    value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
-  }),
+const reviewItemMock = mock(
+  (): Promise<{ ok: true; value: undefined } | { ok: false; error: string }> =>
+    Promise.resolve({ ok: true, value: undefined }),
 );
-const getItemDetailForAdminMock = mock(() => Promise.resolve({ ok: true, value: {} }));
-const closeOrderMock = mock(() => Promise.resolve({ ok: true, value: undefined }));
+const offShelfItemMock = mock(
+  (): Promise<{ ok: true; value: undefined } | { ok: false; error: string }> =>
+    Promise.resolve({ ok: true, value: undefined }),
+);
+const restoreItemMock = mock(
+  (): Promise<{ ok: true; value: undefined } | { ok: false; error: string }> =>
+    Promise.resolve({ ok: true, value: undefined }),
+);
+const listItemsForAdminMock = mock(
+  (): Promise<
+    | {
+        ok: true;
+        value: {
+          list: never[];
+          pagination: { page: number; page_size: number; total: number; total_pages: number };
+        };
+      }
+    | { ok: false; error: string }
+  > =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+);
+const getItemDetailForAdminMock = mock(
+  (): Promise<{ ok: true; value: object } | { ok: false; error: string }> =>
+    Promise.resolve({ ok: true, value: {} }),
+);
+const closeOrderMock = mock(
+  (): Promise<{ ok: true; value: undefined } | { ok: false; error: string }> =>
+    Promise.resolve({ ok: true, value: undefined }),
+);
 const listOrdersForAdminMock = mock(() =>
   Promise.resolve({
     ok: true,
@@ -79,6 +107,7 @@ await mock.module('../../../src/modules/admin/services/user-management.service',
   getUserDetail: mock(() => Promise.resolve({ ok: true, value: {} })),
   banUser: mock(() => Promise.resolve({ ok: true, value: {} })),
   unbanUser: mock(() => Promise.resolve({ ok: true, value: {} })),
+  revokeEmailVerification: mock(() => Promise.resolve({ ok: true, value: {} })),
   listUserPunishments: mock(() =>
     Promise.resolve({
       ok: true,
@@ -153,7 +182,21 @@ await mock.module('../../../src/modules/admin/services/admin-account.service', (
 
 await mock.module('../../../src/modules/admin/services/wallet-management.service', () => ({
   adjustWallet: mock(() => Promise.resolve({ ok: true, value: {} })),
+  getUserWallet: mock(() => Promise.resolve({ ok: true, value: {} })),
   listWalletTransactions: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
+  listWallets: mock(() =>
+    Promise.resolve({
+      ok: true,
+      value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
+    }),
+  ),
+  getWalletDetail: mock(() => Promise.resolve({ ok: true, value: {} })),
+  listAllTransactions: mock(() =>
     Promise.resolve({
       ok: true,
       value: { list: [], pagination: { page: 1, page_size: 20, total: 0, total_pages: 0 } },
@@ -220,17 +263,25 @@ await mock.module('../../../src/modules/admin/services/banned-keyword-management
 }));
 
 await mock.module('../../../src/utils/logger', () => ({
-  logger: { info: () => {}, warn: () => {}, error: () => {} },
-  requestContext: { getStore: () => ({ requestId: 'req_test' }) },
-  runWithRequestId: (id: string, fn: () => unknown) => fn(),
+  logger: {
+    info: (): void => {
+      /* no-op */
+    },
+    warn: (): void => {
+      /* no-op */
+    },
+    error: (): void => {
+      /* no-op */
+    },
+  },
+  requestContext: { getStore: (): { requestId: string } => ({ requestId: 'req_test' }) },
+  runWithRequestId: (_id: string, fn: () => unknown): unknown => fn(),
 }));
 
 await mock.module('../../../src/middleware/request-id', () => ({
-  requestIdPlugin: new Elysia()
-    .derive(() => ({}))
-    .onResponse(({ set }) => {
-      set.headers['x-request-id'] = 'req_test';
-    }),
+  requestIdPlugin: new Elysia().onRequest(({ set }) => {
+    set.headers['x-request-id'] = 'req_test';
+  }),
 }));
 
 // ── Build app ───────────────────────────────────────────────────────────

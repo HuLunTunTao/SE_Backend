@@ -52,12 +52,25 @@ const transactionMock = mock(
   <T>(fn: (tx: typeof txClient) => Promise<T>): Promise<T> => fn(txClient),
 );
 
+const bannedKeywordFindManyMock = mock(
+  (): Promise<{ keyword: string }[]> =>
+    Promise.resolve([
+      { keyword: 'hello' },
+      { keyword: 'forbiddenword' },
+      { keyword: 'badword' },
+      { keyword: '禁词' },
+    ]),
+);
+
 await mock.module('../../../database/db-client', () => ({
   prisma: {
     item: {
       create: itemCreateMock,
       findUnique: itemFindUniqueMock,
       update: itemUpdateMock,
+    },
+    bannedKeyword: {
+      findMany: bannedKeywordFindManyMock,
     },
     $transaction: transactionMock,
   },
@@ -137,10 +150,10 @@ describe('publishItem', () => {
     expect(itemCreateMock).toHaveBeenCalledTimes(1);
   });
 
-  test('rejects when the name contains a prohibited word, without hitting Prisma', async () => {
+  test('rejects when the name contains a prohibited word', async () => {
     const result = await publishItem(actor, { ...validPublishInput, name: 'BadWord 自行车' });
 
-    expect(result).toEqual({ ok: false, error: 'invalid_params' });
+    expect(result).toEqual({ ok: false, error: 'content_blocked' });
     expect(itemCreateMock).not.toHaveBeenCalled();
     expect(ensureUserCanWriteMock).not.toHaveBeenCalled();
   });
@@ -151,14 +164,14 @@ describe('publishItem', () => {
       description: '内容里夹了禁词混进来',
     });
 
-    expect(result).toEqual({ ok: false, error: 'invalid_params' });
+    expect(result).toEqual({ ok: false, error: 'content_blocked' });
     expect(itemCreateMock).not.toHaveBeenCalled();
   });
 
   test('matching is case-insensitive', async () => {
     const result = await publishItem(actor, { ...validPublishInput, name: 'BADWORD 自行车' });
 
-    expect(result).toEqual({ ok: false, error: 'invalid_params' });
+    expect(result).toEqual({ ok: false, error: 'content_blocked' });
     expect(itemCreateMock).not.toHaveBeenCalled();
   });
 
@@ -183,11 +196,11 @@ describe('editItem', () => {
     expect(itemUpdateMock).toHaveBeenCalledTimes(1);
   });
 
-  test('rejects when the new name contains a prohibited word, without hitting Prisma', async () => {
+  test('rejects when the new name contains a prohibited word', async () => {
     const input: EditItemInput = { name: 'badword phone' };
     const result = await editItem(actor, itemId, input);
 
-    expect(result).toEqual({ ok: false, error: 'invalid_params' });
+    expect(result).toEqual({ ok: false, error: 'content_blocked' });
     expect(itemFindUniqueMock).not.toHaveBeenCalled();
     expect(itemUpdateMock).not.toHaveBeenCalled();
   });
@@ -196,7 +209,7 @@ describe('editItem', () => {
     const input: EditItemInput = { description: '描述里偷塞了禁词' };
     const result = await editItem(actor, itemId, input);
 
-    expect(result).toEqual({ ok: false, error: 'invalid_params' });
+    expect(result).toEqual({ ok: false, error: 'content_blocked' });
     expect(itemUpdateMock).not.toHaveBeenCalled();
   });
 

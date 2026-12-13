@@ -13,12 +13,13 @@ import { logger } from '../../../utils/logger';
 import type { Result } from '../../../utils/result';
 import type { OrderId } from '../../../utils/ids';
 import type { Pagination } from '../../../utils/api-response';
-import { findProhibitedWords } from '../../../utils/prohibited-words';
+import { findProhibitedWords } from '../../../services/banned-word-checker.service';
 import { ensureUserCanWrite } from './user-write-guard.service';
 import { buildPagination, normalizePageQuery, toPrismaPagination } from '../../../utils/pagination';
 
 export type SubmitReviewError =
   | 'invalid_params'
+  | 'content_blocked'
   | 'forbidden'
   | 'not_found'
   | 'conflict'
@@ -77,13 +78,22 @@ export async function submitReview(
     return { ok: false, error: 'invalid_params' };
   }
 
-  const prohibitedHits = findProhibitedWords(content);
+  let prohibitedHits: readonly string[];
+  try {
+    prohibitedHits = await findProhibitedWords(content);
+  } catch (err) {
+    logger.error(
+      { err, userId: actor.userId, orderId },
+      'Failed to check prohibited words in review',
+    );
+    return { ok: false, error: 'internal_error' };
+  }
   if (prohibitedHits.length > 0) {
     logger.warn(
       { userId: actor.userId, orderId, hitWords: prohibitedHits },
       'Prohibited words detected in review',
     );
-    return { ok: false, error: 'invalid_params' };
+    return { ok: false, error: 'content_blocked' };
   }
 
   try {
@@ -147,7 +157,11 @@ export async function listMyReviews(
   actor: AuthenticatedUser,
   q: ListMyReviewsQuery,
 ): Promise<Result<{ list: ReviewDto[]; pagination: Pagination }, 'internal_error'>> {
-  const page = normalizePageQuery({ page: q.page, pageSize: q.pageSize ?? q.page_size });
+  const resolvedPageSize = q.pageSize ?? q.page_size;
+  const page = normalizePageQuery({
+    ...(q.page === undefined ? {} : { page: q.page }),
+    ...(resolvedPageSize === undefined ? {} : { pageSize: resolvedPageSize }),
+  });
   try {
     const where = { buyerId: actor.userId };
     const [total, reviews] = await Promise.all([

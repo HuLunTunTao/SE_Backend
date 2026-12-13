@@ -15,8 +15,8 @@ export const adminReviewsRoutes = new Elysia()
     async ({ query }) => {
       const result = await listReviews({
         ...toPageQuery(query),
-        status: query.status,
-        keyword: query.keyword,
+        ...(query.status !== undefined ? { status: query.status } : {}),
+        ...(query.keyword !== undefined ? { keyword: query.keyword } : {}),
       });
       if (!result.ok) return respond(result);
       logger.info('Admin list reviews endpoint hit');

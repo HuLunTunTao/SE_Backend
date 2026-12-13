@@ -23,6 +23,10 @@ describe('system-events', () => {
     expect(getSystemEventText('order_refunded')).toBe('已协商退款');
   });
 
+  test('price negotiation event', () => {
+    expect(getSystemEventText('order_price_changed')).toBe('卖家已修改价格，请按新价格付款');
+  });
+
   test('dispute events', () => {
     expect(getSystemEventText('order_disputed')).toBe('已发起争议');
     expect(getSystemEventText('dispute_resolved_complete')).toBe('争议已解决，交易完成');
@@ -45,6 +49,6 @@ describe('system-events', () => {
     const keys = Object.keys(SYSTEM_EVENTS);
     expect(keys).toContain('order_created');
     expect(keys).toContain('item_off_shelf');
-    expect(keys.length).toBe(14);
+    expect(keys.length).toBe(15);
   });
 });

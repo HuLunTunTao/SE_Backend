@@ -124,7 +124,7 @@ export const adminItemsRoutes = new Elysia()
   // ── 重新生成文本向量 ──
   .post(
     '/items/:item_id/reindex-text',
-    async ({ authenticatedAdmin, params }) => {
+    ({ authenticatedAdmin, params }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -138,7 +138,7 @@ export const adminItemsRoutes = new Elysia()
   // ── 重新生成图像向量 ──
   .post(
     '/items/:item_id/reindex-image',
-    async ({ authenticatedAdmin, params }) => {
+    ({ authenticatedAdmin, params }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -169,7 +169,7 @@ export const adminItemsRoutes = new Elysia()
       let enqueued = 0;
       for (const item of items) {
         void enqueueEmbeddingTask(item.id);
-        enqueued++;
+        enqueued += 1;
       }
 
       logger.info({ enqueued, statusFilter }, 'Admin bulk reindex text triggered');
@@ -200,7 +200,7 @@ export const adminItemsRoutes = new Elysia()
     let enqueued = 0;
     for (const row of rows) {
       void enqueueEmbeddingTask(row.id);
-      enqueued++;
+      enqueued += 1;
     }
 
     logger.info(
@@ -212,7 +212,7 @@ export const adminItemsRoutes = new Elysia()
   // ── 重新生成偏好向量（单个商品）──
   .post(
     '/items/:item_id/reindex-preference',
-    async ({ authenticatedAdmin, params }) => {
+    ({ authenticatedAdmin, params }) => {
       if (authenticatedAdmin === undefined) {
         return status(401, buildErrorResponse('unauthorized'));
       }
@@ -243,7 +243,7 @@ export const adminItemsRoutes = new Elysia()
       let enqueued = 0;
       for (const item of items) {
         void enqueuePreferenceEmbeddingTask(item.id);
-        enqueued++;
+        enqueued += 1;
       }
 
       logger.info({ enqueued, statusFilter }, 'Admin bulk reindex preference triggered');
@@ -273,7 +273,7 @@ export const adminItemsRoutes = new Elysia()
     let enqueued = 0;
     for (const row of rows) {
       void enqueuePreferenceEmbeddingTask(row.id);
-      enqueued++;
+      enqueued += 1;
     }
 
     logger.info(
@@ -302,7 +302,7 @@ export const adminItemsRoutes = new Elysia()
       let enqueued = 0;
       for (const item of items) {
         void enqueueItemImageIndexTask(item.id);
-        enqueued++;
+        enqueued += 1;
       }
 
       logger.info({ enqueued, statusFilter }, 'Admin bulk reindex image triggered');
@@ -337,7 +337,7 @@ export const adminItemsRoutes = new Elysia()
     let enqueued = 0;
     for (const row of rows) {
       void enqueueItemImageIndexTask(row.id);
-      enqueued++;
+      enqueued += 1;
     }
 
     logger.info(

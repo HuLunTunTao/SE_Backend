@@ -7,28 +7,43 @@ import type { UserId } from '../../../src/utils/ids';
 
 // ── Mock auth middleware ────────────────────────────────────────────────
 
+// 预先构造插件实例,用 typeof 取其推断类型作为工厂返回类型:
+// 既满足 explicit-function-return-type,又保留 .resolve 注入的精确上下文类型(避免退化为裸 Elysia)。
+const userAuthPlugin = new Elysia().resolve({ as: 'scoped' }, () => ({
+  authenticatedUser: {
+    userId: 1 as UserId,
+    nickname: 'tester',
+    jwt: 'mock.jwt',
+    token: { sub: '1', role: 'user' as const, username: 'tester' },
+  },
+}));
+const optionalUserAuthPlugin = new Elysia().resolve({ as: 'scoped' }, () => ({
+  authenticatedUser: null,
+}));
+
 await mock.module('../../../src/middleware/auth-user', () => ({
-  createUserAuthPlugin: () =>
-    new Elysia().resolve({ as: 'scoped' }, () => ({
-      authenticatedUser: {
-        userId: 1 as UserId,
-        nickname: 'tester',
-        jwt: 'mock.jwt',
-        token: { sub: '1', role: 'user' as const, username: 'tester' },
-      },
-    })),
-  createUserLoginPayload: (v: unknown) => v,
+  createUserAuthPlugin: (): typeof userAuthPlugin => userAuthPlugin,
+  createOptionalUserAuthPlugin: (): typeof optionalUserAuthPlugin => optionalUserAuthPlugin,
+  createUserLoginPayload: (v: unknown): unknown => v,
   userLoginBodySchema: t.Object({ code: t.String() }),
   devLoginBodySchema: t.Object({ user_id: t.Number() }),
-  loginUserAndIssueToken: async () => ({
-    ok: true,
-    value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' },
-  }),
-  loginDevUserAndIssueToken: async () => ({
-    ok: true,
-    value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' },
-  }),
-  logoutUser: () => ({ userId: 1 }),
+  loginUserAndIssueToken: (): Promise<{
+    ok: true;
+    value: { userId: number; jwt: string; isNewUser: boolean; role: string };
+  }> =>
+    Promise.resolve({
+      ok: true,
+      value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' },
+    }),
+  loginDevUserAndIssueToken: (): Promise<{
+    ok: true;
+    value: { userId: number; jwt: string; isNewUser: boolean; role: string };
+  }> =>
+    Promise.resolve({
+      ok: true,
+      value: { userId: 1, jwt: 'x', isNewUser: false, role: 'user' },
+    }),
+  logoutUser: (): { userId: number } => ({ userId: 1 }),
 }));
 
 await mock.module('../../../src/middleware/auth-shared', () => ({
@@ -38,39 +53,78 @@ await mock.module('../../../src/middleware/auth-shared', () => ({
 }));
 
 await mock.module('../../../src/utils/logger', () => ({
-  logger: { info: () => {}, warn: () => {}, error: () => {} },
-  requestContext: { getStore: () => ({ requestId: 'req_test' }) },
-  runWithRequestId: (id: string, fn: () => unknown) => fn(),
+  logger: {
+    info: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+    warn: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+    error: (): void => {
+      /* 测试桩:无需记录日志 */
+    },
+  },
+  requestContext: { getStore: (): { requestId: string } => ({ requestId: 'req_test' }) },
+  runWithRequestId: (_id: string, fn: () => unknown): unknown => fn(),
 }));
 
 // ── Mock services ───────────────────────────────────────────────────────
 
-const createOrderMock = mock(() =>
-  Promise.resolve({
-    ok: true,
-    value: {
-      order_id: 1,
-      item_id: 100,
-      buyer_id: 1,
-      seller_id: 2,
-      status: 'pending_payment',
-      price_at_order: '99.00',
-      created_at: 1_700_000_000,
-    },
-  }),
+const createOrderMock = mock(
+  (): Promise<
+    | {
+        ok: true;
+        value: {
+          order_id: number;
+          item_id: number;
+          buyer_id: number;
+          seller_id: number;
+          status: string;
+          price_at_order: string;
+          created_at: number;
+        };
+      }
+    | { ok: false; error: string }
+  > =>
+    Promise.resolve({
+      ok: true,
+      value: {
+        order_id: 1,
+        item_id: 100,
+        buyer_id: 1,
+        seller_id: 2,
+        status: 'pending_payment',
+        price_at_order: '99.00',
+        created_at: 1_700_000_000,
+      },
+    }),
 );
-const payOrderMock = mock(() =>
-  Promise.resolve({
-    ok: true,
-    value: {
-      order_id: 1,
-      status: 'escrowed',
-      paid_at: 1,
-      payment_txn_id: 'MOCK-PAY-xxx',
-      wallet_balance: '9.01',
-      escrow_amount: '0.99',
-    },
-  }),
+const payOrderMock = mock(
+  (): Promise<
+    | {
+        ok: true;
+        value: {
+          order_id: number;
+          status: string;
+          paid_at: number;
+          payment_txn_id: string;
+          wallet_balance: string;
+          escrow_amount: string;
+        };
+      }
+    | { ok: false; error: string }
+  > =>
+    Promise.resolve({
+      ok: true,
+      value: {
+        order_id: 1,
+        status: 'escrowed',
+        paid_at: 1,
+        payment_txn_id: 'MOCK-PAY-xxx',
+        wallet_balance: '9.01',
+        escrow_amount: '0.99',
+      },
+    }),
 );
 const listMyOrdersMock = mock(() =>
   Promise.resolve({
@@ -85,17 +139,31 @@ const confirmOrderBySellerMock = mock(() =>
     value: { order_id: 1, status: 'shipped', item_id: 100, item_status: 'trading' },
   }),
 );
-const cancelOrderMock = mock(() =>
-  Promise.resolve({
-    ok: true,
-    value: { order_id: 1, status: 'cancelled', item_id: 100, item_status: 'on_sale' },
-  }),
+const cancelOrderMock = mock(
+  (): Promise<
+    | {
+        ok: true;
+        value: { order_id: number; status: string; item_id: number; item_status: string };
+      }
+    | { ok: false; error: string }
+  > =>
+    Promise.resolve({
+      ok: true,
+      value: { order_id: 1, status: 'cancelled', item_id: 100, item_status: 'on_sale' },
+    }),
 );
-const completeOrderByBuyerMock = mock(() =>
-  Promise.resolve({
-    ok: true,
-    value: { order_id: 1, status: 'completed', item_id: 100, item_status: 'sold' },
-  }),
+const completeOrderByBuyerMock = mock(
+  (): Promise<
+    | {
+        ok: true;
+        value: { order_id: number; status: string; item_id: number; item_status: string };
+      }
+    | { ok: false; error: string }
+  > =>
+    Promise.resolve({
+      ok: true,
+      value: { order_id: 1, status: 'completed', item_id: 100, item_status: 'sold' },
+    }),
 );
 
 await mock.module('../../../src/modules/user/services/order.service', () => ({
@@ -105,6 +173,7 @@ await mock.module('../../../src/modules/user/services/order.service', () => ({
   confirmOrderBySeller: confirmOrderBySellerMock,
   cancelOrder: cancelOrderMock,
   completeOrderByBuyer: completeOrderByBuyerMock,
+  sendOrderEvent: mock(() => Promise.resolve()),
 }));
 
 await mock.module('../../../src/modules/user/services/payment.service', () => ({
@@ -253,7 +322,30 @@ await mock.module('../../../src/config/env', () => ({
   DATABASE_URL: 'postgresql://localhost:5432/swe_test',
   DEV_AUTH_CONFIG: { enabled: false },
   AUTH_JWT_CONFIG: { secret: 't', expiresIn: '2h', issuer: 'x', audience: 'x' },
-  IMAGE_STORAGE_CONFIG: { cacheMaxAgeSeconds: 3600 },
+  IMAGE_STORAGE_CONFIG: {
+    maxBytes: 5_000_000,
+    allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
+    cacheMaxAgeSeconds: 3600,
+    storage: {
+      provider: 'cos',
+      cos: {
+        bucket: '',
+        region: '',
+        secretId: '',
+        secretKey: '',
+        prefix: '',
+        publicBaseUrl: '',
+        storageClass: 'STANDARD',
+        uploadPolicyTtlSeconds: 600,
+        orphanRetentionHours: 24,
+        orphanCleanupIntervalHours: 6,
+        orphanCleanupBatchSize: 100,
+      },
+    },
+  },
+  IMAGE_SEARCH_CONFIG: { enabled: false },
+  ALTCHA_CONFIG: { enabled: false },
+  GLM_EMBEDDING_CONFIG: { defaultDimensions: 1024 },
   WECHAT_MINI_PROGRAM_CONFIG: { appId: '', appSecret: '' },
   EMAIL_SENDER_CONFIG: { host: 'localhost', port: 587, user: '', pass: '', from: 'test@test.com' },
   EMAIL_VERIFICATION_CONFIG: { codeLength: 6, codeTTLSeconds: 600, sendCooldownSeconds: 60 },
@@ -323,8 +415,8 @@ beforeEach(() => {
         status: 'escrowed',
         paid_at: 1,
         payment_txn_id: 'MOCK-PAY-xxx',
-        wallet_balance: 901,
-        escrow_amount: 99,
+        wallet_balance: '9.01',
+        escrow_amount: '0.99',
       },
     }),
   );

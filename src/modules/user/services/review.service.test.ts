@@ -47,7 +47,7 @@ describe('listMyReviews', () => {
   test('applies pagination from query', async () => {
     await listMyReviews(actor, { page: 2, pageSize: 10 });
 
-    const args = reviewFindManyMock.mock.calls[0]?.[0] as {
+    const args = (reviewFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as {
       skip?: number;
       take?: number;
       where?: { buyerId?: number };
@@ -60,7 +60,7 @@ describe('listMyReviews', () => {
   test('uses page_size alias', async () => {
     await listMyReviews(actor, { page_size: 5 });
 
-    const args = reviewFindManyMock.mock.calls[0]?.[0] as {
+    const args = (reviewFindManyMock.mock.calls[0] as unknown[] | undefined)?.[0] as {
       skip?: number;
       take?: number;
     };

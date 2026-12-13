@@ -53,7 +53,7 @@ export const userPublicRoutes = new Elysia()
         ...(query.sort === undefined ? {} : { sort: query.sort }),
         ...(tradeLocations === undefined ? {} : { tradeLocations }),
       };
-      const feedValue = (query.feed as 'recommend' | 'plain' | undefined) ?? 'recommend';
+      const feedValue = query.feed ?? 'recommend';
       const result =
         authenticatedUser !== undefined
           ? await browseItems(q, { actor: authenticatedUser, feed: feedValue })

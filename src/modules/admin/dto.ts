@@ -61,6 +61,13 @@ export interface UserUnbanResultDto {
   status: 'active';
 }
 
+// 撤销邮箱验证(调试用):置空 email + emailVerifiedAt 后返回当前值(均为 null)。
+export interface UserEmailUnverifyResultDto {
+  user_id: number;
+  email: string | null;
+  email_verified_at: number | null;
+}
+
 export interface PunishmentDto {
   punishment_id: number;
   reason: string;
@@ -147,6 +154,7 @@ export interface OverviewStatsDto {
   new_items: number;
   completed_orders: number;
   gmv: string; // "18.50" 格式
+  active_users: number; // 登录活跃:lastLoginAt 落在区间的用户数
 }
 
 export interface TrendPointDto {
@@ -412,6 +420,6 @@ export interface AiToolExecutionDto {
   tool_name: string;
   arguments_json: unknown;
   status: string;
-  result_summary_json: unknown | null;
+  result_summary_json: unknown;
   duration_ms: number | null;
 }

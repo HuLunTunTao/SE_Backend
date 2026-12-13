@@ -75,11 +75,15 @@ export async function listWalletTransactions(
     'internal_error'
   >
 > {
-  const page = normalizePageQuery({ page: q.page, pageSize: q.pageSize ?? q.page_size });
+  const resolvedPageSize = q.pageSize ?? q.page_size;
+  const page = normalizePageQuery({
+    ...(q.page === undefined ? {} : { page: q.page }),
+    ...(resolvedPageSize === undefined ? {} : { pageSize: resolvedPageSize }),
+  });
   try {
     const where: Record<string, unknown> = { walletUserId: actor.userId };
     if (q.type !== undefined) {
-      where.type = q.type;
+      where['type'] = q.type;
     }
 
     const [total, transactions] = await Promise.all([
@@ -117,7 +121,7 @@ export async function listWalletTransactions(
         pagination: buildPagination(page, total),
       },
     };
-  } catch (err) {
+  } catch {
     return { ok: false, error: 'internal_error' };
   }
 }

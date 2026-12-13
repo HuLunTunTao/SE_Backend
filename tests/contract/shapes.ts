@@ -61,6 +61,16 @@ export const ITEM_DETAIL_SHAPE = [
 /** GET /user/wallet → WalletBalance (前端 models.ts) */
 export const WALLET_BALANCE_SHAPE = ['available_balance', 'frozen_balance', 'status'] as const;
 
+/** GET /user/notifications → SystemNotificationDto (后端 DTO 字段) */
+export const SYSTEM_NOTIFICATION_SHAPE = [
+  'notification_id',
+  'event',
+  'content',
+  'item_id',
+  'is_read',
+  'created_at',
+] as const;
+
 // TODO: 按需添加 order / admin 端点 shape 并编写对应契约测试
 // 当前已覆盖：GET /user/profile · GET /user/items · GET /user/my/items/:id · GET /user/wallet
 

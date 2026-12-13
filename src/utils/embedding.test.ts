@@ -534,7 +534,7 @@ describe('generateEmbeddingWithConfig', () => {
 
   test('non-finite value (NaN) → embedding_api_failed', async () => {
     const fetcher = mockFetcher(async () => makeGlmResponse([[0.1, Number.NaN]]));
-    const config = mockConfig({ defaultDimensions: 2 });
+    const config = mockConfig({ defaultDimensions: 2 as EmbeddingDimensions });
 
     const result = await generateEmbeddingWithConfig(
       'hello',
@@ -550,7 +550,7 @@ describe('generateEmbeddingWithConfig', () => {
 
   test('non-finite value (Infinity) → embedding_api_failed', async () => {
     const fetcher = mockFetcher(async () => makeGlmResponse([[0.1, Number.POSITIVE_INFINITY]]));
-    const config = mockConfig({ defaultDimensions: 2 });
+    const config = mockConfig({ defaultDimensions: 2 as EmbeddingDimensions });
 
     const result = await generateEmbeddingWithConfig(
       'hello',
@@ -574,7 +574,7 @@ describe('generateEmbeddingWithConfig', () => {
     const fetcher = mockFetcher(async () =>
       makeGlmResponse([e1, e2, e0], { indices: [1, 2, 0], promptTokens: 5, totalTokens: 5 }),
     );
-    const config = mockConfig({ defaultDimensions: 2 });
+    const config = mockConfig({ defaultDimensions: 2 as EmbeddingDimensions });
 
     const result = await generateEmbeddingWithConfig(
       ['a', 'b', 'c'],
@@ -598,7 +598,7 @@ describe('generateEmbeddingWithConfig', () => {
   test('array of exactly 64 items succeeds', async () => {
     const vectors = Array.from({ length: 64 }, (_, i) => [i]);
     const fetcher = mockFetcher(async () => makeGlmResponse(vectors));
-    const config = mockConfig({ defaultDimensions: 1 });
+    const config = mockConfig({ defaultDimensions: 1 as EmbeddingDimensions });
     const inputArray = Array.from({ length: 64 }, (_, i) => `item${i}`);
 
     const result = await generateEmbeddingWithConfig(

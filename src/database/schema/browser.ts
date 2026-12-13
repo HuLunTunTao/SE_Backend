@@ -93,6 +93,11 @@ export type Conversation = Prisma.ConversationModel
  */
 export type Message = Prisma.MessageModel
 /**
+ * Model SystemNotification
+ * 
+ */
+export type SystemNotification = Prisma.SystemNotificationModel
+/**
  * Model Wallet
  * 
  */

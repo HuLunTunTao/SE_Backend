@@ -11,6 +11,7 @@ const trendMetricSchema = t.Union([
   t.Literal('new_items'),
   t.Literal('completed_orders'),
   t.Literal('gmv'),
+  t.Literal('active_users'),
 ]);
 
 const trendGranularitySchema = t.Union([t.Literal('day'), t.Literal('week'), t.Literal('month')]);
