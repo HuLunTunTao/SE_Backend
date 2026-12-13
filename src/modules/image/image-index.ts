@@ -7,6 +7,7 @@
 //
 // 注意：GET /image/:id 不走 buildApiResponse 包装，直接返回重定向响应。
 
+import '../../utils/elysia-numeric';
 import { Elysia, status, t } from 'elysia';
 
 import { createUserAuthPlugin } from '../../middleware/auth-user';

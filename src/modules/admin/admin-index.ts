@@ -1,3 +1,4 @@
+import '../../utils/elysia-numeric';
 import { Elysia } from 'elysia';
 
 import {
