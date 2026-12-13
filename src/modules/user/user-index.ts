@@ -1,3 +1,4 @@
+import '../../utils/elysia-numeric';
 import { Elysia, status } from 'elysia';
 
 import { DEV_AUTH_CONFIG } from '../../config/env';
