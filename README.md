@@ -4,13 +4,13 @@
   <img src="./docs/images/logo-banner.png" alt="中国农业大学 禾易遗 Logo" height="88" />
   <h1>禾易遗 · SE Backend</h1>
   <p><strong>中国农业大学校园二手交易平台后端核心服务（《软件工程》课程设计）</strong></p>
-  <p>基于 Bun + Elysia + TypeScript + Prisma + PostgreSQL / pgvector，提供 156 个 REST/WS 端点、AI Agent、混合语义检索、偏好向量推荐与 COS 图片直传</p>
+  <p>为学生端和管理后台提供 156 个 REST 和 WebSocket 接口，处理交易、私信、商品搜索、推荐和「问 AI」请求。</p>
   <p>
-    <a href="#核心亮点与-ai-引擎">AI 引擎亮点</a> ·
+    <a href="#核心亮点与-ai-引擎">功能概览</a> ·
     <a href="#系统架构图">系统架构</a> ·
     <a href="#核心设计对象存储图片直传cos">图片直传设计</a> ·
     <a href="#api-端点总览">API 端点</a> ·
-    <a href="./docs/architecture-and-ai.md">深度设计图集</a> ·
+    <a href="./docs/architecture-and-ai.md">架构与状态机图集</a> ·
     <a href="#相关仓库">相关仓库</a>
   </p>
 </div>
@@ -19,29 +19,29 @@
 
 ## 项目简介
 
-**SE Backend** 是「禾易遗」校园二手交易平台的后端核心服务，运行于 **Bun + Elysia + TypeScript**，持久化层采用 **PostgreSQL 16 + pgvector + Prisma ORM**。服务同时支撑学生端小程序（`SE_Frontend`）与独立 Web 管理后台（`SE_Admin`），并通过 PostgreSQL 队列与本地 Rust 识图服务（`SE_ImageSearch`）异步解耦协同。
+**SE Backend** 为「禾易遗」学生端（`SE_Frontend`）和独立 Web 管理后台（`SE_Admin`）提供 API。服务使用 Bun、Elysia 和 TypeScript 开发，通过 Prisma ORM 访问 PostgreSQL 16，并用 pgvector 检索向量。识图任务写入 PostgreSQL 队列后，由本地 Rust 服务（`SE_ImageSearch`）异步处理。
 
-> **课程演示定位说明**：钱包与担保托管模块为**课程演示级模拟实现**，不涉及真实支付、资金清算或商业物流。
+> 钱包和担保托管仅用于课程模拟，不涉及真实支付、资金清算或商业物流。
 
 ---
 
 ## 核心亮点与 AI 引擎
 
-| 模块 | 核心设计与技术亮点 |
+| 模块 | 实现方式 |
 | --- | --- |
-| **🤖 问 AI（真 Tool-Calling Agent）** | 基于 **Vercel AI SDK (`streamText`)**，大模型自主决策并调用 **7 个真实业务工具**（`search_items`、`recommend_for_me`、`get_item_detail`、`compare_items`、`calculate`、`get_platform_help`、`display_items`），支持最多 6 步推理 / 8 次工具调用 / 35s 总超时保护，通过 **SSE 流式推送**文字与真实商品卡片，全部执行细节写入 `AiAgentRun` 与 `AiToolExecution` 供后台审计；AI 供应商与功能路由支持数据库热配置。 |
-| **🔎 混合向量化语义搜索** | 商品发布/编辑后经后台调度器（`FOR UPDATE SKIP LOCKED`）异步拼接文本（**商品名 3× 加权**）并调用**智谱 GLM `embedding-3`（1024 维）**写入 `ItemTextEmbedding`。在线检索时**关键词 + `pgvector` 余弦距离并行召回**，采用 **RRF（Reciprocal Rank Fusion, `K=60`）融合**与**断崖检测（Cliff Detection，文本距离上限 `0.55`）**动态截断无关噪声。 |
-| **✨ 个性化喜好推荐（双向量空间）** | 独立维护**商品偏好向量**（`ItemPreferenceEmbedding`，融合商品名、分类、成色、校区、价格带）与**用户兴趣画像向量**（`UserInterestEmbedding`，基于最近 20 条收藏与 10 条有效购买衰减加权，60s 延迟合并异步更新）。首页推荐池按 `0.8 × 相似度 + 0.15 × 新鲜度 + 0.05 × 每日稳定抖动` 排序，保留 **10% 稀少类别探索名额**并进行**类别均匀交错**；无画像用户走类别均衡冷启动。 |
-| **📷 以图搜图协同** | 结合自托管 ALTCHA 一次性 `proof_token` 防滥用，经 PostgreSQL `ImageSearchTask` 队列与独立 Rust Worker（`SE_ImageSearch` + MobileCLIP-S1）解耦，实时 `query` 优先于批量 `index_item`，最终在 `ItemImageEmbedding`（512 维）上执行 `pgvector` 余弦检索与断崖过滤。 |
-| **✍️ 多模态 AI 辅助发布** | 根据商品实拍图（当激活供应商支持视觉时自动构造多模态消息）与表单信息一键生成标题与描述；上游超时（30s）或异常时自动降级到模板兜底。 |
-| **☁️ 对象存储图片直传（零带宽代理）** | 后端签发限定路径、MIME、大小区间与禁止覆盖的腾讯云 COS `PostObject` Policy，客户端直传对象存储；上传后服务端通过 `HeadObject` 复核元数据才落库 `Image`，配合 302 公开直读与后台孤儿清理闭环。 |
-| **🛡️ 自托管 ALTCHA PoW & 交易一致性** | 无第三方 SaaS 依赖的 PBKDF2 SHA-256 工作量证明防刷；下单即通过数据库事务将商品从 `on_sale` 锁定为 `reserved` 防止多单超卖；金额内部以整数“分”计算；内置 WebSocket（`/api/v1/ws`）实时私信与系统事件推送。 |
+| **问 AI** | 模型通过 Vercel AI SDK 的 `streamText` 按需调用 7 个工具（`search_items`、`recommend_for_me`、`get_item_detail`、`compare_items`、`calculate`、`get_platform_help`、`display_items`）。每次请求最多推理 6 步、调用工具 8 次，总超时为 35 秒。服务通过 SSE 返回文字和商品卡片，将运行记录写入 `AiAgentRun` 和 `AiToolExecution` 供管理员查阅。服务商和功能路由可通过数据库配置，修改后无需重启。 |
+| **混合搜索** | 商品发布或编辑后，后台通过 `FOR UPDATE SKIP LOCKED` 领取任务，拼接商品文本（商品名权重为 3 倍），用智谱 GLM `embedding-3` 生成 1024 维向量并写入 `ItemTextEmbedding`。搜索时并行执行关键词匹配和 `pgvector` 余弦距离检索，用 RRF（Reciprocal Rank Fusion，`K=60`）合并排名，再用断崖检测（Cliff Detection）截断结果。文本距离上限为 `0.55`。 |
+| **首页推荐** | `ItemPreferenceEmbedding` 记录商品名、分类、成色、校区和价格区间。`UserInterestEmbedding` 根据最近 20 条收藏和 10 条有效购买按时间衰减加权，延迟 60 秒合并更新。首页按 `0.8 × 相似度 + 0.15 × 新鲜度 + 0.05 × 每日稳定抖动` 排序，给较少出现的品类预留 10% 的位置，各品类交错展示。没有兴趣记录时，首页均衡展示各类商品。 |
+| **以图搜图** | 后端校验自托管 ALTCHA 的一次性 `proof_token`，将任务写入 PostgreSQL 的 `ImageSearchTask` 表。Rust Worker（`SE_ImageSearch`）用 MobileCLIP-S1 提取特征，优先处理 `query`，再处理 `index_item`。后端用 `pgvector` 在 `ItemImageEmbedding` 中按余弦距离检索 512 维向量，再用断崖检测过滤结果。 |
+| **辅助发布** | 根据表单内容生成标题和描述。如果当前服务商支持图片输入，模型也会参考商品实拍图。请求出错或超过 30 秒时，改用模板生成。 |
+| **COS 图片直传** | 后端签发腾讯云 COS `PostObject` Policy，限制上传路径、MIME 类型和文件大小，并禁止覆盖。客户端直传后，后端用 `HeadObject` 核对元数据，确认无误后写入 `Image` 表。公开图片通过 302 跳转访问。后台定期清理未被引用的图片。 |
+| **人机验证与交易** | 自托管的 ALTCHA 使用 PBKDF2 SHA-256 工作量证明，无需第三方验证服务。下单时，数据库事务将商品从 `on_sale` 改为 `reserved`，防止重复下单。金额以分为单位，用整数计算。WebSocket（`/api/v1/ws`）推送私信和系统事件。 |
 
 ---
 
 ## 系统架构图
 
-### 1. 整体部署与服务协同拓扑
+### 1. 服务部署与通信
 
 ```mermaid
 flowchart TB
@@ -86,7 +86,7 @@ flowchart TB
     IMG -.->|"下载图片推理"| COS
 ```
 
-### 2. 后端模块化分层与请求管线
+### 2. 后端分层与请求流程
 
 ```mermaid
 flowchart LR
@@ -113,7 +113,7 @@ flowchart LR
 
 ## 核心设计：对象存储图片直传（COS）
 
-为了避免用户上传的图片二进制流占用业务服务器（2 vCPU / 2 GiB）带宽与内存，同时防止匿名滥用、伪造文件类型、覆盖既有文件或产生无限膨胀的孤儿垃圾文件，后端设计了**「分级签发 Policy → 前端直传 COS → 服务端 HeadObject 复核确认 → 302 公开直读 + 异步孤儿清理」**的完整闭环。
+课程服务器只有 2 vCPU 和 2 GiB 内存。为了减少带宽和内存占用，客户端把图片直接上传到腾讯云 COS。后端负责签发上传凭证，确认文件符合要求后才允许业务接口引用。访问公开图片时，后端返回 302 跳转。定时任务负责清理上传中断或不再使用的图片。
 
 ```mermaid
 sequenceDiagram
@@ -169,16 +169,16 @@ sequenceDiagram
     end
 ```
 
-### 关键安全与可靠性要点
+### 上传校验与文件清理
 
-1. **按业务用途分级控权（`purpose`）**：支持 `default`（商品/私信）、`image_search`（以图搜图）、`appeal_evidence`（未认证游客提交邮箱申诉凭证）与 `profile_avatar`（个人头像）四类用途，签发与确认阶段均执行严格权限与用途一致性校验，防止越权套用凭证。
-2. **Policy 级强约束防篡改**：签发时在 COS `conditions` 中写死唯一 `storage_key`、`Content-Type`、`x-cos-forbid-overwrite: true` 与 `content-length-range`，杜绝覆盖他人文件或绕过体积限制。
-3. **两阶段确认 + 幂等 CAS**：业务接口（发商品、发图消息、识图等）只接受经过 `/image/confirm` 且校验归属权的 `image_id`；`confirm` 通过 `HeadObject` 二次验证真实元数据，并以条件更新 `confirmedAt IS NULL` 保证并发安全与幂等。
-4. **全引用扫描孤儿清理**：定时任务交叉检查 `User.avatarImageId`、`Message.imageId`、`Item.imageIds`、`VerificationAppeal.evidenceImageIds`、`Report.evidenceImageIds` 与 `Order` 发货/争议凭证 6 处引用，既清理上传一半放弃的过期 Grant，也回收解绑后的孤儿图片，确保 COS 存储不泄漏。
+1. **按用途校验权限**。签发和确认时都要检查权限，并核对图片用途（`purpose`）。`default` 用于商品和私信，`image_search` 用于以图搜图，`appeal_evidence` 允许未认证的访客提交邮箱申诉凭证，`profile_avatar` 用于头像。
+2. **限制上传条件**。后端在 COS Policy 的 `conditions` 中指定唯一的 `storage_key`、`Content-Type` 和 `content-length-range`，并设置 `x-cos-forbid-overwrite: true`，防止覆盖已有文件。
+3. **确认上传**。发布商品、发送图片消息和识图等接口只接受经 `/image/confirm` 确认且归属校验通过的 `image_id`。`confirm` 用 `HeadObject` 核对文件元数据，只更新满足 `confirmedAt IS NULL` 的记录，避免并发请求重复确认。
+4. **清理过期凭证和图片**。定时任务检查 `User.avatarImageId`、`Message.imageId`、`Item.imageIds`、`VerificationAppeal.evidenceImageIds`、`Report.evidenceImageIds` 和 `Order` 的发货及争议凭证，清理过期的上传授权和已无引用的图片。
 
 ---
 
-## 核心 AI 引擎协同设计
+## 问 AI、搜索与推荐
 
 ```mermaid
 flowchart LR
@@ -216,23 +216,23 @@ flowchart LR
     AGENT --> LLM
 ```
 
-> 📘 **更多深度架构与状态机图示**：查看 [**`docs/architecture-and-ai.md`**](./docs/architecture-and-ai.md)，包含「问 AI」7 工具执行流、混合语义检索与偏好推荐异步管道、ALTCHA 自托管 PoW 时序图、商品状态机与模拟担保订单状态机。
+> [架构与状态机图集](./docs/architecture-and-ai.md)展示了「问 AI」调用 7 个工具的流程、混合搜索和偏好推荐的异步处理过程、ALTCHA 自托管 PoW 验证时序，以及商品和模拟担保订单的状态变化。
 
 ---
 
 ## API 端点总览
 
-服务挂载于 `/api/v1`，内置 `@elysiajs/openapi` 自动生成交互式 **Scalar** 接口文档（访问 `/api/v1/openapi`）：
+所有接口共用 `/api/v1` 前缀。访问 `/api/v1/openapi` 即可打开由 `@elysiajs/openapi` 自动生成的 Scalar 文档。
 
 <div align="center">
   <img src="./docs/demo/openapi.png" alt="SE Backend OpenAPI Scalar 交互文档" width="90%" />
   <br />
-  <sub>运行中的 Scalar OpenAPI 3.1 交互文档界面（左侧端点树，右侧支持在线查看请求体与调试）</sub>
+  <sub>在 Scalar OpenAPI 3.1 文档左侧选择接口，右侧可以查看请求体并发送测试请求。</sub>
 </div>
 
-### 全部 156 个 `/api/v1` 端点清单（点击展开）
+### 全部 156 个 `/api/v1` 端点
 
-接口共 **156** 个，前缀 `/api/v1`，交互文档：`/api/v1/openapi`。
+接口按业务模块分组，点击组名可展开查看方法和路径。
 
 <details>
 <summary><strong>管理端 · 会话与账号</strong> · 10</summary>
@@ -642,10 +642,10 @@ flowchart LR
 
 ## 工程规范与数据设计
 
-### 错误处理与响应信封
+### 错误处理与响应格式
 
-- **业务错误不抛异常**：Service 层统一返回 `Result<T, E>`，路由层通过 `respond()` 映射至封闭错误码集合（`400 / 401 / 403 / 404 / 409 / 413 / 415 / 429 / 500 / 502`）。
-- **统一 JSON 信封**：`{ code, message, data, request_id }`；分页返回 `{ list, pagination: { page, page_size, total, total_pages } }`。
+- **业务错误**由服务层以 `Result<T, E>` 返回。路由层调用 `respond()` 映射到预定义的错误码（`400 / 401 / 403 / 404 / 409 / 413 / 415 / 429 / 500 / 502`）。
+- **JSON 响应**格式为 `{ code, message, data, request_id }`。分页数据的格式为 `{ list, pagination: { page, page_size, total, total_pages } }`。
 - **链路追踪**：`request-id` 中间件通过 `AsyncLocalStorage` 将 `X-Request-Id` 透传至 Pino 日志与响应体。
 
 ### 核心数据模型与状态机
@@ -655,7 +655,7 @@ flowchart LR
 - **订单状态**：`pending_payment` → `escrowed` → `shipped` → `completed` | `disputed` | `cancelled` | `refunded` | `closed`。
 - **托管状态**：`held` | `released` | `refunded` | `frozen` | `closed`。
 
-### 三层测试金字塔
+### 静态检查、单元测试与集成测试
 
 | 层级 | 命令 | 说明 |
 | --- | --- | --- |
@@ -663,7 +663,7 @@ flowchart LR
 | **契约测试** | `bun run test:contract` | 验证完整 HTTP 管道与前后端 DTO 契约一致 |
 | **集成 / E2E 测试** | `bun run test:integration` / `bun run e2e:reset` | 连接 PostgreSQL 测试库，执行真实事务与正/负向端到端校验 |
 
-> 注意：因 Bun `mock.module` 跨文件隔离限制，请始终通过 `bun run test:unit` 运行单元测试，勿直接执行 `bun test src/`。
+> 请用 `bun run test:unit` 运行单元测试。直接运行 `bun test src/` 时，不同文件中的 Bun `mock.module` 可能相互覆盖。
 
 ---
 
